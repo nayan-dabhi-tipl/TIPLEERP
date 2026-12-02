@@ -39,7 +39,7 @@ comment on column dcm_menu.app_id is 'Application the menu belongs to.';
 comment on column dcm_menu.menu_code is 'Business key of the menu inside its application.';
 comment on column dcm_menu.menu_name is 'Name shown to users.';
 comment on column dcm_menu.category_code is 'Menu category, for example REPORT.';
-comment on column dcm_menu.apex_page_alias is 'APEX page alias the menu opens.';
+comment on column dcm_menu.apex_page_alias is 'APEX page alias the menu opens. Upper case.';
 comment on column dcm_menu.icon_class is 'Font APEX icon class of the menu entry.';
 comment on column dcm_menu.display_seq is 'Order of the menu inside its category.';
 comment on column dcm_menu.is_active is 'N hides the menu.';

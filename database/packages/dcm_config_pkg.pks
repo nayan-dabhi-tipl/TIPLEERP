@@ -2,7 +2,8 @@ create or replace package dcm_config_pkg is
    -- =================================================================================================
    -- Reads business and environment parameters from dcm_config_param.
    -- Every caller reads configuration through this package. No ad hoc sql on dcm_config_param.
-   -- Values are cached per session; call refresh_cache after changing a parameter in the same session.
+   -- Values are cached per database session and reloaded when older than CONFIG_CACHE_SECONDS, so a change
+   -- made in another session is seen within that time. refresh_cache reloads at once in the own session.
    -- =================================================================================================
 
    co_err_config_param_missing    constant pls_integer := -20101;

@@ -41,6 +41,9 @@ create or replace package dcm_portal_pkg is
       p_app_code  in dcm_app.app_code%type
    ) return varchar2;
 
+   -- Y for an active portal user, else N (also for an unknown user). Used by the Portal application.
+   function is_active_user(p_user_name in dcm_user.user_name%type) return varchar2;
+
    -- ---------------------------------------------------------------------------------------------
    -- landing page data (json for the landing page JavaScript)
    -- ---------------------------------------------------------------------------------------------
@@ -85,12 +88,22 @@ create or replace package dcm_portal_pkg is
    -- ---------------------------------------------------------------------------------------------
 
    -- Records that the user opened a page. Called from Page 0 of every business application.
+   -- When p_menu_code is null the menu is found from the page alias (dcm_menu.apex_page_alias) of the application.
    procedure log_page_visit(
       p_user_name  in dcm_user.user_name%type,
       p_app_code   in dcm_app.app_code%type,
       p_page_alias in dcm_activity_log.page_alias%type,
       p_page_title in dcm_activity_log.page_title%type,
       p_menu_code  in dcm_menu.menu_code%type default null
+   );
+
+   -- Same as log_page_visit for the Page 0 process: a failure is written to dcm_error_log and is not raised,
+   -- so a problem with the visit record never blocks the page (D-026, the one allowed exception to re-raise).
+   procedure record_page_visit(
+      p_user_name  in dcm_user.user_name%type,
+      p_app_code   in dcm_app.app_code%type,
+      p_page_alias in dcm_activity_log.page_alias%type,
+      p_page_title in dcm_activity_log.page_title%type
    );
 
    -- Deletes activity older than ACTIVITY_LOG_RETENTION_DAYS. Run by a scheduler job that commits.
@@ -102,6 +115,16 @@ create or replace package dcm_portal_pkg is
 
    -- Company name, short name and whether a header logo is uploaded. Shown in the header of every page.
    function get_branding_json return clob;
+
+   -- Html of the header brand: the logo image (src = p_logo_url) when a logo is uploaded, otherwise the short-name
+   -- badge, then the company name. Every value is escaped here (D-027). p_logo_url is a plain url (not html
+   -- escaped), for example apex_page.get_url(p_request => 'APPLICATION_PROCESS=DCM_BRAND_LOGO', p_plain_url => true).
+   -- A p_logo_url with a scheme other than http or https is ignored and the badge is shown.
+   function get_header_html(p_logo_url in varchar2) return varchar2;
+
+   -- Writes the file of a branding asset to the http response with its mime type. Only for an application
+   -- process (Ajax callback). Raises e_brand_asset_not_found when the asset has no content.
+   procedure serve_brand_asset(p_asset_code in dcm_brand_asset.asset_code%type);
 
    -- All theme tokens as a css rule, for example :root{--dcm-hd:#1c1f24;...}
    function get_theme_css return clob;

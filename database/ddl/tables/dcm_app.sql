@@ -11,7 +11,7 @@ create table dcm_app (
    app_name        varchar2(200 char)                         not null,
    description     varchar2(1000 char),
    apex_app_alias  varchar2(255 char)                         not null,
-   home_page_alias varchar2(255 char) default 'home'          not null,
+   home_page_alias varchar2(255 char) default 'HOME'          not null,
    icon_class      varchar2(100 char)                         not null,
    color_hex       varchar2(7 char)                           not null,
    display_seq     number(5)                                  not null,
@@ -36,7 +36,7 @@ comment on column dcm_app.app_name is 'Name shown on the landing page.';
 comment on column dcm_app.description is 'One line describing the application.';
 comment on column dcm_app.apex_app_alias is
    'APEX application alias for links, upper case DCM-<app_code>. Same in every environment, unlike the id.';
-comment on column dcm_app.home_page_alias is 'Page alias opened by Open app.';
+comment on column dcm_app.home_page_alias is 'APEX page alias opened by Open app. Upper case.';
 comment on column dcm_app.icon_class is 'Font APEX icon class of the application tile.';
 comment on column dcm_app.color_hex is 'Accent colour of the application tile as #rrggbb.';
 comment on column dcm_app.display_seq is 'Order of the application on the landing page.';

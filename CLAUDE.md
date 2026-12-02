@@ -76,6 +76,8 @@ database/
   ddl/tables/      one file per table: sequence, table, constraints, indexes, comments, audit trigger
   ddl/views/       one file per view
   ddl/indexes/     only indexes added after a table was first created (same for sequences/, triggers/)
+  ddl/constraints/ only constraints added after a table was first created, one file per constraint
+  ddl/changes/     changes to a table that is already closed (new columns, changed defaults), one script per change
   packages/        .pks spec and .pkb body, one file each
   data/            re-runnable seed scripts (merge on business key)
   install/         install_phase_NN.sql scripts that run the above in order
@@ -93,7 +95,8 @@ File names are lowercase and equal to the object name.
   SQL Developer extension. No manual change in App Builder without exporting it back to `apex/` the same day.
 - Application alias: upper case `DCM-<APP_CODE>`, for example `DCM-FIN` (APEXlang requires an upper-case alias, D-017).
   The master application is `DCM-MASTER` and the portal is `DCM-PORTAL`. The source folder under `apex/` is lower case
-  (`apex/dcm-fin/`). Links use aliases and page aliases, never application ids or page numbers.
+  (`apex/dcm-fin/`). Page aliases are upper case too, for example `HOME` (D-018). Links use aliases and page aliases,
+  never application ids or page numbers.
 - Every business application subscribes to the master application for authentication, authorization,
   Page 0, theme style and shared files.
 - Page processes, validations and Ajax callbacks call `dcm_portal_pkg` or another package. No business SQL in pages.

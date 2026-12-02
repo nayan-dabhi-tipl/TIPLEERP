@@ -6,6 +6,11 @@ create or replace package body dcm_config_pkg is
    co_type_date     constant dcm_config_param.data_type%type := 'DATE';
    co_date_format   constant varchar2(10 char) := 'YYYY-MM-DD';
 
+   -- the cache lifetime itself is a parameter; this fallback is used only until the first load has found it
+   co_param_cache_seconds   constant dcm_config_param.param_code%type := 'CONFIG_CACHE_SECONDS';
+   co_default_cache_seconds constant pls_integer := 60;
+   co_interval_second       constant varchar2(6 char) := 'SECOND';
+
    type r_param_type is record (
       param_value dcm_config_param.param_value%type,
       data_type   dcm_config_param.data_type%type
@@ -14,6 +19,7 @@ create or replace package body dcm_config_pkg is
 
    g_cache        t_param_cache_type;
    g_cache_loaded boolean := false;
+   g_loaded_at    timestamp with time zone;
 
    procedure load_cache is
       type t_code_list  is table of dcm_config_param.param_code%type;
@@ -35,14 +41,28 @@ create or replace package body dcm_config_pkg is
          g_cache(t_codes(i)).data_type   := t_types(i);
       end loop;
       g_cache_loaded := true;
+      g_loaded_at    := systimestamp;
    end load_cache;
+
+   -- true when the cache was never loaded or is older than CONFIG_CACHE_SECONDS (D-025)
+   function cache_expired return boolean is
+      l_seconds pls_integer := co_default_cache_seconds;
+   begin
+      if not g_cache_loaded then
+         return true;
+      end if;
+      if g_cache.exists(co_param_cache_seconds) then
+         l_seconds := to_number(g_cache(co_param_cache_seconds).param_value);
+      end if;
+      return systimestamp > g_loaded_at + numtodsinterval(l_seconds, co_interval_second);
+   end cache_expired;
 
    function get_param(
       p_param_code in dcm_config_param.param_code%type,
       p_data_type  in dcm_config_param.data_type%type
    ) return dcm_config_param.param_value%type is
    begin
-      if not g_cache_loaded then
+      if cache_expired then
          load_cache;
       end if;
 

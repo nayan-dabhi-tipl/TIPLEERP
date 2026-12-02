@@ -12,7 +12,7 @@ using (
           'Finance & Accounts' as app_name,
           'General ledger, vouchers and financial statements' as description,
           'DCM-FIN' as apex_app_alias,
-          'home' as home_page_alias,
+          'HOME' as home_page_alias,
           'fa-inr' as icon_class,
           '#0090c9' as color_hex,
           10 as display_seq
@@ -63,7 +63,7 @@ using (
           'Purchase' as app_name,
           'Requisition to purchase order' as description,
           'DCM-PUR' as apex_app_alias,
-          'home' as home_page_alias,
+          'HOME' as home_page_alias,
           'fa-shopping-cart' as icon_class,
           '#d9822b' as color_hex,
           20 as display_seq
@@ -114,7 +114,7 @@ using (
           'Inventory & Stores' as app_name,
           'Receipts, issues and stock across stores' as description,
           'DCM-INV' as apex_app_alias,
-          'home' as home_page_alias,
+          'HOME' as home_page_alias,
           'fa-cubes' as icon_class,
           '#1f8a4c' as color_hex,
           30 as display_seq
@@ -165,7 +165,7 @@ using (
           'Sales & Distribution' as app_name,
           'Orders, invoicing and dealer sales' as description,
           'DCM-SAL' as apex_app_alias,
-          'home' as home_page_alias,
+          'HOME' as home_page_alias,
           'fa-tag' as icon_class,
           '#7a4fd1' as color_hex,
           40 as display_seq
@@ -216,7 +216,7 @@ using (
           'HR Management' as app_name,
           'Employee lifecycle and organisation' as description,
           'DCM-HRM' as apex_app_alias,
-          'home' as home_page_alias,
+          'HOME' as home_page_alias,
           'fa-users' as icon_class,
           '#c2410c' as color_hex,
           50 as display_seq
@@ -267,7 +267,7 @@ using (
           'Payroll' as app_name,
           'Monthly salary, statutory and settlements' as description,
           'DCM-PAY' as apex_app_alias,
-          'home' as home_page_alias,
+          'HOME' as home_page_alias,
           'fa-bank' as icon_class,
           '#0e7490' as color_hex,
           60 as display_seq
@@ -318,7 +318,7 @@ using (
           'Attendance & Leave' as app_name,
           'Attendance, shifts and leave' as description,
           'DCM-ATT' as apex_app_alias,
-          'home' as home_page_alias,
+          'HOME' as home_page_alias,
           'fa-clock-o' as icon_class,
           '#b8325a' as color_hex,
           70 as display_seq
@@ -369,7 +369,7 @@ using (
           'Production Planning' as app_name,
           'Plans, work orders and daily output' as description,
           'DCM-PRD' as apex_app_alias,
-          'home' as home_page_alias,
+          'HOME' as home_page_alias,
           'fa-industry' as icon_class,
           '#5b7a12' as color_hex,
           80 as display_seq
@@ -420,7 +420,7 @@ using (
           'Quality Control' as app_name,
           'Sampling, lab tests and batch release' as description,
           'DCM-QC' as apex_app_alias,
-          'home' as home_page_alias,
+          'HOME' as home_page_alias,
           'fa-flask' as icon_class,
           '#0090c9' as color_hex,
           90 as display_seq
@@ -471,7 +471,7 @@ using (
           'Plant Maintenance' as app_name,
           'Breakdowns, preventive jobs and spares' as description,
           'DCM-MNT' as apex_app_alias,
-          'home' as home_page_alias,
+          'HOME' as home_page_alias,
           'fa-wrench' as icon_class,
           '#d9822b' as color_hex,
           100 as display_seq
@@ -522,7 +522,7 @@ using (
           'Cane Management' as app_name,
           'Growers, survey, supply and cane payment' as description,
           'DCM-CANE' as apex_app_alias,
-          'home' as home_page_alias,
+          'HOME' as home_page_alias,
           'fa-leaf' as icon_class,
           '#1f8a4c' as color_hex,
           110 as display_seq
@@ -573,7 +573,7 @@ using (
           'Sugar Mill Operations' as app_name,
           'Crushing, boiling house and bagging' as description,
           'DCM-SUG' as apex_app_alias,
-          'home' as home_page_alias,
+          'HOME' as home_page_alias,
           'fa-cube' as icon_class,
           '#7a4fd1' as color_hex,
           120 as display_seq
@@ -624,7 +624,7 @@ using (
           'Fertiliser Distribution' as app_name,
           'Allocation, dispatch and subsidy' as description,
           'DCM-FER' as apex_app_alias,
-          'home' as home_page_alias,
+          'HOME' as home_page_alias,
           'fa-shopping-bag' as icon_class,
           '#c2410c' as color_hex,
           130 as display_seq
@@ -675,7 +675,7 @@ using (
           'Chlor-Vinyl Operations' as app_name,
           'Caustic soda, chlorine and PVC' as description,
           'DCM-CHL' as apex_app_alias,
-          'home' as home_page_alias,
+          'HOME' as home_page_alias,
           'fa-tint' as icon_class,
           '#0e7490' as color_hex,
           140 as display_seq
@@ -726,7 +726,7 @@ using (
           'Power Plant' as app_name,
           'Generation, fuel and grid export' as description,
           'DCM-PWR' as apex_app_alias,
-          'home' as home_page_alias,
+          'HOME' as home_page_alias,
           'fa-bolt' as icon_class,
           '#b8325a' as color_hex,
           150 as display_seq
@@ -777,7 +777,7 @@ using (
           'Logistics & Dispatch' as app_name,
           'Freight, loading and trip closure' as description,
           'DCM-LOG' as apex_app_alias,
-          'home' as home_page_alias,
+          'HOME' as home_page_alias,
           'fa-truck' as icon_class,
           '#5b7a12' as color_hex,
           160 as display_seq
@@ -828,7 +828,7 @@ using (
           'Weighbridge' as app_name,
           'Vehicle weighment in and out' as description,
           'DCM-WB' as apex_app_alias,
-          'home' as home_page_alias,
+          'HOME' as home_page_alias,
           'fa-balance-scale' as icon_class,
           '#0090c9' as color_hex,
           170 as display_seq
@@ -879,7 +879,7 @@ using (
           'Gate Entry & Security' as app_name,
           'Visitors and material movement at gate' as description,
           'DCM-GATE' as apex_app_alias,
-          'home' as home_page_alias,
+          'HOME' as home_page_alias,
           'fa-shield' as icon_class,
           '#d9822b' as color_hex,
           180 as display_seq
@@ -930,7 +930,7 @@ using (
           'Vendor Portal' as app_name,
           'Supplier self-service' as description,
           'DCM-VEN' as apex_app_alias,
-          'home' as home_page_alias,
+          'HOME' as home_page_alias,
           'fa-shopping-bag' as icon_class,
           '#1f8a4c' as color_hex,
           190 as display_seq
@@ -981,7 +981,7 @@ using (
           'Dealer Portal' as app_name,
           'Dealer orders, statements and schemes' as description,
           'DCM-CUS' as apex_app_alias,
-          'home' as home_page_alias,
+          'HOME' as home_page_alias,
           'fa-handshake-o' as icon_class,
           '#7a4fd1' as color_hex,
           200 as display_seq
@@ -1032,7 +1032,7 @@ using (
           'Fixed Assets' as app_name,
           'Asset register and depreciation' as description,
           'DCM-FA' as apex_app_alias,
-          'home' as home_page_alias,
+          'HOME' as home_page_alias,
           'fa-building' as icon_class,
           '#c2410c' as color_hex,
           210 as display_seq
@@ -1083,7 +1083,7 @@ using (
           'Taxation & GST' as app_name,
           'GST, e-invoice, e-way bill and TDS' as description,
           'DCM-GST' as apex_app_alias,
-          'home' as home_page_alias,
+          'HOME' as home_page_alias,
           'fa-percent' as icon_class,
           '#0e7490' as color_hex,
           220 as display_seq
@@ -1134,7 +1134,7 @@ using (
           'Budgeting' as app_name,
           'Budget preparation and control' as description,
           'DCM-BUD' as apex_app_alias,
-          'home' as home_page_alias,
+          'HOME' as home_page_alias,
           'fa-pie-chart' as icon_class,
           '#b8325a' as color_hex,
           230 as display_seq
@@ -1185,7 +1185,7 @@ using (
           'Treasury' as app_name,
           'Funds, deposits, LC and bank guarantees' as description,
           'DCM-TRS' as apex_app_alias,
-          'home' as home_page_alias,
+          'HOME' as home_page_alias,
           'fa-bank' as icon_class,
           '#5b7a12' as color_hex,
           240 as display_seq
@@ -1236,7 +1236,7 @@ using (
           'Safety & Environment' as app_name,
           'Incidents, permits and audits' as description,
           'DCM-EHS' as apex_app_alias,
-          'home' as home_page_alias,
+          'HOME' as home_page_alias,
           'fa-exclamation-triangle' as icon_class,
           '#0090c9' as color_hex,
           250 as display_seq
@@ -1287,7 +1287,7 @@ using (
           'Projects' as app_name,
           'Capex projects, progress and bills' as description,
           'DCM-PRJ' as apex_app_alias,
-          'home' as home_page_alias,
+          'HOME' as home_page_alias,
           'fa-tasks' as icon_class,
           '#d9822b' as color_hex,
           260 as display_seq
@@ -1338,7 +1338,7 @@ using (
           'Contract Management' as app_name,
           'Contracts, renewals and approvals' as description,
           'DCM-CON' as apex_app_alias,
-          'home' as home_page_alias,
+          'HOME' as home_page_alias,
           'fa-pencil-square-o' as icon_class,
           '#1f8a4c' as color_hex,
           270 as display_seq
@@ -1389,7 +1389,7 @@ using (
           'Document Management' as app_name,
           'Central documents with access control' as description,
           'DCM-DMS' as apex_app_alias,
-          'home' as home_page_alias,
+          'HOME' as home_page_alias,
           'fa-folder-open' as icon_class,
           '#7a4fd1' as color_hex,
           280 as display_seq
@@ -1440,7 +1440,7 @@ using (
           'Travel & Expense' as app_name,
           'Travel requests and expense claims' as description,
           'DCM-TRV' as apex_app_alias,
-          'home' as home_page_alias,
+          'HOME' as home_page_alias,
           'fa-plane' as icon_class,
           '#c2410c' as color_hex,
           290 as display_seq
@@ -1491,7 +1491,7 @@ using (
           'Management Reports' as app_name,
           'Business-wide MIS for leadership' as description,
           'DCM-MIS' as apex_app_alias,
-          'home' as home_page_alias,
+          'HOME' as home_page_alias,
           'fa-line-chart' as icon_class,
           '#0e7490' as color_hex,
           300 as display_seq

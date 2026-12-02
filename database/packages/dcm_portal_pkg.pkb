@@ -15,6 +15,23 @@ create or replace package body dcm_portal_pkg is
 
    co_asset_header_logo constant dcm_brand_asset.asset_code%type := 'HEADER_LOGO';
 
+   -- header html building blocks (class names are styled by dcm-theme.css)
+   co_html_brand_open  constant varchar2(40 char)  := '<span class="dcm-brand">';
+   co_html_brand_close constant varchar2(10 char)  := '</span>';
+   co_html_logo_open   constant varchar2(40 char)  := '<img class="dcm-brand-logo" src="';
+   co_html_logo_alt    constant varchar2(10 char)  := '" alt="';
+   co_html_logo_close  constant varchar2(10 char)  := '">';
+   co_html_badge_open  constant varchar2(40 char)  := '<span class="dcm-brand-badge">';
+   co_html_name_open   constant varchar2(40 char)  := '<span class="dcm-brand-name">';
+   co_url_scheme_regex constant varchar2(40 char)  := '^[a-z][a-z0-9+.-]*:';
+   co_url_http_regex   constant varchar2(40 char)  := '^https?:';
+
+   -- http headers of a served brand asset
+   co_hdr_content_length constant varchar2(30 char)  := 'Content-Length: ';
+   co_hdr_cache_control  constant varchar2(60 char)  := 'Cache-Control: no-cache';
+   co_hdr_nosniff        constant varchar2(60 char)  := 'X-Content-Type-Options: nosniff';
+   co_hdr_csp            constant varchar2(120 char) := 'Content-Security-Policy: default-src ''none''; sandbox';
+
    -- fixed technical values
    co_empty_array   constant varchar2(2 char)  := '[]';
    co_css_open      constant varchar2(10 char) := ':root{';
@@ -88,6 +105,25 @@ create or replace package body dcm_portal_pkg is
          return null;
    end get_menu_id;
 
+   -- menu of the application that opens the given page; null when the page is in no menu (or in more than one)
+   function get_menu_id_by_alias(
+      p_app_id     in dcm_app.id%type,
+      p_page_alias in dcm_menu.apex_page_alias%type
+   ) return dcm_menu.id%type is
+      l_menu_id dcm_menu.id%type;
+   begin
+      select m.id
+        into l_menu_id
+        from dcm_menu m
+       where m.app_id = p_app_id
+         and m.apex_page_alias = upper(p_page_alias)
+         and m.is_active = co_yes;
+      return l_menu_id;
+   exception
+      when no_data_found or too_many_rows then
+         return null;
+   end get_menu_id_by_alias;
+
    -- -------------------------------------------------------------------------------------------------
    -- access
    -- -------------------------------------------------------------------------------------------------
@@ -126,6 +162,27 @@ create or replace package body dcm_portal_pkg is
          log_unexpected(p_routine => 'has_app_access', p_context => p_user_name || ' / ' || p_app_code);
          raise;
    end has_app_access;
+
+   function is_active_user(p_user_name in dcm_user.user_name%type) return varchar2 is
+      l_result varchar2(1 char);
+   begin
+      select case
+                when exists (
+                   select null
+                     from dcm_user u
+                    where u.user_name = upper(p_user_name)
+                      and u.is_active = co_yes
+                ) then co_yes
+                else co_no
+             end
+        into l_result
+        from dual;
+      return l_result;
+   exception
+      when others then
+         log_unexpected(p_routine => 'is_active_user', p_context => p_user_name);
+         raise;
+   end is_active_user;
 
    -- -------------------------------------------------------------------------------------------------
    -- landing page data
@@ -513,7 +570,11 @@ create or replace package body dcm_portal_pkg is
    begin
       l_user_id := get_user_id(p_user_name => p_user_name);
       l_app_id  := get_app_id(p_app_code => p_app_code);
-      l_menu_id := get_menu_id(p_app_id => l_app_id, p_menu_code => p_menu_code);
+      if p_menu_code is null then
+         l_menu_id := get_menu_id_by_alias(p_app_id => l_app_id, p_page_alias => p_page_alias);
+      else
+         l_menu_id := get_menu_id(p_app_id => l_app_id, p_menu_code => p_menu_code);
+      end if;
 
       insert into dcm_activity_log (
          user_id,
@@ -537,6 +598,25 @@ create or replace package body dcm_portal_pkg is
          log_unexpected(p_routine => 'log_page_visit', p_context => p_user_name || ' / ' || p_app_code);
          raise;
    end log_page_visit;
+
+   procedure record_page_visit(
+      p_user_name  in dcm_user.user_name%type,
+      p_app_code   in dcm_app.app_code%type,
+      p_page_alias in dcm_activity_log.page_alias%type,
+      p_page_title in dcm_activity_log.page_title%type
+   ) is
+   begin
+      log_page_visit(
+         p_user_name  => p_user_name,
+         p_app_code   => p_app_code,
+         p_page_alias => p_page_alias,
+         p_page_title => p_page_title
+      );
+   exception
+      when others then
+         -- D-026: the page must open even when the visit cannot be recorded; the error is logged, not raised
+         log_unexpected(p_routine => 'record_page_visit', p_context => p_user_name || ' / ' || p_app_code);
+   end record_page_visit;
 
    procedure purge_activity_log is
       l_days pls_integer;
@@ -577,6 +657,80 @@ create or replace package body dcm_portal_pkg is
          log_unexpected(p_routine => 'get_branding_json');
          raise;
    end get_branding_json;
+
+   function get_header_html(p_logo_url in varchar2) return varchar2 is
+      l_company  varchar2(4000 char);
+      l_short    varchar2(4000 char);
+      l_has_logo varchar2(1 char);
+      l_url      varchar2(4000 char) := trim(p_logo_url);
+      l_html     varchar2(32000 char);
+   begin
+      l_company := dcm_config_pkg.get_text(p_param_code => co_param_company_name);
+      l_short   := dcm_config_pkg.get_text(p_param_code => co_param_company_short);
+
+      select case when exists (
+                select null
+                  from dcm_brand_asset ba
+                 where ba.asset_code = co_asset_header_logo
+                   and dbms_lob.getlength(ba.content) > 0
+             ) then co_yes else co_no end
+        into l_has_logo
+        from dual;
+
+      -- only a relative url or an http(s) url may be used as the image source
+      if l_url is not null
+         and regexp_like(l_url, co_url_scheme_regex, 'i')
+         and not regexp_like(l_url, co_url_http_regex, 'i') then
+         l_url := null;
+      end if;
+
+      l_html := co_html_brand_open;
+      if l_has_logo = co_yes and l_url is not null then
+         l_html := l_html || co_html_logo_open || apex_escape.html_attribute(l_url)
+                   || co_html_logo_alt || apex_escape.html_attribute(l_company) || co_html_logo_close;
+      else
+         l_html := l_html || co_html_badge_open || apex_escape.html(l_short) || co_html_brand_close;
+      end if;
+      l_html := l_html || co_html_name_open || apex_escape.html(l_company) || co_html_brand_close
+                || co_html_brand_close;
+      return l_html;
+   exception
+      when others then
+         log_unexpected(p_routine => 'get_header_html');
+         raise;
+   end get_header_html;
+
+   procedure serve_brand_asset(p_asset_code in dcm_brand_asset.asset_code%type) is
+      l_mime_type dcm_brand_asset.mime_type%type;
+      l_content   dcm_brand_asset.content%type;
+   begin
+      select ba.mime_type,
+             ba.content
+        into l_mime_type,
+             l_content
+        from dcm_brand_asset ba
+       where ba.asset_code = p_asset_code;
+
+      if l_content is null or dbms_lob.getlength(l_content) = 0 or l_mime_type is null then
+         raise_application_error(co_err_brand_asset_not_found, 'Brand asset ' || p_asset_code || ' has no file.');
+      end if;
+
+      owa_util.mime_header(l_mime_type, false);
+      htp.p(co_hdr_content_length || dbms_lob.getlength(l_content));
+      htp.p(co_hdr_cache_control);
+      htp.p(co_hdr_nosniff);
+      htp.p(co_hdr_csp);
+      owa_util.http_header_close;
+      wpg_docload.download_file(l_content);
+   exception
+      when no_data_found then
+         raise_application_error(co_err_brand_asset_not_found, 'Brand asset ' || p_asset_code || ' not found.');
+      when e_brand_asset_not_found then
+         raise;
+      when others then
+         log_unexpected(p_routine => 'serve_brand_asset', p_context => p_asset_code);
+         raise;
+   end serve_brand_asset;
 
    function get_theme_css return clob is
       l_css clob;

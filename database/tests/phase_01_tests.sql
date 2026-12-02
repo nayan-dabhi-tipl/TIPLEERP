@@ -103,7 +103,13 @@ select tc.test_id,
            from dual
          union all
          select 'DB-09',
-                case when (select count(cp.id) from dcm_config_param cp) = 11 then 1 else 0 end,
+                -- phase 02 adds 7 more parameters (dcm_config_param_phase_02_data.sql); this counts the 11 of phase 01
+                case when (select count(cp.id) from dcm_config_param cp
+                            where cp.param_code in ('RECENT_PAGE_COUNT', 'MOST_USED_APP_COUNT', 'MOST_USED_DAYS',
+                                                    'ACTIVITY_LOG_RETENTION_DAYS', 'DEFAULT_MENU_POSITION',
+                                                    'DEFAULT_MENU_DISPLAY', 'COMPANY_NAME', 'COMPANY_SHORT_NAME',
+                                                    'APP_ICON_SINGLE_COLOUR', 'LOGO_MAX_SIZE_KB',
+                                                    'PORTAL_APP_ALIAS')) = 11 then 1 else 0 end,
                 'Seed: 11 configuration parameters'
            from dual
          union all
@@ -167,6 +173,23 @@ select tc.test_id,
                                      '$.position') = 'TOP'
                      then 1 else 0 end,
                 'get_menu_pref_json: new user gets isSet N and default position TOP'
+           from dual
+         union all
+         -- DB-25: the three upper-case alias check constraints exist and are enabled and validated
+         select 'DB-25',
+                case when (select count(uc.constraint_name) from user_constraints uc
+                            where uc.constraint_name in ('DCM_CK_APP_APEX_APP_ALIAS', 'DCM_CK_APP_HOME_PAGE_ALIAS',
+                                                         'DCM_CK_MENU_APEX_PAGE_ALIAS')
+                              and uc.constraint_type = 'C'
+                              and uc.status = 'ENABLED'
+                              and uc.validated = 'VALIDATED') = 3
+                     and not exists (select null from dcm_app a
+                                      where a.apex_app_alias <> upper(a.apex_app_alias)
+                                         or a.home_page_alias <> upper(a.home_page_alias))
+                     and not exists (select null from dcm_menu m
+                                      where m.apex_page_alias <> upper(m.apex_page_alias))
+                     then 1 else 0 end,
+                'Upper-case alias constraints exist, are validated and all seeded aliases are upper case'
            from dual
        ) tc
  order by tc.test_id;
@@ -277,6 +300,43 @@ begin
       p_passed      => l_new_version = l_row_version + 1,
       p_description => 'row_version increments on update'
    );
+
+   -- DB-26: lower-case aliases are rejected (ORA-02290)
+   declare
+      l_rejected pls_integer := 0;
+      e_check_violated exception;
+      pragma exception_init(e_check_violated, -2290);
+   begin
+      begin
+         update dcm_app a
+            set a.apex_app_alias = lower(a.apex_app_alias)
+          where a.app_code = 'FIN';
+      exception
+         when e_check_violated then
+            l_rejected := l_rejected + 1;
+      end;
+      begin
+         update dcm_app a
+            set a.home_page_alias = lower(a.home_page_alias)
+          where a.app_code = 'FIN';
+      exception
+         when e_check_violated then
+            l_rejected := l_rejected + 1;
+      end;
+      begin
+         update dcm_menu m
+            set m.apex_page_alias = lower(m.apex_page_alias)
+          where m.menu_code = 'CHART_OF_ACCOUNTS';
+      exception
+         when e_check_violated then
+            l_rejected := l_rejected + 1;
+      end;
+      report(
+         p_test_id     => 'DB-26',
+         p_passed      => l_rejected = 3,
+         p_description => 'lower-case application, home page and menu page aliases are rejected (ORA-02290)'
+      );
+   end;
 
    rollback;
    dbms_output.put_line('All part B changes rolled back.');

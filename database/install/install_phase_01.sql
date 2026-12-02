@@ -3,7 +3,7 @@
 -- Phase 01 - Database foundation of the DCM ERP portal.
 -- Run as the workspace schema (WKSP_TIPLERP) from SQLcl or SQL Developer, from this folder:
 --    @install_phase_01.sql
--- Order: tables (parents before children), packages (log, config, portal), seed data.
+-- Order: tables (parents before children), later constraints, packages (log, config, portal), seed data.
 -- The script does not stop at the first error and does not use 'whenever sqlerror exit', so it cannot end the
 -- session that runs it. Check the output: 'show errors' lists compile errors after every package, and the last
 -- block raises an error if any DCM object is invalid.
@@ -41,6 +41,14 @@ prompt dcm_user_pref
 @@../ddl/tables/dcm_user_pref.sql
 prompt dcm_activity_log
 @@../ddl/tables/dcm_activity_log.sql
+
+prompt === constraints added after the first table scripts ===
+prompt dcm_ck_app_apex_app_alias
+@@../ddl/constraints/dcm_ck_app_apex_app_alias.sql
+prompt dcm_ck_app_home_page_alias
+@@../ddl/constraints/dcm_ck_app_home_page_alias.sql
+prompt dcm_ck_menu_apex_page_alias
+@@../ddl/constraints/dcm_ck_menu_apex_page_alias.sql
 
 prompt === packages ===
 prompt dcm_log_pkg

@@ -506,3 +506,91 @@ Result: 22 of 22 PASS. Phase 01 stays closed; this regression run only confirms 
 Open point (not tested here): `apex_page_alias` and `home_page_alias` in the seed data are lower case (for example
 `chart-of-accounts`, `home`), while APEX page aliases in APEXlang are written upper case (`alias: HOME`). Whether the
 page alias also has to be upper case must be checked in phase 02 or 03 before the page aliases are generated.
+
+## Run 7 (regression after page aliases D-018 and alias constraints D-019, existing DEV data)
+
+| Item | Value |
+|---|---|
+| Date | 2026-12-02 |
+| Tester | Claude Code through the SQLcl MCP server (connection TIPLERP), reviewed by the developer |
+| Environment | DEV (TIPLERP / WKSP_TIPLERP), existing data, no re-install |
+| Changes under test | Page aliases upper case in `dcm_app_data.sql` (`home_page_alias`, 30 rows) and `dcm_menu_data.sql` (`apex_page_alias`, 280 rows); default of `dcm_app.home_page_alias` is `HOME`; three check constraints in `database/ddl/constraints/`; new tests DB-25 and DB-26. |
+| Steps | All 12 seed scripts re-run (lower-case home aliases 30 to 0, lower-case menu aliases 280 to 0; `row_version` sum of `dcm_app` 60 to 90, `dcm_menu` 280 to 560, all other tables unchanged); `alter table dcm_app modify (home_page_alias default 'HOME')`; the three constraint files run; `phase_01_tests.sql`. The three constraints are ENABLED and VALIDATED. |
+
+| Id | Result | Notes |
+|---|---|---|
+| DB-01 | PASS | |
+| DB-02 | PASS | |
+| DB-03 | PASS | |
+| DB-04 | PASS | |
+| DB-05 | PASS | |
+| DB-06 | PASS | |
+| DB-07 | PASS | |
+| DB-08 | PASS | |
+| DB-09 | PASS | |
+| DB-10 | PASS | |
+| DB-11 | PASS | |
+| DB-12 | PASS | |
+| DB-13 | PASS | |
+| DB-14 | PASS | |
+| DB-15 | PASS | |
+| DB-16 | PASS | |
+| DB-17 | PASS | |
+| DB-18 | PASS | |
+| DB-19 | PASS | |
+| DB-20 | PASS | |
+| DB-21 | PASS | |
+| DB-22 | PASS | |
+| DB-25 | PASS | |
+| DB-26 | PASS | |
+| DB-23 | PASS (Phase 01 sign-off) | Not repeated |
+| DB-24 | PASS (Run 3 addendum) | Not repeated |
+
+Raw output: part A DB-01 to DB-15 and DB-25 PASS (16 rows); part B DB-16 to DB-22 and DB-26 PASS, "All part B changes rolled back."
+Result: 24 of 24 automated tests PASS.
+
+## Run 8 (regression after a clean re-install with the new install script)
+
+| Item | Value |
+|---|---|
+| Date | 2026-12-02 |
+| Tester | Claude Code through the SQLcl MCP server (connection TIPLERP), reviewed by the developer |
+| Environment | DEV (TIPLERP / WKSP_TIPLERP), no real data |
+| Install log | `uninstall_phase_01.sql` (0 DCM objects left), then `install_phase_01.sql` with the new "constraints" step between tables and packages: no SQL error, "No errors." after all 6 package units, invalid-objects list empty, no ORA-20900, 3 constraint scripts ran, 89 of 89 DCM objects VALID. After install: DCM_CK_APP_APEX_APP_ALIAS, DCM_CK_APP_HOME_PAGE_ALIAS, DCM_CK_MENU_APEX_PAGE_ALIAS ENABLED and VALIDATED; FIN = `DCM-FIN` / `HOME` / `row_version` 1; PORTAL_APP_ALIAS = `DCM-PORTAL`. |
+
+| Id | Result | Notes |
+|---|---|---|
+| DB-01 | PASS | |
+| DB-02 | PASS | |
+| DB-03 | PASS | |
+| DB-04 | PASS | |
+| DB-05 | PASS | |
+| DB-06 | PASS | |
+| DB-07 | PASS | |
+| DB-08 | PASS | |
+| DB-09 | PASS | |
+| DB-10 | PASS | |
+| DB-11 | PASS | |
+| DB-12 | PASS | |
+| DB-13 | PASS | |
+| DB-14 | PASS | |
+| DB-15 | PASS | |
+| DB-16 | PASS | |
+| DB-17 | PASS | |
+| DB-18 | PASS | |
+| DB-19 | PASS | |
+| DB-20 | PASS | |
+| DB-21 | PASS | |
+| DB-22 | PASS | |
+| DB-25 | PASS | |
+| DB-26 | PASS | |
+| DB-23 | PASS (Phase 01 sign-off) | Not repeated |
+| DB-24 | PASS (Run 3 addendum) | Not repeated |
+
+Raw output: identical to Run 7 (16 rows in part A, 8 PASS lines in part B). Result: 24 of 24 automated tests PASS.
+Phase 01 stays closed; the tests now cover DB-01 to DB-26.
+
+### Defects
+
+None.
+

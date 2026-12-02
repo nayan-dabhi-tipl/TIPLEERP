@@ -41,6 +41,9 @@ Out of scope: APEX applications (phase 02 onward), scheduler job for purging (ph
 | dcm_user_pref | user_id + app_id | Menu layout choice (null app = all) |
 | dcm_activity_log | - (log, exempt) | Page visits |
 
+Constraints added after the first table scripts (`database/ddl/constraints/`, one file each, D-019): `dcm_ck_app_apex_app_alias`,
+`dcm_ck_app_home_page_alias`, `dcm_ck_menu_apex_page_alias` (aliases must be upper case, D-017, D-018).
+
 Each bundle contains: sequence `<table>_seq`; table with `id` defaulted from the sequence; named primary, unique,
 foreign and check constraints; an index on every foreign key that is not already the leading column of a unique key;
 an index map at the top; a comment on the table and on every column; the compound audit trigger `<table>_biu`
@@ -115,7 +118,7 @@ To start again in DEV only: `@uninstall_phase_01.sql`, then install again.
 In APEX SQL Workshop (no `@` support): upload and run the files in the order listed in `install_phase_01.sql`.
 
 ## 7. Testing
-`database/tests/phase_01_tests.sql` runs tests DB-01 to DB-22 (see test-plan.md). Part A prints a PASS/FAIL table;
+`database/tests/phase_01_tests.sql` runs tests DB-01 to DB-22, DB-25 and DB-26 (see test-plan.md). Part A prints a PASS/FAIL table;
 part B prints PASS/FAIL lines and rolls back all its changes. Record the output in test-results.md.
 
 ## 8. Exit criteria

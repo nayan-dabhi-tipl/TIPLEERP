@@ -28,3 +28,5 @@ Automated tests are in `database/tests/phase_01_tests.sql`. Run after `install_p
 | DB-22 | standard 3.5 | auto | row_version increments on update | PASS |
 | DB-23 | standard 8 | manual | Reviewer ticks the review checklist (section 8 of the standard) for every file | All items ticked |
 | DB-24 | D-010 | manual | Change COMPANY_NAME with `dcm_config_pkg.set_value`, commit, re-run `dcm_config_param_data.sql`; value is kept | Value unchanged |
+| DB-25 | D-017, D-018 | auto | The check constraints `dcm_ck_app_apex_app_alias`, `dcm_ck_app_home_page_alias`, `dcm_ck_menu_apex_page_alias` exist, are enabled and validated, and all seeded aliases are upper case | PASS |
+| DB-26 | D-017, D-018 | auto | Updating an application alias, a home page alias or a menu page alias to lower case is rejected with ORA-02290 (rolled back) | PASS |
