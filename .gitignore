@@ -1,0 +1,23 @@
+# Credentials and connection material - never commit
+*.zip
+Wallet_*/
+wallet/
+*.sso
+*.p12
+*.jks
+cwallet.*
+ewallet.*
+tnsnames.ora
+sqlnet.ora
+.env
+.env.*
+*.pem
+*.key
+
+# Local tool state
+.vscode/settings.json
+.dbtools/
+*.log
+.DS_Store
+Thumbs.db
+node_modules/
