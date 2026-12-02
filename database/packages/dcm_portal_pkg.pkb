@@ -13,8 +13,6 @@ create or replace package body dcm_portal_pkg is
    co_param_company_short    constant dcm_config_param.param_code%type := 'COMPANY_SHORT_NAME';
    co_param_single_icon      constant dcm_config_param.param_code%type := 'APP_ICON_SINGLE_COLOUR';
 
-   co_asset_header_logo constant dcm_brand_asset.asset_code%type := 'HEADER_LOGO';
-
    -- header html building blocks (class names are styled by dcm-theme.css)
    co_html_brand_open  constant varchar2(40 char)  := '<span class="dcm-brand">';
    co_html_brand_close constant varchar2(10 char)  := '</span>';
@@ -31,6 +29,8 @@ create or replace package body dcm_portal_pkg is
    co_hdr_cache_control  constant varchar2(60 char)  := 'Cache-Control: no-cache';
    co_hdr_nosniff        constant varchar2(60 char)  := 'X-Content-Type-Options: nosniff';
    co_hdr_csp            constant varchar2(120 char) := 'Content-Security-Policy: default-src ''none''; sandbox';
+   co_mime_css           constant varchar2(20 char)  := 'text/css';
+   co_charset_utf8       constant varchar2(10 char)  := 'utf-8';
 
    -- fixed technical values
    co_empty_array   constant varchar2(2 char)  := '[]';
@@ -746,6 +746,19 @@ create or replace package body dcm_portal_pkg is
          log_unexpected(p_routine => 'get_theme_css');
          raise;
    end get_theme_css;
+
+   procedure serve_theme_css is
+   begin
+      owa_util.mime_header(co_mime_css, false, co_charset_utf8);
+      htp.p(co_hdr_cache_control);
+      htp.p(co_hdr_nosniff);
+      owa_util.http_header_close;
+      apex_util.prn(p_clob => get_theme_css, p_escape => false);
+   exception
+      when others then
+         log_unexpected(p_routine => 'serve_theme_css');
+         raise;
+   end serve_theme_css;
 
    function get_theme_tokens_json return clob is
       l_json clob;

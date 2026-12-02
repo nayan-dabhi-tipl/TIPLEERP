@@ -180,6 +180,19 @@ begin
    end;
    report('MA-23.6', l_raised, 'serve_brand_asset raises -20206 for an asset without file and for an unknown code');
 
+   -- MA-23.12: the theme css procedure runs (headers and body are written by the web gateway at run time)
+   begin
+      owa.init_cgi_env(0, owa.vc_arr(), owa.vc_arr());
+      htp.init;
+      dcm_portal_pkg.serve_theme_css;
+      l_raised := false;
+   exception
+      when others then
+         l_raised := true;
+         dbms_output.put_line('   serve_theme_css error: ' || sqlerrm);
+   end;
+   report('MA-23.12', not l_raised, 'serve_theme_css runs');
+
    -- MA-23.7: menu code found from the page alias (also lower case); unknown page logged without menu
    select m.menu_code,
           m.apex_page_alias
@@ -506,6 +519,10 @@ begin
       report('MA-35b', l_rejected = 1 and dcm_config_pkg.get_number(p_param_code => 'PASSWORD_MIN_LENGTH') = 10,
              'a password valid at length 10 is rejected after PASSWORD_MIN_LENGTH is set to 40 (then restored)');
    end;
+
+   -- MA-35d: the rules text follows the parameters
+   report('MA-35d', dcm_auth_pkg.get_password_rules_text like 'At least 10 characters, one letter, one digit.%',
+          'get_password_rules_text builds the sentence from the parameters');
 
    -- MA-37: automatic unlock after LOGIN_LOCK_MINUTES
    wrong_logins(co_user_a, l_max);

@@ -10,6 +10,9 @@ create or replace package dcm_portal_pkg is
    co_yes constant varchar2(1 char) := 'Y';
    co_no  constant varchar2(1 char) := 'N';
 
+   -- business key of the header logo in dcm_brand_asset; used by the application process that serves the logo
+   co_asset_header_logo constant dcm_brand_asset.asset_code%type := 'HEADER_LOGO';
+
    co_err_user_not_found        constant pls_integer := -20201;
    co_err_app_not_found         constant pls_integer := -20202;
    co_err_no_app_access         constant pls_integer := -20203;
@@ -128,6 +131,10 @@ create or replace package dcm_portal_pkg is
 
    -- All theme tokens as a css rule, for example :root{--dcm-hd:#1c1f24;...}
    function get_theme_css return clob;
+
+   -- Writes get_theme_css to the http response as text/css with Cache-Control: no-cache (D-028). Only for an
+   -- application process (Ajax callback).
+   procedure serve_theme_css;
 
    -- All theme tokens with group, label, value, default and row_version, for the theme customizer.
    function get_theme_tokens_json return clob;

@@ -56,6 +56,9 @@ create or replace package dcm_auth_pkg is
    -- Sets is_locked to N, the failed count to 0 and locked_at to null; the password is unchanged.
    procedure unlock_user(p_username in dcm_user.user_name%type);
 
+   -- The password rules as one sentence for the change-password page, built from the PASSWORD_* parameters.
+   function get_password_rules_text return varchar2;
+
    -- Y when the user must set an own password before anything else (must_change_password = Y), else N.
    function needs_password_change(p_username in dcm_user.user_name%type) return varchar2;
 

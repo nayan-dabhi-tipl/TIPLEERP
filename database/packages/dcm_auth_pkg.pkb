@@ -333,6 +333,23 @@ create or replace package body dcm_auth_pkg is
          raise;
    end unlock_user;
 
+   function get_password_rules_text return varchar2 is
+      l_text varchar2(500 char);
+   begin
+      l_text := 'At least ' || dcm_config_pkg.get_number(p_param_code => co_param_min_length) || ' characters';
+      if dcm_config_pkg.get_text(p_param_code => co_param_need_letter) = co_yes then
+         l_text := l_text || ', one letter';
+      end if;
+      if dcm_config_pkg.get_text(p_param_code => co_param_need_digit) = co_yes then
+         l_text := l_text || ', one digit';
+      end if;
+      return l_text || '. It must differ from the current password.';
+   exception
+      when others then
+         log_unexpected(p_routine => 'get_password_rules_text');
+         raise;
+   end get_password_rules_text;
+
    function needs_password_change(p_username in dcm_user.user_name%type) return varchar2 is
       l_result varchar2(1 char);
    begin

@@ -1,0 +1,70 @@
+app DCM-MASTER (
+    name: DCM Master
+    logo {
+        type: custom
+        customHtml: &DCM_HEADER_HTML!RAW.
+    }
+    navigation {
+        homeUrl: {
+            page: 1
+        }
+        loginUrl: {
+            page: LOGIN
+        }
+    }
+    navigationMenu {
+        listTemplate: @/side-navigation-menu
+        templateOptions: [
+            #DEFAULT#
+            t-TreeNav--styleA
+            js-navCollapsed--hidden
+        ]
+        list: @navigation-menu
+    }
+    navigationBar {
+        list: @navigation-bar
+        listTemplate: @/navigation-bar
+        templateOptions: #DEFAULT#
+    }
+    userInterface {
+        currentTheme: @universal-theme
+        globalPage: 0
+        addBuiltWithApexToFooter: false
+    }
+    appFormatMasks {
+        date: DS
+        timestamp: DS
+        timestampTimeZone: DS
+    }
+    authentication {
+        scheme: @dcm-user-login
+    }
+    authorization {
+        scheme: @dcm-has-app-access
+    }
+    css {
+        fileUrls: [
+            f?p=&APP_ID.:&APP_PAGE_ID.:&APP_SESSION.:APPLICATION_PROCESS=DCM_THEME_CSS
+            #APP_FILES#dcm-theme.css
+        ]
+    }
+    sessionStateProtection {
+        checksumSalt: 8B50B24F126F5F9264F66409B5E98815A816B01EDDD696F95660AC1721B2467D
+    }
+    runtime {
+        allowFeedback: false
+    }
+
+    substitution APP_NAME (
+        value {
+            staticValue: DCM Master
+        }
+    )
+
+    appSetting APP_CODE (
+        value {
+            onUpgradeKeepValue: true
+        }
+    )
+
+)

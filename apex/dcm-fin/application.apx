@@ -1,0 +1,74 @@
+app DCM-FIN (
+    name: Finance & Accounts
+    logo {
+        type: custom
+        customHtml: &DCM_HEADER_HTML!RAW.
+    }
+    navigation {
+        homeUrl: {
+            page: 1
+        }
+        loginUrl: {
+            page: LOGIN
+        }
+    }
+    navigationMenu {
+        listTemplate: @/side-navigation-menu
+        templateOptions: [
+            #DEFAULT#
+            t-TreeNav--styleA
+            js-navCollapsed--hidden
+        ]
+        list: @navigation-menu
+    }
+    navigationBar {
+        list: @navigation-bar
+        listTemplate: @/navigation-bar
+        templateOptions: #DEFAULT#
+    }
+    userInterface {
+        currentTheme: @universal-theme
+        globalPage: 0
+        addBuiltWithApexToFooter: false
+    }
+    appFormatMasks {
+        date: DS
+        timestamp: DS
+        timestampTimeZone: DS
+    }
+    authentication {
+        scheme: @dcm-user-login
+    }
+    authorization {
+        scheme: @dcm-has-app-access
+    }
+    css {
+        fileUrls: [
+            f?p=&APP_ID.:&APP_PAGE_ID.:&APP_SESSION.:APPLICATION_PROCESS=DCM_THEME_CSS
+            #APP_FILES#dcm-theme.css
+        ]
+    }
+    sessionStateProtection {
+        checksumSalt: DE9C00786DA5671ADA1A01CB1C4D6B11CFD65545FB22C7EF52E4E74988156C91
+    }
+    runtime {
+        allowFeedback: false
+    }
+
+    substitution APP_NAME (
+        value {
+            staticValue: Finance & Accounts
+        }
+    )
+
+    appSetting APP_CODE (
+        subscription {
+            master: @/1100/APP_CODE
+        }
+        value {
+            staticValue: FIN
+            onUpgradeKeepValue: true
+        }
+    )
+
+)

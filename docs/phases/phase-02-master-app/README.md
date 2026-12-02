@@ -2,7 +2,7 @@
 
 | Item | Value |
 |---|---|
-| Status | In progress - build part 1 (database) installed and tested on 2026-12-02 (Run 1); no APEX application built or imported yet; spikes S3 and S5 open |
+| Status | In progress - database (Run 1), applications (Run 2) and the first browser session (Run 3, 2026-12-02) done; F1 closed; the remaining tests are listed in test-results.md ("Tests still NOT RUN") |
 | Started | 2026-12-02 |
 | Closed | |
 | Requirements | FR-01, FR-03, FR-04, FR-25 (see docs/05-functional-spec.md) |
@@ -12,7 +12,7 @@ Build application `DCM-MASTER`, the shared base that every other DCM application
 authentication scheme (login against our own `dcm_user` table) with workspace session sharing, the authorization scheme
 that calls `dcm_portal_pkg.has_app_access`, the shared header (logo or short-name badge, company name), the theme CSS from
 the database and the page-visit logging. Prove it with two small shell applications, `DCM-FIN` and `DCM-INV`, and the four
-sample users.
+sample users. Application ids: `DCM-MASTER` 1100, `DCM-FIN` 1110, `DCM-INV` **1112** (D-039: ids follow the display order of `dcm_app`; 1111 is kept for `DCM-PUR`).
 
 This document is the plan. The decisions of 2026-12-02 are in section 9 and in `docs/decision-log.md` (D-020 to D-035).
 
@@ -22,7 +22,7 @@ This document is the plan. The decisions of 2026-12-02 are in section 9 and in `
 - Workspace TIPLERP has no application yet (0 applications after spike S1 cleanup).
 
 ## 3. Scope
-In scope: `DCM-MASTER` (id 1100); shells `DCM-FIN` (1110) and `DCM-INV` (1111); custom login against `dcm_user` with the
+In scope: `DCM-MASTER` (id 1100); shells `DCM-FIN` (1110) and `DCM-INV` (1112, D-039); custom login against `dcm_user` with the
 forced password change at first login (D-032: `change_password` and one change-password page in the application template); a
 database addendum (section 4.4); tests MA-01 onward.
 Out of scope: the landing page `DCM-PORTAL` (phase 03), customize dialog and menu rendering (phase 04), theme customizer
@@ -45,8 +45,8 @@ and logo upload page (phase 05), the admin user screen with unlock and reset (ph
 
 | Item | Component | Design | Rule behind it |
 |---|---|---|---|
-| Application | `app DCM-MASTER`, id **1100** (D-022), folder `apex/dcm-master/` | Template from the apex skill (`apex generate`, release 26.1), new random checksum salt. Not used by end users. Alias upper case (D-017). | CLAUDE.md section 7 |
-| Authentication | `authentication dcm-user-login`, type `custom` | `source.plsqlCode` defines the authentication function that returns `dcm_auth_pkg.authenticate(p_username, p_password)`. `sessionSharing.type: workspaceSharing`. Details in section 4.3. | D-020, FR-01 |
+| Application | `app DCM-MASTER`, id **1100** (D-022), folder `apex/dcm-master/` | Template from the apex skill (example-0, release 26.1), new random checksum salt (generated once, D-041). Not used by end users. Alias upper case (D-017). | CLAUDE.md section 7 |
+| Authentication | `authentication dcm-user-login`, type `custom` | `source.plsqlCode` defines the wrapper function `dcm_authenticate`, named in `settings.authFunctionName`: it returns `dcm_auth_pkg.authenticate(p_username, p_password)` and sets the custom status text "Invalid username or password." on failure (D-041). `sessionSharing.type: workspaceSharing`. Details in section 4.3. | D-020, FR-01 |
 | Application setting | `appSetting APP_CODE` | Master value empty; every application sets its own value (`FIN`, `INV`, ...), kept on upgrade (`onUpgradeKeepValue`). Read in code with `apex_app_setting.get_value('APP_CODE')`. | No hardcoded codes in logic |
 | Authorization | `authorization dcm-has-app-access`, type `plSqlFunctionBody` | `return dcm_portal_pkg.has_app_access(p_user_name => :APP_USER, p_app_code => apex_app_setting.get_value('APP_CODE')) = 'Y';` `evaluationType: perSession`. Error text "You are not allowed to use this application." A user without an active `dcm_user` row or without a granting role gets `N` (closed by default). | FR-03, D-024 |
 | Application item | `appItem DCM_HEADER_HTML` | Holds the header html. | |
@@ -55,9 +55,11 @@ and logo upload page (phase 05), the admin user screen with unlock and reset (ph
 | Application process | `appProcess DCM_BRAND_LOGO`, `executeCode`, point `ajaxCallback` | Calls `dcm_portal_pkg.serve_brand_asset` (new) which writes the BLOB with its mime type. The header html links to it with `apex_page.get_url(p_request => 'APPLICATION_PROCESS=DCM_BRAND_LOGO')`. | FR-04 |
 | Application process | `appProcess DCM_THEME_CSS`, `executeCode`, point `ajaxCallback` | Writes `dcm_portal_pkg.get_theme_css` as `text/css` with `Cache-Control: no-cache`. | D-006, D-028 |
 | CSS files | `app css.fileUrls` | Url of the theme css process, then `dcm-theme.css` (static rules using the `--dcm-*` variables, from `assets/css/`). | FR-26 base |
-| Page 0 | `page 0` Global Page | Header regions (placeholders for app switcher, search, customize, user menu; content in phases 03 and 04) and the page visit process. | FR-25 |
-| Page visit process | process on Page 0, point `afterHeader` | Calls `dcm_portal_pkg.record_page_visit(p_user_name => :APP_USER, p_app_code => apex_app_setting.get_value('APP_CODE'), p_page_alias => <page alias>, p_page_title => <page title>)`. Not run on the login page, on dialogs or on Ajax requests. | FR-25, D-026 |
-| Login page | Page 9999 in each application | Standard login page; it calls `apex_authentication.login`, which calls the custom scheme. | |
+| Page 0 | `page 0` Global Page | Empty in phase 02. The APEXlang compiler does not accept a process inside Page 0 (D-040), so the two processes below are application processes. The header placeholders for app switcher, search, customize and user menu come in phases 03 and 04. | D-040 |
+| Page visit process | `appProcess DCM_RECORD_PAGE_VISIT`, point `afterHeader`, subscribed | Reads page alias and title of the current page from `apex_application_pages` (title with substitutions replaced, spike S5 solved this way), then calls `dcm_portal_pkg.record_page_visit(p_user_name => :APP_USER, p_app_code => apex_app_setting.get_value('APP_CODE'), ...)`. Condition: authenticated and not page 9998. A failure is logged and never raised. Not run on the login page; Ajax requests do not render a page. | FR-25, D-026, D-040 |
+| Forced password change | `appProcess DCM_FORCE_PASSWORD_CHANGE`, point `beforeHeader`, subscribed | When `dcm_auth_pkg.needs_password_change(:APP_USER)` is `Y` and the page is not 9998 or 9999, redirects to page alias `CHANGE_PASSWORD`. | D-032, D-040 |
+| Login page | Page 9999 (alias `LOGIN`) in each application | Standard login page without the remember-username option; it calls `apex_authentication.login`, which calls the custom scheme. | |
+| Change-password page | Page 9998 (alias `CHANGE_PASSWORD`) in each application | Shows the rules (`dcm_auth_pkg.get_password_rules_text`), three password items (current, new, confirm; request-only session state), a validation that new and confirm are equal, a process calling `dcm_auth_pkg.change_password` that shows the package message inline on a rule error, and a branch to `HOME`. | D-032, D-036 |
 | Theme | Universal Theme `universal-theme` | Same theme in every application; style comes from the database css. | D-006 |
 
 ### 4.3 Custom login against dcm_user (D-020)
@@ -170,7 +172,8 @@ New objects are new files. DBA-03, DBA-04, DBA-07 and DBA-08 add code to the clo
 | DBA-06 | Package `dcm_auth_pkg` (section 4.3) and a seed file for the new parameters (section 4.3). | D-020, D-025, D-033, D-034 |
 | DBA-07 | `dcm_portal_pkg.is_active_user`. | D-023 |
 | DBA-08 | `dcm_portal_pkg.record_page_visit`: calls `log_page_visit`, logs a failure with `dcm_log_pkg` and does not re-raise (the one allowed exception, D-026). | FR-25, D-026 |
-| DBA-09 | Change-password page in the application template (page 9998) and the check that sends a user with `must_change_password` = `Y` to it before any other page (D-032). | D-032 |
+| DBA-09 | Change-password page in the application template (page 9998) and the check that sends a user with `must_change_password` = `Y` to it before any other page (D-032). **Built in part 2** (page 9998 and `DCM_FORCE_PASSWORD_CHANGE`). | D-032 |
+| DBA-10 | Added during the build: `dcm_portal_pkg.serve_theme_css`, public constant `dcm_portal_pkg.co_asset_header_logo`, `dcm_auth_pkg.get_password_rules_text`, `dcm_auth_pkg.needs_password_change` (D-038, D-041). | D-041 |
 
 ### 4.5 How other applications subscribe (proven by S1, D-029)
 1. Each application is generated from the same template: its own `APP_CODE` value, Page 0, login page, application logo and
@@ -193,7 +196,7 @@ New objects are new files. DBA-03, DBA-04, DBA-07 and DBA-08 add code to the clo
 | Application assigns an authorization scheme to all pages | Yes: `app authorization.scheme`. | |
 | Application setting kept on upgrade | Yes (`appSetting`, nested in `app`). | |
 | Application item, computation, process | Yes (`appItem`, `appComputation`, `appProcess` with `executeCode`; points include `beforeHeader`, `afterHeader`, `ajaxCallback`). | |
-| Page 0 with regions and processes | Yes. | |
+| Page 0 with regions and processes | **Regions: not tested. Processes: no** - the compiler reports `COMPONENT_NOT_FOUND` for a `process` inside `page 0` (D-040). Use an application process at point `beforeHeader` or `afterHeader`. | Application processes (subscribable). |
 | Custom html logo, css file urls | Yes (`logo.type: custom`, `customHtml`; `css.fileUrls`). Rendering is tested in S3. | |
 | **Subscription to another application in the workspace** | **Yes (S1).** Written `subscription { master: @/<app id>/<identifier> }`. Verified for authentication, authorization, application setting, application item, application computation and application process. | |
 | Refresh after a change in the master | Yes, by regenerating and importing the subscriber (S1). A documented API call is not available; the internal `wwv_flow_shared_component_api.refresh` exists but is not used (D-029). | |
@@ -211,7 +214,7 @@ New objects are new files. DBA-03, DBA-04, DBA-07 and DBA-08 add code to the clo
 | R4 | The failed-login counter could be rolled back with the failed request. | Autonomous transaction, approved (D-031); proven in the database in S2. |
 | R5 | Option A is weaker than option B until the client grants `execute on sys.dbms_crypto`. | D-030: B before TEST and PROD; scheme and rounds stored per user. |
 | R6 | Initial passwords typed in SQLcl are visible in the SQL text for a short time. | Accepted for DEV; `must_change_password` in every environment (D-032). |
-| R7 | **Finding F1 (section 5.2):** after one failed login APEX did not call the authentication function again for that user name in that application, for more than 8 minutes, in a test without a browser. If this also happens in a browser, a user who mistypes once could not log in to that application. | Test MA-41 in a browser as the first check of the build step (question Q17); adjust the lock design if it is real. |
+| R7 | **CLOSED 2026-12-02 (D-042, Run 3).** Was: **Finding F1 (section 5.2):** after one failed login APEX did not call the authentication function again for that user name in that application, for more than 8 minutes, in a test without a browser. If this also happens in a browser, a user who mistypes once could not log in to that application. | Test MA-41 in a browser as the first check of the build step (question Q17); adjust the lock design if it is real. Result: it is APEX login throttling (a wait of 4 seconds after a failed login), not a defect; the lock design stays. |
 
 ## 5. Work plan and spikes
 
@@ -220,13 +223,13 @@ New objects are new files. DBA-03, DBA-04, DBA-07 and DBA-08 add code to the clo
 | 0 | Answers recorded (D-020 to D-029). | Done 2026-12-02 |
 | 1a | **Spike S1: subscription between applications.** | **Done, see 5.1** |
 | 1b | **Spike S2:** custom scheme calling a function; two applications sharing one login; failed-login counter survives. | **Done, see 5.2** |
-| 1c | Spike S3: application logo with custom html fed by an application item. | Open |
-| 1d | Spike S5: page alias and title available inside a Page 0 process. | Open |
+| 1c | Spike S3: application logo with custom html fed by an application item. | Built (`logo.type: custom`, `&DCM_HEADER_HTML!RAW.`); the dictionary shows it; how it renders is browser tests MA-15 to MA-17 |
+| 1d | Spike S5: page alias and title available inside a page process. | Solved by reading `apex_application_pages` (see 4.2); the code parses; the run is browser test MA-11 |
 | 2 | Open questions Q11 to Q16 answered (D-030 to D-035); the client grant for option B is requested later. | Done 2026-12-02 |
 | 3 | Database addendum DBA-01 to DBA-08 with tests (`database/tests/phase_02_db_tests.sql`); DBA-09 (page 9998) belongs to step 4. | **Done 2026-12-02, Run 1: all PASS** (test-results.md) |
-| 4 | Build `apex/dcm-master/` (1100), `apex/dcm-fin/` (1110), `apex/dcm-inv/` (1111) including the login and change-password pages; validate; import. | Open |
+| 4 | Build `apex/dcm-master/` (1100), `apex/dcm-fin/` (1110), `apex/dcm-inv/` (1112) including the login and change-password pages; validate; import. | **Done 2026-12-02** (validation successful, three imports successful, test results Run 2) |
 | 5 | The project lead runs `database/install/set_initial_passwords.sql` for the four sample users; each changes the password at the first login (D-032). | Script written, not run (the project lead runs it) |
-| 6 | Run test-plan.md, record the run, fix defects, re-run. | Open |
+| 6 | Run test-plan.md, record the run, fix defects, re-run. | Browser tests open (list in section 7); database and deployment checks done |
 | 7 | Update README, work-log, status board; close the phase. | Open |
 
 ### 5.1 Spike S1 result (2026-12-02): can an application subscribe to shared components of DCM-MASTER through APEXlang?
@@ -308,7 +311,7 @@ twice: in a normal update (`failed_plain`) and in an autonomous update on anothe
 - Through `apex_authentication.login` the plain counter also survived a `rollback`, because that API already commits; so this
   test cannot show what an HTTP request does with a failed login. The autonomous update is safe in both cases (D-031).
 
-**Finding F1 (open): a retry after a failed login is not processed.**
+**Finding F1 (CLOSED in Run 3, D-042: APEX login throttling): a retry after a failed login is not processed.**
 - After one wrong password for a user name in application 9201, later logins for the same user name in 9201 did not call the
   function and did not authenticate: in a new session, with the package state reset, with the lower-case or space-padded name,
   and 16 retries every 30 seconds up to 480 seconds. APEX's access log shows only the first attempt.
@@ -334,25 +337,41 @@ twice: in a normal update (`failed_plain`) and in an autonomous update on anothe
 2. `@../tests/phase_02_db_tests.sql` and `@../tests/phase_01_tests.sql` - every line must show PASS.
 3. `@set_initial_passwords.sql` - the project lead types the four first passwords at hidden prompts (not run by the agent).
 
-**Part 2 - APEX applications.** To be written when `DCM-MASTER`, `DCM-FIN` and `DCM-INV` are built.
+**Part 2 - APEX applications (built, 2026-12-02).** In SQLcl connected as `WKSP_TIPLERP` (the SQLcl command `apex` follows section 7 of
+`docs/04-environment-setup.md`), in this order, because the shells subscribe to the master:
+1. `apex validate -input "<repo>/apex/dcm-master"`, then `dcm-fin`, then `dcm-inv`: each must print `Validation successful.`
+2. `apex import -input "<repo>/apex/dcm-master" -id 1100`
+3. `apex import -input "<repo>/apex/dcm-fin" -id 1110`
+4. `apex import -input "<repo>/apex/dcm-inv" -id 1112`
+5. Check: `select application_id, alias from apex_applications;` shows 1100, 1110, 1112; the shells show `is_subscribed` = Yes and
+   `subscription_needs_refresh` = No in `apex_application_auth`, `apex_application_authorization`, `apex_application_items`,
+   `apex_application_computations` and `apex_application_processes` (only `APP_CODE` needs refresh, by design).
 
-Rest of this section: It will follow `docs/04-environment-setup.md` section 7 (generate, validate, import)
+Notes: (a) an import fails with `ORA-20987 API call prohibited` when the SQLcl session still holds an APEX session made with
+`apex_session.create_session`; run `apex_session.detach` and `dbms_session.reset_package` first. (b) After a change in `DCM-MASTER`,
+edit the shell sources in the same way (they carry their own copy, D-029) and import the master first. (c) Static file
+`dcm-theme.css` is a copy in each application, source `assets/css/dcm-theme.css`. (d) URLs: `<host>/ords/r/tiplerp/<alias in lower case>/<page alias in lower case>`,
+for example `/ords/r/tiplerp/dcm-fin/login`.
+(e) DEV helpers for the logo tests: `database/install/dev_set_test_logo.sql` and `dev_remove_test_logo.sql`.
+
+Rest of this section:Rest of this section: It will follow `docs/04-environment-setup.md` section 7 (generate, validate, import)
 and list the manual steps from section 4.6.
 
 ## 7. Testing
-`test-plan.md` has tests MA-01 to MA-42, including the login tests MA-25 to MA-42. Latest run: Run 1 (database part, 2026-12-02): 70 of 70
-database checks PASS (test-results.md); the browser tests are not run yet. S1 and S2 are recorded in 5.1 and 5.2.
+The browser run sheet (users, URLs, expected results, in the order MA-41, session sharing, access, header and logo, page visit, forced change) is at the end of `test-plan.md`.
+
+`test-plan.md` has tests MA-01 to MA-42, including the login tests MA-25 to MA-42. Latest runs (test-results.md): Run 1 (database, 70 of 70 PASS) and Run 2 (applications: 72 database checks PASS, import and deployment checks PASS) and Run 3 (first browser session: MA-41, MA-40, MA-42, MA-03, MA-04, MA-06, MA-11, MA-13, MA-15 to MA-17 PASS); the rest is listed in test-results.md. S1 and S2 are recorded in 5.1 and 5.2.
 
 ## 8. Exit criteria
 - [x] Decisions on the open questions recorded (D-020 to D-029)
 - [x] Spike S1 done and the design corrected
 - [x] Spike S2 done and the design corrected (finding F1 still to be checked in a browser, test MA-41)
-- [ ] Spikes S3 and S5 done and the design corrected
+- [ ] Spikes S3 and S5 done and the design corrected (built; the rendering is checked by the browser tests)
 - [x] Questions Q11 to Q16 answered (D-030 to D-035)
 - [ ] Client grant `execute on sys.dbms_crypto` requested; option B before TEST and PROD
 - [x] Database addendum (DBA-01 to DBA-08, login columns, `dcm_auth_pkg`) installed and its tests pass (Run 1, 2026-12-02)
-- [ ] `apex/dcm-master/`, `apex/dcm-fin/`, `apex/dcm-inv/` validated and imported with ids 1100, 1110, 1111
-- [ ] The project lead has set the passwords of the four sample users (script `set_initial_passwords.sql` is ready)
+- [x] `apex/dcm-master/`, `apex/dcm-fin/`, `apex/dcm-inv/` validated and imported with ids 1100, 1110, 1112 (Run 2, 2026-12-02)
+- [x] The project lead has set the passwords of the four sample users (2026-12-02)
 - [ ] Every test MA-01 onward passed
 - [ ] README complete (install steps, manual steps, known limits)
 
@@ -379,16 +398,23 @@ database checks PASS (test-results.md); the browser tests are not run yet. S1 an
 | Q16 | `database/ddl/changes/` for changes to closed tables; listed in CLAUDE.md section 6. | D-035 |
 
 ### Open questions for the project lead
-Q17 and Q18 were answered on 2026-12-02 (below). No question is open.
+Q17 and Q18 were answered on 2026-12-02 (below). Q19 and Q20 (observations of Run 3) were answered on 2026-12-02. Q21 (OBS-02-03, found in Run 4) is open.
 
 
 | Id | Question | Recommendation |
 |---|---|---|
-| Q17 | Finding F1: test in a browser (MA-41). | **Answered 2026-12-02: yes, MA-41 is the first browser test of the build (D-037).** The throttle parameters `LOGIN_THROTTLE_DELAY` and `LOGIN_THROTTLE_METHODS` cannot be read by WKSP_TIPLERP (`PLS-00201`), so the cause stays for MA-41. |
+| Q17 | Finding F1: test in a browser (MA-41). | **Answered 2026-12-02: yes, MA-41 is the first browser test of the build (D-037); done, PASS, F1 closed (D-042).** The throttle parameters `LOGIN_THROTTLE_DELAY` and `LOGIN_THROTTLE_METHODS` cannot be read by WKSP_TIPLERP (`PLS-00201`), so the cause stays for MA-41. |
+| Q19 | **OBS-02-01.** Typing the Home URL (no `session=`) while a password change is pending goes to the LOGIN page. Change it? | **Answered 2026-12-02: no change; Rejoin Sessions stays off; MA-40 second part reworded (D-043).** |
+| Q20 | **OBS-02-02.** The login message is followed by APEX's throttle sentence. Accept? | **Answered 2026-12-02: accepted (D-043).** |
+| Q21 | **OBS-02-03.** A page view in `DCM-MASTER` (empty `APP_CODE`) writes an error row to `dcm_error_log` through the visit process. Change it? | **Recommendation: yes, a small fix.** Add `and apex_app_setting.get_value('APP_CODE') is not null` to the condition of `DCM_RECORD_PAGE_VISIT`, in the master and in both shells, then re-import (master first) and repeat MA-11 and MA-13. Or accept the noise because nobody should use the master. | 
 | Q18 | Forced password change (D-032): build `change_password` and the change-password page in this phase? | **Answered 2026-12-02: yes, both are part of phase 02 (D-036).** `change_password` is built and tested; page 9998 follows with the applications. |
 
 ## 10. Known limits and follow-ups
-- Database part 1 is built; no APEX application exists yet.
+- Database part 1 and the three applications are built; the browser tests are still to run.
+- Finding F1 (login retry) is closed: it is APEX login throttling (MA-41 PASS, Run 3, D-042). The throttle text "Please wait N seconds to sign in again." is added by APEX after our message (OBS-02-02, accepted, Q20, D-043).
+- OBS-02-01: a Home URL typed without `session=` while a password change is pending shows the login page (Rejoin Sessions is disabled); access stays blocked. Accepted, no change (Q19, D-043).
+- The page 0 header placeholders (app switcher, search, customize, user menu) are not built; they belong to phases 03 and 04.
+- MA-03 asks for a link from one application to another; the shell home pages have none (app switcher comes in phase 04), so the test types the URL (list in section 7).
 - `serve_brand_asset` and the html of `get_header_html` are tested in the database only; the browser view is MA-15 to MA-17.
 - The failed-login update is autonomous, so `authenticate` and `change_password` must not be called in a transaction that already changed the same `dcm_user` row (ORA-00060); noted in the package spec (D-038).
 - `dcm_activity_log.page_alias` is a runtime value and is not constrained to upper case; the link built from it is not case sensitive.

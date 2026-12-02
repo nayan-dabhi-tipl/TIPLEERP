@@ -23,7 +23,7 @@ flowchart LR
 |---|---|---|---|---|
 | 00 | Environment setup | - | Closed | 2026-12-02 |
 | 01 | Database foundation | data and API for FR-02 to FR-31 | Closed | 2026-12-02 |
-| 02 | Master application | FR-01, FR-03, FR-04, FR-25 | In progress (build part 1, database, done and tested 2026-12-02: login columns, `dcm_auth_pkg`, DBA-01 to DBA-08; next: the APEX applications; login retry finding F1 to check in a browser, MA-41) | |
+| 02 | Master application | FR-01, FR-03, FR-04, FR-25 | In progress (database and the three applications `DCM-MASTER` 1100, `DCM-FIN` 1110, `DCM-INV` 1112 built, imported and checked 2026-12-02; first browser session done (Run 3): MA-41 PASS, F1 closed; the rest of the browser tests are open) | |
 | 03 | Portal landing page | FR-05, FR-07 to FR-17 | Not started | |
 | 04 | Application menu shell | FR-17 to FR-23 | Not started | |
 | 05 | Theme and branding administration | FR-04, FR-06, FR-26 to FR-31 | Not started | |

@@ -109,3 +109,153 @@ DCM objects.
   browser) is checked in MA-16.
 - `database/install/set_initial_passwords.sql` was written but not run or syntax-tested against the database by the agent (by
   instruction). The package call it makes (`dcm_auth_pkg.set_password`) is covered by MA-28, MA-34 and MA-35.
+
+## Note - first passwords set, 2026-12-02 (after Run 1)
+
+Nayan Dabhi (project lead) ran `database/install/set_initial_passwords.sql` himself. Check by Claude Code in the database
+(only flags, no password data): RAHUL, PRIYA, AMIT and DCM_ADMIN all show a password SET (`SHA512-CHAIN`, 20 000 rounds),
+`must_change_password` = `Y`, `is_locked` = `N`, `failed_login_count` = 0. This satisfies the first part of MA-01 (the
+browser-independent columns); MA-01 is closed together with the browser tests. Phase 02 part 1 was committed and pushed by the
+project lead (commit `84ec5b6`).
+
+## Run 2 - Part 2 (APEX applications), 2026-12-02
+
+| Item | Value |
+|---|---|
+| Tester | Claude Code (AI agent), for the project lead Nayan Dabhi. No browser test was run (by instruction). |
+| Environment | DEV, APEX 26.1.5, workspace TIPLERP, schema WKSP_TIPLERP. Applications `DCM-MASTER` 1100, `DCM-FIN` 1110, `DCM-INV` 1112 (D-039). |
+| Scope | Build and deployment checks of the three applications, a database re-run of the phase 02 and phase 01 test scripts after the package additions (D-041), and HTTP checks of the deployed login pages. |
+
+### Results
+
+| Check | Test | Result |
+|---|---|---|
+| `apex validate` of the three source folders | MA-02 (part) | PASS. "Validation successful.", no warnings. Two problems were fixed first: a `process` inside Page 0 is not accepted by the compiler (D-040); regions on the standard page template need the slot `body`, not `contentBody`. |
+| `apex import -id` of 1100, then 1110, then 1112 | MA-02 | PASS. "Import successful." for each. |
+| Dictionary: ids, upper-case aliases, `APP_CODE` | MA-02 | PASS. 1100 `DCM-MASTER` (empty), 1110 `DCM-FIN` = FIN, 1112 `DCM-INV` = INV. Each has pages 0, 1 `HOME`, 9998 `CHANGE_PASSWORD`, 9999 `LOGIN`. |
+| Dictionary: subscriptions | MA-02 | PASS. In `DCM-FIN` and `DCM-INV`: authentication, authorization, 1 application item, 1 computation and 4 processes are subscribed to 1100 with `subscription_needs_refresh` = No (10 of 10). `APP_CODE` shows "needs refresh" by design (own value). |
+| Dictionary: authentication | MA-03, MA-42 (configuration) | PASS. Scheme "DCM User Login", type Custom, cookie name `&WORKSPACE_COOKIE.` in all three applications. |
+| Dictionary: logo and css | MA-15, MA-19 (configuration) | PASS. Logo is `&DCM_HEADER_HTML!RAW.` (type Custom Logo); css file urls are the theme css process and `#APP_FILES#dcm-theme.css`. |
+| Authorization expression per user (`has_app_access` with the app code of the application setting, in an APEX session of each application) | MA-06, MA-07, MA-08 (logic) | PASS. RAHUL: FIN allowed, INV refused. PRIYA and AMIT: INV allowed, FIN refused. DCM_ADMIN: both. `DCM-MASTER` (empty `APP_CODE`): everybody refused. The scheme itself (`apex_authorization.is_authorized`) in a fresh session: PRIYA on INV allowed. |
+| Parse check of every PL/SQL snippet in the applications (login wrapper, authorization, header computation, logo and css processes, redirect and visit processes and their conditions, change-password process) with `dbms_sql.parse` | all | PASS. 10 of 10 parse. |
+| Header html, page alias lookup, change-password url in an APEX session of `DCM-FIN` as RAHUL | MA-15, MA-11 (parts) | PASS. Badge `DCM` and `DCM Shriram`; `apex_page.get_url(p_page => 'CHANGE_PASSWORD')` gives `.../dcm-fin/change_password`; alias `HOME`, title `Home`; `APP_CODE` = FIN. |
+| Login through `apex_authentication.login` of application 1110 with a temporary user (removed afterwards) | MA-26, MA-36 (part), MA-41 (preparation) | PASS for the wrong password: not authenticated, `failed_login_count` = 1, APEX access log shows `AUTH_UNKNOWN_USER` with the custom text "Invalid username or password.". **Open (F1):** the correct password for the same user name in a new session was not authenticated, `authenticate` was not called (count stayed 1) and APEX logged no second attempt. This is the S2 finding reproduced on the real application; MA-41 in the browser decides. |
+| HTTP: `dcm-fin/login`, `dcm-inv/login`, `dcm-master/login` | MA-05 (part) | PASS. 200, login form with `P9999_USERNAME` and `P9999_PASSWORD`. `dcm-fin/home` without a session: 302 to the login page. |
+| HTTP: theme css with the session cookie | MA-19 (plumbing), MA-21 | PASS. 200, `Content-Type: text/css`, `Cache-Control: no-cache`, body `:root{--dcm-hd:#1c1f24;...}`. Without the cookie: 302. (A first version with an `apex_page.get_url` url was double encoded and failed; fixed, D-041.) |
+| HTTP: logo process with the session cookie (test logo uploaded by `dev_set_test_logo.sql`, then removed by `dev_remove_test_logo.sql`) | MA-16 (plumbing), MA-21 | PASS. 200, `Content-Type: image/png`, `Cache-Control: no-cache`, a valid 120 x 36 PNG; `Content-Security-Policy: default-src 'none'; sandbox`. Without the cookie: 302. |
+| `phase_02_db_tests.sql` re-run after the package additions | MA-23, MA-25 to MA-39 | PASS. 6 + 12 + 30 = 48 of 48 (new: MA-23.12 `serve_theme_css`, MA-35d `get_password_rules_text`). One login check 0.39 s. |
+| `phase_01_tests.sql` re-run | MA-24 | PASS. 24 of 24. |
+
+### State of the database after the run (checked)
+4 users unchanged (password set, `must_change_password` = `Y`, no failed logins, no lock), 0 `ZZTEST` users, 0 rows in `dcm_error_log`,
+0 rows in `dcm_activity_log`, no logo uploaded, 0 invalid DCM objects.
+
+### Not run (waiting for the browser tests, run sheet at the end of `test-plan.md`)
+MA-01 (second part), MA-03 to MA-22 (browser parts), MA-36 (browser part), MA-40, MA-41, MA-42. Phase 02 stays open until they pass.
+
+### Defects and findings
+- No defect in the delivered applications is known. Findings during the build are in D-040 (Page 0 processes), D-041 (css url) and the
+  README section 10 (F1 reproduced).
+- The browser could show issues that no database check can: how the custom logo html is placed in the Universal Theme header, whether the
+  custom login text is the only message on the login page, and the login retry (F1).
+
+## Run 3 - Browser tests, first session, 2026-12-02
+
+| Item | Value |
+|---|---|
+| Tester | Nayan Dabhi (project lead), in a browser. Claude Code only recorded the results below as reported. |
+| Environment | DEV, applications `DCM-MASTER` 1100, `DCM-FIN` 1110, `DCM-INV` 1112 as imported in Run 2. |
+| Users | RAHUL, AMIT, DCM_ADMIN (their own new passwords, set at the forced first-login change). PRIYA was not mentioned in the report. |
+
+### Results
+
+| Test | Result | Evidence given by the tester |
+|---|---|---|
+| MA-41 (finding F1) | **PASS** | After a wrong password APEX shows "Invalid username or password. Please wait 4 seconds to sign in again." After waiting, the correct password works. So **F1 is the built-in APEX login throttling, not a defect** (F1 and risk R7 closed, D-042). |
+| MA-36 (browser part, partly) | PASS for two of four cases | A wrong password and a wrong user name (`XYZ123`) show the same generic message. **Not run:** a locked user and an inactive user in the browser. |
+| MA-40 | **PASS** with observation OBS-02-01 | Empty fields, a 9-character password ("must have at least 10 characters"), a wrong current password ("The current password is incorrect.") and a different confirmation ("not the same") each show their message. A valid change shows "Your password has been changed." and opens Home with the header. |
+| MA-42 and MA-03 | **PASS** | DCM_ADMIN logged in at DCM-FIN and opened DCM-INV with no second login (same session id). |
+| MA-04 | **PASS** | Sign Out in DCM-INV, then DCM-FIN asked for a login. |
+| MA-06 | **PASS** | RAHUL: DCM-INV refused with "You are not allowed to use this application."; DCM-FIN opens. |
+| MA-07, MA-08 | **Not evidenced** | The report names only RAHUL. PRIYA does not appear in the visit log; AMIT's refusal at DCM-FIN was not reported. Treated as not run until the evidence exists. |
+| MA-15, MA-16, MA-17 | **PASS** | Header shows the DCM badge and "DCM Shriram"; after `dev_set_test_logo.sql` the picture replaced the badge; after `dev_remove_test_logo.sql` the badge returned. |
+| MA-11 | **PASS** | `dcm_activity_log` has only `HOME` rows: RAHUL / FIN, DCM_ADMIN / FIN and INV, AMIT / INV. |
+| MA-13 | **PASS** | No row for the login page or the change-password page; the refused INV visit by RAHUL is not logged. |
+
+### Observations
+
+- **Observation OBS-02-01 (not a failure of access; proposal pending, README Q19).** While a password change is pending, typing the
+  Home URL goes to the LOGIN page and not back to the change-password page. Access stays blocked. Likely cause (checked in the
+  dictionary, not yet in the browser): `rejoin_existing_sessions` is `Disabled` in all three applications, so a URL typed without
+  `session=` starts a new session, and a new session has to log in again; the forced redirect then sends the user to the change page.
+  The redirect process itself was seen working (login ends on the change-password page). What is not yet shown is a redirect from another
+  page *inside* the same session.
+- **Observation OBS-02-02.** The login message is "Invalid username or password." followed by APEX's own throttle text "Please wait N
+  seconds to sign in again." (4 seconds on the first failure; the wait grows with more failures). The text is added by APEX for every
+  failed attempt, also for an unknown user name, so it does not tell the cases apart. D-033 asked for the one message; the extra sentence
+  is accepted unless the project lead decides otherwise (README Q20).
+- Closed: finding F1 and risk R7. The throttle wait delays a retry; a throttled attempt never reaches `dcm_auth_pkg.authenticate`, so it is
+  not counted, and the lock rule (`MAX_FAILED_LOGINS` real failures, D-034) is unchanged. One earlier database-only result is not
+  explained by a 4-second wait: spike S2 saw no processing of a retry for more than 8 minutes. It was measured without a browser through
+  `apex_session.create_session`; this run shows the real behaviour, so S2's long wait is taken as a limit of that test method.
+
+### State after Run 3
+Tests not yet run are listed in the section below and in the answer to the project lead; Phase 02 stays open.
+
+### Tests still NOT RUN after Run 3
+
+| Needs a browser | Can be run by Claude Code (no browser) |
+|---|---|
+| MA-05 (new window, requested page opens after login) | MA-01 (read-only query; wording must be adjusted, see below) |
+| MA-07 PRIYA, MA-08 AMIT (access at both applications) | MA-12 (`get_recent_pages_json`) |
+| MA-09 inactive user | MA-22 (change in the master, import, subscription flags, re-import of the shells) |
+| MA-10 authorization once per session | |
+| MA-14 visit record fails, page still opens | |
+| MA-18 company name cache across connections | |
+| MA-19 and MA-20 theme colour change and reset | |
+| MA-36 locked user and inactive user in the browser | |
+| MA-40 second part: another page inside the same session (keep `session=` in the address) | |
+
+Already passed and not repeated: MA-02, MA-21 (curl, Run 2), MA-23 to MA-39 database parts (Runs 1 and 2), MA-24 (re-run at phase close).
+MA-01 note: after Run 3 RAHUL, AMIT and DCM_ADMIN have `must_change_password` = `N` (they changed it), so the plan's expected `Y` for all
+four no longer holds; the check will be changed to "hash columns filled, not locked, count 0, flag `Y` for a user who has not logged in yet
+(PRIYA) and `N` after the change".
+
+## Run 4 - Self-run tests MA-01, MA-12, MA-22, 2026-12-02
+
+| Item | Value |
+|---|---|
+| Tester | Claude Code (AI agent), for the project lead Nayan Dabhi. No browser. |
+| Environment | DEV, applications 1100, 1110, 1112 as imported in Run 2. State of the database at the start: users as left by Run 3 (RAHUL, AMIT and DCM_ADMIN changed their passwords, PRIYA has not logged in yet). |
+| Basis | Decisions D-043 (Q19, Q20, MA-01 reworded, MA-40 second part reworded). |
+
+### Results
+
+| Test | Result | Evidence |
+|---|---|---|
+| MA-01 (reworded) | **PASS** | All four users: `password_hash`, `password_salt`, `password_scheme` (`SHA512-CHAIN`), `password_rounds` (20 000) and `password_changed_at` filled; `is_locked` = `N`; `failed_login_count` = 0; `locked_at` null. `must_change_password` = `N` for AMIT (changed 17:08), RAHUL (17:14) and DCM_ADMIN (17:16); `Y` for PRIYA, who has not logged in since the script (password set 16:46). No workspace account is used. |
+| MA-12 | **PASS** | `get_recent_pages_json('RAHUL')` returns one entry: app `FIN`, page `HOME`, title `Home`, visited `2026-12-02T11:54:23Z` (= 17:24:23 local, the newest of RAHUL's four `HOME` rows, which collapse to one entry). `menuCode` is empty because `HOME` belongs to no menu in `dcm_menu`; this is the "when the page belongs to a menu" case of the plan (the menu lookup itself is MA-23.7). |
+| MA-22 | **PASS** | Baseline: refusal text identical in 1100, 1110, 1112, flag No. Step 1: text of `DCM-MASTER` changed to "... (v2)", validated and imported: 1100 shows v2; 1110 and 1112 keep the old text and show `subscription_needs_refresh` = **Yes**. Step 2: the same text put into the shell sources ("regenerated" from the master), validated and imported: 1110 and 1112 show v2 and the flag is **No**. |
+| MA-22 restore | done | The three `authorizations.apx` files were copied back from a backup made before the test; `diff -r` of the three source folders against the backup: identical. Re-imported in order 1100, 1110, 1112 ("Import successful." for each). Final dictionary check: refusal text original in all three; in each shell 8 of 8 subscribed components in sync (authentication 1, authorization 1, item 1, computation 1, processes 4) and 0 needing refresh; `APP_CODE` needs refresh by design; `APP_CODE` values empty / FIN / INV. |
+
+### Observation OBS-02-03 (found while checking the state afterwards)
+`dcm_error_log` has one row, written at 17:28:02, module `dcm_portal_pkg.record_page_visit`, message "ORA-20202: Application not found or
+inactive.", context `DCM_ADMIN / ` (empty application code). It is **not** from this run (no page was rendered by Claude Code) and not from
+the earlier database tests (their own rows were removed, `dcm_error_log` had 0 rows at the end of Run 2). It fits a page view by DCM_ADMIN
+in `DCM-MASTER` during the browser session: the master has an empty `APP_CODE`, so the visit process calls `record_page_visit` with no
+application. The behaviour is as designed (D-026: the page opens, the error is logged), but the master is not a business application and
+should not log an error for every page view. Proposal in README Q21. The row is kept as evidence.
+
+### Correction to Run 2
+Run 2 states "10 of 10" subscribed components in sync per shell. That count was taken before the theme-css item and computation were
+removed again (D-041); the final design has 8 per shell (1 + 1 + 1 + 1 + 4), as now checked. The Run 2 text is not edited.
+
+### Dry run of the browser checklist statements
+All database statements of the browser checklist (theme token save and reset, company name, role off and on, user inactive and active, lock
+and unlock, rename of a user and back) were executed inside one transaction and rolled back: 7 of 7 updates matched one row, the packages
+accepted the calls, and the state afterwards is unchanged (4 users, PRIYA active and unlocked, role `STORE_OFFICER` active, header colour
+`#1c1f24`, company name `DCM Shriram`).
+
+### Tests still NOT RUN after Run 4 (all need a browser)
+MA-05, MA-07, MA-08, MA-09, MA-10, MA-14, MA-18, MA-19, MA-20, MA-36 (locked and inactive user), MA-40 second part. Checklist: see the
+answer to the project lead of 2026-12-02 and the browser run sheet in `test-plan.md`.

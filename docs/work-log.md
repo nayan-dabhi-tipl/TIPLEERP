@@ -220,3 +220,58 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
   `database/install/install_phase_02_db.sql`, `skip_change.sql`, `set_initial_passwords.sql`,
   `database/tests/phase_02_db_tests.sql`, `phase_01_tests.sql`, `docs/decision-log.md`, `docs/work-log.md`, `docs/01-phase-plan.md`,
   `docs/phases/phase-02-master-app/README.md`, `test-plan.md`, `test-results.md`.
+
+## 2026-12-02 - Phase 02 build, part 2: the three APEX applications
+
+- Recorded in `test-results.md` that the project lead ran `set_initial_passwords.sql` (4 users: password set, `must_change_password` = `Y`,
+  checked in the database by flags only); part 1 was committed and pushed by the project lead (`84ec5b6`).
+- Built, validated and imported (APEXlang, SQLcl `apex validate` / `apex import -id`): `apex/dcm-master/` (1100), `apex/dcm-fin/` (1110),
+  `apex/dcm-inv/` (1112). Ids follow the `dcm_app` display order (D-039): PUR keeps 1111. Contents: custom authentication `dcm-user-login` with
+  workspace session sharing and a wrapper that sets the text "Invalid username or password."; authorization scheme `dcm-has-app-access`
+  (`plSqlFunctionBody`, per session, calls `dcm_portal_pkg.has_app_access` with the `APP_CODE` application setting); application item
+  `DCM_HEADER_HTML` and its computation (`get_header_html`); application processes `DCM_BRAND_LOGO`, `DCM_THEME_CSS`,
+  `DCM_FORCE_PASSWORD_CHANGE` and `DCM_RECORD_PAGE_VISIT`; pages 1 `HOME`, 9998 `CHANGE_PASSWORD`, 9999 `LOGIN`; `dcm-theme.css`
+  (`assets/css/`, copied into each application). The shells subscribe to the master for all of these.
+- Found and decided: the APEXlang compiler does not accept a process inside Page 0, so the redirect and the page visit are application
+  processes (D-040); the theme css url must be the plain `f?p=` form because `apex_page.get_url` was double encoded (D-041).
+- Database additions for the applications (D-041): `dcm_portal_pkg.serve_theme_css`, `dcm_portal_pkg.co_asset_header_logo`,
+  `dcm_auth_pkg.get_password_rules_text`; tests MA-23.12 and MA-35d. New DEV helpers `database/install/dev_set_test_logo.sql` and
+  `dev_remove_test_logo.sql`.
+- Checks (Run 2): validation, three imports, dictionary (subscriptions in sync, workspace cookie), authorization per user and application,
+  parse of every embedded PL/SQL snippet, HTTP checks of the login pages, theme css and logo process, 48 of 48 phase 02 database tests and
+  24 of 24 phase 01 tests. Finding F1 reproduced in the database on the real application (second login of a user name after a failed one
+  is not processed); the browser test MA-41 decides.
+- Not done (by instruction): no browser test, no commit, no push. Browser run sheet at the end of `test-plan.md`.
+- Files: `apex/dcm-master/`, `apex/dcm-fin/`, `apex/dcm-inv/`, `assets/css/dcm-theme.css`, `database/packages/dcm_portal_pkg.pks`,
+  `.pkb`, `dcm_auth_pkg.pks`, `.pkb`, `database/tests/phase_02_db_tests.sql`, `database/install/dev_set_test_logo.sql`,
+  `dev_remove_test_logo.sql`, `docs/decision-log.md` (D-039 to D-041), `docs/work-log.md`, `docs/01-phase-plan.md`,
+  `docs/phases/phase-02-master-app/README.md`, `test-plan.md`, `test-results.md`.
+
+## 2026-12-02 - Phase 02: Run 3 (first browser session) recorded
+
+- Recorded the browser results of the project lead as Run 3 in `docs/phases/phase-02-master-app/test-results.md`: MA-41, MA-40, MA-42,
+  MA-03, MA-04, MA-06, MA-11, MA-13 and MA-15 to MA-17 PASS; MA-36 browser part only partly done; MA-07 and MA-08 not evidenced (only
+  RAHUL was reported) and therefore kept as not run.
+- Finding F1 and risk R7 closed: it is the APEX login throttling (4 seconds wait after a failed login), not a defect (D-042). The lock design
+  of D-034 is unchanged.
+- Two observations written up with a recommendation, not decided: OBS-02-01 (Home URL typed without `session=` during a pending password
+  change goes to the login page; dictionary check: Rejoin Sessions is Disabled in all three applications; recommendation: no change, README
+  Q19) and OBS-02-02 (APEX adds "Please wait N seconds..." after our login message; recommendation: accept, README Q20).
+- Listed every test of the plan that is still not run, split into browser tests and tests Claude Code can run itself (end of the Run 3
+  section). No test was run in this session; one read-only dictionary query was made for OBS-02-01.
+- No application, package or database change. Nothing committed or pushed.
+- Files: `docs/phases/phase-02-master-app/test-results.md`, `README.md`, `docs/decision-log.md` (D-042), `docs/work-log.md`.
+
+## 2026-12-02 - Phase 02: decisions D-043 and Run 4 (MA-01, MA-12, MA-22)
+
+- Recorded the decisions of the project lead as D-043: Rejoin Sessions stays off (Q19), the APEX throttle sentence is accepted (Q20), MA-01
+  and the second part of MA-40 reworded in `test-plan.md`; README Q19 and Q20 closed.
+- Run 4 (`test-results.md`): MA-01 PASS (reworded), MA-12 PASS, MA-22 PASS. For MA-22 the master refusal text was changed to "(v2)" and
+  imported (shell flags Yes), the shells were given the same text and imported (flags No), then the three sources were restored from a
+  backup (`diff -r` identical), re-imported in order and the state checked (original text, 8 of 8 subscribed components in sync per shell,
+  0 needing refresh). Run 2's "10 of 10" is corrected in Run 4 (8 is the final count).
+- Found: one `dcm_error_log` row at 17:28 from the visit process with an empty application code (a page view in `DCM-MASTER` during the
+  browser session). Not caused by these tests. Written up as OBS-02-03 with a proposal (README Q21); no change made.
+- Dry run of every database statement of the browser checklist in one rolled-back transaction: all work, nothing changed.
+- No application or package change. Nothing committed or pushed.
+- Files: `docs/phases/phase-02-master-app/test-results.md`, `test-plan.md`, `README.md`, `docs/decision-log.md` (D-043), `docs/work-log.md`.
