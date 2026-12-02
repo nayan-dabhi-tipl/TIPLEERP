@@ -2,9 +2,9 @@
 
 | Item | Value |
 |---|---|
-| Status | Built - waiting for install and tests |
+| Status | Closed - all tests DB-01 to DB-24 passed |
 | Started | 2026-12-02 |
-| Closed | |
+| Closed | 2026-12-02 |
 | Requirements | Data and API for FR-02 to FR-31 (see docs/05-functional-spec.md) |
 
 ## 1. Objective
@@ -92,7 +92,8 @@ Configuration parameters:
 - Seed data was extracted from the approved wireframe so the APEX build shows exactly the same applications, menus,
   icons, users and colours.
 - Seed scripts are re-runnable: `merge` on the business key; ids are resolved from codes at run time; values an
-  administrator can change are inserted once and never overwritten (D-010).
+  administrator can change are inserted once and never overwritten (D-010); a matched row is updated only when a
+  column really changed, so a re-run does not raise `row_version` (D-015).
 - Only syntax available in Oracle 19c is used until the database version is confirmed (D-012).
 
 ## 6. How to install or reproduce
@@ -103,7 +104,12 @@ cd database/install
 @install_phase_01.sql
 ```
 
-The script stops at the first error and lists invalid objects at the end (expect none).
+The script does not stop at the first error (it has no `whenever sqlerror exit`, so it cannot end the session that
+runs it). Read the output while it runs:
+- an SQL error is printed where it happens and the script carries on;
+- `show errors` after each package spec and body lists PL/SQL compile errors;
+- at the end the script lists invalid DCM objects (expect none) and a final block raises ORA-20900 if any DCM
+  object is invalid. No ORA-20900 and an empty list means the install is good.
 To start again in DEV only: `@uninstall_phase_01.sql`, then install again.
 
 In APEX SQL Workshop (no `@` support): upload and run the files in the order listed in `install_phase_01.sql`.
@@ -113,10 +119,10 @@ In APEX SQL Workshop (no `@` support): upload and run the files in the order lis
 part B prints PASS/FAIL lines and rolls back all its changes. Record the output in test-results.md.
 
 ## 8. Exit criteria
-- [ ] install_phase_01.sql completes with no errors and no invalid objects
-- [ ] DB-01 to DB-22 all PASS
-- [ ] Review checklist of the coding standard (section 8 of the PDF) ticked by a reviewer
-- [ ] Database version confirmed and syntax checked against it (D-012)
+- [x] install_phase_01.sql completes with no errors and no invalid objects (clean re-install, 89 of 89 DCM objects valid, Run 4)
+- [x] DB-01 to DB-22 all PASS (Run 4 after clean re-install, 2026-12-02)
+- [x] Review checklist of the coding standard (section 8 of the PDF) ticked by a reviewer - signed by Nayan Dabhi, 2026-12-02 (DB-23, `review-checklist.md`)
+- [x] Database version confirmed (19c, D-013) and syntax checked against it - all objects compile on 19.33
 
 ## 9. Known limits and follow-ups
 - Sample applications, menus, roles and users must be replaced by the client lists in phase 07.

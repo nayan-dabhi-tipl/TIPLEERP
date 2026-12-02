@@ -22,7 +22,7 @@ flowchart LR
 | Phase | Name | Requirements | Status | Closed on |
 |---|---|---|---|---|
 | 00 | Environment setup | - | In progress | |
-| 01 | Database foundation | data and API for FR-02 to FR-31 | Built, waiting for install and tests | |
+| 01 | Database foundation | data and API for FR-02 to FR-31 | Closed | 2026-12-02 |
 | 02 | Master application | FR-01, FR-03, FR-04, FR-25 | Not started | |
 | 03 | Portal landing page | FR-05, FR-07 to FR-17 | Not started | |
 | 04 | Application menu shell | FR-17 to FR-23 | Not started | |

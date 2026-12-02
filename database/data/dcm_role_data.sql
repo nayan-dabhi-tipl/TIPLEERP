@@ -3,6 +3,7 @@
 -- SAMPLE roles matching the four demo users of the wireframe.
 -- Re-runnable: merge on the business key. Ids are never written or compared.
 -- Values an administrator can change in the application are only inserted, never overwritten.
+-- A matched row is updated only when a column really changed (null-safe decode), so row_version stays.
 -- ====================================================================================================
 merge into dcm_role t
 using (
@@ -17,6 +18,8 @@ using (
    update
       set t.role_name = s.role_name,
           t.description = s.description
+    where decode(t.role_name, s.role_name, 0, 1) = 1
+       or decode(t.description, s.description, 0, 1) = 1
  when not matched then
    insert (
       role_code,
@@ -41,6 +44,8 @@ using (
    update
       set t.role_name = s.role_name,
           t.description = s.description
+    where decode(t.role_name, s.role_name, 0, 1) = 1
+       or decode(t.description, s.description, 0, 1) = 1
  when not matched then
    insert (
       role_code,
@@ -65,6 +70,8 @@ using (
    update
       set t.role_name = s.role_name,
           t.description = s.description
+    where decode(t.role_name, s.role_name, 0, 1) = 1
+       or decode(t.description, s.description, 0, 1) = 1
  when not matched then
    insert (
       role_code,
@@ -89,6 +96,8 @@ using (
    update
       set t.role_name = s.role_name,
           t.description = s.description
+    where decode(t.role_name, s.role_name, 0, 1) = 1
+       or decode(t.description, s.description, 0, 1) = 1
  when not matched then
    insert (
       role_code,

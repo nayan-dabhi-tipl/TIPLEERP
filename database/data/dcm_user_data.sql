@@ -3,6 +3,7 @@
 -- SAMPLE users. user_name must equal the APEX login name; create the same users in the workspace.
 -- Re-runnable: merge on the business key. Ids are never written or compared.
 -- Values an administrator can change in the application are only inserted, never overwritten.
+-- A matched row is updated only when a column really changed (null-safe decode), so row_version stays.
 -- ====================================================================================================
 merge into dcm_user t
 using (
@@ -19,6 +20,9 @@ using (
       set t.full_name = s.full_name,
           t.designation = s.designation,
           t.unit_name = s.unit_name
+    where decode(t.full_name, s.full_name, 0, 1) = 1
+       or decode(t.designation, s.designation, 0, 1) = 1
+       or decode(t.unit_name, s.unit_name, 0, 1) = 1
  when not matched then
    insert (
       user_name,
@@ -47,6 +51,9 @@ using (
       set t.full_name = s.full_name,
           t.designation = s.designation,
           t.unit_name = s.unit_name
+    where decode(t.full_name, s.full_name, 0, 1) = 1
+       or decode(t.designation, s.designation, 0, 1) = 1
+       or decode(t.unit_name, s.unit_name, 0, 1) = 1
  when not matched then
    insert (
       user_name,
@@ -75,6 +82,9 @@ using (
       set t.full_name = s.full_name,
           t.designation = s.designation,
           t.unit_name = s.unit_name
+    where decode(t.full_name, s.full_name, 0, 1) = 1
+       or decode(t.designation, s.designation, 0, 1) = 1
+       or decode(t.unit_name, s.unit_name, 0, 1) = 1
  when not matched then
    insert (
       user_name,
@@ -103,6 +113,9 @@ using (
       set t.full_name = s.full_name,
           t.designation = s.designation,
           t.unit_name = s.unit_name
+    where decode(t.full_name, s.full_name, 0, 1) = 1
+       or decode(t.designation, s.designation, 0, 1) = 1
+       or decode(t.unit_name, s.unit_name, 0, 1) = 1
  when not matched then
    insert (
       user_name,

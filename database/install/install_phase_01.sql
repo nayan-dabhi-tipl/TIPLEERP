@@ -4,9 +4,11 @@
 -- Run as the workspace schema (WKSP_TIPLERP) from SQLcl or SQL Developer, from this folder:
 --    @install_phase_01.sql
 -- Order: tables (parents before children), packages (log, config, portal), seed data.
+-- The script does not stop at the first error and does not use 'whenever sqlerror exit', so it cannot end the
+-- session that runs it. Check the output: 'show errors' lists compile errors after every package, and the last
+-- block raises an error if any DCM object is invalid.
 -- ====================================================================================================
 set define off
-whenever sqlerror exit failure rollback
 
 prompt === tables ===
 prompt dcm_config_param
@@ -43,16 +45,22 @@ prompt dcm_activity_log
 prompt === packages ===
 prompt dcm_log_pkg
 @@../packages/dcm_log_pkg.pks
+show errors
 prompt dcm_config_pkg
 @@../packages/dcm_config_pkg.pks
+show errors
 prompt dcm_portal_pkg
 @@../packages/dcm_portal_pkg.pks
+show errors
 prompt dcm_log_pkg body
 @@../packages/dcm_log_pkg.pkb
+show errors
 prompt dcm_config_pkg body
 @@../packages/dcm_config_pkg.pkb
+show errors
 prompt dcm_portal_pkg body
 @@../packages/dcm_portal_pkg.pkb
+show errors
 
 prompt === seed data ===
 prompt dcm_menu_category
@@ -86,5 +94,19 @@ select uo.object_name,
   from user_objects uo
   where uo.status = 'INVALID'
     and uo.object_name like 'DCM\_%' escape '\';
+
+declare
+   l_invalid pls_integer;
+begin
+   select count(uo.object_name)
+     into l_invalid
+     from user_objects uo
+    where uo.status = 'INVALID'
+      and uo.object_name like 'DCM\_%' escape '\';
+   if l_invalid > 0 then
+      raise_application_error(-20900, 'Phase 01 install failed: ' || l_invalid || ' invalid DCM object(s).');
+   end if;
+end;
+/
 
 prompt === phase 01 install complete ===

@@ -509,9 +509,11 @@ create or replace package body dcm_portal_pkg is
    ) is
       l_user_id dcm_user.id%type;
       l_app_id  dcm_app.id%type;
+      l_menu_id dcm_menu.id%type;
    begin
       l_user_id := get_user_id(p_user_name => p_user_name);
       l_app_id  := get_app_id(p_app_code => p_app_code);
+      l_menu_id := get_menu_id(p_app_id => l_app_id, p_menu_code => p_menu_code);
 
       insert into dcm_activity_log (
          user_id,
@@ -523,7 +525,7 @@ create or replace package body dcm_portal_pkg is
       ) values (
          l_user_id,
          l_app_id,
-         get_menu_id(p_app_id => l_app_id, p_menu_code => p_menu_code),
+         l_menu_id,
          p_page_alias,
          p_page_title,
          systimestamp

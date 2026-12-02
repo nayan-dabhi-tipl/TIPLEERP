@@ -3,6 +3,7 @@
 -- Menu categories used by the wireframe.
 -- Re-runnable: merge on the business key. Ids are never written or compared.
 -- Values an administrator can change in the application are only inserted, never overwritten.
+-- A matched row is updated only when a column really changed (null-safe decode), so row_version stays.
 -- ====================================================================================================
 merge into dcm_menu_category t
 using (
@@ -19,6 +20,9 @@ using (
       set t.category_name = s.category_name,
           t.icon_class = s.icon_class,
           t.display_seq = s.display_seq
+    where decode(t.category_name, s.category_name, 0, 1) = 1
+       or decode(t.icon_class, s.icon_class, 0, 1) = 1
+       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       category_code,
@@ -47,6 +51,9 @@ using (
       set t.category_name = s.category_name,
           t.icon_class = s.icon_class,
           t.display_seq = s.display_seq
+    where decode(t.category_name, s.category_name, 0, 1) = 1
+       or decode(t.icon_class, s.icon_class, 0, 1) = 1
+       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       category_code,
@@ -75,6 +82,9 @@ using (
       set t.category_name = s.category_name,
           t.icon_class = s.icon_class,
           t.display_seq = s.display_seq
+    where decode(t.category_name, s.category_name, 0, 1) = 1
+       or decode(t.icon_class, s.icon_class, 0, 1) = 1
+       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       category_code,
@@ -103,6 +113,9 @@ using (
       set t.category_name = s.category_name,
           t.icon_class = s.icon_class,
           t.display_seq = s.display_seq
+    where decode(t.category_name, s.category_name, 0, 1) = 1
+       or decode(t.icon_class, s.icon_class, 0, 1) = 1
+       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       category_code,
@@ -131,6 +144,9 @@ using (
       set t.category_name = s.category_name,
           t.icon_class = s.icon_class,
           t.display_seq = s.display_seq
+    where decode(t.category_name, s.category_name, 0, 1) = 1
+       or decode(t.icon_class, s.icon_class, 0, 1) = 1
+       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       category_code,

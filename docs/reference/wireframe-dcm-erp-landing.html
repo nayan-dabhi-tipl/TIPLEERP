@@ -1,938 +1,2968 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DCM ERP Landing Demo</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-/* VOICE work: an ERP product mock-up that should feel shipped, calm and dense
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DCM ERP Landing Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Inter:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <style>
+    /* VOICE work: an ERP product mock-up that should feel shipped, calm and dense
    IDEA an Oracle APEX launchpad: one home that sorts many apps, then a clean app shell
    PICTURE the working landing page itself: app strip, quick access, live menu panel
    COLOUR from dcmshriram.com: charcoal #1c1f24, brand blue #0090c9, text #383838, greys
    TYPE Montserrat (closest free match to the site's Gotham) for titles + Inter for UI text
    LAYOUT laptop: strip across, quick access left, menus right; phone: everything stacks */
-/* every colour below is a theme token; the Theme customizer rewrites them at runtime */
-:root{color-scheme:light;--bg:#f4f5f6;--surf:#ffffff;--surf2:#f7f8f9;--ink:#383838;--mute:#6b6f75;--line:#d9d9d9;--hd:#1c1f24;--hdink:#ffffff;--acc:#007bb0;--accbg:#e3f3fa;--icon:#0090c9;--bar:#0090c9;--btn:#0090c9;--btnink:#ffffff;--btn2:#ffffff;--btn2ink:#383838;--mark:#0090c9;--markink:#ffffff;--side:#ffffff;--navink:#383838;--th:#f0f2f4;--hero:#0090c9;--heroink:#ffffff;--ok:#1f8a4c;--warn:#b86e00;--bad:#c93a26;--hot:var(--bad);--sh:0 1px 2px rgb(0 0 0/.06),0 4px 14px rgb(0 0 0/.06)}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-html{overflow-x:hidden}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Montserrat,Inter,sans-serif;letter-spacing:-.02em;margin:0;line-height:1.1}
-button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer}
-.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.i.s{width:16px;height:16px}
-.view{display:none;min-height:100%}
-.view.on{display:block}
-:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+    /* every colour below is a theme token; the Theme customizer rewrites them at runtime */
+    :root {
+      color-scheme: light;
+      --bg: #f4f5f6;
+      --surf: #ffffff;
+      --surf2: #f7f8f9;
+      --ink: #383838;
+      --mute: #6b6f75;
+      --line: #d9d9d9;
+      --hd: #1c1f24;
+      --hdink: #ffffff;
+      --acc: #007bb0;
+      --accbg: #e3f3fa;
+      --icon: #0090c9;
+      --bar: #0090c9;
+      --btn: #0090c9;
+      --btnink: #ffffff;
+      --btn2: #ffffff;
+      --btn2ink: #383838;
+      --mark: #0090c9;
+      --markink: #ffffff;
+      --side: #ffffff;
+      --navink: #383838;
+      --th: #f0f2f4;
+      --hero: #0090c9;
+      --heroink: #ffffff;
+      --ok: #1f8a4c;
+      --warn: #b86e00;
+      --bad: #c93a26;
+      --hot: var(--bad);
+      --sh: 0 1px 2px rgb(0 0 0/.06), 0 4px 14px rgb(0 0 0/.06)
+    }
 
-/* login */
-#login.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);min-height:100%}
-.lg-l{background:var(--hd);color:var(--hdink);padding:48px max(5vw,24px);display:flex;flex-direction:column;justify-content:space-between;gap:32px}
-.brand{display:flex;align-items:center;gap:10px;font:700 18px Montserrat,sans-serif}
-.mark{width:34px;height:34px;border-radius:8px;background:var(--mark);color:var(--markink);display:grid;place-items:center;font:700 13px Montserrat,sans-serif}
-.lg-l h1{font-size:clamp(32px,4vw,48px);max-width:12em}
-.lg-l p{color:color-mix(in srgb,var(--hdink) 80%,transparent);max-width:34em;margin:14px 0 0}
-.lg-pic{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;max-width:420px}
-.lg-pic span{aspect-ratio:1;border-radius:10px;background:color-mix(in srgb,var(--hdink) 10%,transparent);display:grid;place-items:center;color:var(--hdink)}
-.lg-pic span.k{background:var(--mark);color:var(--markink)}
-.lg-r{padding:48px max(5vw,24px);display:flex;flex-direction:column;justify-content:center;gap:20px;max-width:640px}
-.lg-r h2{font-size:28px}
-.ucards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.uc{border:1px solid var(--line);background:var(--surf);border-radius:12px;padding:12px 14px;text-align:left;display:flex;gap:12px;align-items:center}
-.uc.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc);background:var(--accbg)}
-.av{width:38px;height:38px;border-radius:50%;background:var(--acc);color:var(--surf);display:grid;place-items:center;font-weight:600;font-size:14px;flex:none}
-.uc b{display:block;font-weight:600}
-.uc small{color:var(--mute);font-size:13px}
-.fld{display:grid;gap:6px}
-.fld label{font-size:13px;font-weight:500;color:var(--mute)}
-.inp{height:44px;border:1px solid var(--line);border-radius:8px;background:var(--surf);padding:0 12px;font-size:16px;width:100%}
-.btn{height:42px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--btn2);color:var(--btn2ink);font-weight:600;display:inline-flex;align-items:center;gap:8px;justify-content:center;white-space:nowrap}
-.btn.p{background:var(--btn);border-color:var(--btn);color:var(--btnink)}
-.btn.sm{height:34px;padding:0 12px;font-size:14px}
-.note{font-size:13px;color:var(--mute)}
+    * {
+      box-sizing: border-box;
+      min-width: 0
+    }
 
-/* header */
-.hdr{background:var(--hd);color:var(--hdink);height:58px;display:flex;align-items:center;gap:14px;padding:0 max(2vw,16px);position:sticky;top:0;z-index:40}
-.hdr .sp{flex:1}
-.hbtn{height:38px;min-width:38px;border-radius:8px;border:0;background:color-mix(in srgb,var(--hdink) 10%,transparent);color:var(--hdink);display:inline-flex;align-items:center;gap:8px;padding:0 10px;white-space:nowrap}
-.hbtn:hover{background:color-mix(in srgb,var(--hdink) 20%,transparent)}
-.srch{position:relative;width:min(420px,40vw)}
-.srch input{width:100%;height:38px;border-radius:8px;border:0;background:color-mix(in srgb,var(--hdink) 14%,transparent);color:var(--hdink);padding:0 12px 0 36px;font-size:15px}
-.srch input::placeholder{color:color-mix(in srgb,var(--hdink) 70%,transparent)}
-.srch>.i{position:absolute;left:10px;top:11px;color:color-mix(in srgb,var(--hdink) 70%,transparent)}
-.sres{position:absolute;top:44px;left:0;right:0;background:var(--surf);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:var(--sh);display:none;max-height:380px;overflow:auto;z-index:50}
-.sres.on{display:block}
-.sres button{display:flex;gap:10px;width:100%;border:0;background:none;text-align:left;padding:10px 12px;align-items:center}
-.sres button:hover,.sres button.f{background:var(--accbg)}
-.sres small{display:block;color:var(--mute);font-size:13px}
-.sres .em{padding:14px;color:var(--mute)}
-.um{position:relative}
-.ump{position:absolute;right:0;top:46px;width:250px;background:var(--surf);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:var(--sh);padding:8px;display:none;z-index:50}
-.ump.on{display:block}
-.ump .who{padding:8px 10px 10px;border-bottom:1px solid var(--line);margin-bottom:6px}
-.ump .who small{color:var(--mute);display:block}
-.ump button{display:flex;gap:10px;width:100%;border:0;background:none;padding:10px;border-radius:6px;text-align:left;align-items:center}
-.ump button:hover{background:var(--accbg)}
-.hav{width:34px;height:34px;border-radius:50%;background:var(--mark);color:var(--markink);border:0;font-weight:600;font-size:13px}
+    html,
+    body {
+      height: 100%
+    }
 
-/* home */
-.wrap{max-width:1360px;margin:0 auto;padding:0 max(2vw,16px)}
-.demo{background:color-mix(in srgb,var(--warn) 10%,var(--surf));border-bottom:1px solid var(--line);font-size:14px}
-.demo .wrap{display:flex;gap:10px;align-items:center;padding-block:8px}
-.demo b{color:var(--hot)}
-.demo button{margin-left:auto;border:0;background:none;color:var(--mute)}
-.greet{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:22px 0 12px}
-.greet h1{font-size:clamp(26px,3vw,34px)}
-.greet p{margin:6px 0 0;color:var(--mute)}
-.stat{display:flex;gap:22px}
-.stat div{font-size:13px;color:var(--mute)}
-.stat b{display:block;font:700 24px Montserrat,sans-serif;color:var(--ink)}
+    html {
+      overflow-x: hidden
+    }
 
-.strip{position:relative;background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:14px 52px;box-shadow:var(--sh)}
-.strip-h{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap;margin:0 0 10px}
-.strip-h h2{white-space:nowrap}
-.strip-h h2{font-size:16px}
-.strip-h span{font-size:13px;color:var(--mute)}
-.track{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;padding:2px}
-.track::-webkit-scrollbar{display:none}
-.tile{flex:0 0 138px;scroll-snap-align:start;border:1px solid var(--line);background:var(--surf2);border-radius:12px;padding:12px;text-align:left;display:flex;flex-direction:column;gap:10px;min-height:112px;transition:border-color .15s,background .15s,transform .15s}
-.tile:hover{transform:translateY(-2px)}
-.tile.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 9%,var(--surf));box-shadow:inset 0 -3px 0 var(--c)}
-.tile b{font-weight:600;font-size:14px;line-height:1.25}
-.tile small{color:var(--mute);font-size:12.5px;margin-top:auto}
-.aic{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c)}
-.arr{position:absolute;top:50%;margin-top:-4px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--surf);display:grid;place-items:center;box-shadow:var(--sh)}
-.arr:disabled{opacity:.35;cursor:default}
-.arr.l{left:8px}.arr.r{right:8px}
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 15px/1.5 Inter, system-ui, sans-serif;
+      overflow-x: clip
+    }
 
-.cols{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:16px;padding:16px 0 40px;align-items:start}
-.card{background:var(--surf);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh)}
-.card-h{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
-.card-h h2{font-size:16px}
-.card-h .note{margin-left:auto}
-.qa{display:grid}
-.resume{margin:14px;border-radius:12px;background:var(--hero);color:var(--heroink);padding:16px;display:grid;gap:10px}
-.resume small{color:color-mix(in srgb,var(--heroink) 78%,transparent);font-size:13px}
-.resume h3{font-size:20px}
-.resume .row{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
-.resume .btn{background:var(--heroink);color:var(--hero);border:0}
-.chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:2px 8px;border-radius:20px;background:color-mix(in srgb,var(--heroink) 14%,transparent)}
-.sub{padding:6px 16px 4px;font-size:13px;font-weight:600;color:var(--mute)}
-.rl{list-style:none;margin:0;padding:0 8px 8px}
-.rl button{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;padding:9px 8px;border-radius:8px;text-align:left}
-.rl button:hover{background:var(--surf2)}
-.rl .dot{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c);flex:none}
-.rl .t{flex:1}
-.rl b{font-weight:500;display:block;font-size:14px}
-.rl small{color:var(--mute);font-size:12.5px}
-.rl time{font-size:12.5px;color:var(--mute);white-space:nowrap}
-.mu{padding:4px 16px 16px;display:grid;gap:10px}
-.mu button{border:0;background:none;padding:0;text-align:left;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:14px}
-.mu .bar{grid-column:1/-1;height:6px;border-radius:4px;background:var(--surf2);overflow:hidden}
-.mu .bar i{display:block;height:100%;background:var(--c);border-radius:4px}
-.mu em{font-style:normal;color:var(--mute);font-size:13px}
+    h1,
+    h2,
+    h3 {
+      font-family: Montserrat, Inter, sans-serif;
+      letter-spacing: -.02em;
+      margin: 0;
+      line-height: 1.1
+    }
 
-.mp{min-height:460px}
-.mp-h{padding:16px;border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
-.mp-h .aic{width:48px;height:48px}
-.mp-h h2{font-size:22px}
-.mp-h p{margin:2px 0 0;color:var(--mute);font-size:14px}
-.mp-h .t{flex:1}
-.mp-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.mp-tools .inp{height:36px;width:200px;font-size:14px}
-.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px;padding:16px}
-.mcat h3{font-size:13px;font-family:Inter,sans-serif;font-weight:600;color:var(--mute);display:flex;align-items:center;gap:8px;letter-spacing:0;padding:0 8px 8px;border-bottom:1px solid var(--line);margin-bottom:6px}
-.mcat h3 em{font-style:normal;margin-left:auto;font-weight:500}
-.mi{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;padding:8px;border-radius:8px;text-align:left;font-size:14px}
-.mi:hover{background:color-mix(in srgb,var(--c) 10%,transparent);color:var(--ink)}
-.mi .i{color:var(--c)}
-.mi .go{margin-left:auto;opacity:0;color:var(--mute)}
-.mi:hover .go{opacity:1}
-.mp-f{padding:10px 16px;border-top:1px solid var(--line);font-size:13px;color:var(--mute);display:flex;gap:8px;align-items:center}
-.mp.fade .mgrid{animation:fd .22s ease}
-@keyframes fd{from{opacity:.2;transform:translateY(4px)}to{opacity:1;transform:none}}
-.empty{padding:30px 16px;color:var(--mute);text-align:center}
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+      color: inherit
+    }
 
-/* app shell */
-#appv.on{display:flex;flex-direction:column;min-height:100%}
-.apphdr .an{display:flex;align-items:center;gap:10px;font-weight:600;white-space:nowrap}
-.apphdr .an .aic{width:32px;height:32px;background:color-mix(in srgb,var(--hdink) 14%,transparent);color:var(--hdink)}
-.sw{position:relative}
-.swp{position:absolute;top:46px;left:0;width:300px;max-height:420px;overflow:auto;background:var(--surf);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:var(--sh);padding:6px;display:none;z-index:50}
-.swp.on{display:block}
-.swp button{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;padding:8px;border-radius:6px;text-align:left;font-size:14px}
-.swp button:hover,.swp button.cur{background:var(--accbg)}
-.swp .aic{width:28px;height:28px}
-.shell{flex:1;display:grid;grid-template-columns:minmax(0,1fr)}
-.shell[data-pos=left]{grid-template-columns:250px minmax(0,1fr)}
-.shell[data-pos=right]{grid-template-columns:minmax(0,1fr) 250px}
-.shell[data-pos=right] .side{order:2;border-left:1px solid var(--line);border-right:0}
-.topnav{background:var(--side);color:var(--navink);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:2px;padding:6px max(2vw,16px);position:sticky;top:58px;z-index:30}
-.tn{height:40px;border:0;background:none;padding:0 12px;border-radius:8px;display:inline-flex;align-items:center;gap:8px;font-weight:500;white-space:nowrap}
-.tn:hover,.dd.open>.tn{background:var(--surf2)}
-.tn.on{color:var(--acc);background:var(--accbg)}
-.dd{position:relative}
-.ddp{display:none;position:absolute;top:42px;left:0;min-width:250px;background:var(--surf);border:1px solid var(--line);border-radius:10px;box-shadow:var(--sh);padding:6px;z-index:35}
-.dd.open .ddp{display:block}
-@media(hover:hover){.dd:hover .ddp{display:block}}
-.ddp button,.side button.si{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;padding:9px 10px;border-radius:7px;text-align:left;font-size:14px}
-.ddp button:hover,.side button.si:hover{background:var(--surf2)}
-.ddp button.on,.side button.si.on{background:var(--accbg);color:var(--acc);font-weight:600}
-.side{min-height:calc(100vh - 58px);background:var(--side);color:var(--navink);border-right:1px solid var(--line);padding:12px 10px;position:sticky;top:58px;align-self:start;max-height:calc(100vh - 58px);overflow:auto}
-.side .sg{margin-bottom:10px}
-.side .sgh{font-size:12.5px;font-weight:600;color:var(--mute);padding:6px 10px;display:flex;gap:8px;align-items:center}
-.side .mtog{display:none}
-.icononly .lbl{display:none}
-.noicon .i.mic{display:none}
-.ddh{display:none;font-size:12.5px;font-weight:600;color:var(--mute);padding:6px 10px}
-.icononly .ddp .lbl{display:inline}
-.icononly .ddh{display:block}
-.topnav.icononly .tn{width:44px;padding:0;justify-content:center;gap:0}
-.topnav.icononly .dd .tn{width:auto;padding:0 6px 0 12px;gap:2px}
-.shell.rail[data-pos=left]{grid-template-columns:72px minmax(0,1fr)}
-.shell.rail[data-pos=right]{grid-template-columns:minmax(0,1fr) 72px}
-.side.icononly{padding:10px 8px}
-.side.icononly .sgh{display:none}
-.side.icononly .sg{border-top:1px solid var(--line);padding-top:8px;margin-bottom:8px}
-.side.icononly .sg:first-of-type{border-top:0}
-.side.icononly .si{justify-content:center;height:44px;padding:0}
-.side.icononly .i.mic{width:20px;height:20px}
-.sbtn{display:none}
-.brand,.hbtn,.hav,.mark{flex:none}
-.main{padding:18px max(2vw,16px) 40px;max-width:1240px;width:100%}
-.crumb{font-size:13.5px;color:var(--mute);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.crumb button{border:0;background:none;padding:0;color:var(--acc);font-size:inherit}
-.ph{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:8px 0 16px}
-.ph h1{font-size:clamp(26px,3vw,32px)}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
-.kpi{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:14px}
-.kpi small{color:var(--mute);font-size:13px}
-.kpi b{display:block;font:700 clamp(22px,2.4vw,28px) Montserrat,sans-serif;white-space:nowrap}
-.kpi em{font-style:normal;font-size:13px;color:var(--acc)}
-.kpi em.dn{color:var(--hot)}
-.stackg{display:grid;gap:16px}
-.g2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px}
-.pad{padding:14px 16px}
-.tw{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:14px}
-th{font-size:12.5px;color:var(--mute);font-weight:600;text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--th)}
-td{padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
-td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
-tr:last-child td{border-bottom:0}
-.st{font-size:12.5px;padding:2px 9px;border-radius:20px;font-weight:500}
-.st.Approved,.st.Active,.st.Completed{background:color-mix(in srgb,var(--ok) 14%,var(--surf));color:var(--ok)}
-.st.Pending,.st.Open{background:color-mix(in srgb,var(--warn) 14%,var(--surf));color:var(--warn)}
-.st.Draft{background:var(--surf2);color:var(--mute)}
-.st.Rejected,.st.Overdue{background:color-mix(in srgb,var(--bad) 13%,var(--surf));color:var(--bad)}
-.bars{display:grid;gap:10px;padding:14px 16px}
-.bars div{display:grid;grid-template-columns:90px minmax(0,1fr) 64px;gap:10px;align-items:center;font-size:13.5px}
-.bars span{height:12px;border-radius:4px;background:var(--surf2);overflow:hidden}
-.bars span i{display:block;height:100%;background:var(--bar);border-radius:4px}
-.bars b{font-weight:500;text-align:right;font-variant-numeric:tabular-nums}
-.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;padding:16px}
-.form .full{grid-column:1/-1}
-.form textarea.inp{height:80px;padding:10px 12px}
-.facts{display:flex;justify-content:flex-end;gap:8px;padding:0 16px 16px}
-.tgl{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
-.tgl small{display:block;color:var(--mute)}
-.sw2{width:44px;height:26px;border-radius:13px;border:0;background:var(--line);position:relative;flex:none}
-.sw2::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
-.sw2.on{background:var(--acc)}.sw2.on::after{left:21px}
-.tbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
-.tbar .inp{height:36px;width:220px;font-size:14px}
-.tbar .sp{flex:1}
+    button {
+      cursor: pointer
+    }
 
-/* modal */
-.ov{position:fixed;inset:0;background:rgb(10 20 18/.55);display:none;place-items:center;z-index:80;padding:16px}
-.ov.on{display:grid}
-.md{background:var(--surf);border-radius:16px;width:min(640px,100%);max-height:calc(100% - 20px);overflow:auto;box-shadow:0 20px 60px rgb(0 0 0/.3)}
-.md-h{padding:20px 22px 6px;display:flex;gap:12px;align-items:flex-start}
-.md-h h2{font-size:22px}
-.md-h p{margin:4px 0 0;color:var(--mute);font-size:14px}
-.md-b{padding:12px 22px}
-.md-b h3{font:600 14px Inter,sans-serif;margin:10px 0 8px;letter-spacing:0}
-.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
-.opt{border:1.5px solid var(--line);border-radius:12px;background:var(--surf);padding:10px;display:grid;gap:8px;text-align:left}
-.opt.on{border-color:var(--acc);background:var(--accbg)}
-.opt b{font-weight:600;font-size:14px;display:flex;gap:6px;align-items:center}
-.opt b .i{color:var(--acc);display:none}
-.opt.on b .i{display:block}
-.mini{height:70px;border-radius:8px;border:1px solid var(--line);background:var(--surf2);display:grid;gap:4px;padding:5px;grid-template-rows:10px 1fr}
-.mini i{border-radius:3px;background:var(--line)}
-.mini .h{background:var(--hd);grid-column:1/-1}
-.mini .m{background:var(--acc)}
-.mini.top{grid-template-rows:10px 8px 1fr}
-.mini.left{grid-template-columns:22% 1fr}
-.mini.right{grid-template-columns:1fr 22%}
-.prev{display:flex;gap:6px;flex-wrap:wrap;padding:10px;border-radius:8px;background:var(--surf2);border:1px solid var(--line);font-size:13px;min-height:44px;align-items:center}
-.prev span{display:inline-flex;gap:6px;align-items:center;padding:4px 8px;border-radius:6px;background:var(--surf);border:1px solid var(--line)}
-.chk{display:flex;gap:10px;align-items:center;margin:14px 0 4px;font-size:14px}
-.chk input{width:18px;height:18px;accent-color:var(--acc)}
-.md-f{padding:14px 22px 20px;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(30px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.25s;z-index:90;pointer-events:none}
-.toast.on{opacity:1;transform:translateX(-50%)}
+    .i {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: none
+    }
 
-.ddp .i.mic,.side .i.mic,.topnav .i.mic{color:var(--icon)}
-.ddp button.on .i.mic,.side button.si.on .i.mic{color:var(--acc)}
+    .i.s {
+      width: 16px;
+      height: 16px
+    }
 
-.brand .logo{display:flex;align-items:center;height:38px;max-width:180px}
-.brand .logo.pill{background:#fff;border-radius:8px;padding:4px 8px}
-.brand .logo img{max-height:30px;max-width:164px;object-fit:contain;display:block}
-.bname{white-space:nowrap}
-.brandbox{display:grid;gap:10px}
-.bprev{position:static;border-radius:10px;height:56px}
-.bprev .hlab{display:inline}
-.brow{display:flex;gap:8px;flex-wrap:wrap}
-.brow label.btn{cursor:pointer}
-/* theme customizer drawer */
-.thov{position:fixed;inset:0;background:rgb(10 20 30/.35);z-index:85;display:none}
-.thov.on{display:block}
-.drawer{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);background:var(--surf);color:var(--ink);box-shadow:-10px 0 40px rgb(0 0 0/.2);display:flex;flex-direction:column;transform:translateX(105%);transition:transform .25s;z-index:86}
-.drawer:not(.on){visibility:hidden;box-shadow:none}
-.drawer.on{transform:none}
-.dr-h{padding:18px 20px 12px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:flex-start}
-.dr-h h2{font-size:22px}
-.dr-h p{margin:4px 0 0;font-size:13.5px;color:var(--mute)}
-.dr-h .x{margin-left:auto;width:38px;height:38px;border-radius:8px;border:1px solid var(--line);background:var(--surf);display:grid;place-items:center;flex:none}
-.dr-b{flex:1;overflow:auto;padding:6px 20px 20px}
-.dr-b h3{font:600 13.5px Inter,sans-serif;letter-spacing:0;margin:18px 0 8px;color:var(--mute)}
-.pre{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.pre button{border:1.5px solid var(--line);border-radius:10px;background:var(--surf);padding:8px;text-align:left;font-size:13.5px;font-weight:500;display:grid;gap:6px}
-.pre button.on{border-color:var(--acc)}
-.pre i{display:flex;height:22px;border-radius:5px;overflow:hidden}
-.pre i b{flex:1}
-.trow{display:grid;grid-template-columns:minmax(0,1fr) 40px 92px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
-.trow label{font-size:14px}
-.trow label small{display:block;color:var(--mute);font-size:12.5px}
-.trow input[type=color]{width:40px;height:34px;border:1px solid var(--line);border-radius:8px;padding:2px;background:var(--surf);cursor:pointer}
-.trow input.hex{height:34px;border:1px solid var(--line);border-radius:8px;padding:0 8px;font:14px ui-monospace,Menlo,monospace;width:100%;background:var(--surf);text-transform:lowercase}
-.cr{font-size:12px;padding:1px 7px;border-radius:10px;margin-left:6px;white-space:nowrap}
-.cr.g{background:color-mix(in srgb,var(--ok) 14%,var(--surf));color:var(--ok)}
-.cr.b{background:color-mix(in srgb,var(--bad) 13%,var(--surf));color:var(--bad)}
-.dr-f{padding:12px 20px 16px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap}
-.dr-f .sp{flex:1}
+    .view {
+      display: none;
+      min-height: 100%
+    }
 
-/* reports: table on desktop, cards on phones */
-@media(max-width:640px){
-.tw{overflow:visible}
-.rt thead{display:none}
-.rt,.rt tbody,.rt tr,.rt td{display:block;width:100%}
-.rt tr{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:10px 0;background:var(--surf);box-shadow:var(--sh)}
-.rt td{display:flex;justify-content:space-between;align-items:center;gap:12px;border:0;padding:5px 0;white-space:normal;text-align:right;font-size:14px}
-.rt td::before{content:attr(data-l);color:var(--mute);font-size:12.5px;text-align:left;flex:none}
-.rt td:first-child{font-weight:600;font-size:15px;justify-content:flex-start;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:4px;text-align:left}
-.rt td:first-child::before{content:none}
-.rt td.n{font-weight:600}
-.rt td.acts{justify-content:flex-end;padding-top:8px}
-.rt td.acts::before{content:none}
-.card .rt{padding:0 12px 4px;display:block}
-}
-@media(max-width:960px){.cols{grid-template-columns:minmax(0,1fr)}.g2{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:760px){
-#login.on{grid-template-columns:minmax(0,1fr)}
-.lg-l{padding:28px 20px}.lg-pic{display:none}
-.srch{display:none}
-.srch.open{display:block;position:fixed;top:58px;left:0;right:0;width:auto;padding:8px 10px;background:var(--hd);z-index:45}
-.srch.open>.i{left:20px;top:19px}
-.srch.open .sres{top:54px;left:10px;right:10px}
-.sbtn{display:inline-flex}
-.hlab{display:none}
-.hdr{gap:6px;padding:0 10px}
-.hbtn{padding:0 9px}
-.brand .logo{max-width:96px}.brand .logo img{max-width:80px}
-.apphdr .thb,.apphdr .sp{display:none}
-.sw{flex:1;min-width:0}
-#swb{width:100%;justify-content:flex-start;overflow:hidden}
-#swb .aic{display:none}
-#swb>span:nth-child(2){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:left}
-.swp{position:fixed;top:58px;left:8px;right:8px;width:auto}
-.ump{position:fixed;top:58px;right:8px}
-.topnav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:6px 10px}
-.topnav::-webkit-scrollbar{display:none}
-.ddp{position:fixed;left:12px;right:12px;min-width:0;max-height:60vh;overflow:auto}
-.dd.open .ddp .ddh{display:block}
-.dd:not(.open):hover .ddp{display:none}
-.side .mtog{width:100%;justify-content:flex-start}
-.side .mtog span{flex:1;text-align:left}
-.shell.rail[data-pos=left],.shell.rail[data-pos=right]{grid-template-columns:minmax(0,1fr)}
-.side.icononly .sg{display:flex;flex-wrap:wrap;gap:4px;border-top:0;padding-top:0}
-.side.icononly .si{width:44px}
-.side{min-height:0}
-.main{padding:14px 12px 32px}
-.ph h1{font-size:24px}
-.greet h1{font-size:24px}
-.mp-tools,.mp-tools .inp{width:100%}
-.mp-tools .inp{flex:1}
-.tbar .inp,.tbar select.inp{width:100%!important}
-.card-h{flex-wrap:wrap}
-.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.kpi{padding:12px}
-.kpi b{font-size:19px}
-.kpi em{font-size:12px}
-.strip{padding:12px}.arr{display:none}
-.shell[data-pos=left],.shell[data-pos=right]{grid-template-columns:minmax(0,1fr)}
-.shell[data-pos=right] .side{order:0;border-left:0}
-.side{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line)}
-.side .mtog{display:flex}
-.side.col .sg{display:none!important}
-.topnav{top:0;position:static}
-.stat{display:none}
-.opts{grid-template-columns:minmax(0,1fr)}
-.ucards{grid-template-columns:minmax(0,1fr)}
-}
-@media(max-width:600px){table{font-size:13px}th,td{padding:8px 8px}.bars div{grid-template-columns:70px minmax(0,1fr) 56px}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-</style>
+    .view.on {
+      display: block
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--acc);
+      outline-offset: 2px
+    }
+
+    /* login */
+    #login.on {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+      min-height: 100%
+    }
+
+    .lg-l {
+      background: var(--hd);
+      color: var(--hdink);
+      padding: 48px max(5vw, 24px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 32px
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font: 700 18px Montserrat, sans-serif
+    }
+
+    .mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--mark);
+      color: var(--markink);
+      display: grid;
+      place-items: center;
+      font: 700 13px Montserrat, sans-serif
+    }
+
+    .lg-l h1 {
+      font-size: clamp(32px, 4vw, 48px);
+      max-width: 12em
+    }
+
+    .lg-l p {
+      color: color-mix(in srgb, var(--hdink) 80%, transparent);
+      max-width: 34em;
+      margin: 14px 0 0
+    }
+
+    .lg-pic {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+      max-width: 420px
+    }
+
+    .lg-pic span {
+      aspect-ratio: 1;
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--hdink) 10%, transparent);
+      display: grid;
+      place-items: center;
+      color: var(--hdink)
+    }
+
+    .lg-pic span.k {
+      background: var(--mark);
+      color: var(--markink)
+    }
+
+    .lg-r {
+      padding: 48px max(5vw, 24px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 20px;
+      max-width: 640px
+    }
+
+    .lg-r h2 {
+      font-size: 28px
+    }
+
+    .ucards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px
+    }
+
+    .uc {
+      border: 1px solid var(--line);
+      background: var(--surf);
+      border-radius: 12px;
+      padding: 12px 14px;
+      text-align: left;
+      display: flex;
+      gap: 12px;
+      align-items: center
+    }
+
+    .uc.on {
+      border-color: var(--acc);
+      box-shadow: 0 0 0 1px var(--acc);
+      background: var(--accbg)
+    }
+
+    .av {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--acc);
+      color: var(--surf);
+      display: grid;
+      place-items: center;
+      font-weight: 600;
+      font-size: 14px;
+      flex: none
+    }
+
+    .uc b {
+      display: block;
+      font-weight: 600
+    }
+
+    .uc small {
+      color: var(--mute);
+      font-size: 13px
+    }
+
+    .fld {
+      display: grid;
+      gap: 6px
+    }
+
+    .fld label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--mute)
+    }
+
+    .inp {
+      height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surf);
+      padding: 0 12px;
+      font-size: 16px;
+      width: 100%
+    }
+
+    .btn {
+      height: 42px;
+      padding: 0 18px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--btn2);
+      color: var(--btn2ink);
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      justify-content: center;
+      white-space: nowrap
+    }
+
+    .btn.p {
+      background: var(--btn);
+      border-color: var(--btn);
+      color: var(--btnink)
+    }
+
+    .btn.sm {
+      height: 34px;
+      padding: 0 12px;
+      font-size: 14px
+    }
+
+    .note {
+      font-size: 13px;
+      color: var(--mute)
+    }
+
+    /* header */
+    .hdr {
+      background: var(--hd);
+      color: var(--hdink);
+      height: 58px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 0 max(2vw, 16px);
+      position: sticky;
+      top: 0;
+      z-index: 40
+    }
+
+    .hdr .sp {
+      flex: 1
+    }
+
+    .hbtn {
+      height: 38px;
+      min-width: 38px;
+      border-radius: 8px;
+      border: 0;
+      background: color-mix(in srgb, var(--hdink) 10%, transparent);
+      color: var(--hdink);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 10px;
+      white-space: nowrap
+    }
+
+    .hbtn:hover {
+      background: color-mix(in srgb, var(--hdink) 20%, transparent)
+    }
+
+    .srch {
+      position: relative;
+      width: min(420px, 40vw)
+    }
+
+    .srch input {
+      width: 100%;
+      height: 38px;
+      border-radius: 8px;
+      border: 0;
+      background: color-mix(in srgb, var(--hdink) 14%, transparent);
+      color: var(--hdink);
+      padding: 0 12px 0 36px;
+      font-size: 15px
+    }
+
+    .srch input::placeholder {
+      color: color-mix(in srgb, var(--hdink) 70%, transparent)
+    }
+
+    .srch>.i {
+      position: absolute;
+      left: 10px;
+      top: 11px;
+      color: color-mix(in srgb, var(--hdink) 70%, transparent)
+    }
+
+    .sres {
+      position: absolute;
+      top: 44px;
+      left: 0;
+      right: 0;
+      background: var(--surf);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      box-shadow: var(--sh);
+      display: none;
+      max-height: 380px;
+      overflow: auto;
+      z-index: 50
+    }
+
+    .sres.on {
+      display: block
+    }
+
+    .sres button {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+      border: 0;
+      background: none;
+      text-align: left;
+      padding: 10px 12px;
+      align-items: center
+    }
+
+    .sres button:hover,
+    .sres button.f {
+      background: var(--accbg)
+    }
+
+    .sres small {
+      display: block;
+      color: var(--mute);
+      font-size: 13px
+    }
+
+    .sres .em {
+      padding: 14px;
+      color: var(--mute)
+    }
+
+    .um {
+      position: relative
+    }
+
+    .ump {
+      position: absolute;
+      right: 0;
+      top: 46px;
+      width: 250px;
+      background: var(--surf);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      box-shadow: var(--sh);
+      padding: 8px;
+      display: none;
+      z-index: 50
+    }
+
+    .ump.on {
+      display: block
+    }
+
+    .ump .who {
+      padding: 8px 10px 10px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 6px
+    }
+
+    .ump .who small {
+      color: var(--mute);
+      display: block
+    }
+
+    .ump button {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+      border: 0;
+      background: none;
+      padding: 10px;
+      border-radius: 6px;
+      text-align: left;
+      align-items: center
+    }
+
+    .ump button:hover {
+      background: var(--accbg)
+    }
+
+    .hav {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--mark);
+      color: var(--markink);
+      border: 0;
+      font-weight: 600;
+      font-size: 13px
+    }
+
+    /* home */
+    .wrap {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 0 max(2vw, 16px)
+    }
+
+    .demo {
+      background: color-mix(in srgb, var(--warn) 10%, var(--surf));
+      border-bottom: 1px solid var(--line);
+      font-size: 14px
+    }
+
+    .demo .wrap {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding-block: 8px
+    }
+
+    .demo b {
+      color: var(--hot)
+    }
+
+    .demo button {
+      margin-left: auto;
+      border: 0;
+      background: none;
+      color: var(--mute)
+    }
+
+    .greet {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 22px 0 12px
+    }
+
+    .greet h1 {
+      font-size: clamp(26px, 3vw, 34px)
+    }
+
+    .greet p {
+      margin: 6px 0 0;
+      color: var(--mute)
+    }
+
+    .stat {
+      display: flex;
+      gap: 22px
+    }
+
+    .stat div {
+      font-size: 13px;
+      color: var(--mute)
+    }
+
+    .stat b {
+      display: block;
+      font: 700 24px Montserrat, sans-serif;
+      color: var(--ink)
+    }
+
+    .strip {
+      position: relative;
+      background: var(--surf);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 52px;
+      box-shadow: var(--sh)
+    }
+
+    .strip-h {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 4px 12px;
+      flex-wrap: wrap;
+      margin: 0 0 10px
+    }
+
+    .strip-h h2 {
+      white-space: nowrap
+    }
+
+    .strip-h h2 {
+      font-size: 16px
+    }
+
+    .strip-h span {
+      font-size: 13px;
+      color: var(--mute)
+    }
+
+    .track {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+      padding: 2px
+    }
+
+    .track::-webkit-scrollbar {
+      display: none
+    }
+
+    .tile {
+      flex: 0 0 138px;
+      scroll-snap-align: start;
+      border: 1px solid var(--line);
+      background: var(--surf2);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 112px;
+      transition: border-color .15s, background .15s, transform .15s
+    }
+
+    .tile:hover {
+      transform: translateY(-2px)
+    }
+
+    .tile.on {
+      border-color: var(--c);
+      background: color-mix(in srgb, var(--c) 9%, var(--surf));
+      box-shadow: inset 0 -3px 0 var(--c)
+    }
+
+    .tile b {
+      font-weight: 600;
+      font-size: 14px;
+      line-height: 1.25
+    }
+
+    .tile small {
+      color: var(--mute);
+      font-size: 12.5px;
+      margin-top: auto
+    }
+
+    .aic {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: color-mix(in srgb, var(--c) 15%, transparent);
+      color: var(--c)
+    }
+
+    .arr {
+      position: absolute;
+      top: 50%;
+      margin-top: -4px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      background: var(--surf);
+      display: grid;
+      place-items: center;
+      box-shadow: var(--sh)
+    }
+
+    .arr:disabled {
+      opacity: .35;
+      cursor: default
+    }
+
+    .arr.l {
+      left: 8px
+    }
+
+    .arr.r {
+      right: 8px
+    }
+
+    .cols {
+      display: grid;
+      grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+      gap: 16px;
+      padding: 16px 0 40px;
+      align-items: start
+    }
+
+    .card {
+      background: var(--surf);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: var(--sh)
+    }
+
+    .card-h {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      gap: 10px
+    }
+
+    .card-h h2 {
+      font-size: 16px
+    }
+
+    .card-h .note {
+      margin-left: auto
+    }
+
+    .qa {
+      display: grid
+    }
+
+    .resume {
+      margin: 14px;
+      border-radius: 12px;
+      background: var(--hero);
+      color: var(--heroink);
+      padding: 16px;
+      display: grid;
+      gap: 10px
+    }
+
+    .resume small {
+      color: color-mix(in srgb, var(--heroink) 78%, transparent);
+      font-size: 13px
+    }
+
+    .resume h3 {
+      font-size: 20px
+    }
+
+    .resume .row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      justify-content: space-between;
+      flex-wrap: wrap
+    }
+
+    .resume .btn {
+      background: var(--heroink);
+      color: var(--hero);
+      border: 0
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      padding: 2px 8px;
+      border-radius: 20px;
+      background: color-mix(in srgb, var(--heroink) 14%, transparent)
+    }
+
+    .sub {
+      padding: 6px 16px 4px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--mute)
+    }
+
+    .rl {
+      list-style: none;
+      margin: 0;
+      padding: 0 8px 8px
+    }
+
+    .rl button {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      width: 100%;
+      border: 0;
+      background: none;
+      padding: 9px 8px;
+      border-radius: 8px;
+      text-align: left
+    }
+
+    .rl button:hover {
+      background: var(--surf2)
+    }
+
+    .rl .dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: color-mix(in srgb, var(--c) 15%, transparent);
+      color: var(--c);
+      flex: none
+    }
+
+    .rl .t {
+      flex: 1
+    }
+
+    .rl b {
+      font-weight: 500;
+      display: block;
+      font-size: 14px
+    }
+
+    .rl small {
+      color: var(--mute);
+      font-size: 12.5px
+    }
+
+    .rl time {
+      font-size: 12.5px;
+      color: var(--mute);
+      white-space: nowrap
+    }
+
+    .mu {
+      padding: 4px 16px 16px;
+      display: grid;
+      gap: 10px
+    }
+
+    .mu button {
+      border: 0;
+      background: none;
+      padding: 0;
+      text-align: left;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 4px 10px;
+      font-size: 14px
+    }
+
+    .mu .bar {
+      grid-column: 1/-1;
+      height: 6px;
+      border-radius: 4px;
+      background: var(--surf2);
+      overflow: hidden
+    }
+
+    .mu .bar i {
+      display: block;
+      height: 100%;
+      background: var(--c);
+      border-radius: 4px
+    }
+
+    .mu em {
+      font-style: normal;
+      color: var(--mute);
+      font-size: 13px
+    }
+
+    .mp {
+      min-height: 460px
+    }
+
+    .mp-h {
+      padding: 16px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      flex-wrap: wrap
+    }
+
+    .mp-h .aic {
+      width: 48px;
+      height: 48px
+    }
+
+    .mp-h h2 {
+      font-size: 22px
+    }
+
+    .mp-h p {
+      margin: 2px 0 0;
+      color: var(--mute);
+      font-size: 14px
+    }
+
+    .mp-h .t {
+      flex: 1
+    }
+
+    .mp-tools {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap
+    }
+
+    .mp-tools .inp {
+      height: 36px;
+      width: 200px;
+      font-size: 14px
+    }
+
+    .mgrid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 18px;
+      padding: 16px
+    }
+
+    .mcat h3 {
+      font-size: 13px;
+      font-family: Inter, sans-serif;
+      font-weight: 600;
+      color: var(--mute);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: 0;
+      padding: 0 8px 8px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 6px
+    }
+
+    .mcat h3 em {
+      font-style: normal;
+      margin-left: auto;
+      font-weight: 500
+    }
+
+    .mi {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      width: 100%;
+      border: 0;
+      background: none;
+      padding: 8px;
+      border-radius: 8px;
+      text-align: left;
+      font-size: 14px
+    }
+
+    .mi:hover {
+      background: color-mix(in srgb, var(--c) 10%, transparent);
+      color: var(--ink)
+    }
+
+    .mi .i {
+      color: var(--c)
+    }
+
+    .mi .go {
+      margin-left: auto;
+      opacity: 0;
+      color: var(--mute)
+    }
+
+    .mi:hover .go {
+      opacity: 1
+    }
+
+    .mp-f {
+      padding: 10px 16px;
+      border-top: 1px solid var(--line);
+      font-size: 13px;
+      color: var(--mute);
+      display: flex;
+      gap: 8px;
+      align-items: center
+    }
+
+    .mp.fade .mgrid {
+      animation: fd .22s ease
+    }
+
+    @keyframes fd {
+      from {
+        opacity: .2;
+        transform: translateY(4px)
+      }
+
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    .empty {
+      padding: 30px 16px;
+      color: var(--mute);
+      text-align: center
+    }
+
+    /* app shell */
+    #appv.on {
+      display: flex;
+      flex-direction: column;
+      min-height: 100%
+    }
+
+    .apphdr .an {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      white-space: nowrap
+    }
+
+    .apphdr .an .aic {
+      width: 32px;
+      height: 32px;
+      background: color-mix(in srgb, var(--hdink) 14%, transparent);
+      color: var(--hdink)
+    }
+
+    .sw {
+      position: relative
+    }
+
+    .swp {
+      position: absolute;
+      top: 46px;
+      left: 0;
+      width: 300px;
+      max-height: 420px;
+      overflow: auto;
+      background: var(--surf);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      box-shadow: var(--sh);
+      padding: 6px;
+      display: none;
+      z-index: 50
+    }
+
+    .swp.on {
+      display: block
+    }
+
+    .swp button {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      width: 100%;
+      border: 0;
+      background: none;
+      padding: 8px;
+      border-radius: 6px;
+      text-align: left;
+      font-size: 14px
+    }
+
+    .swp button:hover,
+    .swp button.cur {
+      background: var(--accbg)
+    }
+
+    .swp .aic {
+      width: 28px;
+      height: 28px
+    }
+
+    .shell {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr)
+    }
+
+    .shell[data-pos=left] {
+      grid-template-columns: 250px minmax(0, 1fr)
+    }
+
+    .shell[data-pos=right] {
+      grid-template-columns: minmax(0, 1fr) 250px
+    }
+
+    .shell[data-pos=right] .side {
+      order: 2;
+      border-left: 1px solid var(--line);
+      border-right: 0
+    }
+
+    .topnav {
+      background: var(--side);
+      color: var(--navink);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px;
+      padding: 6px max(2vw, 16px);
+      position: sticky;
+      top: 58px;
+      z-index: 30
+    }
+
+    .tn {
+      height: 40px;
+      border: 0;
+      background: none;
+      padding: 0 12px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 500;
+      white-space: nowrap
+    }
+
+    .tn:hover,
+    .dd.open>.tn {
+      background: var(--surf2)
+    }
+
+    .tn.on {
+      color: var(--acc);
+      background: var(--accbg)
+    }
+
+    .dd {
+      position: relative
+    }
+
+    .ddp {
+      display: none;
+      position: absolute;
+      top: 42px;
+      left: 0;
+      min-width: 250px;
+      background: var(--surf);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      box-shadow: var(--sh);
+      padding: 6px;
+      z-index: 35
+    }
+
+    .dd.open .ddp {
+      display: block
+    }
+
+    @media(hover:hover) {
+      .dd:hover .ddp {
+        display: block
+      }
+    }
+
+    .ddp button,
+    .side button.si {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      width: 100%;
+      border: 0;
+      background: none;
+      padding: 9px 10px;
+      border-radius: 7px;
+      text-align: left;
+      font-size: 14px
+    }
+
+    .ddp button:hover,
+    .side button.si:hover {
+      background: var(--surf2)
+    }
+
+    .ddp button.on,
+    .side button.si.on {
+      background: var(--accbg);
+      color: var(--acc);
+      font-weight: 600
+    }
+
+    .side {
+      min-height: calc(100vh - 58px);
+      background: var(--side);
+      color: var(--navink);
+      border-right: 1px solid var(--line);
+      padding: 12px 10px;
+      position: sticky;
+      top: 58px;
+      align-self: start;
+      max-height: calc(100vh - 58px);
+      overflow: auto
+    }
+
+    .side .sg {
+      margin-bottom: 10px
+    }
+
+    .side .sgh {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--mute);
+      padding: 6px 10px;
+      display: flex;
+      gap: 8px;
+      align-items: center
+    }
+
+    .side .mtog {
+      display: none
+    }
+
+    .icononly .lbl {
+      display: none
+    }
+
+    .noicon .i.mic {
+      display: none
+    }
+
+    .ddh {
+      display: none;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--mute);
+      padding: 6px 10px
+    }
+
+    .icononly .ddp .lbl {
+      display: inline
+    }
+
+    .icononly .ddh {
+      display: block
+    }
+
+    .topnav.icononly .tn {
+      width: 44px;
+      padding: 0;
+      justify-content: center;
+      gap: 0
+    }
+
+    .topnav.icononly .dd .tn {
+      width: auto;
+      padding: 0 6px 0 12px;
+      gap: 2px
+    }
+
+    .shell.rail[data-pos=left] {
+      grid-template-columns: 72px minmax(0, 1fr)
+    }
+
+    .shell.rail[data-pos=right] {
+      grid-template-columns: minmax(0, 1fr) 72px
+    }
+
+    .side.icononly {
+      padding: 10px 8px
+    }
+
+    .side.icononly .sgh {
+      display: none
+    }
+
+    .side.icononly .sg {
+      border-top: 1px solid var(--line);
+      padding-top: 8px;
+      margin-bottom: 8px
+    }
+
+    .side.icononly .sg:first-of-type {
+      border-top: 0
+    }
+
+    .side.icononly .si {
+      justify-content: center;
+      height: 44px;
+      padding: 0
+    }
+
+    .side.icononly .i.mic {
+      width: 20px;
+      height: 20px
+    }
+
+    .sbtn {
+      display: none
+    }
+
+    .brand,
+    .hbtn,
+    .hav,
+    .mark {
+      flex: none
+    }
+
+    .main {
+      padding: 18px max(2vw, 16px) 40px;
+      max-width: 1240px;
+      width: 100%
+    }
+
+    .crumb {
+      font-size: 13.5px;
+      color: var(--mute);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center
+    }
+
+    .crumb button {
+      border: 0;
+      background: none;
+      padding: 0;
+      color: var(--acc);
+      font-size: inherit
+    }
+
+    .ph {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 8px 0 16px
+    }
+
+    .ph h1 {
+      font-size: clamp(26px, 3vw, 32px)
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px
+    }
+
+    .kpi {
+      background: var(--surf);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px
+    }
+
+    .kpi small {
+      color: var(--mute);
+      font-size: 13px
+    }
+
+    .kpi b {
+      display: block;
+      font: 700 clamp(22px, 2.4vw, 28px) Montserrat, sans-serif;
+      white-space: nowrap
+    }
+
+    .kpi em {
+      font-style: normal;
+      font-size: 13px;
+      color: var(--acc)
+    }
+
+    .kpi em.dn {
+      color: var(--hot)
+    }
+
+    .stackg {
+      display: grid;
+      gap: 16px
+    }
+
+    .g2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: 16px
+    }
+
+    .pad {
+      padding: 14px 16px
+    }
+
+    .tw {
+      overflow-x: auto
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 14px
+    }
+
+    th {
+      font-size: 12.5px;
+      color: var(--mute);
+      font-weight: 600;
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+      background: var(--th)
+    }
+
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap
+    }
+
+    td.n,
+    th.n {
+      text-align: right;
+      font-variant-numeric: tabular-nums
+    }
+
+    tr:last-child td {
+      border-bottom: 0
+    }
+
+    .st {
+      font-size: 12.5px;
+      padding: 2px 9px;
+      border-radius: 20px;
+      font-weight: 500
+    }
+
+    .st.Approved,
+    .st.Active,
+    .st.Completed {
+      background: color-mix(in srgb, var(--ok) 14%, var(--surf));
+      color: var(--ok)
+    }
+
+    .st.Pending,
+    .st.Open {
+      background: color-mix(in srgb, var(--warn) 14%, var(--surf));
+      color: var(--warn)
+    }
+
+    .st.Draft {
+      background: var(--surf2);
+      color: var(--mute)
+    }
+
+    .st.Rejected,
+    .st.Overdue {
+      background: color-mix(in srgb, var(--bad) 13%, var(--surf));
+      color: var(--bad)
+    }
+
+    .bars {
+      display: grid;
+      gap: 10px;
+      padding: 14px 16px
+    }
+
+    .bars div {
+      display: grid;
+      grid-template-columns: 90px minmax(0, 1fr) 64px;
+      gap: 10px;
+      align-items: center;
+      font-size: 13.5px
+    }
+
+    .bars span {
+      height: 12px;
+      border-radius: 4px;
+      background: var(--surf2);
+      overflow: hidden
+    }
+
+    .bars span i {
+      display: block;
+      height: 100%;
+      background: var(--bar);
+      border-radius: 4px
+    }
+
+    .bars b {
+      font-weight: 500;
+      text-align: right;
+      font-variant-numeric: tabular-nums
+    }
+
+    .form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      padding: 16px
+    }
+
+    .form .full {
+      grid-column: 1/-1
+    }
+
+    .form textarea.inp {
+      height: 80px;
+      padding: 10px 12px
+    }
+
+    .facts {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 0 16px 16px
+    }
+
+    .tgl {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line)
+    }
+
+    .tgl small {
+      display: block;
+      color: var(--mute)
+    }
+
+    .sw2 {
+      width: 44px;
+      height: 26px;
+      border-radius: 13px;
+      border: 0;
+      background: var(--line);
+      position: relative;
+      flex: none
+    }
+
+    .sw2::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #fff;
+      transition: left .15s
+    }
+
+    .sw2.on {
+      background: var(--acc)
+    }
+
+    .sw2.on::after {
+      left: 21px
+    }
+
+    .tbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--line)
+    }
+
+    .tbar .inp {
+      height: 36px;
+      width: 220px;
+      font-size: 14px
+    }
+
+    .tbar .sp {
+      flex: 1
+    }
+
+    /* modal */
+    .ov {
+      position: fixed;
+      inset: 0;
+      background: rgb(10 20 18/.55);
+      display: none;
+      place-items: center;
+      z-index: 80;
+      padding: 16px
+    }
+
+    .ov.on {
+      display: grid
+    }
+
+    .md {
+      background: var(--surf);
+      border-radius: 16px;
+      width: min(640px, 100%);
+      max-height: calc(100% - 20px);
+      overflow: auto;
+      box-shadow: 0 20px 60px rgb(0 0 0/.3)
+    }
+
+    .md-h {
+      padding: 20px 22px 6px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start
+    }
+
+    .md-h h2 {
+      font-size: 22px
+    }
+
+    .md-h p {
+      margin: 4px 0 0;
+      color: var(--mute);
+      font-size: 14px
+    }
+
+    .md-b {
+      padding: 12px 22px
+    }
+
+    .md-b h3 {
+      font: 600 14px Inter, sans-serif;
+      margin: 10px 0 8px;
+      letter-spacing: 0
+    }
+
+    .opts {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px
+    }
+
+    .opts.two {
+      grid-template-columns: repeat(2, minmax(0, 1fr))
+    }
+
+    .opt {
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      background: var(--surf);
+      padding: 10px;
+      display: grid;
+      gap: 8px;
+      text-align: left
+    }
+
+    .opt.on {
+      border-color: var(--acc);
+      background: var(--accbg)
+    }
+
+    .opt b {
+      font-weight: 600;
+      font-size: 14px;
+      display: flex;
+      gap: 6px;
+      align-items: center
+    }
+
+    .opt b .i {
+      color: var(--acc);
+      display: none
+    }
+
+    .opt.on b .i {
+      display: block
+    }
+
+    .mini {
+      height: 70px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--surf2);
+      display: grid;
+      gap: 4px;
+      padding: 5px;
+      grid-template-rows: 10px 1fr
+    }
+
+    .mini i {
+      border-radius: 3px;
+      background: var(--line)
+    }
+
+    .mini .h {
+      background: var(--hd);
+      grid-column: 1/-1
+    }
+
+    .mini .m {
+      background: var(--acc)
+    }
+
+    .mini.top {
+      grid-template-rows: 10px 8px 1fr
+    }
+
+    .mini.left {
+      grid-template-columns: 22% 1fr
+    }
+
+    .mini.right {
+      grid-template-columns: 1fr 22%
+    }
+
+    .prev {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 10px;
+      border-radius: 8px;
+      background: var(--surf2);
+      border: 1px solid var(--line);
+      font-size: 13px;
+      min-height: 44px;
+      align-items: center
+    }
+
+    .prev span {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--surf);
+      border: 1px solid var(--line)
+    }
+
+    .chk {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin: 14px 0 4px;
+      font-size: 14px
+    }
+
+    .chk input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--acc)
+    }
+
+    .md-f {
+      padding: 14px 22px 20px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(30px);
+      background: var(--ink);
+      color: var(--bg);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      opacity: 0;
+      transition: .25s;
+      z-index: 90;
+      pointer-events: none
+    }
+
+    .toast.on {
+      opacity: 1;
+      transform: translateX(-50%)
+    }
+
+    .ddp .i.mic,
+    .side .i.mic,
+    .topnav .i.mic {
+      color: var(--icon)
+    }
+
+    .ddp button.on .i.mic,
+    .side button.si.on .i.mic {
+      color: var(--acc)
+    }
+
+    .brand .logo {
+      display: flex;
+      align-items: center;
+      height: 38px;
+      max-width: 180px
+    }
+
+    .brand .logo.pill {
+      background: #fff;
+      border-radius: 8px;
+      padding: 4px 8px
+    }
+
+    .brand .logo img {
+      max-height: 30px;
+      max-width: 164px;
+      object-fit: contain;
+      display: block
+    }
+
+    .bname {
+      white-space: nowrap
+    }
+
+    .brandbox {
+      display: grid;
+      gap: 10px
+    }
+
+    .bprev {
+      position: static;
+      border-radius: 10px;
+      height: 56px
+    }
+
+    .bprev .hlab {
+      display: inline
+    }
+
+    .brow {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap
+    }
+
+    .brow label.btn {
+      cursor: pointer
+    }
+
+    /* theme customizer drawer */
+    .thov {
+      position: fixed;
+      inset: 0;
+      background: rgb(10 20 30/.35);
+      z-index: 85;
+      display: none
+    }
+
+    .thov.on {
+      display: block
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(420px, 100%);
+      background: var(--surf);
+      color: var(--ink);
+      box-shadow: -10px 0 40px rgb(0 0 0/.2);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(105%);
+      transition: transform .25s;
+      z-index: 86
+    }
+
+    .drawer:not(.on) {
+      visibility: hidden;
+      box-shadow: none
+    }
+
+    .drawer.on {
+      transform: none
+    }
+
+    .dr-h {
+      padding: 18px 20px 12px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      gap: 12px;
+      align-items: flex-start
+    }
+
+    .dr-h h2 {
+      font-size: 22px
+    }
+
+    .dr-h p {
+      margin: 4px 0 0;
+      font-size: 13.5px;
+      color: var(--mute)
+    }
+
+    .dr-h .x {
+      margin-left: auto;
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--surf);
+      display: grid;
+      place-items: center;
+      flex: none
+    }
+
+    .dr-b {
+      flex: 1;
+      overflow: auto;
+      padding: 6px 20px 20px
+    }
+
+    .dr-b h3 {
+      font: 600 13.5px Inter, sans-serif;
+      letter-spacing: 0;
+      margin: 18px 0 8px;
+      color: var(--mute)
+    }
+
+    .pre {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px
+    }
+
+    .pre button {
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      background: var(--surf);
+      padding: 8px;
+      text-align: left;
+      font-size: 13.5px;
+      font-weight: 500;
+      display: grid;
+      gap: 6px
+    }
+
+    .pre button.on {
+      border-color: var(--acc)
+    }
+
+    .pre i {
+      display: flex;
+      height: 22px;
+      border-radius: 5px;
+      overflow: hidden
+    }
+
+    .pre i b {
+      flex: 1
+    }
+
+    .trow {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 40px 92px;
+      gap: 8px;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--line)
+    }
+
+    .trow label {
+      font-size: 14px
+    }
+
+    .trow label small {
+      display: block;
+      color: var(--mute);
+      font-size: 12.5px
+    }
+
+    .trow input[type=color] {
+      width: 40px;
+      height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 2px;
+      background: var(--surf);
+      cursor: pointer
+    }
+
+    .trow input.hex {
+      height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0 8px;
+      font: 14px ui-monospace, Menlo, monospace;
+      width: 100%;
+      background: var(--surf);
+      text-transform: lowercase
+    }
+
+    .cr {
+      font-size: 12px;
+      padding: 1px 7px;
+      border-radius: 10px;
+      margin-left: 6px;
+      white-space: nowrap
+    }
+
+    .cr.g {
+      background: color-mix(in srgb, var(--ok) 14%, var(--surf));
+      color: var(--ok)
+    }
+
+    .cr.b {
+      background: color-mix(in srgb, var(--bad) 13%, var(--surf));
+      color: var(--bad)
+    }
+
+    .dr-f {
+      padding: 12px 20px 16px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap
+    }
+
+    .dr-f .sp {
+      flex: 1
+    }
+
+    /* reports: table on desktop, cards on phones */
+    @media(max-width:640px) {
+      .tw {
+        overflow: visible
+      }
+
+      .rt thead {
+        display: none
+      }
+
+      .rt,
+      .rt tbody,
+      .rt tr,
+      .rt td {
+        display: block;
+        width: 100%
+      }
+
+      .rt tr {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 10px 14px;
+        margin: 10px 0;
+        background: var(--surf);
+        box-shadow: var(--sh)
+      }
+
+      .rt td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        border: 0;
+        padding: 5px 0;
+        white-space: normal;
+        text-align: right;
+        font-size: 14px
+      }
+
+      .rt td::before {
+        content: attr(data-l);
+        color: var(--mute);
+        font-size: 12.5px;
+        text-align: left;
+        flex: none
+      }
+
+      .rt td:first-child {
+        font-weight: 600;
+        font-size: 15px;
+        justify-content: flex-start;
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 8px;
+        margin-bottom: 4px;
+        text-align: left
+      }
+
+      .rt td:first-child::before {
+        content: none
+      }
+
+      .rt td.n {
+        font-weight: 600
+      }
+
+      .rt td.acts {
+        justify-content: flex-end;
+        padding-top: 8px
+      }
+
+      .rt td.acts::before {
+        content: none
+      }
+
+      .card .rt {
+        padding: 0 12px 4px;
+        display: block
+      }
+    }
+
+    @media(max-width:960px) {
+      .cols {
+        grid-template-columns: minmax(0, 1fr)
+      }
+
+      .g2 {
+        grid-template-columns: minmax(0, 1fr)
+      }
+    }
+
+    @media(max-width:760px) {
+      #login.on {
+        grid-template-columns: minmax(0, 1fr)
+      }
+
+      .lg-l {
+        padding: 28px 20px
+      }
+
+      .lg-pic {
+        display: none
+      }
+
+      .srch {
+        display: none
+      }
+
+      .srch.open {
+        display: block;
+        position: fixed;
+        top: 58px;
+        left: 0;
+        right: 0;
+        width: auto;
+        padding: 8px 10px;
+        background: var(--hd);
+        z-index: 45
+      }
+
+      .srch.open>.i {
+        left: 20px;
+        top: 19px
+      }
+
+      .srch.open .sres {
+        top: 54px;
+        left: 10px;
+        right: 10px
+      }
+
+      .sbtn {
+        display: inline-flex
+      }
+
+      .hlab {
+        display: none
+      }
+
+      .hdr {
+        gap: 6px;
+        padding: 0 10px
+      }
+
+      .hbtn {
+        padding: 0 9px
+      }
+
+      .brand .logo {
+        max-width: 96px
+      }
+
+      .brand .logo img {
+        max-width: 80px
+      }
+
+      .apphdr .thb,
+      .apphdr .sp {
+        display: none
+      }
+
+      .sw {
+        flex: 1;
+        min-width: 0
+      }
+
+      #swb {
+        width: 100%;
+        justify-content: flex-start;
+        overflow: hidden
+      }
+
+      #swb .aic {
+        display: none
+      }
+
+      #swb>span:nth-child(2) {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        text-align: left
+      }
+
+      .swp {
+        position: fixed;
+        top: 58px;
+        left: 8px;
+        right: 8px;
+        width: auto
+      }
+
+      .ump {
+        position: fixed;
+        top: 58px;
+        right: 8px
+      }
+
+      .topnav {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding: 6px 10px
+      }
+
+      .topnav::-webkit-scrollbar {
+        display: none
+      }
+
+      .ddp {
+        position: fixed;
+        left: 12px;
+        right: 12px;
+        min-width: 0;
+        max-height: 60vh;
+        overflow: auto
+      }
+
+      .dd.open .ddp .ddh {
+        display: block
+      }
+
+      .dd:not(.open):hover .ddp {
+        display: none
+      }
+
+      .side .mtog {
+        width: 100%;
+        justify-content: flex-start
+      }
+
+      .side .mtog span {
+        flex: 1;
+        text-align: left
+      }
+
+      .shell.rail[data-pos=left],
+      .shell.rail[data-pos=right] {
+        grid-template-columns: minmax(0, 1fr)
+      }
+
+      .side.icononly .sg {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        border-top: 0;
+        padding-top: 0
+      }
+
+      .side.icononly .si {
+        width: 44px
+      }
+
+      .side {
+        min-height: 0
+      }
+
+      .main {
+        padding: 14px 12px 32px
+      }
+
+      .ph h1 {
+        font-size: 24px
+      }
+
+      .greet h1 {
+        font-size: 24px
+      }
+
+      .mp-tools,
+      .mp-tools .inp {
+        width: 100%
+      }
+
+      .mp-tools .inp {
+        flex: 1
+      }
+
+      .tbar .inp,
+      .tbar select.inp {
+        width: 100% !important
+      }
+
+      .card-h {
+        flex-wrap: wrap
+      }
+
+      .kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px
+      }
+
+      .kpi {
+        padding: 12px
+      }
+
+      .kpi b {
+        font-size: 19px
+      }
+
+      .kpi em {
+        font-size: 12px
+      }
+
+      .strip {
+        padding: 12px
+      }
+
+      .arr {
+        display: none
+      }
+
+      .shell[data-pos=left],
+      .shell[data-pos=right] {
+        grid-template-columns: minmax(0, 1fr)
+      }
+
+      .shell[data-pos=right] .side {
+        order: 0;
+        border-left: 0
+      }
+
+      .side {
+        position: static;
+        max-height: none;
+        border-right: 0;
+        border-bottom: 1px solid var(--line)
+      }
+
+      .side .mtog {
+        display: flex
+      }
+
+      .side.col .sg {
+        display: none !important
+      }
+
+      .topnav {
+        top: 0;
+        position: static
+      }
+
+      .stat {
+        display: none
+      }
+
+      .opts {
+        grid-template-columns: minmax(0, 1fr)
+      }
+
+      .ucards {
+        grid-template-columns: minmax(0, 1fr)
+      }
+    }
+
+    @media(max-width:600px) {
+      table {
+        font-size: 13px
+      }
+
+      th,
+      td {
+        padding: 8px 8px
+      }
+
+      .bars div {
+        grid-template-columns: 70px minmax(0, 1fr) 56px
+      }
+    }
+
+    @media(prefers-reduced-motion:reduce) {
+      * {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important
+      }
+    }
+  </style>
 </head>
+
 <body>
 
-<!-- LOGIN -->
-<section id="login" class="view on" aria-label="Login">
-  <div class="lg-l">
-    <div class="brand brandslot" data-sub=" · ERP Portal"></div>
-    <div>
-      <h1>All your applications, one sign-in.</h1>
-      <p>After login, each user sees only the applications they are authorised for, the pages they worked on last, and a clean menu for one application at a time.</p>
+  <!-- LOGIN -->
+  <section id="login" class="view on" aria-label="Login">
+    <div class="lg-l">
+      <div class="brand brandslot" data-sub=" · ERP Portal"></div>
+      <div>
+        <h1>All your applications, one sign-in.</h1>
+        <p>After login, each user sees only the applications they are authorised for, the pages they worked on last, and
+          a clean menu for one application at a time.</p>
+      </div>
+      <div class="lg-pic" id="lgpic"></div>
     </div>
-    <div class="lg-pic" id="lgpic"></div>
+    <form class="lg-r" id="lgf">
+      <h2>Sign in</h2>
+      <p class="note" style="margin:-10px 0 0">Demo: pick a user to see how access changes the landing page.</p>
+      <div class="ucards" id="ucards"></div>
+      <div class="fld"><label for="lu">Username</label><input class="inp" id="lu" autocomplete="off"></div>
+      <div class="fld"><label for="lp">Password</label><input class="inp" id="lp" type="password" value="demo1234">
+      </div>
+      <button class="btn p" type="submit" style="height:46px">Sign in</button>
+      <p class="note">Prototype for client review · all data on these screens is sample data.</p>
+    </form>
+  </section>
+
+  <!-- HOME / LANDING -->
+  <section id="home" class="view" aria-label="Landing page">
+    <header class="hdr">
+      <div class="brand brandslot"></div>
+      <div class="sp"></div>
+      <div class="srch" id="s1"><svg class="i s" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.35-4.35" />
+        </svg><input id="s1i" placeholder="Search any menu across your applications" autocomplete="off">
+        <div class="sres" id="s1r"></div>
+      </div>
+      <button class="hbtn sbtn" data-s="1" title="Search menus"></button>
+      <button class="hbtn thb" title="Theme customizer"></button>
+      <button class="hbtn" title="Notifications" id="bell"></button>
+      <div class="um"><button class="hav" id="hav1"></button>
+        <div class="ump" id="ump1"></div>
+      </div>
+    </header>
+    <div class="demo" id="demobar">
+      <div class="wrap"><b>Demo</b><span>Hover an application to see its menus. Click a menu to open the
+          application.</span><button id="demox" aria-label="Hide">✕</button></div>
+    </div>
+    <div class="wrap">
+      <div class="greet">
+        <div>
+          <h1 id="hello"></h1>
+          <p id="hsub"></p>
+        </div>
+        <div class="stat" id="hstat"></div>
+      </div>
+      <div class="strip">
+        <div class="strip-h">
+          <h2>My applications</h2><span id="stripn"></span>
+        </div>
+        <button class="arr l" id="al" aria-label="Previous applications"></button>
+        <div class="track" id="track" tabindex="0" aria-label="Applications"></div>
+        <button class="arr r" id="ar" aria-label="Next applications"></button>
+      </div>
+      <div class="cols">
+        <aside class="card qa" id="qa"></aside>
+        <section class="card mp" id="mp"></section>
+      </div>
+    </div>
+  </section>
+
+  <!-- APPLICATION SHELL -->
+  <section id="appv" class="view" aria-label="Application">
+    <header class="hdr apphdr">
+      <div class="brand brandslot"></div>
+      <button class="hbtn" id="toHome" title="All applications"></button>
+      <div class="sw"><button class="hbtn an" id="swb"></button>
+        <div class="swp" id="swp"></div>
+      </div>
+      <div class="sp"></div>
+      <div class="srch" id="s2"><svg class="i s" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.35-4.35" />
+        </svg><input id="s2i" placeholder="Search menus" autocomplete="off">
+        <div class="sres" id="s2r"></div>
+      </div>
+      <button class="hbtn sbtn" data-s="2" title="Search menus"></button>
+      <button class="hbtn thb" title="Theme customizer"></button>
+      <button class="hbtn" id="cust" title="Customize menu"></button>
+      <div class="um"><button class="hav" id="hav2"></button>
+        <div class="ump" id="ump2"></div>
+      </div>
+    </header>
+    <div id="navTop"></div>
+    <div class="shell" id="shell"></div>
+  </section>
+
+  <!-- CUSTOMIZE MODAL -->
+  <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="mdt">
+    <div class="md">
+      <div class="md-h"><span class="aic" id="mdi"></span>
+        <div>
+          <h2 id="mdt">Set up your menu</h2>
+          <p id="mds"></p>
+        </div>
+      </div>
+      <div class="md-b">
+        <h3>Where should the menu appear?</h3>
+        <div class="opts" id="optPos"></div>
+        <h3>How should menu items look?</h3>
+        <div class="opts" id="optDisp"></div>
+        <h3>Preview</h3>
+        <div class="prev" id="mprev"></div>
+        <label class="chk"><input type="checkbox" id="mall" checked> Use this setting for all my applications</label>
+        <p class="note" style="margin:0">You can change it later from <b>Customize menu</b> in the application header.
+        </p>
+      </div>
+      <div class="md-f"><button class="btn" id="mskip">Skip, use default (Top)</button><button class="btn p"
+          id="mok">Apply and open</button></div>
+    </div>
   </div>
-  <form class="lg-r" id="lgf">
-    <h2>Sign in</h2>
-    <p class="note" style="margin:-10px 0 0">Demo: pick a user to see how access changes the landing page.</p>
-    <div class="ucards" id="ucards"></div>
-    <div class="fld"><label for="lu">Username</label><input class="inp" id="lu" autocomplete="off"></div>
-    <div class="fld"><label for="lp">Password</label><input class="inp" id="lp" type="password" value="demo1234"></div>
-    <button class="btn p" type="submit" style="height:46px">Sign in</button>
-    <p class="note">Prototype for client review · all data on these screens is sample data.</p>
-  </form>
-</section>
-
-<!-- HOME / LANDING -->
-<section id="home" class="view" aria-label="Landing page">
-  <header class="hdr">
-    <div class="brand brandslot"></div>
-    <div class="sp"></div>
-    <div class="srch" id="s1"><svg class="i s" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input id="s1i" placeholder="Search any menu across your applications" autocomplete="off"><div class="sres" id="s1r"></div></div>
-    <button class="hbtn sbtn" data-s="1" title="Search menus"></button>
-    <button class="hbtn thb" title="Theme customizer"></button>
-    <button class="hbtn" title="Notifications" id="bell"></button>
-    <div class="um"><button class="hav" id="hav1"></button><div class="ump" id="ump1"></div></div>
-  </header>
-  <div class="demo" id="demobar"><div class="wrap"><b>Demo</b><span>Hover an application to see its menus. Click a menu to open the application.</span><button id="demox" aria-label="Hide">✕</button></div></div>
-  <div class="wrap">
-    <div class="greet">
-      <div><h1 id="hello"></h1><p id="hsub"></p></div>
-      <div class="stat" id="hstat"></div>
+  <div class="thov" id="thov"></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dlt">
+    <div class="dr-h">
+      <div>
+        <h2 id="dlt">Theme customizer</h2>
+        <p>Change every colour of the portal. Changes show live on the screen behind.</p>
+      </div><button class="x" id="thx" aria-label="Close"></button>
     </div>
-    <div class="strip">
-      <div class="strip-h"><h2>My applications</h2><span id="stripn"></span></div>
-      <button class="arr l" id="al" aria-label="Previous applications"></button>
-      <div class="track" id="track" tabindex="0" aria-label="Applications"></div>
-      <button class="arr r" id="ar" aria-label="Next applications"></button>
-    </div>
-    <div class="cols">
-      <aside class="card qa" id="qa"></aside>
-      <section class="card mp" id="mp"></section>
-    </div>
-  </div>
-</section>
+    <div class="dr-b" id="thb"></div>
+    <div class="dr-f"><button class="btn sm" id="threset">Reset to DCM default</button><button class="btn sm"
+        id="thcopy">Copy CSS</button><span class="sp"></span><button class="btn sm" id="thcancel">Cancel</button><button
+        class="btn p sm" id="thsave">Save theme</button></div>
+  </aside>
+  <div class="toast" id="toast"></div>
 
-<!-- APPLICATION SHELL -->
-<section id="appv" class="view" aria-label="Application">
-  <header class="hdr apphdr">
-    <div class="brand brandslot"></div>
-    <button class="hbtn" id="toHome" title="All applications"></button>
-    <div class="sw"><button class="hbtn an" id="swb"></button><div class="swp" id="swp"></div></div>
-    <div class="sp"></div>
-    <div class="srch" id="s2"><svg class="i s" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input id="s2i" placeholder="Search menus" autocomplete="off"><div class="sres" id="s2r"></div></div>
-    <button class="hbtn sbtn" data-s="2" title="Search menus"></button>
-    <button class="hbtn thb" title="Theme customizer"></button>
-    <button class="hbtn" id="cust" title="Customize menu"></button>
-    <div class="um"><button class="hav" id="hav2"></button><div class="ump" id="ump2"></div></div>
-  </header>
-  <div id="navTop"></div>
-  <div class="shell" id="shell"></div>
-</section>
+  <script>
+    {
+      const $ = s => document.querySelector(s);
+      const P = {
+        search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>',
+        bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+        cl: '<path d="m15 18-6-6 6-6"/>', cr: '<path d="m9 18 6-6-6-6"/>', cd: '<path d="m6 9 6 6 6-6"/>',
+        grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>',
+        sliders: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+        db: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>',
+        fileplus: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15h6"/>',
+        bar: '<path d="M12 20V10M18 20V4M6 20v-4"/>', check: '<path d="M20 6 9 17l-5-5"/>',
+        dash: '<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
+        money: '<path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3M9 13c6.67 0 6.67-10 0-10"/>',
+        cart: '<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>',
+        box: '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96 12 12.01l8.73-5.05M12 22.08V12"/>',
+        tag: '<path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><path d="M7 7h.01"/>',
+        users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+        bank: '<path d="M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2l9 5H3z"/>',
+        clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+        factory: '<path d="M2 20V9l6 4V9l6 4V4h5l3 16z"/><path d="M2 20h20"/>',
+        flask: '<path d="M9 3h6M10 3v6L4 19.5A1 1 0 0 0 5 21h14a1 1 0 0 0 1-1.5L14 9V3"/><path d="M7 15h10"/>',
+        wrench: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+        leaf: '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>',
+        cube: '<path d="M21 16V8l-9-5-9 5v8l9 5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+        store: '<path d="M3 9l1.5-5h15L21 9M3 9h18a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0M5 12v9h14v-9M10 21v-5h4v5"/>',
+        drop: '<path d="M12 2.7l5.7 5.6a8 8 0 1 1-11.3 0z"/>', bolt: '<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>',
+        truck: '<rect x="1" y="4" width="14" height="12"/><path d="M15 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>',
+        scale: '<path d="M12 3v18M6 21h12M3 7h18M6 7l-3 7a3 3 0 0 0 6 0L6 7M18 7l-3 7a3 3 0 0 0 6 0l-3-7"/>',
+        shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+        ucheck: '<path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="m17 11 2 2 4-4"/>',
+        building: '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/>',
+        percent: '<path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>',
+        pie: '<path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>',
+        hat: '<path d="M2 18h20v3H2zM4 18v-3a8 8 0 0 1 16 0v3M10 7v5M14 7v5"/>',
+        kanban: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 7v7M12 7v4M16 7v9"/>',
+        pen: '<path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+        folder: '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
+        plane: '<path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/>', chart: '<path d="M3 3v18h18M7 14l4-4 4 4 5-6"/>',
+        history: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',
+        arrow: '<path d="M5 12h14M12 5l7 7-7 7"/>', logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+        reset: '<path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>', plus: '<path d="M12 5v14M5 12h14"/>',
+        menu: '<path d="M3 6h18M3 12h18M3 18h18"/>', list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>', pin: '<path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>', flag: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7"/>', book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>', palette: '<path d="M12 22a10 10 0 1 1 10-10c0 2.5-2 4-4.5 4H15a2 2 0 0 0-1.5 3.3A2 2 0 0 1 12 22z"/><circle cx="7.5" cy="10.5" r="1.2"/><circle cx="12" cy="7" r="1.2"/><circle cx="16.5" cy="10.5" r="1.2"/>', x: '<path d="M18 6 6 18M6 6l12 12"/>', upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>', dl: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>'
+      };
+      const ic = (k, c = '') => `<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${P[k] || P.grid}</svg>`;
+      const CAT = { D: ['Dashboard', 'dash'], M: ['Masters', 'db'], T: ['Transactions', 'fileplus'], P: ['Approvals', 'check'], R: ['Reports', 'bar'], S: ['Setup', 'sliders'] };
+      const KW = [['Approval', 'check'], ['Dashboard', 'dash'],
+      ['Register|Directory|Log$|Ledger', 'list'],
+      ['Performance|Trend|Utilisation|vs Actual|Yield|Recovery|Heat Rate|Statistics|Quality Trend', 'chart'],
+      ['Cost|Budget|Variance|Spend|P&L|Profit|Valuation', 'pie'],
+      ['Transporter|Customer|Dealer|Grower|Employee|Visitor|Teams|Headcount|Joining|Transfer & Promotion|Separation|Attrition|Designation|Department|Vendor Registration', 'users'],
+      ['Payment|Voucher|Receipt|Salary|Payroll|Fund|Bank|Cash|Claim|Advance|Loan|Arrears|Subsidy|Debit|Credit|Deposit|Guarantee|LC |Settlement|PF|Form 16|Facility|Bill$|Invoice', 'money'],
+      ['Booking|Order|Indent|Requisition|Quotation|Purchase|Allocation', 'cart'],
+      ['Loading|Bagging|Stock|Bin|Item|Goods|Material|Inward|Outward|Returnable|Reorder|Non-moving', 'box'],
+      ['Route|Village|Location|Centre|Godown|Posts', 'pin'],
+      ['Closure|Completion|Release|Acknowledg|Check-in', 'flag'],
+      ['Vehicle|Dispatch|Trip|Freight|Molasses|Tracking|ASN', 'truck'],
+      ['Weigh', 'scale'], ['Gate|Security|Permit|Safety|Hazard|Incident|Near Miss|Audit', 'shield'], ['Test|Lab|Sample|Specification|Certificate', 'flask'],
+      ['Equipment|Maintenance|Breakdown|Spare|Job|Calibration|Turbine|Downtime|MTBF|PM ', 'wrench'], ['GST|TDS|Tax|HSN|E-way|E-invoice|ITC', 'percent'],
+      ['Asset|Depreciation|Physical', 'building'], ['Contract|Clause|Amendment|Renewal', 'pen'], ['Document|Folder|Upload|Retention|Access', 'folder'], ['Travel|Hotel', 'plane'],
+      ['Attendance|Leave|Shift|Holiday|Late|Outdoor|Regularisation', 'clock'], ['Project|WBS|Milestone|Progress', 'kanban'], ['Cane|Variety|Survey', 'leaf'],
+      ['Generation|Power|Fuel|Grid|Tariff', 'bolt'], ['Vendor|Supplier', 'store'],
+      ['Production|Work Order|Routing|Work Centre|Plan|Capacity|Crushing|Mill|Cell|PVC|Caustic|Chlorine|Boiling|Bill of|Manufacturing|Season', 'factory'],
+      ['Price|Discount|Scheme|Sales|Product', 'tag'], ['Journal|Account|Trial|Balance|Financial|Series|Chart of', 'book'],
+      ['Report|Summary|Analysis|MIS|Status|Findings|Emission', 'bar'], ['Setup|Parameters|Policy|Definitions|Scheduler|Structure|Grade|Components|Statutory|Setting', 'sliders'], ['Master|Types|Categories|Documents', 'db']];
+      const KWR = KW.map(([k, v]) => [new RegExp(k, 'i'), v]);
+      const itemIcon = (p, c) => { for (const [r, v] of KWR) if (r.test(p)) return v; return CAT[c] ? CAT[c][1] : 'grid' };
+      const HUE = ['#0090c9', '#d9822b', '#1f8a4c', '#7a4fd1', '#c2410c', '#0e7490', '#b8325a', '#5b7a12'];
 
-<!-- CUSTOMIZE MODAL -->
-<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="mdt">
-  <div class="md">
-    <div class="md-h"><span class="aic" id="mdi"></span><div><h2 id="mdt">Set up your menu</h2><p id="mds"></p></div></div>
-    <div class="md-b">
-      <h3>Where should the menu appear?</h3>
-      <div class="opts" id="optPos"></div>
-      <h3>How should menu items look?</h3>
-      <div class="opts" id="optDisp"></div>
-      <h3>Preview</h3>
-      <div class="prev" id="mprev"></div>
-      <label class="chk"><input type="checkbox" id="mall" checked> Use this setting for all my applications</label>
-      <p class="note" style="margin:0">You can change it later from <b>Customize menu</b> in the application header.</p>
-    </div>
-    <div class="md-f"><button class="btn" id="mskip">Skip, use default (Top)</button><button class="btn p" id="mok">Apply and open</button></div>
-  </div>
-</div>
-<div class="thov" id="thov"></div>
-<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dlt">
-  <div class="dr-h"><div><h2 id="dlt">Theme customizer</h2><p>Change every colour of the portal. Changes show live on the screen behind.</p></div><button class="x" id="thx" aria-label="Close"></button></div>
-  <div class="dr-b" id="thb"></div>
-  <div class="dr-f"><button class="btn sm" id="threset">Reset to DCM default</button><button class="btn sm" id="thcopy">Copy CSS</button><span class="sp"></span><button class="btn sm" id="thcancel">Cancel</button><button class="btn p sm" id="thsave">Save theme</button></div>
-</aside>
-<div class="toast" id="toast"></div>
-
-<script>
-{
-const $=s=>document.querySelector(s);
-const P={
-search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>',
-bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
-cl:'<path d="m15 18-6-6 6-6"/>',cr:'<path d="m9 18 6-6-6-6"/>',cd:'<path d="m6 9 6 6 6-6"/>',
-grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>',
-sliders:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
-db:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>',
-fileplus:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15h6"/>',
-bar:'<path d="M12 20V10M18 20V4M6 20v-4"/>',check:'<path d="M20 6 9 17l-5-5"/>',
-dash:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
-money:'<path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3M9 13c6.67 0 6.67-10 0-10"/>',
-cart:'<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>',
-box:'<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96 12 12.01l8.73-5.05M12 22.08V12"/>',
-tag:'<path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><path d="M7 7h.01"/>',
-users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
-bank:'<path d="M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2l9 5H3z"/>',
-clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
-factory:'<path d="M2 20V9l6 4V9l6 4V4h5l3 16z"/><path d="M2 20h20"/>',
-flask:'<path d="M9 3h6M10 3v6L4 19.5A1 1 0 0 0 5 21h14a1 1 0 0 0 1-1.5L14 9V3"/><path d="M7 15h10"/>',
-wrench:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
-leaf:'<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>',
-cube:'<path d="M21 16V8l-9-5-9 5v8l9 5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
-store:'<path d="M3 9l1.5-5h15L21 9M3 9h18a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0M5 12v9h14v-9M10 21v-5h4v5"/>',
-drop:'<path d="M12 2.7l5.7 5.6a8 8 0 1 1-11.3 0z"/>',bolt:'<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>',
-truck:'<rect x="1" y="4" width="14" height="12"/><path d="M15 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>',
-scale:'<path d="M12 3v18M6 21h12M3 7h18M6 7l-3 7a3 3 0 0 0 6 0L6 7M18 7l-3 7a3 3 0 0 0 6 0l-3-7"/>',
-shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
-ucheck:'<path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="m17 11 2 2 4-4"/>',
-building:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/>',
-percent:'<path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>',
-pie:'<path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>',
-hat:'<path d="M2 18h20v3H2zM4 18v-3a8 8 0 0 1 16 0v3M10 7v5M14 7v5"/>',
-kanban:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 7v7M12 7v4M16 7v9"/>',
-pen:'<path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
-folder:'<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
-plane:'<path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/>',chart:'<path d="M3 3v18h18M7 14l4-4 4 4 5-6"/>',
-history:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',
-arrow:'<path d="M5 12h14M12 5l7 7-7 7"/>',logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
-reset:'<path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>',plus:'<path d="M12 5v14M5 12h14"/>',
-menu:'<path d="M3 6h18M3 12h18M3 18h18"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',pin:'<path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',flag:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7"/>',book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',palette:'<path d="M12 22a10 10 0 1 1 10-10c0 2.5-2 4-4.5 4H15a2 2 0 0 0-1.5 3.3A2 2 0 0 1 12 22z"/><circle cx="7.5" cy="10.5" r="1.2"/><circle cx="12" cy="7" r="1.2"/><circle cx="16.5" cy="10.5" r="1.2"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',dl:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>'};
-const ic=(k,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${P[k]||P.grid}</svg>`;
-const CAT={D:['Dashboard','dash'],M:['Masters','db'],T:['Transactions','fileplus'],P:['Approvals','check'],R:['Reports','bar'],S:['Setup','sliders']};
-const KW=[['Approval','check'],['Dashboard','dash'],
-['Register|Directory|Log$|Ledger','list'],
-['Performance|Trend|Utilisation|vs Actual|Yield|Recovery|Heat Rate|Statistics|Quality Trend','chart'],
-['Cost|Budget|Variance|Spend|P&L|Profit|Valuation','pie'],
-['Transporter|Customer|Dealer|Grower|Employee|Visitor|Teams|Headcount|Joining|Transfer & Promotion|Separation|Attrition|Designation|Department|Vendor Registration','users'],
-['Payment|Voucher|Receipt|Salary|Payroll|Fund|Bank|Cash|Claim|Advance|Loan|Arrears|Subsidy|Debit|Credit|Deposit|Guarantee|LC |Settlement|PF|Form 16|Facility|Bill$|Invoice','money'],
-['Booking|Order|Indent|Requisition|Quotation|Purchase|Allocation','cart'],
-['Loading|Bagging|Stock|Bin|Item|Goods|Material|Inward|Outward|Returnable|Reorder|Non-moving','box'],
-['Route|Village|Location|Centre|Godown|Posts','pin'],
-['Closure|Completion|Release|Acknowledg|Check-in','flag'],
-['Vehicle|Dispatch|Trip|Freight|Molasses|Tracking|ASN','truck'],
-['Weigh','scale'],['Gate|Security|Permit|Safety|Hazard|Incident|Near Miss|Audit','shield'],['Test|Lab|Sample|Specification|Certificate','flask'],
-['Equipment|Maintenance|Breakdown|Spare|Job|Calibration|Turbine|Downtime|MTBF|PM ','wrench'],['GST|TDS|Tax|HSN|E-way|E-invoice|ITC','percent'],
-['Asset|Depreciation|Physical','building'],['Contract|Clause|Amendment|Renewal','pen'],['Document|Folder|Upload|Retention|Access','folder'],['Travel|Hotel','plane'],
-['Attendance|Leave|Shift|Holiday|Late|Outdoor|Regularisation','clock'],['Project|WBS|Milestone|Progress','kanban'],['Cane|Variety|Survey','leaf'],
-['Generation|Power|Fuel|Grid|Tariff','bolt'],['Vendor|Supplier','store'],
-['Production|Work Order|Routing|Work Centre|Plan|Capacity|Crushing|Mill|Cell|PVC|Caustic|Chlorine|Boiling|Bill of|Manufacturing|Season','factory'],
-['Price|Discount|Scheme|Sales|Product','tag'],['Journal|Account|Trial|Balance|Financial|Series|Chart of','book'],
-['Report|Summary|Analysis|MIS|Status|Findings|Emission','bar'],['Setup|Parameters|Policy|Definitions|Scheduler|Structure|Grade|Components|Statutory|Setting','sliders'],['Master|Types|Categories|Documents','db']];
-const KWR=KW.map(([k,v])=>[new RegExp(k,'i'),v]);
-const itemIcon=(p,c)=>{for(const [r,v] of KWR)if(r.test(p))return v;return CAT[c]?CAT[c][1]:'grid'};
-const HUE=['#0090c9','#d9822b','#1f8a4c','#7a4fd1','#c2410c','#0e7490','#b8325a','#5b7a12'];
-
-/* ---------- branding (logo + name; DB table in APEX) ---------- */
-const BDEF={name:'DCM Shriram',short:'DCM',logo:'',pill:true};
-let BR={...BDEF};
-try{const b=JSON.parse(localStorage.getItem('dcmdemo_brand'));if(b)BR={...BDEF,...b}}catch(e){}
-function renderBrand(){
-  document.querySelectorAll('.brandslot').forEach(sl=>{
-    sl.textContent='';
-    if(BR.logo){const w=document.createElement('span');w.className='logo'+(BR.pill?' pill':'');const im=document.createElement('img');im.src=BR.logo;im.alt=BR.name+' logo';w.appendChild(im);sl.appendChild(w)}
-    else{const m=document.createElement('span');m.className='mark';m.textContent=BR.short||BR.name.slice(0,3).toUpperCase();sl.appendChild(m)}
-    const n=document.createElement('span');n.className='bname'+(sl.closest('.hdr')?' hlab':'');n.textContent=BR.name+(sl.dataset.sub||'');sl.appendChild(n);
-  });
-  document.title=BR.name+' ERP Portal';
-}
-/* ---------- theme customizer ---------- */
-const DEF={bg:'#f4f5f6',surf:'#ffffff',surf2:'#f7f8f9',ink:'#383838',mute:'#6b6f75',line:'#d9d9d9',hd:'#1c1f24',hdink:'#ffffff',acc:'#007bb0',accbg:'#e3f3fa',icon:'#0090c9',bar:'#0090c9',btn:'#0090c9',btnink:'#ffffff',btn2:'#ffffff',btn2ink:'#383838',mark:'#0090c9',markink:'#ffffff',side:'#ffffff',navink:'#383838',th:'#f0f2f4',hero:'#0090c9',heroink:'#ffffff',ok:'#1f8a4c',warn:'#b86e00',bad:'#c93a26',mono:false};
-const PRESETS=[
-['DCM Shriram website (default)',DEF],
-['DCM blue header',{...DEF,hd:'#0090c9',mark:'#ffffff',markink:'#0090c9',hero:'#1c1f24'}],
-['White header',{...DEF,hd:'#ffffff',hdink:'#383838'}],
-['Agri green',{...DEF,bg:'#f4f6f2',line:'#dde5dc',hd:'#1e5631',acc:'#2a7a3f',accbg:'#e6f2e8',icon:'#3c9a52',bar:'#3c9a52',btn:'#2a7a3f',mark:'#1e5631',markink:'#ffffff',hero:'#1e5631',th:'#eef5ef',btn:'#2a7a3f'}],
-['Corporate grey',{...DEF,hd:'#2b2f36',hero:'#2b2f36',icon:'#4a5560',mono:true}],
-['Night',{bg:'#0f1620',surf:'#17212c',surf2:'#1c2835',ink:'#e6edf3',mute:'#93a4b3',line:'#2a3846',hd:'#0b121a',hdink:'#e6edf3',acc:'#4cc3f0',accbg:'#123247',icon:'#4cc3f0',bar:'#4cc3f0',btn:'#0090c9',btnink:'#ffffff',btn2:'#1c2835',btn2ink:'#e6edf3',mark:'#0090c9',markink:'#ffffff',side:'#141d27',navink:'#e6edf3',th:'#1c2835',hero:'#0b4f75',heroink:'#ffffff',ok:'#4cc38a',warn:'#f0b44c',bad:'#f2836f',mono:false}]];
-const TOK=[
-['Header & logo',[['hd','Header background'],['hdink','Header text & icons'],['mark','Logo badge'],['markink','Logo badge text']]],
-['Buttons',[['btn','Primary button'],['btnink','Primary button text'],['btn2','Secondary button'],['btn2ink','Secondary button text']]],
-['Text & links',[['ink','Main text'],['mute','Secondary text'],['acc','Links & active items'],['accbg','Selected item background']]],
-['Backgrounds',[['bg','Page background'],['surf','Cards & panels'],['surf2','Soft panels & hover'],['line','Borders & dividers'],['th','Table header']]],
-['Menu & icons',[['side','Menu bar / sidebar'],['navink','Menu text'],['icon','Menu & app icons'],['bar','Charts & progress bars']]],
-['Continue card',[['hero','Card background'],['heroink','Card text']]],
-['Status colours',[['ok','Approved / success'],['warn','Pending / warning'],['bad','Rejected / error']]]];
-const PAIR={hdink:'hd',markink:'mark',btnink:'btn',btn2ink:'btn2',ink:'surf',mute:'surf',acc:'surf',navink:'side',heroink:'hero'};
-let TH={...DEF},THsnap=null;
-try{const t=JSON.parse(localStorage.getItem('dcmdemo_theme'));if(t)TH={...DEF,...t}}catch(e){}
-const lum=h=>{const c=[1,3,5].map(i=>{const v=parseInt(h.substr(i,2),16)/255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
-const ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
-function applyTheme(rerender){
-  const r=document.documentElement;
-  Object.keys(DEF).forEach(k=>{if(k!=='mono')r.style.setProperty('--'+k,TH[k])});
-  r.style.colorScheme=lum(TH.bg)<.2?'dark':'light';
-  if(rerender&&U){if($('#home').classList.contains('on'))renderHome();if($('#appv').classList.contains('on'))renderApp()}
-}
-const crTag=k=>{if(!PAIR[k])return'';const v=ratio(TH[k],TH[PAIR[k]]);return `<span class="cr ${v>=4.5?'g':'b'}" id="cr_${k}">${v.toFixed(1)}:1 ${v>=4.5?'✓':'low'}</span>`};
-function drawTheme(){
-  $('#thb').innerHTML=`<h3>Logo & company name</h3>
+      /* ---------- branding (logo + name; DB table in APEX) ---------- */
+      const BDEF = { name: 'DCM Shriram', short: 'DCM', logo: '', pill: true };
+      let BR = { ...BDEF };
+      try { const b = JSON.parse(localStorage.getItem('dcmdemo_brand')); if (b) BR = { ...BDEF, ...b } } catch (e) { }
+      function renderBrand() {
+        document.querySelectorAll('.brandslot').forEach(sl => {
+          sl.textContent = '';
+          if (BR.logo) { const w = document.createElement('span'); w.className = 'logo' + (BR.pill ? ' pill' : ''); const im = document.createElement('img'); im.src = BR.logo; im.alt = BR.name + ' logo'; w.appendChild(im); sl.appendChild(w) }
+          else { const m = document.createElement('span'); m.className = 'mark'; m.textContent = BR.short || BR.name.slice(0, 3).toUpperCase(); sl.appendChild(m) }
+          const n = document.createElement('span'); n.className = 'bname' + (sl.closest('.hdr') ? ' hlab' : ''); n.textContent = BR.name + (sl.dataset.sub || ''); sl.appendChild(n);
+        });
+        document.title = BR.name + ' ERP Portal';
+      }
+      /* ---------- theme customizer ---------- */
+      const DEF = { bg: '#f4f5f6', surf: '#ffffff', surf2: '#f7f8f9', ink: '#383838', mute: '#6b6f75', line: '#d9d9d9', hd: '#1c1f24', hdink: '#ffffff', acc: '#007bb0', accbg: '#e3f3fa', icon: '#0090c9', bar: '#0090c9', btn: '#0090c9', btnink: '#ffffff', btn2: '#ffffff', btn2ink: '#383838', mark: '#0090c9', markink: '#ffffff', side: '#ffffff', navink: '#383838', th: '#f0f2f4', hero: '#0090c9', heroink: '#ffffff', ok: '#1f8a4c', warn: '#b86e00', bad: '#c93a26', mono: false };
+      const PRESETS = [
+        ['DCM Shriram website (default)', DEF],
+        ['DCM blue header', { ...DEF, hd: '#0090c9', mark: '#ffffff', markink: '#0090c9', hero: '#1c1f24' }],
+        ['White header', { ...DEF, hd: '#ffffff', hdink: '#383838' }],
+        ['Agri green', { ...DEF, bg: '#f4f6f2', line: '#dde5dc', hd: '#1e5631', acc: '#2a7a3f', accbg: '#e6f2e8', icon: '#3c9a52', bar: '#3c9a52', btn: '#2a7a3f', mark: '#1e5631', markink: '#ffffff', hero: '#1e5631', th: '#eef5ef', btn: '#2a7a3f' }],
+        ['Corporate grey', { ...DEF, hd: '#2b2f36', hero: '#2b2f36', icon: '#4a5560', mono: true }],
+        ['Night', { bg: '#0f1620', surf: '#17212c', surf2: '#1c2835', ink: '#e6edf3', mute: '#93a4b3', line: '#2a3846', hd: '#0b121a', hdink: '#e6edf3', acc: '#4cc3f0', accbg: '#123247', icon: '#4cc3f0', bar: '#4cc3f0', btn: '#0090c9', btnink: '#ffffff', btn2: '#1c2835', btn2ink: '#e6edf3', mark: '#0090c9', markink: '#ffffff', side: '#141d27', navink: '#e6edf3', th: '#1c2835', hero: '#0b4f75', heroink: '#ffffff', ok: '#4cc38a', warn: '#f0b44c', bad: '#f2836f', mono: false }]];
+      const TOK = [
+        ['Header & logo', [['hd', 'Header background'], ['hdink', 'Header text & icons'], ['mark', 'Logo badge'], ['markink', 'Logo badge text']]],
+        ['Buttons', [['btn', 'Primary button'], ['btnink', 'Primary button text'], ['btn2', 'Secondary button'], ['btn2ink', 'Secondary button text']]],
+        ['Text & links', [['ink', 'Main text'], ['mute', 'Secondary text'], ['acc', 'Links & active items'], ['accbg', 'Selected item background']]],
+        ['Backgrounds', [['bg', 'Page background'], ['surf', 'Cards & panels'], ['surf2', 'Soft panels & hover'], ['line', 'Borders & dividers'], ['th', 'Table header']]],
+        ['Menu & icons', [['side', 'Menu bar / sidebar'], ['navink', 'Menu text'], ['icon', 'Menu & app icons'], ['bar', 'Charts & progress bars']]],
+        ['Continue card', [['hero', 'Card background'], ['heroink', 'Card text']]],
+        ['Status colours', [['ok', 'Approved / success'], ['warn', 'Pending / warning'], ['bad', 'Rejected / error']]]];
+      const PAIR = { hdink: 'hd', markink: 'mark', btnink: 'btn', btn2ink: 'btn2', ink: 'surf', mute: 'surf', acc: 'surf', navink: 'side', heroink: 'hero' };
+      let TH = { ...DEF }, THsnap = null;
+      try { const t = JSON.parse(localStorage.getItem('dcmdemo_theme')); if (t) TH = { ...DEF, ...t } } catch (e) { }
+      const lum = h => { const c = [1, 3, 5].map(i => { const v = parseInt(h.substr(i, 2), 16) / 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4 }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2] };
+      const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05) };
+      function applyTheme(rerender) {
+        const r = document.documentElement;
+        Object.keys(DEF).forEach(k => { if (k !== 'mono') r.style.setProperty('--' + k, TH[k]) });
+        r.style.colorScheme = lum(TH.bg) < .2 ? 'dark' : 'light';
+        if (rerender && U) { if ($('#home').classList.contains('on')) renderHome(); if ($('#appv').classList.contains('on')) renderApp() }
+      }
+      const crTag = k => { if (!PAIR[k]) return ''; const v = ratio(TH[k], TH[PAIR[k]]); return `<span class="cr ${v >= 4.5 ? 'g' : 'b'}" id="cr_${k}">${v.toFixed(1)}:1 ${v >= 4.5 ? '✓' : 'low'}</span>` };
+      function drawTheme() {
+        $('#thb').innerHTML = `<h3>Logo & company name</h3>
    <div class="brandbox"><div class="bprev hdr" id="bprev"><div class="brand brandslot"></div></div>
    <div class="fld"><label for="bname">Company name</label><input class="inp" id="bname" maxlength="40"></div>
    <div class="fld"><label for="bshort">Short name (shown when there is no logo)</label><input class="inp" id="bshort" maxlength="5"></div>
-   <div class="brow"><label class="btn sm" for="bfile">${ic('upload','s')}Upload logo</label><input type="file" id="bfile" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden><button class="btn sm" id="bdel" type="button">Remove logo</button></div>
+   <div class="brow"><label class="btn sm" for="bfile">${ic('upload', 's')}Upload logo</label><input type="file" id="bfile" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden><button class="btn sm" id="bdel" type="button">Remove logo</button></div>
    <label class="chk" style="margin:4px 0 0"><input type="checkbox" id="bpill"> Show logo on a white plate (for dark headers)</label>
    <p class="note" style="margin:0">PNG, SVG, JPG or WebP up to 500 KB. Shows in the header of every page.</p></div>
-   <h3>Start from a preset</h3><div class="pre">${PRESETS.map(([n,p],i)=>`<button data-pre="${i}"><i>${['hd','btn','icon','bg','ok'].map(k=>`<b style="background:${p[k]}"></b>`).join('')}</i>${n}</button>`).join('')}</div>`+
-  TOK.map(([g,ks])=>`<h3>${g}</h3>`+ks.map(([k,l])=>`<div class="trow"><label for="tc_${k}">${l}${crTag(k)}${PAIR[k]?`<small>Contrast with ${PAIR[k]==='surf'?'cards':'its background'}</small>`:''}</label><input type="color" id="tc_${k}" data-k="${k}" value="${TH[k]}"><input class="hex" id="tx_${k}" data-k="${k}" value="${TH[k]}" maxlength="7" aria-label="${l} hex code"></div>`).join('')).join('')+
-  `<label class="chk"><input type="checkbox" id="tmono" ${TH.mono?'checked':''}> Use one icon colour for all applications</label><p class="note">Off: every application keeps its own colour. On: all app icons use “Menu & app icons”.</p>`;
-}
-function bindBrand(){
-  $('#bname').value=BR.name;$('#bshort').value=BR.short;$('#bpill').checked=BR.pill;renderBrand();
-}
-$('#thb').addEventListener('input',e=>{if(e.target.id==='bname'){BR.name=e.target.value||BDEF.name;renderBrand()}if(e.target.id==='bshort'){BR.short=e.target.value.toUpperCase();renderBrand()}});
-$('#thb').addEventListener('change',e=>{
-  if(e.target.id==='bpill'){BR.pill=e.target.checked;renderBrand()}
-  if(e.target.id==='bfile'){const fl=e.target.files[0];if(!fl)return;if(fl.size>512000){toast('Logo is larger than 500 KB. Please use a smaller file.');return}
-    const rd=new FileReader();rd.onload=()=>{BR.logo=rd.result;renderBrand();toast('Logo updated. Click Save theme to keep it.')};rd.readAsDataURL(fl);e.target.value=''}
-});
-$('#thb').addEventListener('click',e=>{if(e.target.id==='bdel'){BR.logo='';renderBrand()}});
-function setTok(k,v){TH[k]=v;document.documentElement.style.setProperty('--'+k,v);const c=$('#tc_'+k),x=$('#tx_'+k);if(c&&c.value!==v)c.value=v;if(x&&document.activeElement!==x)x.value=v;
-  Object.keys(PAIR).forEach(t=>{if(t===k||PAIR[t]===k){const e=$('#cr_'+t);if(e)e.outerHTML=crTag(t)}});
-  if(k==='bg')document.documentElement.style.colorScheme=lum(v)<.2?'dark':'light'}
-$('#thb').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;let v=e.target.value.trim().toLowerCase();if(e.target.classList.contains('hex')){if(v[0]!=='#')v='#'+v;if(!/^#[0-9a-f]{6}$/.test(v))return}setTok(k,v)});
-$('#thb').addEventListener('change',e=>{if(e.target.id==='tmono'){TH.mono=e.target.checked;applyTheme(true)}});
-$('#thb').addEventListener('click',e=>{const b=e.target.closest('[data-pre]');if(!b)return;TH={...DEF,...PRESETS[+b.dataset.pre][1]};drawTheme();bindBrand();applyTheme(true);b.blur()});
-let BRsnap=null;
-function openTheme(){THsnap={...TH};BRsnap={...BR};drawTheme();bindBrand();$('#thov').classList.add('on');$('#drawer').classList.add('on');$('#thx').focus()}
-function closeTheme(keep){if(!keep&&THsnap){TH=THsnap;BR=BRsnap;applyTheme(true);renderBrand()}THsnap=null;$('#thov').classList.remove('on');$('#drawer').classList.remove('on')}
-$('#thx').innerHTML=ic('x');
-document.querySelectorAll('.thb').forEach(b=>{b.innerHTML=ic('palette');b.addEventListener('click',openTheme)});
-$('#thx').addEventListener('click',()=>closeTheme(false));$('#thcancel').addEventListener('click',()=>closeTheme(false));$('#thov').addEventListener('click',()=>closeTheme(false));
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#drawer').classList.contains('on'))closeTheme(false)});
-$('#thsave').addEventListener('click',()=>{try{localStorage.setItem('dcmdemo_theme',JSON.stringify(TH));localStorage.setItem('dcmdemo_brand',JSON.stringify(BR))}catch(e){toast('Could not save in this browser.')}closeTheme(true);toast('Theme saved for all users (demo)')});
-$('#threset').addEventListener('click',()=>{TH={...DEF};BR={...BDEF};drawTheme();bindBrand();renderBrand();applyTheme(true);toast('DCM default colours restored. Click Save to keep.')});
-$('#thcopy').addEventListener('click',()=>{const css=':root{\n'+Object.keys(DEF).filter(k=>k!=='mono').map(k=>`  --${k}:${TH[k]};`).join('\n')+'\n}';
-  (navigator.clipboard?navigator.clipboard.writeText(css):Promise.reject()).then(()=>toast('Theme CSS copied. Paste it into APEX Theme Roller / Custom CSS.')).catch(()=>toast('Copy was blocked by the browser.'))});
-applyTheme(false);renderBrand();
+   <h3>Start from a preset</h3><div class="pre">${PRESETS.map(([n, p], i) => `<button data-pre="${i}"><i>${['hd', 'btn', 'icon', 'bg', 'ok'].map(k => `<b style="background:${p[k]}"></b>`).join('')}</i>${n}</button>`).join('')}</div>` +
+          TOK.map(([g, ks]) => `<h3>${g}</h3>` + ks.map(([k, l]) => `<div class="trow"><label for="tc_${k}">${l}${crTag(k)}${PAIR[k] ? `<small>Contrast with ${PAIR[k] === 'surf' ? 'cards' : 'its background'}</small>` : ''}</label><input type="color" id="tc_${k}" data-k="${k}" value="${TH[k]}"><input class="hex" id="tx_${k}" data-k="${k}" value="${TH[k]}" maxlength="7" aria-label="${l} hex code"></div>`).join('')).join('') +
+          `<label class="chk"><input type="checkbox" id="tmono" ${TH.mono ? 'checked' : ''}> Use one icon colour for all applications</label><p class="note">Off: every application keeps its own colour. On: all app icons use “Menu & app icons”.</p>`;
+      }
+      function bindBrand() {
+        $('#bname').value = BR.name; $('#bshort').value = BR.short; $('#bpill').checked = BR.pill; renderBrand();
+      }
+      $('#thb').addEventListener('input', e => { if (e.target.id === 'bname') { BR.name = e.target.value || BDEF.name; renderBrand() } if (e.target.id === 'bshort') { BR.short = e.target.value.toUpperCase(); renderBrand() } });
+      $('#thb').addEventListener('change', e => {
+        if (e.target.id === 'bpill') { BR.pill = e.target.checked; renderBrand() }
+        if (e.target.id === 'bfile') {
+          const fl = e.target.files[0]; if (!fl) return; if (fl.size > 512000) { toast('Logo is larger than 500 KB. Please use a smaller file.'); return }
+          const rd = new FileReader(); rd.onload = () => { BR.logo = rd.result; renderBrand(); toast('Logo updated. Click Save theme to keep it.') }; rd.readAsDataURL(fl); e.target.value = ''
+        }
+      });
+      $('#thb').addEventListener('click', e => { if (e.target.id === 'bdel') { BR.logo = ''; renderBrand() } });
+      function setTok(k, v) {
+        TH[k] = v; document.documentElement.style.setProperty('--' + k, v); const c = $('#tc_' + k), x = $('#tx_' + k); if (c && c.value !== v) c.value = v; if (x && document.activeElement !== x) x.value = v;
+        Object.keys(PAIR).forEach(t => { if (t === k || PAIR[t] === k) { const e = $('#cr_' + t); if (e) e.outerHTML = crTag(t) } });
+        if (k === 'bg') document.documentElement.style.colorScheme = lum(v) < .2 ? 'dark' : 'light'
+      }
+      $('#thb').addEventListener('input', e => { const k = e.target.dataset.k; if (!k) return; let v = e.target.value.trim().toLowerCase(); if (e.target.classList.contains('hex')) { if (v[0] !== '#') v = '#' + v; if (!/^#[0-9a-f]{6}$/.test(v)) return } setTok(k, v) });
+      $('#thb').addEventListener('change', e => { if (e.target.id === 'tmono') { TH.mono = e.target.checked; applyTheme(true) } });
+      $('#thb').addEventListener('click', e => { const b = e.target.closest('[data-pre]'); if (!b) return; TH = { ...DEF, ...PRESETS[+b.dataset.pre][1] }; drawTheme(); bindBrand(); applyTheme(true); b.blur() });
+      let BRsnap = null;
+      function openTheme() { THsnap = { ...TH }; BRsnap = { ...BR }; drawTheme(); bindBrand(); $('#thov').classList.add('on'); $('#drawer').classList.add('on'); $('#thx').focus() }
+      function closeTheme(keep) { if (!keep && THsnap) { TH = THsnap; BR = BRsnap; applyTheme(true); renderBrand() } THsnap = null; $('#thov').classList.remove('on'); $('#drawer').classList.remove('on') }
+      $('#thx').innerHTML = ic('x');
+      document.querySelectorAll('.thb').forEach(b => { b.innerHTML = ic('palette'); b.addEventListener('click', openTheme) });
+      $('#thx').addEventListener('click', () => closeTheme(false)); $('#thcancel').addEventListener('click', () => closeTheme(false)); $('#thov').addEventListener('click', () => closeTheme(false));
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#drawer').classList.contains('on')) closeTheme(false) });
+      $('#thsave').addEventListener('click', () => { try { localStorage.setItem('dcmdemo_theme', JSON.stringify(TH)); localStorage.setItem('dcmdemo_brand', JSON.stringify(BR)) } catch (e) { toast('Could not save in this browser.') } closeTheme(true); toast('Theme saved for all users (demo)') });
+      $('#threset').addEventListener('click', () => { TH = { ...DEF }; BR = { ...BDEF }; drawTheme(); bindBrand(); renderBrand(); applyTheme(true); toast('DCM default colours restored. Click Save to keep.') });
+      $('#thcopy').addEventListener('click', () => {
+        const css = ':root{\n' + Object.keys(DEF).filter(k => k !== 'mono').map(k => `  --${k}:${TH[k]};`).join('\n') + '\n}';
+        (navigator.clipboard ? navigator.clipboard.writeText(css) : Promise.reject()).then(() => toast('Theme CSS copied. Paste it into APEX Theme Roller / Custom CSS.')).catch(() => toast('Copy was blocked by the browser.'))
+      });
+      applyTheme(false); renderBrand();
 
 
-const RAW=[
-['FIN','Finance & Accounts','money','General ledger, vouchers and financial statements','M:Chart of Accounts|Cost Centres|Bank Accounts|Party Ledgers;T:Journal Voucher|Payment Voucher|Receipt Voucher|Debit / Credit Note|Bank Reconciliation;R:Trial Balance|Profit & Loss|Balance Sheet|Ageing Analysis;S:Financial Year|Voucher Series'],
-['PUR','Purchase','cart','Requisition to purchase order','M:Item Master|Vendor Master|Rate Contracts;T:Purchase Requisition|Request for Quotation|Purchase Order|PO Amendment;P:PO Approval|Indent Approval;R:Pending PO Report|Vendor Performance|Purchase Register'],
-['INV','Inventory & Stores','box','Receipts, issues and stock across stores','M:Store Locations|Item Categories|Bin Master;T:Goods Receipt Note|Material Issue|Stock Transfer|Physical Stock Count;R:Stock Ledger|Stock Valuation|Non-moving Items|Reorder Level Report'],
-['SAL','Sales & Distribution','tag','Orders, invoicing and dealer sales','M:Customer Master|Price List|Dealer Network;T:Sales Order|Delivery Order|Sales Invoice|Sales Return;P:Credit Limit Approval|Discount Approval;R:Sales Register|Dealer-wise Sales|Outstanding Receivables'],
-['HRM','HR Management','users','Employee lifecycle and organisation','M:Employee Master|Departments|Designations|Grade Structure;T:Joining|Transfer & Promotion|Separation;R:Headcount Report|Attrition Report|Employee Directory'],
-['PAY','Payroll','bank','Monthly salary, statutory and settlements','M:Salary Components|Pay Structure|Statutory Settings;T:Monthly Payroll Run|Arrears Processing|Loans & Advances|Full & Final Settlement;R:Salary Register|PF / ESI Report|Bank Transfer Statement|Form 16'],
-['ATT','Attendance & Leave','clock','Attendance, shifts and leave','T:Attendance Marking|Leave Application|Shift Roster|Outdoor Duty;P:Leave Approval|Regularisation Approval;R:Monthly Attendance|Leave Balance|Late Coming Report;S:Holiday Calendar|Shift Master'],
-['PRD','Production Planning','factory','Plans, work orders and daily output','M:Bill of Materials|Routing|Work Centres;T:Production Plan|Work Order|Production Entry|Shift Log;R:Daily Production Report|Capacity Utilisation|Plan vs Actual'],
-['QC','Quality Control','flask','Sampling, lab tests and batch release','M:Test Parameters|Specifications|Sampling Plan;T:Sample Registration|Lab Test Entry|Certificate of Analysis;P:Batch Release Approval;R:Quality Trend|Rejection Analysis'],
-['MNT','Plant Maintenance','wrench','Breakdowns, preventive jobs and spares','M:Equipment Master|Spare Parts|Maintenance Teams;T:Breakdown Request|Maintenance Work Order|Preventive Schedule|Job Completion;R:Downtime Analysis|MTBF / MTTR|PM Compliance'],
-['CANE','Cane Management','leaf','Growers, survey, supply and cane payment','M:Grower Master|Village & Centre|Cane Variety;T:Survey Entry|Calendar & Indent|Purchase Slip|Cane Payment;R:Centre-wise Supply|Grower Payment Status|Variety-wise Yield'],
-['SUG','Sugar Mill Operations','cube','Crushing, boiling house and bagging','T:Crushing Entry|Boiling House Log|Bagging Entry|Molasses Dispatch;R:Daily Manufacturing Report|Recovery Analysis|Season Summary;S:Season Setup|Mill Parameters'],
-['FER','Fertiliser Distribution','store','Allocation, dispatch and subsidy','M:Product Master|Dealer Master|Godown Master;T:Allocation Plan|Dispatch Order|Subsidy Claim;R:State-wise Sales|Stock at Godowns|Subsidy Status'],
-['CHL','Chlor-Vinyl Operations','drop','Caustic soda, chlorine and PVC','T:Cell House Log|Caustic Soda Production|Chlorine Filling|PVC Batch Entry;R:Power per Tonne|Production Summary|Yield Report;S:Plant Parameters'],
-['PWR','Power Plant','bolt','Generation, fuel and grid export','T:Generation Log|Fuel Receipt|Grid Export Entry;R:Generation Report|Heat Rate Analysis|Fuel Consumption;S:Turbine Master|Tariff Setup'],
-['LOG','Logistics & Dispatch','truck','Freight, loading and trip closure','M:Transporter Master|Route Master|Vehicle Types;T:Freight Booking|Loading Slip|Trip Closure|Freight Bill;R:Dispatch Register|Transporter Performance|Freight Cost Analysis'],
-['WB','Weighbridge','scale','Vehicle weighment in and out','T:First Weighment|Second Weighment|Manual Override;P:Override Approval;R:Weighment Register|Vehicle-wise Summary;S:Weighbridge Calibration'],
-['GATE','Gate Entry & Security','shield','Visitors and material movement at gate','T:Visitor Entry|Material Inward|Material Outward|Returnable Gate Pass;R:Gate Register|Pending Returnables|Visitor Log;S:Security Posts'],
-['VEN','Vendor Portal','store','Supplier self-service','M:Vendor Registration|Vendor Documents;T:Quotation Submission|Invoice Upload|ASN Creation;R:Payment Status|PO Acknowledgement'],
-['CUS','Dealer Portal','ucheck','Dealer orders, statements and schemes','T:Order Booking|Complaint Registration|Payment Advice;R:Account Statement|Order Tracking|Scheme Benefits'],
-['FA','Fixed Assets','building','Asset register and depreciation','M:Asset Categories|Asset Register|Asset Locations;T:Asset Capitalisation|Asset Transfer|Asset Disposal|Depreciation Run;R:Fixed Asset Register|Depreciation Schedule|Physical Verification'],
-['GST','Taxation & GST','percent','GST, e-invoice, e-way bill and TDS','T:GST Invoice Upload|E-way Bill|E-invoice (IRN)|TDS Entry;R:GSTR-1 Summary|GSTR-3B Working|ITC Reconciliation|TDS Return;S:GSTIN Setup|HSN Master'],
-['BUD','Budgeting','pie','Budget preparation and control','M:Budget Heads|Cost Centre Mapping;T:Budget Preparation|Budget Revision|Budget Transfer;P:Budget Approval;R:Budget vs Actual|Variance Report'],
-['TRS','Treasury','bank','Funds, deposits, LC and bank guarantees','M:Bank Master|Facility Limits;T:Fund Transfer|Fixed Deposit|LC Opening|Bank Guarantee;R:Daily Cash Position|Fund Flow|LC / BG Register'],
-['EHS','Safety & Environment','hat','Incidents, permits and audits','T:Incident Report|Near Miss|Work Permit|Safety Audit;P:Permit Approval;R:Incident Statistics|Emission Report|Audit Findings;S:Hazard Register'],
-['PRJ','Projects','kanban','Capex projects, progress and bills','M:Project Master|WBS Template;T:Project Plan|Progress Update|Material Request|Contractor Bill;R:Project Status|Cost vs Budget|Milestone Tracker'],
-['CON','Contract Management','pen','Contracts, renewals and approvals','M:Contract Types|Clause Library;T:New Contract|Amendment|Renewal;P:Contract Approval;R:Expiring Contracts|Contract Register'],
-['DMS','Document Management','folder','Central documents with access control','T:Upload Document|Document Search|Check-in / Check-out;P:Document Approval;R:Document Register|Access Log;S:Folder Structure|Retention Rules'],
-['TRV','Travel & Expense','plane','Travel requests and expense claims','T:Travel Request|Advance Request|Expense Claim|Hotel Booking;P:Travel Approval|Claim Approval;R:My Claims|Travel Spend Report;S:Travel Policy'],
-['MIS','Management Reports','chart','Business-wide MIS for leadership','R:Executive Dashboard|Unit-wise P&L|Production MIS|Sales MIS|Cash Flow MIS;S:Report Scheduler|KPI Definitions']];
-const APPS=RAW.map((r,i)=>({id:r[0],name:r[1],icon:r[2],desc:r[3],hue:HUE[i%8],get color(){return TH.mono?'var(--icon)':this.hue},
- menu:r[4].split(';').map(s=>{const [c,l]=s.split(':');return {c,items:l.split('|')}})}));
-const AP=Object.fromEntries(APPS.map(a=>[a.id,a]));
-APPS.forEach(a=>a.count=a.menu.reduce((n,g)=>n+g.items.length,0));
+      const RAW = [
+        ['FIN', 'Finance & Accounts', 'money', 'General ledger, vouchers and financial statements', 'M:Chart of Accounts|Cost Centres|Bank Accounts|Party Ledgers;T:Journal Voucher|Payment Voucher|Receipt Voucher|Debit / Credit Note|Bank Reconciliation;R:Trial Balance|Profit & Loss|Balance Sheet|Ageing Analysis;S:Financial Year|Voucher Series'],
+        ['PUR', 'Purchase', 'cart', 'Requisition to purchase order', 'M:Item Master|Vendor Master|Rate Contracts;T:Purchase Requisition|Request for Quotation|Purchase Order|PO Amendment;P:PO Approval|Indent Approval;R:Pending PO Report|Vendor Performance|Purchase Register'],
+        ['INV', 'Inventory & Stores', 'box', 'Receipts, issues and stock across stores', 'M:Store Locations|Item Categories|Bin Master;T:Goods Receipt Note|Material Issue|Stock Transfer|Physical Stock Count;R:Stock Ledger|Stock Valuation|Non-moving Items|Reorder Level Report'],
+        ['SAL', 'Sales & Distribution', 'tag', 'Orders, invoicing and dealer sales', 'M:Customer Master|Price List|Dealer Network;T:Sales Order|Delivery Order|Sales Invoice|Sales Return;P:Credit Limit Approval|Discount Approval;R:Sales Register|Dealer-wise Sales|Outstanding Receivables'],
+        ['HRM', 'HR Management', 'users', 'Employee lifecycle and organisation', 'M:Employee Master|Departments|Designations|Grade Structure;T:Joining|Transfer & Promotion|Separation;R:Headcount Report|Attrition Report|Employee Directory'],
+        ['PAY', 'Payroll', 'bank', 'Monthly salary, statutory and settlements', 'M:Salary Components|Pay Structure|Statutory Settings;T:Monthly Payroll Run|Arrears Processing|Loans & Advances|Full & Final Settlement;R:Salary Register|PF / ESI Report|Bank Transfer Statement|Form 16'],
+        ['ATT', 'Attendance & Leave', 'clock', 'Attendance, shifts and leave', 'T:Attendance Marking|Leave Application|Shift Roster|Outdoor Duty;P:Leave Approval|Regularisation Approval;R:Monthly Attendance|Leave Balance|Late Coming Report;S:Holiday Calendar|Shift Master'],
+        ['PRD', 'Production Planning', 'factory', 'Plans, work orders and daily output', 'M:Bill of Materials|Routing|Work Centres;T:Production Plan|Work Order|Production Entry|Shift Log;R:Daily Production Report|Capacity Utilisation|Plan vs Actual'],
+        ['QC', 'Quality Control', 'flask', 'Sampling, lab tests and batch release', 'M:Test Parameters|Specifications|Sampling Plan;T:Sample Registration|Lab Test Entry|Certificate of Analysis;P:Batch Release Approval;R:Quality Trend|Rejection Analysis'],
+        ['MNT', 'Plant Maintenance', 'wrench', 'Breakdowns, preventive jobs and spares', 'M:Equipment Master|Spare Parts|Maintenance Teams;T:Breakdown Request|Maintenance Work Order|Preventive Schedule|Job Completion;R:Downtime Analysis|MTBF / MTTR|PM Compliance'],
+        ['CANE', 'Cane Management', 'leaf', 'Growers, survey, supply and cane payment', 'M:Grower Master|Village & Centre|Cane Variety;T:Survey Entry|Calendar & Indent|Purchase Slip|Cane Payment;R:Centre-wise Supply|Grower Payment Status|Variety-wise Yield'],
+        ['SUG', 'Sugar Mill Operations', 'cube', 'Crushing, boiling house and bagging', 'T:Crushing Entry|Boiling House Log|Bagging Entry|Molasses Dispatch;R:Daily Manufacturing Report|Recovery Analysis|Season Summary;S:Season Setup|Mill Parameters'],
+        ['FER', 'Fertiliser Distribution', 'store', 'Allocation, dispatch and subsidy', 'M:Product Master|Dealer Master|Godown Master;T:Allocation Plan|Dispatch Order|Subsidy Claim;R:State-wise Sales|Stock at Godowns|Subsidy Status'],
+        ['CHL', 'Chlor-Vinyl Operations', 'drop', 'Caustic soda, chlorine and PVC', 'T:Cell House Log|Caustic Soda Production|Chlorine Filling|PVC Batch Entry;R:Power per Tonne|Production Summary|Yield Report;S:Plant Parameters'],
+        ['PWR', 'Power Plant', 'bolt', 'Generation, fuel and grid export', 'T:Generation Log|Fuel Receipt|Grid Export Entry;R:Generation Report|Heat Rate Analysis|Fuel Consumption;S:Turbine Master|Tariff Setup'],
+        ['LOG', 'Logistics & Dispatch', 'truck', 'Freight, loading and trip closure', 'M:Transporter Master|Route Master|Vehicle Types;T:Freight Booking|Loading Slip|Trip Closure|Freight Bill;R:Dispatch Register|Transporter Performance|Freight Cost Analysis'],
+        ['WB', 'Weighbridge', 'scale', 'Vehicle weighment in and out', 'T:First Weighment|Second Weighment|Manual Override;P:Override Approval;R:Weighment Register|Vehicle-wise Summary;S:Weighbridge Calibration'],
+        ['GATE', 'Gate Entry & Security', 'shield', 'Visitors and material movement at gate', 'T:Visitor Entry|Material Inward|Material Outward|Returnable Gate Pass;R:Gate Register|Pending Returnables|Visitor Log;S:Security Posts'],
+        ['VEN', 'Vendor Portal', 'store', 'Supplier self-service', 'M:Vendor Registration|Vendor Documents;T:Quotation Submission|Invoice Upload|ASN Creation;R:Payment Status|PO Acknowledgement'],
+        ['CUS', 'Dealer Portal', 'ucheck', 'Dealer orders, statements and schemes', 'T:Order Booking|Complaint Registration|Payment Advice;R:Account Statement|Order Tracking|Scheme Benefits'],
+        ['FA', 'Fixed Assets', 'building', 'Asset register and depreciation', 'M:Asset Categories|Asset Register|Asset Locations;T:Asset Capitalisation|Asset Transfer|Asset Disposal|Depreciation Run;R:Fixed Asset Register|Depreciation Schedule|Physical Verification'],
+        ['GST', 'Taxation & GST', 'percent', 'GST, e-invoice, e-way bill and TDS', 'T:GST Invoice Upload|E-way Bill|E-invoice (IRN)|TDS Entry;R:GSTR-1 Summary|GSTR-3B Working|ITC Reconciliation|TDS Return;S:GSTIN Setup|HSN Master'],
+        ['BUD', 'Budgeting', 'pie', 'Budget preparation and control', 'M:Budget Heads|Cost Centre Mapping;T:Budget Preparation|Budget Revision|Budget Transfer;P:Budget Approval;R:Budget vs Actual|Variance Report'],
+        ['TRS', 'Treasury', 'bank', 'Funds, deposits, LC and bank guarantees', 'M:Bank Master|Facility Limits;T:Fund Transfer|Fixed Deposit|LC Opening|Bank Guarantee;R:Daily Cash Position|Fund Flow|LC / BG Register'],
+        ['EHS', 'Safety & Environment', 'hat', 'Incidents, permits and audits', 'T:Incident Report|Near Miss|Work Permit|Safety Audit;P:Permit Approval;R:Incident Statistics|Emission Report|Audit Findings;S:Hazard Register'],
+        ['PRJ', 'Projects', 'kanban', 'Capex projects, progress and bills', 'M:Project Master|WBS Template;T:Project Plan|Progress Update|Material Request|Contractor Bill;R:Project Status|Cost vs Budget|Milestone Tracker'],
+        ['CON', 'Contract Management', 'pen', 'Contracts, renewals and approvals', 'M:Contract Types|Clause Library;T:New Contract|Amendment|Renewal;P:Contract Approval;R:Expiring Contracts|Contract Register'],
+        ['DMS', 'Document Management', 'folder', 'Central documents with access control', 'T:Upload Document|Document Search|Check-in / Check-out;P:Document Approval;R:Document Register|Access Log;S:Folder Structure|Retention Rules'],
+        ['TRV', 'Travel & Expense', 'plane', 'Travel requests and expense claims', 'T:Travel Request|Advance Request|Expense Claim|Hotel Booking;P:Travel Approval|Claim Approval;R:My Claims|Travel Spend Report;S:Travel Policy'],
+        ['MIS', 'Management Reports', 'chart', 'Business-wide MIS for leadership', 'R:Executive Dashboard|Unit-wise P&L|Production MIS|Sales MIS|Cash Flow MIS;S:Report Scheduler|KPI Definitions']];
+      const APPS = RAW.map((r, i) => ({
+        id: r[0], name: r[1], icon: r[2], desc: r[3], hue: HUE[i % 8], get color() { return TH.mono ? 'var(--icon)' : this.hue },
+        menu: r[4].split(';').map(s => { const [c, l] = s.split(':'); return { c, items: l.split('|') } })
+      }));
+      const AP = Object.fromEntries(APPS.map(a => [a.id, a]));
+      APPS.forEach(a => a.count = a.menu.reduce((n, g) => n + g.items.length, 0));
 
-const USERS=[
-{id:'rahul',name:'Rahul Mehta',ini:'RM',role:'Finance Controller',unit:'Corporate Office, New Delhi',apps:'FIN PUR SAL GST BUD TRS FA MIS TRV CON'},
-{id:'priya',name:'Priya Nair',ini:'PN',role:'Store Officer',unit:'Kota Unit',apps:'INV PUR GATE WB LOG'},
-{id:'amit',name:'Amit Verma',ini:'AV',role:'Plant Head',unit:'Ajbapur Sugar Unit',apps:'SUG CANE PRD QC MNT PWR EHS INV WB LOG ATT HRM PUR GATE PRJ DMS MIS TRV FER CHL'},
-{id:'admin',name:'System Admin',ini:'SA',role:'ERP Administrator',unit:'IT, Corporate Office',apps:APPS.map(a=>a.id).join(' ')}];
-USERS.forEach(u=>u.list=u.apps.split(' '));
+      const USERS = [
+        { id: 'rahul', name: 'Rahul Mehta', ini: 'RM', role: 'Finance Controller', unit: 'Corporate Office, New Delhi', apps: 'FIN PUR SAL GST BUD TRS FA MIS TRV CON' },
+        { id: 'priya', name: 'Priya Nair', ini: 'PN', role: 'Store Officer', unit: 'Kota Unit', apps: 'INV PUR GATE WB LOG' },
+        { id: 'amit', name: 'Amit Verma', ini: 'AV', role: 'Plant Head', unit: 'Ajbapur Sugar Unit', apps: 'SUG CANE PRD QC MNT PWR EHS INV WB LOG ATT HRM PUR GATE PRJ DMS MIS TRV FER CHL' },
+        { id: 'admin', name: 'System Admin', ini: 'SA', role: 'ERP Administrator', unit: 'IT, Corporate Office', apps: APPS.map(a => a.id).join(' ') }];
+      USERS.forEach(u => u.list = u.apps.split(' '));
 
-const UNITS=['Kota','Bharuch','Ajbapur','Rupapur','Hariawan','Loni','Jhagadia'];
-const PARTY=['Shree Balaji Traders','Agarwal Chemicals','Patel Logistics','Kisan Agro Centre','Mehta Engineering','Rajdhani Steels','Gupta Packaging','Sai Krishna Enterprises','National Transport Co.','Om Sai Fertilisers'];
-const STAT=['Approved','Pending','Draft','Approved','Rejected','Approved'];
-const rng=seed=>{let s=0;for(const ch of seed)s=(s*31+ch.charCodeAt(0))%2147483647;s=s||7;return()=>(s=s*16807%2147483647)/2147483647};
-const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+      const UNITS = ['Kota', 'Bharuch', 'Ajbapur', 'Rupapur', 'Hariawan', 'Loni', 'Jhagadia'];
+      const PARTY = ['Shree Balaji Traders', 'Agarwal Chemicals', 'Patel Logistics', 'Kisan Agro Centre', 'Mehta Engineering', 'Rajdhani Steels', 'Gupta Packaging', 'Sai Krishna Enterprises', 'National Transport Co.', 'Om Sai Fertilisers'];
+      const STAT = ['Approved', 'Pending', 'Draft', 'Approved', 'Rejected', 'Approved'];
+      const rng = seed => { let s = 0; for (const ch of seed) s = (s * 31 + ch.charCodeAt(0)) % 2147483647; s = s || 7; return () => (s = s * 16807 % 2147483647) / 2147483647 };
+      const inr = n => '₹' + Math.round(n).toLocaleString('en-IN');
 
-let U=null,ST=null,preview=null,cur=null,hovT=null;
-const KEY=id=>'dcmdemo_'+id;
-const save=()=>{try{localStorage.setItem(KEY(U.id),JSON.stringify(ST))}catch(e){}};
-function seedState(u){
-  const r=rng(u.id),now=Date.now(),ago=[14,95,230,1500,1700,2950,4400,7300];
-  const recent=ago.map((m,i)=>{const a=AP[u.list[Math.floor(r()*Math.min(u.list.length,6))]];const g=a.menu[Math.floor(r()*a.menu.length)];return {a:a.id,c:g.c,p:g.items[Math.floor(r()*g.items.length)],t:now-m*60000}});
-  const usage={};u.list.forEach((id,i)=>usage[id]=Math.max(1,Math.round((u.list.length-i)*(3+r()*6))));
-  return {prefs:{},recent,usage};
-}
-function load(u){try{const s=JSON.parse(localStorage.getItem(KEY(u.id)));if(s&&s.recent)return s}catch(e){}return seedState(u)}
-const myApps=()=>U.list.map(id=>AP[id]);
-const pref=id=>ST.prefs[id]||ST.prefs['*'];
-const ago=t=>{const m=Math.round((Date.now()-t)/60000);if(m<1)return'just now';if(m<60)return m+' min ago';const h=Math.round(m/60);if(h<24)return h+(h>1?' hours ago':' hour ago');const d=Math.round(h/24);return d===1?'yesterday':d+' days ago'};
-const toast=msg=>{const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200)};
-const show=v=>{document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id===v));window.scrollTo(0,0)};
+      let U = null, ST = null, preview = null, cur = null, hovT = null;
+      const KEY = id => 'dcmdemo_' + id;
+      const save = () => { try { localStorage.setItem(KEY(U.id), JSON.stringify(ST)) } catch (e) { } };
+      function seedState(u) {
+        const r = rng(u.id), now = Date.now(), ago = [14, 95, 230, 1500, 1700, 2950, 4400, 7300];
+        const recent = ago.map((m, i) => { const a = AP[u.list[Math.floor(r() * Math.min(u.list.length, 6))]]; const g = a.menu[Math.floor(r() * a.menu.length)]; return { a: a.id, c: g.c, p: g.items[Math.floor(r() * g.items.length)], t: now - m * 60000 } });
+        const usage = {}; u.list.forEach((id, i) => usage[id] = Math.max(1, Math.round((u.list.length - i) * (3 + r() * 6))));
+        return { prefs: {}, recent, usage };
+      }
+      function load(u) { try { const s = JSON.parse(localStorage.getItem(KEY(u.id))); if (s && s.recent) return s } catch (e) { } return seedState(u) }
+      const myApps = () => U.list.map(id => AP[id]);
+      const pref = id => ST.prefs[id] || ST.prefs['*'];
+      const ago = t => { const m = Math.round((Date.now() - t) / 60000); if (m < 1) return 'just now'; if (m < 60) return m + ' min ago'; const h = Math.round(m / 60); if (h < 24) return h + (h > 1 ? ' hours ago' : ' hour ago'); const d = Math.round(h / 24); return d === 1 ? 'yesterday' : d + ' days ago' };
+      const toast = msg => { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2200) };
+      const show = v => { document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x.id === v)); window.scrollTo(0, 0) };
 
-/* ---------- login ---------- */
-let pick=USERS[0];
-$('#lgpic').innerHTML=APPS.slice(0,18).map((a,i)=>`<span class="${i%5===2?'k':''}">${ic(a.icon)}</span>`).join('');
-function drawUsers(){$('#ucards').innerHTML=USERS.map(u=>`<button type="button" class="uc ${u===pick?'on':''}" data-u="${u.id}"><span class="av">${u.ini}</span><span><b>${u.name}</b><small>${u.role} · ${u.list.length} of 30 apps</small></span></button>`).join('');$('#lu').value=pick.id}
-$('#ucards').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(!b)return;pick=USERS.find(u=>u.id===b.dataset.u);drawUsers()});
-$('#lgf').addEventListener('submit',e=>{e.preventDefault();const u=USERS.find(x=>x.id===$('#lu').value.trim().toLowerCase())||pick;login(u)});
-function login(u){U=u;ST=load(u);preview=null;['#hav1','#hav2'].forEach(s=>$(s).textContent=u.ini);drawUserMenus();renderHome();show('home')}
+      /* ---------- login ---------- */
+      let pick = USERS[0];
+      $('#lgpic').innerHTML = APPS.slice(0, 18).map((a, i) => `<span class="${i % 5 === 2 ? 'k' : ''}">${ic(a.icon)}</span>`).join('');
+      function drawUsers() { $('#ucards').innerHTML = USERS.map(u => `<button type="button" class="uc ${u === pick ? 'on' : ''}" data-u="${u.id}"><span class="av">${u.ini}</span><span><b>${u.name}</b><small>${u.role} · ${u.list.length} of 30 apps</small></span></button>`).join(''); $('#lu').value = pick.id }
+      $('#ucards').addEventListener('click', e => { const b = e.target.closest('[data-u]'); if (!b) return; pick = USERS.find(u => u.id === b.dataset.u); drawUsers() });
+      $('#lgf').addEventListener('submit', e => { e.preventDefault(); const u = USERS.find(x => x.id === $('#lu').value.trim().toLowerCase()) || pick; login(u) });
+      function login(u) { U = u; ST = load(u); preview = null;['#hav1', '#hav2'].forEach(s => $(s).textContent = u.ini); drawUserMenus(); renderHome(); show('home') }
 
-/* ---------- user menu ---------- */
-function drawUserMenus(){
-  const h=`<div class="who"><b>${U.name}</b><small>${U.role}</small><small>${U.unit}</small></div>
-  <button data-act="theme">${ic('palette','s')}Theme customizer</button>
-  <button data-act="reset">${ic('reset','s')}Reset menu preferences</button>
-  <button data-act="out">${ic('logout','s')}Switch user / Sign out</button>`;
-  ['#ump1','#ump2'].forEach(s=>$(s).innerHTML=h);
-}
-['1','2'].forEach(n=>{
-  $('#hav'+n).addEventListener('click',e=>{e.stopPropagation();$('#ump'+n).classList.toggle('on')});
-  $('#ump'+n).addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;
-    if(b.dataset.act==='out'){U=null;drawUsers();show('login')}
-    else if(b.dataset.act==='theme')openTheme()
-    else{ST.prefs={};save();toast('Menu preferences cleared. You will be asked again.')}
-    $('#ump'+n).classList.remove('on')});
-});
-document.addEventListener('click',e=>{
-  if(!e.target.closest('.um'))document.querySelectorAll('.ump').forEach(x=>x.classList.remove('on'));
-  if(!e.target.closest('.srch')){document.querySelectorAll('.sres').forEach(x=>x.classList.remove('on'));if(!e.target.closest('.sbtn'))document.querySelectorAll('.srch.open').forEach(x=>x.classList.remove('open'))}
-  if(!e.target.closest('.sw'))$('#swp').classList.remove('on');
-  if(!e.target.closest('.dd'))document.querySelectorAll('.dd.open').forEach(x=>x.classList.remove('open'));
-});
-$('#bell').innerHTML=ic('bell');
-document.querySelectorAll('.sbtn').forEach(b=>{b.innerHTML=ic('search');b.addEventListener('click',e=>{e.stopPropagation();const sr=$('#s'+b.dataset.s);sr.classList.toggle('open');if(sr.classList.contains('open'))$('#s'+b.dataset.s+'i').focus()})});
-$('#demox').addEventListener('click',()=>$('#demobar').style.display='none');
+      /* ---------- user menu ---------- */
+      function drawUserMenus() {
+        const h = `<div class="who"><b>${U.name}</b><small>${U.role}</small><small>${U.unit}</small></div>
+  <button data-act="theme">${ic('palette', 's')}Theme customizer</button>
+  <button data-act="reset">${ic('reset', 's')}Reset menu preferences</button>
+  <button data-act="out">${ic('logout', 's')}Switch user / Sign out</button>`;
+        ['#ump1', '#ump2'].forEach(s => $(s).innerHTML = h);
+      }
+      ['1', '2'].forEach(n => {
+        $('#hav' + n).addEventListener('click', e => { e.stopPropagation(); $('#ump' + n).classList.toggle('on') });
+        $('#ump' + n).addEventListener('click', e => {
+          const b = e.target.closest('[data-act]'); if (!b) return;
+          if (b.dataset.act === 'out') { U = null; drawUsers(); show('login') }
+          else if (b.dataset.act === 'theme') openTheme()
+          else { ST.prefs = {}; save(); toast('Menu preferences cleared. You will be asked again.') }
+          $('#ump' + n).classList.remove('on')
+        });
+      });
+      document.addEventListener('click', e => {
+        if (!e.target.closest('.um')) document.querySelectorAll('.ump').forEach(x => x.classList.remove('on'));
+        if (!e.target.closest('.srch')) { document.querySelectorAll('.sres').forEach(x => x.classList.remove('on')); if (!e.target.closest('.sbtn')) document.querySelectorAll('.srch.open').forEach(x => x.classList.remove('open')) }
+        if (!e.target.closest('.sw')) $('#swp').classList.remove('on');
+        if (!e.target.closest('.dd')) document.querySelectorAll('.dd.open').forEach(x => x.classList.remove('open'));
+      });
+      $('#bell').innerHTML = ic('bell');
+      document.querySelectorAll('.sbtn').forEach(b => { b.innerHTML = ic('search'); b.addEventListener('click', e => { e.stopPropagation(); const sr = $('#s' + b.dataset.s); sr.classList.toggle('open'); if (sr.classList.contains('open')) $('#s' + b.dataset.s + 'i').focus() }) });
+      $('#demox').addEventListener('click', () => $('#demobar').style.display = 'none');
 
-/* ---------- home ---------- */
-function renderHome(){
-  const apps=myApps(),h=new Date().getHours();
-  $('#hello').textContent=(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+', '+U.name.split(' ')[0];
-  $('#hsub').textContent=`${U.role} · ${U.unit}`;
-  const menus=apps.reduce((n,a)=>n+a.count,0);
-  $('#hstat').innerHTML=`<div><b>${apps.length}</b>applications</div><div><b>${menus}</b>menus available</div><div><b>${ST.recent.length}</b>recent pages</div>`;
-  $('#stripn').textContent=`${apps.length} of ${APPS.length} applications assigned to you`;
-  $('#track').innerHTML=apps.map(a=>`<button class="tile" data-app="${a.id}" style="--c:${a.color}"><span class="aic">${ic(a.icon)}</span><b>${a.name}</b><small>${a.count} menus</small></button>`).join('');
-  $('#al').innerHTML=ic('cl');$('#ar').innerHTML=ic('cr');
-  renderQA();
-  const last=ST.recent[0];
-  setPreview(preview||(last&&U.list.includes(last.a)?last.a:apps[0].id),false);
-  arrows();
-}
-function arrows(){const t=$('#track');$('#al').disabled=t.scrollLeft<4;$('#ar').disabled=t.scrollLeft+t.clientWidth>=t.scrollWidth-4}
-$('#track').addEventListener('scroll',arrows);
-window.addEventListener('resize',()=>{if(U)arrows()});
-$('#al').addEventListener('click',()=>$('#track').scrollBy({left:-$('#track').clientWidth*.8}));
-$('#ar').addEventListener('click',()=>$('#track').scrollBy({left:$('#track').clientWidth*.8}));
-$('#track').addEventListener('keydown',e=>{if(e.key==='ArrowRight')$('#ar').click();if(e.key==='ArrowLeft')$('#al').click()});
-$('#track').addEventListener('mouseover',e=>{const b=e.target.closest('.tile');if(!b)return;clearTimeout(hovT);hovT=setTimeout(()=>setPreview(b.dataset.app,true),90)});
-$('#track').addEventListener('mouseleave',()=>clearTimeout(hovT));
-$('#track').addEventListener('focusin',e=>{const b=e.target.closest('.tile');if(b)setPreview(b.dataset.app,true)});
-$('#track').addEventListener('click',e=>{const b=e.target.closest('.tile');if(b)setPreview(b.dataset.app,true)});
+      /* ---------- home ---------- */
+      function renderHome() {
+        const apps = myApps(), h = new Date().getHours();
+        $('#hello').textContent = (h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening') + ', ' + U.name.split(' ')[0];
+        $('#hsub').textContent = `${U.role} · ${U.unit}`;
+        const menus = apps.reduce((n, a) => n + a.count, 0);
+        $('#hstat').innerHTML = `<div><b>${apps.length}</b>applications</div><div><b>${menus}</b>menus available</div><div><b>${ST.recent.length}</b>recent pages</div>`;
+        $('#stripn').textContent = `${apps.length} of ${APPS.length} applications assigned to you`;
+        $('#track').innerHTML = apps.map(a => `<button class="tile" data-app="${a.id}" style="--c:${a.color}"><span class="aic">${ic(a.icon)}</span><b>${a.name}</b><small>${a.count} menus</small></button>`).join('');
+        $('#al').innerHTML = ic('cl'); $('#ar').innerHTML = ic('cr');
+        renderQA();
+        const last = ST.recent[0];
+        setPreview(preview || (last && U.list.includes(last.a) ? last.a : apps[0].id), false);
+        arrows();
+      }
+      function arrows() { const t = $('#track'); $('#al').disabled = t.scrollLeft < 4; $('#ar').disabled = t.scrollLeft + t.clientWidth >= t.scrollWidth - 4 }
+      $('#track').addEventListener('scroll', arrows);
+      window.addEventListener('resize', () => { if (U) arrows() });
+      $('#al').addEventListener('click', () => $('#track').scrollBy({ left: -$('#track').clientWidth * .8 }));
+      $('#ar').addEventListener('click', () => $('#track').scrollBy({ left: $('#track').clientWidth * .8 }));
+      $('#track').addEventListener('keydown', e => { if (e.key === 'ArrowRight') $('#ar').click(); if (e.key === 'ArrowLeft') $('#al').click() });
+      $('#track').addEventListener('mouseover', e => { const b = e.target.closest('.tile'); if (!b) return; clearTimeout(hovT); hovT = setTimeout(() => setPreview(b.dataset.app, true), 90) });
+      $('#track').addEventListener('mouseleave', () => clearTimeout(hovT));
+      $('#track').addEventListener('focusin', e => { const b = e.target.closest('.tile'); if (b) setPreview(b.dataset.app, true) });
+      $('#track').addEventListener('click', e => { const b = e.target.closest('.tile'); if (b) setPreview(b.dataset.app, true) });
 
-function renderQA(){
-  const r=ST.recent.filter(x=>U.list.includes(x.a)),last=r[0];
-  const res=last?`<div class="resume"><small>Continue where you left off</small><h3>${last.p}</h3>
-    <div class="row"><span class="chip">${ic(AP[last.a].icon,'s')}${AP[last.a].name} · ${CAT[last.c][0]}</span><small>${ago(last.t)}</small></div>
-    <button class="btn" data-open="0">Resume ${ic('arrow','s')}</button></div>`:'<div class="empty">No recent pages yet.</div>';
-  const list=r.slice(1,7).map((x,i)=>`<li><button data-open="${i+1}" style="--c:${AP[x.a].color}"><span class="dot">${ic(AP[x.a].icon,'s')}</span><span class="t"><b>${x.p}</b><small>${AP[x.a].name}</small></span><time>${ago(x.t)}</time></button></li>`).join('');
-  const mu=myApps().map(a=>({a,n:ST.usage[a.id]||0})).sort((x,y)=>y.n-x.n).slice(0,5),max=mu[0]?mu[0].n:1;
-  $('#qa').innerHTML=`<div class="card-h">${ic('history')}<h2>Quick access</h2></div>${res}
-   <div class="sub">Recent pages</div><ul class="rl">${list||'<li class="empty">Pages you open will appear here.</li>'}</ul>
-   <div class="sub">Most used applications</div><div class="mu">${mu.map(x=>`<button data-prev="${x.a.id}" style="--c:${x.a.color}"><span>${x.a.name}</span><em>${x.n} visits</em><span class="bar"><i style="width:${Math.max(6,x.n/max*100)}%"></i></span></button>`).join('')}</div>`;
-  $('#qa')._r=r;
-}
-$('#qa').addEventListener('click',e=>{
-  const o=e.target.closest('[data-open]');if(o){const x=$('#qa')._r[+o.dataset.open];openPage(x.a,x.c,x.p);return}
-  const p=e.target.closest('[data-prev]');if(p){setPreview(p.dataset.prev,true);const t=document.querySelector(`.tile[data-app="${p.dataset.prev}"]`);t&&t.scrollIntoView({block:'nearest',inline:'center'})}
-});
+      function renderQA() {
+        const r = ST.recent.filter(x => U.list.includes(x.a)), last = r[0];
+        const res = last ? `<div class="resume"><small>Continue where you left off</small><h3>${last.p}</h3>
+    <div class="row"><span class="chip">${ic(AP[last.a].icon, 's')}${AP[last.a].name} · ${CAT[last.c][0]}</span><small>${ago(last.t)}</small></div>
+    <button class="btn" data-open="0">Resume ${ic('arrow', 's')}</button></div>` : '<div class="empty">No recent pages yet.</div>';
+        const list = r.slice(1, 7).map((x, i) => `<li><button data-open="${i + 1}" style="--c:${AP[x.a].color}"><span class="dot">${ic(AP[x.a].icon, 's')}</span><span class="t"><b>${x.p}</b><small>${AP[x.a].name}</small></span><time>${ago(x.t)}</time></button></li>`).join('');
+        const mu = myApps().map(a => ({ a, n: ST.usage[a.id] || 0 })).sort((x, y) => y.n - x.n).slice(0, 5), max = mu[0] ? mu[0].n : 1;
+        $('#qa').innerHTML = `<div class="card-h">${ic('history')}<h2>Quick access</h2></div>${res}
+   <div class="sub">Recent pages</div><ul class="rl">${list || '<li class="empty">Pages you open will appear here.</li>'}</ul>
+   <div class="sub">Most used applications</div><div class="mu">${mu.map(x => `<button data-prev="${x.a.id}" style="--c:${x.a.color}"><span>${x.a.name}</span><em>${x.n} visits</em><span class="bar"><i style="width:${Math.max(6, x.n / max * 100)}%"></i></span></button>`).join('')}</div>`;
+        $('#qa')._r = r;
+      }
+      $('#qa').addEventListener('click', e => {
+        const o = e.target.closest('[data-open]'); if (o) { const x = $('#qa')._r[+o.dataset.open]; openPage(x.a, x.c, x.p); return }
+        const p = e.target.closest('[data-prev]'); if (p) { setPreview(p.dataset.prev, true); const t = document.querySelector(`.tile[data-app="${p.dataset.prev}"]`); t && t.scrollIntoView({ block: 'nearest', inline: 'center' }) }
+      });
 
-function setPreview(id,anim){
-  preview=id;const a=AP[id];
-  document.querySelectorAll('.tile').forEach(t=>t.classList.toggle('on',t.dataset.app===id));
-  const mp=$('#mp');mp.style.setProperty('--c',a.color);
-  mp.innerHTML=`<div class="mp-h"><span class="aic">${ic(a.icon)}</span><div class="t"><h2>${a.name}</h2><p>${a.desc} · ${a.count} menus in ${a.menu.length} categories</p></div>
-   <div class="mp-tools"><input class="inp" id="mf" placeholder="Filter menus in this app" aria-label="Filter menus"><button class="btn p sm" id="mopen">Open app ${ic('arrow','s')}</button></div></div>
+      function setPreview(id, anim) {
+        preview = id; const a = AP[id];
+        document.querySelectorAll('.tile').forEach(t => t.classList.toggle('on', t.dataset.app === id));
+        const mp = $('#mp'); mp.style.setProperty('--c', a.color);
+        mp.innerHTML = `<div class="mp-h"><span class="aic">${ic(a.icon)}</span><div class="t"><h2>${a.name}</h2><p>${a.desc} · ${a.count} menus in ${a.menu.length} categories</p></div>
+   <div class="mp-tools"><input class="inp" id="mf" placeholder="Filter menus in this app" aria-label="Filter menus"><button class="btn p sm" id="mopen">Open app ${ic('arrow', 's')}</button></div></div>
    <div class="mgrid" id="mg"></div>
-   <div class="mp-f">${ic('grid','s')}Hover another application above to switch menus. Clicking a menu opens it inside ${a.name}.</div>`;
-  drawMenuGrid('');
-  if(anim){mp.classList.remove('fade');void mp.offsetWidth;mp.classList.add('fade')}
-  $('#mf').addEventListener('input',e=>drawMenuGrid(e.target.value));
-  $('#mopen').addEventListener('click',()=>openPage(id,'D','Dashboard'));
-}
-function drawMenuGrid(q){
-  const a=AP[preview],f=q.trim().toLowerCase();
-  const h=a.menu.map(g=>{const its=g.items.filter(x=>x.toLowerCase().includes(f));if(!its.length)return'';
-    return `<div class="mcat"><h3>${ic(CAT[g.c][1],'s')}${CAT[g.c][0]}<em>${its.length}</em></h3>${its.map(x=>`<button class="mi" data-c="${g.c}" data-p="${x}">${ic(itemIcon(x,g.c),'s')}<span>${x}</span><span class="go">${ic('arrow','s')}</span></button>`).join('')}</div>`}).join('');
-  $('#mg').innerHTML=h||'<div class="empty">No menu matches this filter.</div>';
-}
-$('#mp').addEventListener('click',e=>{const b=e.target.closest('.mi');if(b)openPage(preview,b.dataset.c,b.dataset.p)});
+   <div class="mp-f">${ic('grid', 's')}Hover another application above to switch menus. Clicking a menu opens it inside ${a.name}.</div>`;
+        drawMenuGrid('');
+        if (anim) { mp.classList.remove('fade'); void mp.offsetWidth; mp.classList.add('fade') }
+        $('#mf').addEventListener('input', e => drawMenuGrid(e.target.value));
+        $('#mopen').addEventListener('click', () => openPage(id, 'D', 'Dashboard'));
+      }
+      function drawMenuGrid(q) {
+        const a = AP[preview], f = q.trim().toLowerCase();
+        const h = a.menu.map(g => {
+          const its = g.items.filter(x => x.toLowerCase().includes(f)); if (!its.length) return '';
+          return `<div class="mcat"><h3>${ic(CAT[g.c][1], 's')}${CAT[g.c][0]}<em>${its.length}</em></h3>${its.map(x => `<button class="mi" data-c="${g.c}" data-p="${x}">${ic(itemIcon(x, g.c), 's')}<span>${x}</span><span class="go">${ic('arrow', 's')}</span></button>`).join('')}</div>`
+        }).join('');
+        $('#mg').innerHTML = h || '<div class="empty">No menu matches this filter.</div>';
+      }
+      $('#mp').addEventListener('click', e => { const b = e.target.closest('.mi'); if (b) openPage(preview, b.dataset.c, b.dataset.p) });
 
-/* ---------- global search ---------- */
-function attachSearch(n){
-  const inp=$('#s'+n+'i'),box=$('#s'+n+'r');let hits=[];
-  const run=()=>{const q=inp.value.trim().toLowerCase();if(!q){box.classList.remove('on');return}
-    hits=[];myApps().forEach(a=>a.menu.forEach(g=>g.items.forEach(p=>{if(p.toLowerCase().includes(q)||a.name.toLowerCase().includes(q))hits.push({a,c:g.c,p})})));
-    hits=hits.slice(0,9);
-    box.innerHTML=hits.length?hits.map((h,i)=>`<button data-i="${i}" class="${i?'':'f'}" style="--c:${h.a.color}"><span class="aic" style="--c:${h.a.color};width:30px;height:30px">${ic(h.a.icon,'s')}</span><span><b>${h.p}</b><small>${h.a.name} › ${CAT[h.c][0]}</small></span></button>`).join(''):'<div class="em">No menu found in your applications.</div>';
-    box.classList.add('on')};
-  inp.addEventListener('input',run);inp.addEventListener('focus',run);
-  inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&hits[0]){const h=hits[0];inp.value='';box.classList.remove('on');openPage(h.a.id,h.c,h.p)}if(e.key==='Escape')box.classList.remove('on')});
-  box.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const h=hits[+b.dataset.i];inp.value='';box.classList.remove('on');$('#s'+n).classList.remove('open');openPage(h.a.id,h.c,h.p)});
-}
-attachSearch(1);attachSearch(2);
+      /* ---------- global search ---------- */
+      function attachSearch(n) {
+        const inp = $('#s' + n + 'i'), box = $('#s' + n + 'r'); let hits = [];
+        const run = () => {
+          const q = inp.value.trim().toLowerCase(); if (!q) { box.classList.remove('on'); return }
+          hits = []; myApps().forEach(a => a.menu.forEach(g => g.items.forEach(p => { if (p.toLowerCase().includes(q) || a.name.toLowerCase().includes(q)) hits.push({ a, c: g.c, p }) })));
+          hits = hits.slice(0, 9);
+          box.innerHTML = hits.length ? hits.map((h, i) => `<button data-i="${i}" class="${i ? '' : 'f'}" style="--c:${h.a.color}"><span class="aic" style="--c:${h.a.color};width:30px;height:30px">${ic(h.a.icon, 's')}</span><span><b>${h.p}</b><small>${h.a.name} › ${CAT[h.c][0]}</small></span></button>`).join('') : '<div class="em">No menu found in your applications.</div>';
+          box.classList.add('on')
+        };
+        inp.addEventListener('input', run); inp.addEventListener('focus', run);
+        inp.addEventListener('keydown', e => { if (e.key === 'Enter' && hits[0]) { const h = hits[0]; inp.value = ''; box.classList.remove('on'); openPage(h.a.id, h.c, h.p) } if (e.key === 'Escape') box.classList.remove('on') });
+        box.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (!b) return; const h = hits[+b.dataset.i]; inp.value = ''; box.classList.remove('on'); $('#s' + n).classList.remove('open'); openPage(h.a.id, h.c, h.p) });
+      }
+      attachSearch(1); attachSearch(2);
 
-/* ---------- open page / customize ---------- */
-function openPage(appId,c,p){
-  ST.recent=ST.recent.filter(x=>!(x.a===appId&&x.p===p));
-  ST.recent.unshift({a:appId,c,p,t:Date.now()});ST.recent=ST.recent.slice(0,12);
-  ST.usage[appId]=(ST.usage[appId]||0)+1;save();
-  if(!pref(appId))askPrefs(appId,()=>enterApp(appId,c,p),true);else enterApp(appId,c,p);
-}
-let mState={pos:'top',disp:'both'},mDone=null,mApp=null;
-const POS=[['top','Top','Menu bar under the header'],['left','Left','Sidebar on the left'],['right','Right','Sidebar on the right']];
-const DISP=[['both','Icon + label','Easier to scan'],['label','Label only','Clean, text menu'],['icon','Icon only','Compact; name shows on hover']];
-function askPrefs(appId,done,first){
-  mApp=appId;mDone=done;const a=AP[appId],p=pref(appId);mState=p?{...p}:{pos:'top',disp:'both'};
-  $('#mdi').innerHTML=ic(a.icon);$('#mdi').style.setProperty('--c',a.color);
-  $('#mdt').textContent=first?`How do you want the ${a.name} menu?`:`Customize menu · ${a.name}`;
-  $('#mds').textContent=first?'First time opening this application. Choose a layout once, we will remember it.':'Change where the menu sits and how it looks.';
-  $('#mall').checked=first?true:!ST.prefs[appId];
-  $('#mskip').style.display=first?'':'none';$('#mok').textContent=first?'Apply and open':'Apply';
-  drawOpts();$('#ov').classList.add('on');$('#mok').focus();
-}
-function drawOpts(){
-  $('#optPos').innerHTML=POS.map(([k,l,d])=>`<button class="opt ${mState.pos===k?'on':''}" data-pos="${k}"><span class="mini ${k}"><i class="h"></i>${k==='top'?'<i class="m" style="grid-column:1/-1"></i><i></i>':k==='left'?'<i class="m"></i><i></i>':'<i></i><i class="m"></i>'}</span><b>${ic('check','s')}${l}</b><small class="note">${d}</small></button>`).join('');
-  $('#optDisp').innerHTML=DISP.map(([k,l,d])=>`<button class="opt ${mState.disp===k?'on':''}" data-disp="${k}"><b>${ic('check','s')}${l}</b><small class="note">${d}</small></button>`).join('');
-  const a=AP[mApp];$('#mprev').innerHTML=a.menu.slice(0,4).map(g=>`<span title="${CAT[g.c][0]}">${mState.disp!=='label'?ic(CAT[g.c][1],'s'):''}${mState.disp!=='icon'?CAT[g.c][0]:''}</span>`).join('')+`<small class="note">· shown ${mState.pos==='top'?'across the top':'in a '+mState.pos+' sidebar'}</small>`;
-}
-$('#optPos').addEventListener('click',e=>{const b=e.target.closest('[data-pos]');if(b){mState.pos=b.dataset.pos;drawOpts()}});
-$('#optDisp').addEventListener('click',e=>{const b=e.target.closest('[data-disp]');if(b){mState.disp=b.dataset.disp;drawOpts()}});
-function closeModal(apply){
-  if(apply){if($('#mall').checked){ST.prefs={'*':{...mState}}}else ST.prefs[mApp]={...mState};save()}
-  $('#ov').classList.remove('on');const d=mDone;mDone=null;d&&d();
-}
-$('#mok').addEventListener('click',()=>closeModal(true));
-$('#mskip').addEventListener('click',()=>{mState={pos:'top',disp:'both'};closeModal(true)});
-$('#ov').addEventListener('click',e=>{if(e.target.id==='ov'&&!$('#mskip').offsetParent)closeModal(false)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ov').classList.contains('on')&&!$('#mskip').offsetParent)closeModal(false)});
+      /* ---------- open page / customize ---------- */
+      function openPage(appId, c, p) {
+        ST.recent = ST.recent.filter(x => !(x.a === appId && x.p === p));
+        ST.recent.unshift({ a: appId, c, p, t: Date.now() }); ST.recent = ST.recent.slice(0, 12);
+        ST.usage[appId] = (ST.usage[appId] || 0) + 1; save();
+        if (!pref(appId)) askPrefs(appId, () => enterApp(appId, c, p), true); else enterApp(appId, c, p);
+      }
+      let mState = { pos: 'top', disp: 'both' }, mDone = null, mApp = null;
+      const POS = [['top', 'Top', 'Menu bar under the header'], ['left', 'Left', 'Sidebar on the left'], ['right', 'Right', 'Sidebar on the right']];
+      const DISP = [['both', 'Icon + label', 'Easier to scan'], ['label', 'Label only', 'Clean, text menu'], ['icon', 'Icon only', 'Compact; name shows on hover']];
+      function askPrefs(appId, done, first) {
+        mApp = appId; mDone = done; const a = AP[appId], p = pref(appId); mState = p ? { ...p } : { pos: 'top', disp: 'both' };
+        $('#mdi').innerHTML = ic(a.icon); $('#mdi').style.setProperty('--c', a.color);
+        $('#mdt').textContent = first ? `How do you want the ${a.name} menu?` : `Customize menu · ${a.name}`;
+        $('#mds').textContent = first ? 'First time opening this application. Choose a layout once, we will remember it.' : 'Change where the menu sits and how it looks.';
+        $('#mall').checked = first ? true : !ST.prefs[appId];
+        $('#mskip').style.display = first ? '' : 'none'; $('#mok').textContent = first ? 'Apply and open' : 'Apply';
+        drawOpts(); $('#ov').classList.add('on'); $('#mok').focus();
+      }
+      function drawOpts() {
+        $('#optPos').innerHTML = POS.map(([k, l, d]) => `<button class="opt ${mState.pos === k ? 'on' : ''}" data-pos="${k}"><span class="mini ${k}"><i class="h"></i>${k === 'top' ? '<i class="m" style="grid-column:1/-1"></i><i></i>' : k === 'left' ? '<i class="m"></i><i></i>' : '<i></i><i class="m"></i>'}</span><b>${ic('check', 's')}${l}</b><small class="note">${d}</small></button>`).join('');
+        $('#optDisp').innerHTML = DISP.map(([k, l, d]) => `<button class="opt ${mState.disp === k ? 'on' : ''}" data-disp="${k}"><b>${ic('check', 's')}${l}</b><small class="note">${d}</small></button>`).join('');
+        const a = AP[mApp]; $('#mprev').innerHTML = a.menu.slice(0, 4).map(g => `<span title="${CAT[g.c][0]}">${mState.disp !== 'label' ? ic(CAT[g.c][1], 's') : ''}${mState.disp !== 'icon' ? CAT[g.c][0] : ''}</span>`).join('') + `<small class="note">· shown ${mState.pos === 'top' ? 'across the top' : 'in a ' + mState.pos + ' sidebar'}</small>`;
+      }
+      $('#optPos').addEventListener('click', e => { const b = e.target.closest('[data-pos]'); if (b) { mState.pos = b.dataset.pos; drawOpts() } });
+      $('#optDisp').addEventListener('click', e => { const b = e.target.closest('[data-disp]'); if (b) { mState.disp = b.dataset.disp; drawOpts() } });
+      function closeModal(apply) {
+        if (apply) { if ($('#mall').checked) { ST.prefs = { '*': { ...mState } } } else ST.prefs[mApp] = { ...mState }; save() }
+        $('#ov').classList.remove('on'); const d = mDone; mDone = null; d && d();
+      }
+      $('#mok').addEventListener('click', () => closeModal(true));
+      $('#mskip').addEventListener('click', () => { mState = { pos: 'top', disp: 'both' }; closeModal(true) });
+      $('#ov').addEventListener('click', e => { if (e.target.id === 'ov' && !$('#mskip').offsetParent) closeModal(false) });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#ov').classList.contains('on') && !$('#mskip').offsetParent) closeModal(false) });
 
-/* ---------- application shell ---------- */
-$('#toHome').innerHTML=ic('grid')+'<span class="hlab">All apps</span>';
-$('#cust').innerHTML=ic('sliders')+'<span class="hlab">Customize menu</span>';
-$('#toHome').addEventListener('click',()=>{preview=cur.a;renderHome();show('home')});
-$('#cust').addEventListener('click',()=>askPrefs(cur.a,()=>renderApp(),false));
-$('#swb').addEventListener('click',e=>{e.stopPropagation();$('#swp').classList.toggle('on')});
-$('#swp').addEventListener('click',e=>{const b=e.target.closest('[data-app]');if(!b)return;$('#swp').classList.remove('on');openPage(b.dataset.app,'D','Dashboard')});
+      /* ---------- application shell ---------- */
+      $('#toHome').innerHTML = ic('grid') + '<span class="hlab">All apps</span>';
+      $('#cust').innerHTML = ic('sliders') + '<span class="hlab">Customize menu</span>';
+      $('#toHome').addEventListener('click', () => { preview = cur.a; renderHome(); show('home') });
+      $('#cust').addEventListener('click', () => askPrefs(cur.a, () => renderApp(), false));
+      $('#swb').addEventListener('click', e => { e.stopPropagation(); $('#swp').classList.toggle('on') });
+      $('#swp').addEventListener('click', e => { const b = e.target.closest('[data-app]'); if (!b) return; $('#swp').classList.remove('on'); openPage(b.dataset.app, 'D', 'Dashboard') });
 
-function enterApp(a,c,p){cur={a,c,p};renderApp();show('appv')}
-function renderApp(){
-  const a=AP[cur.a],pr=pref(cur.a)||{pos:'top',disp:'both'};
-  $('#swb').innerHTML=`<span class="aic">${ic(a.icon,'s')}</span><span>${a.name}</span>${ic('cd','s')}`;
-  $('#swp').innerHTML='<div class="sub" style="padding:6px 8px">Switch application</div>'+myApps().map(x=>`<button data-app="${x.id}" class="${x.id===a.id?'cur':''}" style="--c:${x.color}"><span class="aic">${ic(x.icon,'s')}</span>${x.name}</button>`).join('');
-  const io=pr.disp==='icon';
-  const mi=(c,p)=>`<button class="${pr.pos==='top'?'':'si '}${cur.p===p?'on':''}" data-c="${c}" data-p="${p}" title="${p}">${ic(itemIcon(p,c),'s mic')}<span class="lbl">${p}</span></button>`;
-  const cls=pr.disp==='label'?'noicon':io?'icononly':'';
-  if(pr.pos==='top'){
-    $('#navTop').innerHTML=`<nav class="topnav ${cls}" style="--c:${a.color}">
-      <button class="tn ${cur.c==='D'?'on':''}" data-c="D" data-p="Dashboard" title="Dashboard">${ic('dash','s mic')}<span class="lbl">Dashboard</span></button>
-      ${a.menu.map(g=>`<div class="dd"><button class="tn ${cur.c===g.c?'on':''}" data-dd title="${CAT[g.c][0]}">${ic(CAT[g.c][1],'s mic')}<span class="lbl">${CAT[g.c][0]}</span>${ic('cd','s')}</button><div class="ddp"><div class="ddh">${CAT[g.c][0]}</div>${g.items.map(p=>mi(g.c,p)).join('')}</div></div>`).join('')}</nav>`;
-    $('#shell').dataset.pos='top';$('#shell').className='shell';$('#shell').innerHTML='<main class="main" id="main"></main>';
-  }else{
-    $('#navTop').innerHTML='';$('#shell').dataset.pos=pr.pos;$('#shell').className='shell'+(io?' rail':'');
-    const col=matchMedia('(max-width:760px)').matches?'col':'';
-    $('#shell').innerHTML=`<nav class="side ${cls} ${col}" id="side"><button class="btn sm mtog" id="mtog">${ic('menu','s')}<span>${a.name} menu</span>${ic('cd','s')}</button>
-      <div class="sg"><button class="si ${cur.c==='D'?'on':''}" data-c="D" data-p="Dashboard" title="Dashboard">${ic('dash','s mic')}<span class="lbl">Dashboard</span></button></div>
-      ${a.menu.map(g=>`<div class="sg"><div class="sgh">${CAT[g.c][0]}</div>${g.items.map(p=>mi(g.c,p)).join('')}</div>`).join('')}</nav><main class="main" id="main"></main>`;
-    $('#mtog').addEventListener('click',()=>$('#side').classList.toggle('col'));
-  }
-  renderPage();
-}
-function navClick(e){
-  const d=e.target.closest('[data-dd]');if(d){const p=d.parentElement,o=p.classList.contains('open');document.querySelectorAll('.dd.open').forEach(x=>x.classList.remove('open'));if(!o){p.classList.add('open');if(matchMedia('(max-width:760px)').matches)p.querySelector('.ddp').style.top=(d.getBoundingClientRect().bottom+6)+'px'}return}
-  const b=e.target.closest('[data-p]');if(!b)return;
-  document.querySelectorAll('.dd.open').forEach(x=>x.classList.remove('open'));
-  openPage(cur.a,b.dataset.c,b.dataset.p);
-}
-$('#navTop').addEventListener('click',navClick);$('#shell').addEventListener('click',e=>{if(e.target.closest('.side'))navClick(e)});
+      function enterApp(a, c, p) { cur = { a, c, p }; renderApp(); show('appv') }
+      function renderApp() {
+        const a = AP[cur.a], pr = pref(cur.a) || { pos: 'top', disp: 'both' };
+        $('#swb').innerHTML = `<span class="aic">${ic(a.icon, 's')}</span><span>${a.name}</span>${ic('cd', 's')}`;
+        $('#swp').innerHTML = '<div class="sub" style="padding:6px 8px">Switch application</div>' + myApps().map(x => `<button data-app="${x.id}" class="${x.id === a.id ? 'cur' : ''}" style="--c:${x.color}"><span class="aic">${ic(x.icon, 's')}</span>${x.name}</button>`).join('');
+        const io = pr.disp === 'icon';
+        const mi = (c, p) => `<button class="${pr.pos === 'top' ? '' : 'si '}${cur.p === p ? 'on' : ''}" data-c="${c}" data-p="${p}" title="${p}">${ic(itemIcon(p, c), 's mic')}<span class="lbl">${p}</span></button>`;
+        const cls = pr.disp === 'label' ? 'noicon' : io ? 'icononly' : '';
+        if (pr.pos === 'top') {
+          $('#navTop').innerHTML = `<nav class="topnav ${cls}" style="--c:${a.color}">
+      <button class="tn ${cur.c === 'D' ? 'on' : ''}" data-c="D" data-p="Dashboard" title="Dashboard">${ic('dash', 's mic')}<span class="lbl">Dashboard</span></button>
+      ${a.menu.map(g => `<div class="dd"><button class="tn ${cur.c === g.c ? 'on' : ''}" data-dd title="${CAT[g.c][0]}">${ic(CAT[g.c][1], 's mic')}<span class="lbl">${CAT[g.c][0]}</span>${ic('cd', 's')}</button><div class="ddp"><div class="ddh">${CAT[g.c][0]}</div>${g.items.map(p => mi(g.c, p)).join('')}</div></div>`).join('')}</nav>`;
+          $('#shell').dataset.pos = 'top'; $('#shell').className = 'shell'; $('#shell').innerHTML = '<main class="main" id="main"></main>';
+        } else {
+          $('#navTop').innerHTML = ''; $('#shell').dataset.pos = pr.pos; $('#shell').className = 'shell' + (io ? ' rail' : '');
+          const col = matchMedia('(max-width:760px)').matches ? 'col' : '';
+          $('#shell').innerHTML = `<nav class="side ${cls} ${col}" id="side"><button class="btn sm mtog" id="mtog">${ic('menu', 's')}<span>${a.name} menu</span>${ic('cd', 's')}</button>
+      <div class="sg"><button class="si ${cur.c === 'D' ? 'on' : ''}" data-c="D" data-p="Dashboard" title="Dashboard">${ic('dash', 's mic')}<span class="lbl">Dashboard</span></button></div>
+      ${a.menu.map(g => `<div class="sg"><div class="sgh">${CAT[g.c][0]}</div>${g.items.map(p => mi(g.c, p)).join('')}</div>`).join('')}</nav><main class="main" id="main"></main>`;
+          $('#mtog').addEventListener('click', () => $('#side').classList.toggle('col'));
+        }
+        renderPage();
+      }
+      function navClick(e) {
+        const d = e.target.closest('[data-dd]'); if (d) { const p = d.parentElement, o = p.classList.contains('open'); document.querySelectorAll('.dd.open').forEach(x => x.classList.remove('open')); if (!o) { p.classList.add('open'); if (matchMedia('(max-width:760px)').matches) p.querySelector('.ddp').style.top = (d.getBoundingClientRect().bottom + 6) + 'px' } return }
+        const b = e.target.closest('[data-p]'); if (!b) return;
+        document.querySelectorAll('.dd.open').forEach(x => x.classList.remove('open'));
+        openPage(cur.a, b.dataset.c, b.dataset.p);
+      }
+      $('#navTop').addEventListener('click', navClick); $('#shell').addEventListener('click', e => { if (e.target.closest('.side')) navClick(e) });
 
-/* ---------- page content (sample) ---------- */
-function rows(n,r){return Array.from({length:n},(_,i)=>({no:cur.a+'/'+(24+Math.floor(r()*2))+'-'+String(1040+Math.floor(r()*900)),party:PARTY[Math.floor(r()*PARTY.length)],unit:UNITS[Math.floor(r()*UNITS.length)],amt:20000+r()*900000,st:STAT[Math.floor(r()*STAT.length)],d:new Date(Date.now()-Math.floor(r()*40)*864e5).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}),by:['R. Mehta','P. Nair','A. Verma','S. Khan','K. Iyer'][Math.floor(r()*5)]}))}
-const tbl=(rs,amt=true)=>`<div class="tw"><table class="rt"><thead><tr><th>Document no.</th><th>Date</th><th>Party / Name</th><th>Unit</th>${amt?'<th class="n">Amount</th>':''}<th>Status</th><th>Updated by</th></tr></thead><tbody>${rs.map(x=>`<tr><td data-l="Document no.">${x.no}</td><td data-l="Date">${x.d}</td><td data-l="Party">${x.party}</td><td data-l="Unit">${x.unit}</td>${amt?`<td class="n" data-l="Amount">${inr(x.amt)}</td>`:''}<td data-l="Status"><span class="st ${x.st}">${x.st}</span></td><td data-l="Updated by">${x.by}</td></tr>`).join('')}</tbody></table></div>`;
-function kpis(r){const L=[['Open documents',Math.round(20+r()*180),''],['This month',inr(2e6+r()*9e7),'▲ '+(2+Math.floor(r()*14))+'% vs last month'],['Pending approval',Math.round(3+r()*30),'Needs action'],['Overdue',Math.round(r()*12),'▼ '+(1+Math.floor(r()*5))+' since last week']];
-  return `<div class="kpis">${L.map((k,i)=>`<div class="kpi"><small>${k[0]}</small><b>${k[1]}</b><em class="${i===3?'dn':''}">${k[2]||'&nbsp;'}</em></div>`).join('')}</div>`}
-function bars(r,title){const v=UNITS.slice(0,6).map(u=>({u,v:r()*100}));const m=Math.max(...v.map(x=>x.v));
-  return `<div class="card"><div class="card-h"><h2>${title}</h2><span class="note">Sample data</span></div><div class="bars">${v.sort((a,b)=>b.v-a.v).map(x=>`<div><span style="background:none;height:auto">${x.u}</span><span><i style="width:${x.v/m*100}%"></i></span><b>${x.v.toFixed(1)}</b></div>`).join('')}</div></div>`}
-function renderPage(){
-  const a=AP[cur.a],{c,p}=cur,r=rng(cur.a+p);let body='',act='';
-  if(c==='D'){
-    body=kpis(r)+`<div class="stackg">${bars(r,'Activity by unit (index)')}<div class="card"><div class="card-h"><h2>Recent documents</h2></div>${tbl(rows(6,r))}</div></div>`;
-  }else if(c==='M'){
-    act=`<button class="btn p sm" data-t="New record created (demo)">${ic('plus','s')}Create</button>`;
-    body=`<div class="card"><div class="tbar"><input class="inp" id="tq" placeholder="Search ${p.toLowerCase()}"><select class="inp" style="width:150px;height:36px;font-size:14px"><option>All units</option>${UNITS.map(u=>`<option>${u}</option>`).join('')}</select><span class="sp"></span><button class="btn sm" data-t="Export started (demo)">${ic('dl','s')}Export</button></div><div id="tb">${tbl(rows(10,r),false)}</div></div>`;
-  }else if(c==='T'){
-    body=`<div class="card" style="margin-bottom:16px"><div class="card-h"><h2>New ${p}</h2><span class="note">Fields are illustrative</span></div>
-      <form class="form" id="tf"><div class="fld"><label for="f1">Document no.</label><input class="inp" id="f1" value="${cur.a}/25-${1200+Math.floor(r()*700)}" readonly></div>
-      <div class="fld"><label for="f2">Date</label><input class="inp" id="f2" type="date" value="${new Date().toISOString().slice(0,10)}"></div>
-      <div class="fld"><label for="f3">Unit</label><select class="inp" id="f3">${UNITS.map(u=>`<option>${u}</option>`).join('')}</select></div>
-      <div class="fld"><label for="f4">Party</label><select class="inp" id="f4">${PARTY.map(u=>`<option>${u}</option>`).join('')}</select></div>
+      /* ---------- page content (sample) ---------- */
+      function rows(n, r) { return Array.from({ length: n }, (_, i) => ({ no: cur.a + '/' + (24 + Math.floor(r() * 2)) + '-' + String(1040 + Math.floor(r() * 900)), party: PARTY[Math.floor(r() * PARTY.length)], unit: UNITS[Math.floor(r() * UNITS.length)], amt: 20000 + r() * 900000, st: STAT[Math.floor(r() * STAT.length)], d: new Date(Date.now() - Math.floor(r() * 40) * 864e5).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }), by: ['R. Mehta', 'P. Nair', 'A. Verma', 'S. Khan', 'K. Iyer'][Math.floor(r() * 5)] })) }
+      const tbl = (rs, amt = true) => `<div class="tw"><table class="rt"><thead><tr><th>Document no.</th><th>Date</th><th>Party / Name</th><th>Unit</th>${amt ? '<th class="n">Amount</th>' : ''}<th>Status</th><th>Updated by</th></tr></thead><tbody>${rs.map(x => `<tr><td data-l="Document no.">${x.no}</td><td data-l="Date">${x.d}</td><td data-l="Party">${x.party}</td><td data-l="Unit">${x.unit}</td>${amt ? `<td class="n" data-l="Amount">${inr(x.amt)}</td>` : ''}<td data-l="Status"><span class="st ${x.st}">${x.st}</span></td><td data-l="Updated by">${x.by}</td></tr>`).join('')}</tbody></table></div>`;
+      function kpis(r) {
+        const L = [['Open documents', Math.round(20 + r() * 180), ''], ['This month', inr(2e6 + r() * 9e7), '▲ ' + (2 + Math.floor(r() * 14)) + '% vs last month'], ['Pending approval', Math.round(3 + r() * 30), 'Needs action'], ['Overdue', Math.round(r() * 12), '▼ ' + (1 + Math.floor(r() * 5)) + ' since last week']];
+        return `<div class="kpis">${L.map((k, i) => `<div class="kpi"><small>${k[0]}</small><b>${k[1]}</b><em class="${i === 3 ? 'dn' : ''}">${k[2] || '&nbsp;'}</em></div>`).join('')}</div>`
+      }
+      function bars(r, title) {
+        const v = UNITS.slice(0, 6).map(u => ({ u, v: r() * 100 })); const m = Math.max(...v.map(x => x.v));
+        return `<div class="card"><div class="card-h"><h2>${title}</h2><span class="note">Sample data</span></div><div class="bars">${v.sort((a, b) => b.v - a.v).map(x => `<div><span style="background:none;height:auto">${x.u}</span><span><i style="width:${x.v / m * 100}%"></i></span><b>${x.v.toFixed(1)}</b></div>`).join('')}</div></div>`
+      }
+      function renderPage() {
+        const a = AP[cur.a], { c, p } = cur, r = rng(cur.a + p); let body = '', act = '';
+        if (c === 'D') {
+          body = kpis(r) + `<div class="stackg">${bars(r, 'Activity by unit (index)')}<div class="card"><div class="card-h"><h2>Recent documents</h2></div>${tbl(rows(6, r))}</div></div>`;
+        } else if (c === 'M') {
+          act = `<button class="btn p sm" data-t="New record created (demo)">${ic('plus', 's')}Create</button>`;
+          body = `<div class="card"><div class="tbar"><input class="inp" id="tq" placeholder="Search ${p.toLowerCase()}"><select class="inp" style="width:150px;height:36px;font-size:14px"><option>All units</option>${UNITS.map(u => `<option>${u}</option>`).join('')}</select><span class="sp"></span><button class="btn sm" data-t="Export started (demo)">${ic('dl', 's')}Export</button></div><div id="tb">${tbl(rows(10, r), false)}</div></div>`;
+        } else if (c === 'T') {
+          body = `<div class="card" style="margin-bottom:16px"><div class="card-h"><h2>New ${p}</h2><span class="note">Fields are illustrative</span></div>
+      <form class="form" id="tf"><div class="fld"><label for="f1">Document no.</label><input class="inp" id="f1" value="${cur.a}/25-${1200 + Math.floor(r() * 700)}" readonly></div>
+      <div class="fld"><label for="f2">Date</label><input class="inp" id="f2" type="date" value="${new Date().toISOString().slice(0, 10)}"></div>
+      <div class="fld"><label for="f3">Unit</label><select class="inp" id="f3">${UNITS.map(u => `<option>${u}</option>`).join('')}</select></div>
+      <div class="fld"><label for="f4">Party</label><select class="inp" id="f4">${PARTY.map(u => `<option>${u}</option>`).join('')}</select></div>
       <div class="fld"><label for="f5">Amount (₹)</label><input class="inp" id="f5" inputmode="decimal" value="125000"></div>
       <div class="fld full"><label for="f6">Remarks</label><textarea class="inp" id="f6"></textarea></div></form>
       <div class="facts"><button class="btn" data-t="Saved as draft (demo)">Save draft</button><button class="btn p" data-t="${p} submitted for approval (demo)">Submit</button></div></div>
-      <div class="card"><div class="card-h"><h2>Recent ${p.toLowerCase()} entries</h2></div>${tbl(rows(5,r))}</div>`;
-  }else if(c==='P'){
-    const rs=rows(6,r).map(x=>({...x,st:'Pending'}));
-    body=`<div class="card"><div class="card-h"><h2>${rs.length} items waiting for you</h2></div><div class="tw"><table class="rt"><thead><tr><th>Document no.</th><th>Date</th><th>Party</th><th>Unit</th><th class="n">Amount</th><th>Action</th></tr></thead><tbody id="apb">${rs.map(x=>`<tr><td data-l="Document no.">${x.no}</td><td data-l="Date">${x.d}</td><td data-l="Party">${x.party}</td><td data-l="Unit">${x.unit}</td><td class="n" data-l="Amount">${inr(x.amt)}</td><td class="acts" data-l="Action"><button class="btn p sm" data-ap="Approved">Approve</button> <button class="btn sm" data-ap="Rejected">Reject</button></td></tr>`).join('')}</tbody></table></div></div>`;
-  }else if(c==='R'){
-    act=`<button class="btn sm" data-t="Report download started (demo)">${ic('dl','s')}Download</button>`;
-    body=`<div class="card" style="margin-bottom:16px"><div class="tbar"><select class="inp" style="width:150px;height:36px;font-size:14px"><option>All units</option>${UNITS.map(u=>`<option>${u}</option>`).join('')}</select><input class="inp" type="month" style="width:170px" value="${new Date().toISOString().slice(0,7)}"><button class="btn p sm" data-t="Report refreshed (demo)">Run report</button></div></div>`+kpis(r)+`<div class="stackg">${bars(r,p+' by unit')}<div class="card"><div class="card-h"><h2>${p}</h2><span class="note">7 rows</span></div>${tbl(rows(7,r))}</div></div>`;
-  }else{
-    const opts=['Enable for all units','Send email alerts','Require two-level approval','Lock past periods','Allow back-dated entries'];
-    body=`<div class="card">${opts.map((o,i)=>`<div class="tgl"><span><b>${o}</b><small>Applies to ${a.name.toLowerCase()} · ${p.toLowerCase()}</small></span><button class="sw2 ${r()>.4?'on':''}" aria-label="${o}" data-sw></button></div>`).join('')}<div class="facts" style="padding-top:16px"><button class="btn p" data-t="Settings saved (demo)">Save settings</button></div></div>`;
-  }
-  $('#main').innerHTML=`<div class="crumb"><button data-home>Home</button>›<button data-dash>${a.name}</button>${c==='D'?'':`›<span>${CAT[c][0]}</span>`}›<span>${p}</span></div>
+      <div class="card"><div class="card-h"><h2>Recent ${p.toLowerCase()} entries</h2></div>${tbl(rows(5, r))}</div>`;
+        } else if (c === 'P') {
+          const rs = rows(6, r).map(x => ({ ...x, st: 'Pending' }));
+          body = `<div class="card"><div class="card-h"><h2>${rs.length} items waiting for you</h2></div><div class="tw"><table class="rt"><thead><tr><th>Document no.</th><th>Date</th><th>Party</th><th>Unit</th><th class="n">Amount</th><th>Action</th></tr></thead><tbody id="apb">${rs.map(x => `<tr><td data-l="Document no.">${x.no}</td><td data-l="Date">${x.d}</td><td data-l="Party">${x.party}</td><td data-l="Unit">${x.unit}</td><td class="n" data-l="Amount">${inr(x.amt)}</td><td class="acts" data-l="Action"><button class="btn p sm" data-ap="Approved">Approve</button> <button class="btn sm" data-ap="Rejected">Reject</button></td></tr>`).join('')}</tbody></table></div></div>`;
+        } else if (c === 'R') {
+          act = `<button class="btn sm" data-t="Report download started (demo)">${ic('dl', 's')}Download</button>`;
+          body = `<div class="card" style="margin-bottom:16px"><div class="tbar"><select class="inp" style="width:150px;height:36px;font-size:14px"><option>All units</option>${UNITS.map(u => `<option>${u}</option>`).join('')}</select><input class="inp" type="month" style="width:170px" value="${new Date().toISOString().slice(0, 7)}"><button class="btn p sm" data-t="Report refreshed (demo)">Run report</button></div></div>` + kpis(r) + `<div class="stackg">${bars(r, p + ' by unit')}<div class="card"><div class="card-h"><h2>${p}</h2><span class="note">7 rows</span></div>${tbl(rows(7, r))}</div></div>`;
+        } else {
+          const opts = ['Enable for all units', 'Send email alerts', 'Require two-level approval', 'Lock past periods', 'Allow back-dated entries'];
+          body = `<div class="card">${opts.map((o, i) => `<div class="tgl"><span><b>${o}</b><small>Applies to ${a.name.toLowerCase()} · ${p.toLowerCase()}</small></span><button class="sw2 ${r() > .4 ? 'on' : ''}" aria-label="${o}" data-sw></button></div>`).join('')}<div class="facts" style="padding-top:16px"><button class="btn p" data-t="Settings saved (demo)">Save settings</button></div></div>`;
+        }
+        $('#main').innerHTML = `<div class="crumb"><button data-home>Home</button>›<button data-dash>${a.name}</button>${c === 'D' ? '' : `›<span>${CAT[c][0]}</span>`}›<span>${p}</span></div>
     <div class="ph"><h1>${p}</h1><div style="display:flex;gap:8px">${act}</div></div>${body}`;
-  const tq=$('#tq');if(tq)tq.addEventListener('input',()=>{const q=tq.value.toLowerCase();document.querySelectorAll('#tb tbody tr').forEach(tr=>tr.style.display=tr.textContent.toLowerCase().includes(q)?'':'none')});
-}
-$('#shell').addEventListener('click',e=>{
-  if(e.target.closest('[data-home]')){preview=cur.a;renderHome();show('home');return}
-  if(e.target.closest('[data-dash]')){openPage(cur.a,'D','Dashboard');return}
-  const t=e.target.closest('[data-t]');if(t){toast(t.dataset.t);return}
-  const s=e.target.closest('[data-sw]');if(s){s.classList.toggle('on');return}
-  const ap=e.target.closest('[data-ap]');if(ap){const tr=ap.closest('tr');toast(tr.cells[0].textContent+' '+ap.dataset.ap.toLowerCase()+' (demo)');tr.remove();const n=document.querySelectorAll('#apb tr').length;document.querySelector('#main .card-h h2').textContent=n?n+' items waiting for you':'All caught up'}
-});
+        const tq = $('#tq'); if (tq) tq.addEventListener('input', () => { const q = tq.value.toLowerCase(); document.querySelectorAll('#tb tbody tr').forEach(tr => tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none') });
+      }
+      $('#shell').addEventListener('click', e => {
+        if (e.target.closest('[data-home]')) { preview = cur.a; renderHome(); show('home'); return }
+        if (e.target.closest('[data-dash]')) { openPage(cur.a, 'D', 'Dashboard'); return }
+        const t = e.target.closest('[data-t]'); if (t) { toast(t.dataset.t); return }
+        const s = e.target.closest('[data-sw]'); if (s) { s.classList.toggle('on'); return }
+        const ap = e.target.closest('[data-ap]'); if (ap) { const tr = ap.closest('tr'); toast(tr.cells[0].textContent + ' ' + ap.dataset.ap.toLowerCase() + ' (demo)'); tr.remove(); const n = document.querySelectorAll('#apb tr').length; document.querySelector('#main .card-h h2').textContent = n ? n + ' items waiting for you' : 'All caught up' }
+      });
 
-drawUsers();
-}
-</script>
+      drawUsers();
+    }
+  </script>
 </body>

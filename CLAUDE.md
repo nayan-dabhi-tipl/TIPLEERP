@@ -22,6 +22,7 @@ feature for feature. `docs/05-functional-spec.md` lists every feature with an id
 | Schema | WKSP_TIPLERP |
 | Module key | `dcm` (prefix of every database object) |
 | Oracle database version | 19c Enterprise Edition 19.33.0.1.0 (D-013). No 21c/23ai syntax. |
+| Git remote | https://github.com/nayan-dabhi-tipl/TIPLEERP (private). Commit and push only when the developer asks. |
 
 Never write syntax newer than the confirmed database version.
 

@@ -33,3 +33,68 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 - Connected to TIPLERP through the SQLcl MCP server. `apex_release.version_no` = 26.1.5; current schema = WKSP_TIPLERP.
 - Confirmed database version 19.33.0.1.0 (19c Enterprise Edition) and recorded it as D-013 in `docs/decision-log.md`.
 - Files: `docs/decision-log.md`, `docs/work-log.md`.
+
+## 2026-12-02 - Phase 01 install and Run 1
+
+- Added the Git remote line to section 2 of `CLAUDE.md`.
+- Ran `database/install/install_phase_01.sql` as WKSP_TIPLERP through the SQLcl MCP server: 15 tables, 3 package specs,
+  2 package bodies and all seed data installed; `dcm_portal_pkg` body had a compile error (DEF-01-01).
+- Ran `phase_01_tests.sql` (Run 1): aborted with ORA-04063, no test could be evaluated.
+- Fixed DEF-01-01 in `database/packages/dcm_portal_pkg.pkb` (`log_page_visit`: menu id read into a local variable
+  before the insert). The fix is not compiled or tested yet.
+- Run 2 is blocked: the SQLcl MCP session lost its database connection after the failed test run.
+- Opened DEF-01-02: the install script does not stop on a PL/SQL compile error (not fixed).
+- Files: `CLAUDE.md`, `database/packages/dcm_portal_pkg.pkb`, `docs/phases/phase-01-database/test-results.md`.
+
+## 2026-12-02 - Phase 01 Run 2
+
+- DEF-01-02: `database/install/install_phase_01.sql` no longer uses `whenever sqlerror exit`; added `show errors` after
+  each package spec and body and a final block that raises ORA-20900 on any invalid DCM object (D-014). README section 6
+  updated. Tested with all objects valid and with a temporary invalid procedure (dropped afterwards).
+- Reviewed the three package bodies for private routines called inside SQL: none besides DEF-01-01.
+- Recompiled `dcm_portal_pkg` spec and body: no errors, 89 of 89 DCM objects valid.
+- Ran `phase_01_tests.sql` (Run 2): DB-01 to DB-22 all PASS. DB-23 (reviewer checklist) and DB-24 (manual) not run yet.
+- Index SYS_C0055865 belongs to `DBTOOLS$MCP_LOG` (SQLcl MCP server), not to a DCM table; no change.
+- Files: `database/install/install_phase_01.sql`, `docs/phases/phase-01-database/README.md`,
+  `docs/phases/phase-01-database/test-results.md`, `docs/decision-log.md`, `docs/work-log.md`,
+  `docs/phases/phase-01-database/README.md`, `docs/01-phase-plan.md`.
+
+## 2026-12-02 - Phase 01 Run 3 (clean re-install)
+
+- Ran `uninstall_phase_01.sql` in DEV: 0 DCM objects left, 0 in the recycle bin.
+- Ran `install_phase_01.sql` from scratch: no errors, "No errors." after every package unit, no ORA-20900,
+  89 of 89 DCM objects valid, all seed scripts merged.
+- Ran `phase_01_tests.sql` (Run 3): DB-01 to DB-22 all PASS. DB-23 and DB-24 still open.
+- Files: `docs/phases/phase-01-database/test-results.md`, `docs/work-log.md`.
+
+## 2026-12-02 - Phase 01 DB-24
+
+- Ran manual test DB-24 in DEV: `dcm_config_pkg.set_value` changed COMPANY_NAME to a test value, committed,
+  re-ran `database/data/dcm_config_param_data.sql`: the value was kept (PASS). Set COMPANY_NAME back to "DCM Shriram"
+  and committed. `row_version` of that row is now 4 because the seed merge touches matched rows.
+- Remaining for phase 01: DB-23 (reviewer checklist).
+- Files: `docs/phases/phase-01-database/test-results.md`, `docs/work-log.md`.
+
+## 2026-12-02 - Phase 01 OBS-01-01, Run 4 and review checklist
+
+- OBS-01-01: added a null-safe `where decode(...)` clause to the matched update of 367 merge statements in 10 seed
+  scripts in `database/data/` (D-015). Re-ran all seed scripts twice: `row_version` unchanged; a real change is still
+  applied (+1). Only `dcm_role_app_data.sql` and `dcm_user_role_data.sql` were not changed (insert only).
+- Tests of this change left two edited rows in DEV, so DEV was cleanly re-installed (uninstall, install) with the new
+  scripts; after two more seed runs every seeded row is at `row_version` 1.
+- Ran `phase_01_tests.sql` (Run 4): DB-01 to DB-22 PASS.
+- Created `docs/phases/phase-01-database/review-checklist.md` for DB-23: 17 items of section 8 of the standard with
+  evidence per file, self-check done, 2 items marked DOUBTFUL and 5 doubts listed. Not signed: a human reviewer must.
+- Files: `database/data/*.sql` (10 files), `docs/phases/phase-01-database/review-checklist.md`,
+  `docs/phases/phase-01-database/test-results.md`, `docs/decision-log.md`, `docs/work-log.md`,
+  `docs/phases/phase-01-database/README.md`.
+
+## 2026-12-02 - Phase 01 closed
+
+- Review DB-23 signed by the reviewer, Nayan Dabhi (project lead): all 17 items accepted; D1 (autonomous transaction in
+  `dcm_log_pkg.log_error`) approved as is and recorded as D-016; D2 to D5 accepted as proposed.
+- DB-23 set to PASS; all 24 tests of the phase 01 test plan have passed (DB-01 to DB-22 in Run 4, DB-23, DB-24).
+- Phase 01 README: status Closed, closed on 2026-12-02, exit criteria ticked. Status board in `docs/01-phase-plan.md`
+  updated (closed 2026-12-02).
+- Files: `docs/phases/phase-01-database/review-checklist.md`, `docs/phases/phase-01-database/test-results.md`,
+  `docs/phases/phase-01-database/README.md`, `docs/01-phase-plan.md`, `docs/decision-log.md`, `docs/work-log.md`.

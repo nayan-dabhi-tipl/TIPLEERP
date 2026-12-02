@@ -3,6 +3,7 @@
 -- Theme colours from the DCM Shriram website.
 -- Re-runnable: merge on the business key. Ids are never written or compared.
 -- Values an administrator can change in the application are only inserted, never overwritten.
+-- A matched row is updated only when a column really changed (null-safe decode), so row_version stays.
 -- ====================================================================================================
 merge into dcm_theme_token t
 using (
@@ -24,6 +25,11 @@ using (
           t.css_variable = s.css_variable,
           t.default_value = s.default_value,
           t.display_seq = s.display_seq
+    where decode(t.token_name, s.token_name, 0, 1) = 1
+       or decode(t.token_group, s.token_group, 0, 1) = 1
+       or decode(t.css_variable, s.css_variable, 0, 1) = 1
+       or decode(t.default_value, s.default_value, 0, 1) = 1
+       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       token_code,
@@ -63,6 +69,11 @@ using (
           t.css_variable = s.css_variable,
           t.default_value = s.default_value,
           t.display_seq = s.display_seq
+    where decode(t.token_name, s.token_name, 0, 1) = 1
+       or decode(t.token_group, s.token_group, 0, 1) = 1
+       or decode(t.css_variable, s.css_variable, 0, 1) = 1
+       or decode(t.default_value, s.default_value, 0, 1) = 1
+       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       token_code,
@@ -102,6 +113,11 @@ using (
           t.css_variable = s.css_variable,
           t.default_value = s.default_value,
           t.display_seq = s.display_seq
+    where decode(t.token_name, s.token_name, 0, 1) = 1
+       or decode(t.token_group, s.token_group, 0, 1) = 1
+       or decode(t.css_variable, s.css_variable, 0, 1) = 1
+       or decode(t.default_value, s.default_value, 0, 1) = 1
+       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       token_code,
@@ -141,6 +157,11 @@ using (
           t.css_variable = s.css_variable,
           t.default_value = s.default_value,
           t.display_seq = s.display_seq
+    where decode(t.token_name, s.token_name, 0, 1) = 1
+       or decode(t.token_group, s.token_group, 0, 1) = 1
+       or decode(t.css_variable, s.css_variable, 0, 1) = 1
+       or decode(t.default_value, s.default_value, 0, 1) = 1
+       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       token_code,
@@ -180,6 +201,11 @@ using (
           t.css_variable = s.css_variable,
           t.default_value = s.default_value,
           t.display_seq = s.display_seq
+    where decode(t.token_name, s.token_name, 0, 1) = 1
+       or decode(t.token_group, s.token_group, 0, 1) = 1
+       or decode(t.css_variable, s.css_variable, 0, 1) = 1
+       or decode(t.default_value, s.default_value, 0, 1) = 1
+       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       token_code,
@@ -219,6 +245,11 @@ using (
           t.css_variable = s.css_variable,
           t.default_value = s.default_value,
           t.display_seq = s.display_seq
+    where decode(t.token_name, s.token_name, 0, 1) = 1
+       or decode(t.token_group, s.token_group, 0, 1) = 1
+       or decode(t.css_variable, s.css_variable, 0, 1) = 1
+       or decode(t.default_value, s.default_value, 0, 1) = 1
+       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       token_code,
@@ -258,6 +289,11 @@ using (
           t.css_variable = s.css_variable,
           t.default_value = s.default_value,
           t.display_seq = s.display_seq
+    where decode(t.token_name, s.token_name, 0, 1) = 1
+       or decode(t.token_group, s.token_group, 0, 1) = 1
+       or decode(t.css_variable, s.css_variable, 0, 1) = 1
+       or decode(t.default_value, s.default_value, 0, 1) = 1
+       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       token_code,
@@ -297,6 +333,11 @@ using (
           t.css_variable = s.css_variable,
           t.default_value = s.default_value,
           t.display_seq = s.display_seq
+    where decode(t.token_name, s.token_name, 0, 1) = 1
+       or decode(t.token_group, s.token_group, 0, 1) = 1
+       or decode(t.css_variable, s.css_variable, 0, 1) = 1
+       or decode(t.default_value, s.default_value, 0, 1) = 1
+       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       token_code,
@@ -336,6 +377,11 @@ using (
           t.css_variable = s.css_variable,
           t.default_value = s.default_value,
           t.display_seq = s.display_seq
+    where decode(t.token_name, s.token_name, 0, 1) = 1
+       or decode(t.token_group, s.token_group, 0, 1) = 1
+       or decode(t.css_variable, s.css_variable, 0, 1) = 1
+       or decode(t.default_value, s.default_value, 0, 1) = 1
+       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       token_code,
@@ -375,6 +421,11 @@ using (
           t.css_variable = s.css_variable,
           t.default_value = s.default_value,
           t.display_seq = s.display_seq
+    where decode(t.token_name, s.token_name, 0, 1) = 1
+       or decode(t.token_group, s.token_group, 0, 1) = 1
+       or decode(t.css_variable, s.css_variable, 0, 1) = 1
+       or decode(t.default_value, s.default_value, 0, 1) = 1
+       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       token_code,
@@ -414,6 +465,11 @@ using (
           t.css_variable = s.css_variable,
           t.default_value = s.default_value,
           t.display_seq = s.display_seq
+    where decode(t.token_name, s.token_name, 0, 1) = 1
+       or decode(t.token_group, s.token_group, 0, 1) = 1
+       or decode(t.css_variable, s.css_variable, 0, 1) = 1
+       or decode(t.default_value, s.default_value, 0, 1) = 1
+       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       token_code,
@@ -453,6 +509,11 @@ using (
           t.css_variable = s.css_variable,
           t.default_value = s.default_value,
           t.display_seq = s.display_seq
+    where decode(t.token_name, s.token_name, 0, 1) = 1
+       or decode(t.token_group, s.token_group, 0, 1) = 1
+       or decode(t.css_variable, s.css_variable, 0, 1) = 1
+       or decode(t.default_value, s.default_value, 0, 1) = 1
+       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       token_code,
@@ -492,6 +553,11 @@ using (
           t.css_variable = s.css_variable,
           t.default_value = s.default_value,
           t.display_seq = s.display_seq
+    where decode(t.token_name, s.token_name, 0, 1) = 1
+       or decode(t.token_group, s.token_group, 0, 1) = 1
+       or decode(t.css_variable, s.css_variable, 0, 1) = 1
+       or decode(t.default_value, s.default_value, 0, 1) = 1
+       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       token_code,
@@ -531,6 +597,11 @@ using (
           t.css_variable = s.css_variable,
           t.default_value = s.default_value,
           t.display_seq = s.display_seq
+    where decode(t.token_name, s.token_name, 0, 1) = 1
+       or decode(t.token_group, s.token_group, 0, 1) = 1
+       or decode(t.css_variable, s.css_variable, 0, 1) = 1
+       or decode(t.default_value, s.default_value, 0, 1) = 1
+       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       token_code,
@@ -570,6 +641,11 @@ using (
           t.css_variable = s.css_variable,
           t.default_value = s.default_value,
           t.display_seq = s.display_seq
+    where decode(t.token_name, s.token_name, 0, 1) = 1
+       or decode(t.token_group, s.token_group, 0, 1) = 1
+       or decode(t.css_variable, s.css_variable, 0, 1) = 1
+       or decode(t.default_value, s.default_value, 0, 1) = 1
+       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       token_code,
@@ -609,6 +685,11 @@ using (
           t.css_variable = s.css_variable,
           t.default_value = s.default_value,
           t.display_seq = s.display_seq
+    where decode(t.token_name, s.token_name, 0, 1) = 1
+       or decode(t.token_group, s.token_group, 0, 1) = 1
+       or decode(t.css_variable, s.css_variable, 0, 1) = 1
+       or decode(t.default_value, s.default_value, 0, 1) = 1
+       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       token_code,
@@ -648,6 +729,11 @@ using (
           t.css_variable = s.css_variable,
           t.default_value = s.default_value,
           t.display_seq = s.display_seq
+    where decode(t.token_name, s.token_name, 0, 1) = 1
+       or decode(t.token_group, s.token_group, 0, 1) = 1
+       or decode(t.css_variable, s.css_variable, 0, 1) = 1
+       or decode(t.default_value, s.default_value, 0, 1) = 1
+       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       token_code,
@@ -687,6 +773,11 @@ using (
           t.css_variable = s.css_variable,
           t.default_value = s.default_value,
           t.display_seq = s.display_seq
+    where decode(t.token_name, s.token_name, 0, 1) = 1
+       or decode(t.token_group, s.token_group, 0, 1) = 1
+       or decode(t.css_variable, s.css_variable, 0, 1) = 1
+       or decode(t.default_value, s.default_value, 0, 1) = 1
+       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       token_code,
@@ -726,6 +817,11 @@ using (
           t.css_variable = s.css_variable,
           t.default_value = s.default_value,
           t.display_seq = s.display_seq
+    where decode(t.token_name, s.token_name, 0, 1) = 1
+       or decode(t.token_group, s.token_group, 0, 1) = 1
+       or decode(t.css_variable, s.css_variable, 0, 1) = 1
+       or decode(t.default_value, s.default_value, 0, 1) = 1
+       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       token_code,
@@ -765,6 +861,11 @@ using (
           t.css_variable = s.css_variable,
           t.default_value = s.default_value,
           t.display_seq = s.display_seq
+    where decode(t.token_name, s.token_name, 0, 1) = 1
+       or decode(t.token_group, s.token_group, 0, 1) = 1
+       or decode(t.css_variable, s.css_variable, 0, 1) = 1
+       or decode(t.default_value, s.default_value, 0, 1) = 1
+       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       token_code,
@@ -804,6 +905,11 @@ using (
           t.css_variable = s.css_variable,
           t.default_value = s.default_value,
           t.display_seq = s.display_seq
+    where decode(t.token_name, s.token_name, 0, 1) = 1
+       or decode(t.token_group, s.token_group, 0, 1) = 1
+       or decode(t.css_variable, s.css_variable, 0, 1) = 1
+       or decode(t.default_value, s.default_value, 0, 1) = 1
+       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       token_code,
@@ -843,6 +949,11 @@ using (
           t.css_variable = s.css_variable,
           t.default_value = s.default_value,
           t.display_seq = s.display_seq
+    where decode(t.token_name, s.token_name, 0, 1) = 1
+       or decode(t.token_group, s.token_group, 0, 1) = 1
+       or decode(t.css_variable, s.css_variable, 0, 1) = 1
+       or decode(t.default_value, s.default_value, 0, 1) = 1
+       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       token_code,
@@ -882,6 +993,11 @@ using (
           t.css_variable = s.css_variable,
           t.default_value = s.default_value,
           t.display_seq = s.display_seq
+    where decode(t.token_name, s.token_name, 0, 1) = 1
+       or decode(t.token_group, s.token_group, 0, 1) = 1
+       or decode(t.css_variable, s.css_variable, 0, 1) = 1
+       or decode(t.default_value, s.default_value, 0, 1) = 1
+       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       token_code,
@@ -921,6 +1037,11 @@ using (
           t.css_variable = s.css_variable,
           t.default_value = s.default_value,
           t.display_seq = s.display_seq
+    where decode(t.token_name, s.token_name, 0, 1) = 1
+       or decode(t.token_group, s.token_group, 0, 1) = 1
+       or decode(t.css_variable, s.css_variable, 0, 1) = 1
+       or decode(t.default_value, s.default_value, 0, 1) = 1
+       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       token_code,
@@ -960,6 +1081,11 @@ using (
           t.css_variable = s.css_variable,
           t.default_value = s.default_value,
           t.display_seq = s.display_seq
+    where decode(t.token_name, s.token_name, 0, 1) = 1
+       or decode(t.token_group, s.token_group, 0, 1) = 1
+       or decode(t.css_variable, s.css_variable, 0, 1) = 1
+       or decode(t.default_value, s.default_value, 0, 1) = 1
+       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       token_code,
@@ -999,6 +1125,11 @@ using (
           t.css_variable = s.css_variable,
           t.default_value = s.default_value,
           t.display_seq = s.display_seq
+    where decode(t.token_name, s.token_name, 0, 1) = 1
+       or decode(t.token_group, s.token_group, 0, 1) = 1
+       or decode(t.css_variable, s.css_variable, 0, 1) = 1
+       or decode(t.default_value, s.default_value, 0, 1) = 1
+       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       token_code,

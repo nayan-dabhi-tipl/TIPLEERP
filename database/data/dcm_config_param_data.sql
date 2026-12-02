@@ -3,6 +3,7 @@
 -- Configuration values. Change here, not in code.
 -- Re-runnable: merge on the business key. Ids are never written or compared.
 -- Values an administrator can change in the application are only inserted, never overwritten.
+-- A matched row is updated only when a column really changed (null-safe decode), so row_version stays.
 -- ====================================================================================================
 merge into dcm_config_param t
 using (
@@ -18,6 +19,8 @@ using (
    update
       set t.data_type = s.data_type,
           t.description = s.description
+    where decode(t.data_type, s.data_type, 0, 1) = 1
+       or decode(t.description, s.description, 0, 1) = 1
  when not matched then
    insert (
       param_code,
@@ -45,6 +48,8 @@ using (
    update
       set t.data_type = s.data_type,
           t.description = s.description
+    where decode(t.data_type, s.data_type, 0, 1) = 1
+       or decode(t.description, s.description, 0, 1) = 1
  when not matched then
    insert (
       param_code,
@@ -72,6 +77,8 @@ using (
    update
       set t.data_type = s.data_type,
           t.description = s.description
+    where decode(t.data_type, s.data_type, 0, 1) = 1
+       or decode(t.description, s.description, 0, 1) = 1
  when not matched then
    insert (
       param_code,
@@ -99,6 +106,8 @@ using (
    update
       set t.data_type = s.data_type,
           t.description = s.description
+    where decode(t.data_type, s.data_type, 0, 1) = 1
+       or decode(t.description, s.description, 0, 1) = 1
  when not matched then
    insert (
       param_code,
@@ -126,6 +135,8 @@ using (
    update
       set t.data_type = s.data_type,
           t.description = s.description
+    where decode(t.data_type, s.data_type, 0, 1) = 1
+       or decode(t.description, s.description, 0, 1) = 1
  when not matched then
    insert (
       param_code,
@@ -153,6 +164,8 @@ using (
    update
       set t.data_type = s.data_type,
           t.description = s.description
+    where decode(t.data_type, s.data_type, 0, 1) = 1
+       or decode(t.description, s.description, 0, 1) = 1
  when not matched then
    insert (
       param_code,
@@ -180,6 +193,8 @@ using (
    update
       set t.data_type = s.data_type,
           t.description = s.description
+    where decode(t.data_type, s.data_type, 0, 1) = 1
+       or decode(t.description, s.description, 0, 1) = 1
  when not matched then
    insert (
       param_code,
@@ -207,6 +222,8 @@ using (
    update
       set t.data_type = s.data_type,
           t.description = s.description
+    where decode(t.data_type, s.data_type, 0, 1) = 1
+       or decode(t.description, s.description, 0, 1) = 1
  when not matched then
    insert (
       param_code,
@@ -234,6 +251,8 @@ using (
    update
       set t.data_type = s.data_type,
           t.description = s.description
+    where decode(t.data_type, s.data_type, 0, 1) = 1
+       or decode(t.description, s.description, 0, 1) = 1
  when not matched then
    insert (
       param_code,
@@ -261,6 +280,8 @@ using (
    update
       set t.data_type = s.data_type,
           t.description = s.description
+    where decode(t.data_type, s.data_type, 0, 1) = 1
+       or decode(t.description, s.description, 0, 1) = 1
  when not matched then
    insert (
       param_code,
@@ -288,6 +309,8 @@ using (
    update
       set t.data_type = s.data_type,
           t.description = s.description
+    where decode(t.data_type, s.data_type, 0, 1) = 1
+       or decode(t.description, s.description, 0, 1) = 1
  when not matched then
    insert (
       param_code,
