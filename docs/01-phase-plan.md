@@ -21,7 +21,7 @@ flowchart LR
 
 | Phase | Name | Requirements | Status | Closed on |
 |---|---|---|---|---|
-| 00 | Environment setup | - | In progress | |
+| 00 | Environment setup | - | Closed | 2026-12-02 |
 | 01 | Database foundation | data and API for FR-02 to FR-31 | Closed | 2026-12-02 |
 | 02 | Master application | FR-01, FR-03, FR-04, FR-25 | Not started | |
 | 03 | Portal landing page | FR-05, FR-07 to FR-17 | Not started | |
@@ -51,7 +51,7 @@ Update this table whenever a phase changes status.
 
 ### Phase 02 - Master application
 - **Goal:** the shared base every application subscribes to.
-- **Deliverables:** application `dcm-master` (APEXlang) with: authentication scheme with workspace session sharing;
+- **Deliverables:** application `DCM-MASTER` (APEXlang) with: authentication scheme with workspace session sharing;
   authorization scheme calling `dcm_portal_pkg.has_app_access`; application items for app code and user layout;
   Page 0 with header (logo, company name, app switcher, search, customize and user menu placeholders) and a
   process calling `log_page_visit`; theme style loading `get_theme_css`; static files `dcm-theme.css`;
@@ -60,7 +60,7 @@ Update this table whenever a phase changes status.
   second login, a non-granted user is refused, page visits are logged, header shows the logo from the database.
 
 ### Phase 03 - Portal landing page
-- **Goal:** application `dcm-portal` that matches the wireframe landing page.
+- **Goal:** application `DCM-PORTAL` that matches the wireframe landing page.
 - **Deliverables:** landing page with greeting, application strip, menu panel with hover, Quick access, global search,
   user menu; Ajax callbacks returning the package json; `portal.css`, `portal.js`.
 - **Exit criteria:** every FR in scope behaves as in the wireframe for the four sample users.

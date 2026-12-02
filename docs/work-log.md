@@ -98,3 +98,32 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
   updated (closed 2026-12-02).
 - Files: `docs/phases/phase-01-database/review-checklist.md`, `docs/phases/phase-01-database/test-results.md`,
   `docs/phases/phase-01-database/README.md`, `docs/01-phase-plan.md`, `docs/decision-log.md`, `docs/work-log.md`.
+
+## 2026-12-02 - Phase 00 Run 3 (not closed yet)
+
+- Recorded Run 3 in `docs/phases/phase-00-setup/test-results.md`: ENV-02 and ENV-03 PASS, ENV-05 PASS (`skills list`:
+  apex and db INSTALLED, no sync needed), Git item done (remote, commits 06cabbf and f94fb41, main in sync with origin).
+- ENV-06: generated APEXlang application `DCM Setup Test` (alias DCM-SETUP-TEST, pages 0, 1, 9999) in
+  `apex/dcm-setup-test/` from the `example-0` template of the apex skill (release 26.1), `apex validate` successful,
+  `apex import` into workspace TIPLERP as application 133. Not deleted: waiting for the project lead to run it in the
+  browser. Phase 00 stays In progress until then.
+- Note: the app alias is the (upper case) application identifier in APEXlang, not a property.
+- Files: `apex/dcm-setup-test/` (new, not committed), `docs/phases/phase-00-setup/test-results.md`,
+  `docs/phases/phase-00-setup/README.md`, `docs/work-log.md`.
+
+## 2026-12-02 - Phase 00 closed; alias convention D-017; Run 5 and Run 6
+
+- ENV-06 PASS (browser run by the project lead). Application 133 removed from workspace TIPLERP (0 applications left)
+  and `apex/dcm-setup-test/` deleted. The generate, validate, import, test and remove method is in
+  `docs/04-environment-setup.md` section 7.
+- Phase 00 closed: README status Closed, closed on 2026-12-02, all exit criteria ticked; status board updated.
+- D-017: application aliases are upper case `DCM-<APP_CODE>`; `DCM-MASTER`, `DCM-PORTAL`. Updated `CLAUDE.md` section 7,
+  `docs/02-architecture.md`, `docs/01-phase-plan.md`, `docs/phases/phase-01-database/README.md`,
+  `database/data/dcm_app_data.sql` (30 aliases), `database/data/dcm_config_param_data.sql` (PORTAL_APP_ALIAS) and the
+  column comment in `database/ddl/tables/dcm_app.sql`. In DEV: `dcm_config_pkg.set_value` for PORTAL_APP_ALIAS, the column
+  comment, and all 12 seed scripts re-run.
+- Run 5 (regression): DB-11 FAIL, cause in the test (expected `row_version = 1` on seeded rows). DEF-01-03 fixed in
+  `database/tests/phase_01_tests.sql`; Run 6: DB-01 to DB-22 PASS. Phase 01 stays closed.
+- Open point: page aliases in the seed data are lower case; check in phase 02 or 03 whether APEX needs them upper case.
+- Files: see above, plus `docs/phases/phase-00-setup/README.md`, `docs/phases/phase-00-setup/test-results.md`,
+  `docs/phases/phase-01-database/test-results.md`, `docs/decision-log.md`, `docs/work-log.md`.

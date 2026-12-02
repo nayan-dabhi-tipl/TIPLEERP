@@ -2,9 +2,9 @@
 
 | Item | Value |
 |---|---|
-| Status | In progress |
+| Status | Closed - all tests ENV-01 to ENV-06 passed |
 | Started | 2026-12-02 |
-| Closed | |
+| Closed | 2026-12-02 |
 | Requirements | none (enables all later phases) |
 
 ## 1. Objective
@@ -40,11 +40,11 @@ See test-plan.md (ENV-01 to ENV-06).
 
 ## 8. Exit criteria
 - [x] APEX version confirmed (26.1.5)
-- [ ] VS Code connection as WKSP_TIPLERP passes Test
+- [x] VS Code connection as WKSP_TIPLERP passes Test (ENV-02, ENV-03, Run 3)
 - [x] Database version recorded in decision-log.md (D-013, supersedes D-012)
-- [ ] APEXlang skills installed
-- [ ] Test APEXlang application generated, imported and deleted
-- [ ] Repository pushed to the team Git server
+- [x] APEXlang skills installed (ENV-05, Run 3)
+- [x] Test APEXlang application generated, imported and deleted (ENV-06, Run 3; application 133 removed, method in docs/04-environment-setup.md section 7)
+- [x] Repository pushed to the team Git server (https://github.com/nayan-dabhi-tipl/TIPLEERP, commits 06cabbf and f94fb41 on main)
 
 ## 9. Known limits and follow-ups
 - Schema password for WKSP_TIPLERP must be set by the client administrator, or a proxy grant given.

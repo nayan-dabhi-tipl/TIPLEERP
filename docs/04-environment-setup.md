@@ -73,7 +73,33 @@ cd ../tests
 
 ## 7. APEX application workflow (from phase 02)
 
-1. Applications live as APEXlang source in `apex/<alias>/`.
-2. Edit in VS Code; the extension validates `.apx` files and shows errors in the Problems panel.
-3. Import with **Import Application** in the editor toolbar (or SQLcl), then test in the browser.
-4. If something was changed in App Builder, export it back to `apex/` the same day.
+Proven in phase 00 (test ENV-06) with a throw-away application. Release 26.1.5, so the `apexlang-26-1-*` skills apply.
+
+1. Applications live as APEXlang source in `apex/<alias in lower case>/`, for example `apex/dcm-fin/`. The folder name
+   is lower case (file naming rule); the application alias inside is upper case (D-017).
+2. **Generate.** Load the `apex` skill (the router picks `apexlang-26-1-inventory`). Start from the `example-0`
+   template in `~/.claude/skills/apex/apexlang-26-1-example-applications/assets/example-0` (copy it to
+   `apex/<alias>/`) and change the name, titles, region names and the app identifier. Look up every component in the
+   inventory before writing it. Always generate a new random `checksumSalt` for a new application.
+   - The application alias is the application identifier on the first line, and it must be upper case:
+     `app DCM-FIN (`. There is no `alias:` property on `app`.
+   - Keep a login page (page 9999) while the application uses Oracle APEX Accounts authentication. In phase 02 the
+     application authenticates through the master application instead.
+3. **Validate.** In SQLcl (no database connection needed):
+   `apex validate -input "<full path>/apex/<alias>"`. The result must be `Validation successful.`. Errors name the file,
+   line and property. The helper script `apexlang-compile/scripts/validate-apex-app.sh` does the same and needs
+   `SQLCL_BIN`.
+4. **Import.** Connected as `WKSP_TIPLERP`: `apex import -input "<full path>/apex/<alias>"`. SQLcl prints the application
+   id that was assigned (or taken from `deployments/default.json`) and `Import successful.`. Check with
+   `select application_id, application_name, alias from apex_applications;`. Before importing, check that the
+   alias and id are free. The helper script `apexlang-deploy/scripts/deploy-apex-app.sh` needs `SQLCL_BIN` and
+   `SQLCL_CONNECTION_STRING`.
+5. **Test** in the browser: open the application from App Builder, log in, open each page.
+6. **Remove a test application** (never a real one): in SQLcl
+   `begin apex_application_install.set_workspace('TIPLERP'); apex_application_install.remove_application(<id>); end;`
+   and delete its folder under `apex/`.
+7. Edit in VS Code; the extension validates `.apx` files and shows errors in the Problems panel. If something was changed
+   in App Builder, export it back to `apex/` the same day.
+
+Phase 00 result: `apex/dcm-setup-test/` (application 133, alias `DCM-SETUP-TEST`) was validated, imported, run in the
+browser at `/ords/r/tiplerp/dcm-setup-test/home` and then removed.

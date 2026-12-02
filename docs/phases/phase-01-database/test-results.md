@@ -404,3 +404,105 @@ None. OBS-01-01 is fixed and retested.
 | DB-24 | PASS | Run 3 addendum, 2026-12-02 |
 
 All 24 tests of the phase 01 test plan have passed. Defects: DEF-01-01 and DEF-01-02 fixed; observation OBS-01-01 fixed.
+
+## Run 5 (regression after alias convention D-017)
+
+| Item | Value |
+|---|---|
+| Date | 2026-12-02 |
+| Tester | Claude Code through the SQLcl MCP server (connection TIPLERP), reviewed by the developer |
+| Environment | DEV (TIPLERP / WKSP_TIPLERP), no real data |
+| Change under test | Application aliases upper case (D-017): `apex_app_alias` of the 30 sample applications (`DCM-FIN`, ...) in `dcm_app_data.sql`; `PORTAL_APP_ALIAS` = `DCM-PORTAL` in `dcm_config_param_data.sql` and in DEV through `dcm_config_pkg.set_value`; column comment of `dcm_app.apex_app_alias`. |
+| Steps | `set_value` (PORTAL_APP_ALIAS `dcm-portal` to `DCM-PORTAL`, committed); all 12 seed scripts re-run on the existing data; `phase_01_tests.sql`. |
+
+Seed re-run effect (sum of `row_version`, before to after): `dcm_app` 30 to 60 (the 30 aliases were really changed, +1 each);
+every other table unchanged (`dcm_config_param` stays 12: PORTAL_APP_ALIAS was changed by `set_value`, not by the seed).
+Lower-case aliases in `dcm_app`: 30 before, 0 after. COMPANY_NAME untouched (D-010).
+
+| Id | Result | Notes |
+|---|---|---|
+| DB-01 | PASS |  |
+| DB-02 | PASS |  |
+| DB-03 | PASS |  |
+| DB-04 | PASS |  |
+| DB-05 | PASS |  |
+| DB-06 | PASS |  |
+| DB-07 | PASS |  |
+| DB-08 | PASS |  |
+| DB-09 | PASS |  |
+| DB-10 | PASS |  |
+| DB-11 | FAIL | DEF-01-03: test expected row_version = 1 on every seeded dcm_app row |
+| DB-12 | PASS |  |
+| DB-13 | PASS |  |
+| DB-14 | PASS |  |
+| DB-15 | PASS |  |
+| DB-16 | PASS |  |
+| DB-17 | PASS |  |
+| DB-18 | PASS |  |
+| DB-19 | PASS |  |
+| DB-20 | PASS |  |
+| DB-21 | PASS |  |
+| DB-22 | PASS |  |
+| DB-23 | PASS (Phase 01 sign-off) | Not repeated |
+| DB-24 | PASS (Run 3 addendum) | Not repeated |
+
+Raw output: part A rows DB-01 to DB-10 and DB-12 to DB-15 PASS, `"DB-11","FAIL","Audit columns filled by the _biu trigger on insert"`;
+part B DB-16 to DB-22 PASS, "All part B changes rolled back."
+
+### Defects
+
+| Defect | Test | Description | Fix | Retest result |
+|---|---|---|---|---|
+| DEF-01-03 | DB-11 | The test failed if any seeded `dcm_app` row had `row_version <> 1`. After the alias change the seed correctly updated the 30 rows, so `row_version` became 2. The data was right; the test was too strict, because any legitimate update of seed data would break it (increments are tested by DB-22). | `database/tests/phase_01_tests.sql`: DB-11 now fails only when `created_by`, `created_at` or `row_version` is null, or `row_version` is below 1. | PASS in Run 6 |
+
+## Run 6 (regression, after fix of DEF-01-03)
+
+| Item | Value |
+|---|---|
+| Date | 2026-12-02 |
+| Tester | Claude Code through the SQLcl MCP server (connection TIPLERP), reviewed by the developer |
+| Environment | DEV (TIPLERP / WKSP_TIPLERP), same data as Run 5 (no re-install) |
+
+| Id | Result | Notes |
+|---|---|---|
+| DB-01 | PASS | |
+| DB-02 | PASS | |
+| DB-03 | PASS | |
+| DB-04 | PASS | |
+| DB-05 | PASS | |
+| DB-06 | PASS | |
+| DB-07 | PASS | |
+| DB-08 | PASS | |
+| DB-09 | PASS | |
+| DB-10 | PASS | |
+| DB-11 | PASS | |
+| DB-12 | PASS | |
+| DB-13 | PASS | |
+| DB-14 | PASS | |
+| DB-15 | PASS | |
+| DB-16 | PASS | |
+| DB-17 | PASS | |
+| DB-18 | PASS | |
+| DB-19 | PASS | |
+| DB-20 | PASS | |
+| DB-21 | PASS | |
+| DB-22 | PASS | |
+| DB-23 | PASS (Phase 01 sign-off) | Not repeated |
+| DB-24 | PASS (Run 3 addendum) | Not repeated |
+
+```
+"DB-01" to "DB-15"  PASS (15 rows selected)
+DB-16  PASS  save_menu_pref per app is read back
+DB-17  PASS  save_menu_pref with apply to all is used by another application
+DB-18  PASS  log_page_visit then get_recent_pages_json shows it first
+DB-19  PASS  get_most_used_apps_json counts the visit
+DB-20  PASS  stale row_version is rejected (-20205)
+DB-21  PASS  missing parameter raises -20101
+DB-22  PASS  row_version increments on update
+All part B changes rolled back.
+```
+
+Result: 22 of 22 PASS. Phase 01 stays closed; this regression run only confirms the alias change did not break it.
+Open point (not tested here): `apex_page_alias` and `home_page_alias` in the seed data are lower case (for example
+`chart-of-accounts`, `home`), while APEX page aliases in APEXlang are written upper case (`alias: HOME`). Whether the
+page alias also has to be upper case must be checked in phase 02 or 03 before the page aliases are generated.

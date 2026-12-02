@@ -299,7 +299,7 @@ merge into dcm_config_param t
 using (
    select
           'PORTAL_APP_ALIAS' as param_code,
-          'dcm-portal' as param_value,
+          'DCM-PORTAL' as param_value,
           'VARCHAR2' as data_type,
           'APEX alias of the Portal application (landing page).' as description
      from dual

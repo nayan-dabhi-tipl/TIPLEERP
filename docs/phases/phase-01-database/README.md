@@ -83,7 +83,7 @@ Configuration parameters:
 | COMPANY_SHORT_NAME | DCM | Header badge without logo |
 | APP_ICON_SINGLE_COLOUR | N | Theme customizer option |
 | LOGO_MAX_SIZE_KB | 500 | Logo upload |
-| PORTAL_APP_ALIAS | dcm-portal | Links back to the landing page |
+| PORTAL_APP_ALIAS | DCM-PORTAL | Links back to the landing page |
 
 ## 5. How it was built
 - Followed docs/03-coding-standards.md for every object. Decisions D-003 to D-012 in docs/decision-log.md.

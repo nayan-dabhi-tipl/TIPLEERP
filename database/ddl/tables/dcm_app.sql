@@ -35,7 +35,7 @@ comment on column dcm_app.app_code is 'Business key of the application, for exam
 comment on column dcm_app.app_name is 'Name shown on the landing page.';
 comment on column dcm_app.description is 'One line describing the application.';
 comment on column dcm_app.apex_app_alias is
-   'APEX application alias used to build links. Same in every environment, unlike the APEX application id.';
+   'APEX application alias for links, upper case DCM-<app_code>. Same in every environment, unlike the id.';
 comment on column dcm_app.home_page_alias is 'Page alias opened by Open app.';
 comment on column dcm_app.icon_class is 'Font APEX icon class of the application tile.';
 comment on column dcm_app.color_hex is 'Accent colour of the application tile as #rrggbb.';

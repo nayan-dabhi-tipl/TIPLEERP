@@ -91,8 +91,9 @@ File names are lowercase and equal to the object name.
 
 - Applications are built and changed as APEXlang source in `apex/`, validated, then imported with SQLcl or the
   SQL Developer extension. No manual change in App Builder without exporting it back to `apex/` the same day.
-- Application alias: `dcm-<app_code lowercase>`, for example `dcm-fin`. The portal is `dcm-portal`.
-  Links use aliases and page aliases, never application ids or page numbers.
+- Application alias: upper case `DCM-<APP_CODE>`, for example `DCM-FIN` (APEXlang requires an upper-case alias, D-017).
+  The master application is `DCM-MASTER` and the portal is `DCM-PORTAL`. The source folder under `apex/` is lower case
+  (`apex/dcm-fin/`). Links use aliases and page aliases, never application ids or page numbers.
 - Every business application subscribes to the master application for authentication, authorization,
   Page 0, theme style and shared files.
 - Page processes, validations and Ajax callbacks call `dcm_portal_pkg` or another package. No business SQL in pages.

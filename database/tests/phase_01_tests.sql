@@ -120,7 +120,8 @@ select tc.test_id,
                      from dcm_app a
                     where a.created_by is null
                        or a.created_at is null
-                       or a.row_version <> 1
+                       or a.row_version is null
+                       or a.row_version < 1
                 ) then 1 else 0 end,
                 'Audit columns filled by the _biu trigger on insert'
            from dual

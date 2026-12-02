@@ -5,10 +5,10 @@
 ```mermaid
 flowchart TB
    subgraph WS[APEX workspace TIPLERP / schema WKSP_TIPLERP]
-      M[dcm-master<br/>template, not used by end users]
-      P[dcm-portal<br/>landing page]
-      A1[dcm-fin]
-      A2[dcm-pur]
+      M[DCM-MASTER<br/>template, not used by end users]
+      P[DCM-PORTAL<br/>landing page]
+      A1[DCM-FIN]
+      A2[DCM-PUR]
       A3[... 28 more]
       DB[(dcm_* tables<br/>dcm_portal_pkg)]
    end
@@ -21,19 +21,19 @@ flowchart TB
    A2 --> DB
 ```
 
-- **dcm-master** holds everything shared: authentication scheme, authorization scheme, application items,
+- **DCM-MASTER** holds everything shared: authentication scheme, authorization scheme, application items,
   Page 0 header and processes, theme style, static files and the customize dialog. Every other application
   subscribes to these components, so a change is made once and pushed to all.
-- **dcm-portal** is the landing page users see after login.
-- **dcm-<code>** is one application per business area (30 in total).
+- **DCM-PORTAL** is the landing page users see after login.
+- **DCM-<APP_CODE>** is one application per business area (30 in total). Aliases are upper case (D-017).
 - All applications share one login through workspace session sharing, so moving between them needs no new login.
-- Links between applications use the application alias and page alias (`f?p=dcm-fin:journal-voucher:&SESSION.`),
+- Links between applications use the application alias and page alias (`f?p=DCM-FIN:journal-voucher:&SESSION.`),
   never application ids, because ids can differ between environments.
 
 ## Request flows
 
 ### Landing page load
-1. User logs in to `dcm-portal`.
+1. User logs in to `DCM-PORTAL`.
 2. The page calls Ajax callbacks that return `get_user_profile_json`, `get_user_apps_json`,
    `get_recent_pages_json`, `get_most_used_apps_json` and `get_branding_json`.
 3. `portal.js` renders the strip, panel, quick access and search from that json. Hover only switches data already
