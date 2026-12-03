@@ -495,3 +495,9 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 - New `tools/backup/backup_data.sh <prefix> <folder>` (called by `backup_all.sh`): tables in foreign-key order (parents first), one INSERT file per table (`set sqlformat insert`, explicit columns, ids kept), `row_counts.csv`, `99_load_all.sql` (ends with commit); files mode 600.
 - Result in `~/dcm-backups/20261203-165620/data/`: 15 tables, insert count equals table row count for every table (PASS 15 of 15); counts equal the baseline (for example dcm_menu 280, dcm_activity_log 50). `dcm_brand_asset.content` is null (no BLOB file needed).
 - Files: `tools/backup/backup_data.sh`, `docs/work-log.md`. No database change (read-only).
+
+## 2026-12-03 - Phase 03b T06: APEX export backup of the four applications
+- New `tools/backup/backup_apex.sh <folder> [ids]` (read-only export, default ids 1100 1101 1110 1112). `apex export ... -exptype APEXLANG` does **not** work with the SQLcl 25.4 in `~/oracle/dbhome` (allowed types: APPLICATION_SOURCE, READABLE_JSON, ...); it works with SQLcl 26.3.2 of the VS Code extension, so the script uses that one (override: `PTL_SQLCL_APEX`). The export writes into `<dir>/<app folder>/`.
+- Result in `~/dcm-backups/20261203-165620/apex/`: four exports, `application.apx` aliases DCM-MASTER (1100), DCM-PORTAL (1101), DCM-FIN (1110), DCM-INV (1112).
+- Information only (repository stays the source): `diff -rq` against `apex/<folder>` shows 13 / 14 / 29 / 25 differing files (master / portal / fin / inv). They are format differences of the export (for example the generated file name `p09998-change-password.apx` versus the repository's `p09998-change_password.apx`, layout of `source` blocks, `deployments/default.json`), not data loss; the exports are the restore fallback.
+- Files: `tools/backup/backup_apex.sh`, `docs/work-log.md`. No database change.

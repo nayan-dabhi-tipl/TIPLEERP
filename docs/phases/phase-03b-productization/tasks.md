@@ -104,7 +104,7 @@ Database scripts (`phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03
 
 ### T06 - Backup: APEX export of all four applications
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** The applications as they are in the database, in case the repository sources and the database differ.
 - **Touches:** `~/dcm-backups/<timestamp>/apex/<id>/`.
 - **Do:**
