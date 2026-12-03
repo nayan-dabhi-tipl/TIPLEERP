@@ -22,6 +22,7 @@ show errors
 @@../packages/ptl_portal_ui_pkg.pkb
 show errors
 
+@@_compile_invalid.sql
 declare
    l_invalid pls_integer;
 begin

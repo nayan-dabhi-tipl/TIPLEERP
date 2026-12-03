@@ -49,6 +49,7 @@ prompt ptl_auth_pkg body
 @@../packages/ptl_auth_pkg.pkb
 show errors
 
+@@_compile_invalid.sql
 prompt === invalid objects (expect no rows) ===
 select uo.object_name,
        uo.object_type

@@ -183,3 +183,13 @@ New baseline of `ptl_config_param`: 25 rows.
 | `grep -rn "1110\|1112" core/database` | PASS: empty (the test reads the application id from the dictionary by the alias of `ptl_app`) |
 | Database scripts | PASS: 24 + 48 + 28 |
 | Test tools without ids (`lib/apps.js`) | PASS: `check_css_defaults.js` 13 PASS, smoke suite S 55 PASS; counts `t25` equal |
+
+## Run B1k - hardcoding H-11 and H-12, administrator and role constant (T28), 2026-12-03
+
+| Test | Result |
+|---|---|
+| New script `core/database/tests/phase_03b_core_tests.sql` (part A, AD-01 to AD-09) | **9 PASS, 0 FAIL**: with an administrator present `ensure_admin` returns N and creates nothing (also through `install_core.sql ZZ_ADM1`: "an administrator already exists, nothing changed"); with the administrator grants removed inside the transaction it creates `ZZ_ADM1` (active, must change password, no password hash, role granted, `is_admin` Y), a second call changes nothing; an existing user gets the role without other changes; `is_admin` Y / N / inactive N / null N; an empty name raises `e_user_name_required`; everything rolled back (users and holders as before) |
+| Literal `'ERP_ADMIN'` in packages and APEX sources | PASS: only `ptl_portal_pkg.co_role_admin` (the seed data file and the SQL-only tests keep the business key as data) |
+| Authorization scheme `ptl-is-erp-admin` in the master (per session, not assigned to a page) | PASS: present in application 1100 next to the two existing schemes; master, DEMO-FIN, DEMO-INV and the portal imported; 32 subscribed components `No`, 0 `Yes` (the portal had to be re-imported once after the master: its three components showed `Yes`) |
+| Install | PASS: `install_core.sql` twice, 0 errors, 0 invalid; the invalid-object checks of the phase scripts first recompile invalid `ptl_` objects (`_compile_invalid.sql`): a change of a package specification had made the check of an earlier script fail |
+| Regression | database scripts 24 + 48 + 28 + 9 PASS, smoke suite S 55 PASS; counts snapshot `t28` compare after every step: no difference; no `ZZ` user left |

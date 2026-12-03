@@ -13,12 +13,17 @@ create or replace package ptl_portal_pkg is
    -- business key of the header logo in ptl_brand_asset; used by the application process that serves the logo
    co_asset_header_logo constant ptl_brand_asset.asset_code%type := 'HEADER_LOGO';
 
+   -- business key of the administrator role (ptl_role.role_code); the only place the code is written in code
+   co_role_admin constant ptl_role.role_code%type := 'ERP_ADMIN';
+
    co_err_user_not_found        constant pls_integer := -20201;
    co_err_app_not_found         constant pls_integer := -20202;
    co_err_no_app_access         constant pls_integer := -20203;
    co_err_theme_token_not_found constant pls_integer := -20204;
    co_err_row_changed           constant pls_integer := -20205;
    co_err_brand_asset_not_found constant pls_integer := -20206;
+   co_err_role_not_found        constant pls_integer := -20207;
+   co_err_user_name_required    constant pls_integer := -20208;
 
    e_user_not_found exception;
    pragma exception_init(e_user_not_found, -20201);
@@ -32,6 +37,10 @@ create or replace package ptl_portal_pkg is
    pragma exception_init(e_row_changed, -20205);
    e_brand_asset_not_found exception;
    pragma exception_init(e_brand_asset_not_found, -20206);
+   e_role_not_found exception;
+   pragma exception_init(e_role_not_found, -20207);
+   e_user_name_required exception;
+   pragma exception_init(e_user_name_required, -20208);
 
    -- ---------------------------------------------------------------------------------------------
    -- access
@@ -46,6 +55,21 @@ create or replace package ptl_portal_pkg is
 
    -- Y for an active portal user, else N (also for an unknown user). Used by the Portal application.
    function is_active_user(p_user_name in ptl_user.user_name%type) return varchar2;
+
+   -- Y when the user is active and holds the active administrator role (co_role_admin), else N. Used by the
+   -- authorization scheme ptl-is-erp-admin of the master application.
+   function is_admin(p_user_name in ptl_user.user_name%type) return varchar2;
+
+   -- Makes sure the portal has an administrator. Only when NO user holds the administrator role yet: the user
+   -- p_user_name (upper case) is created (active, must_change_password Y, no password, full name = p_full_name or the
+   -- user name) when it does not exist, and gets the administrator role. Returns Y when it did that, N when an
+   -- administrator already exists (nothing is changed). The first password is set by the project lead
+   -- (core/database/install/set_admin_password.sql). Raises e_user_name_required for an empty name and
+   -- e_role_not_found when the role is missing. The caller commits.
+   function ensure_admin(
+      p_user_name in ptl_user.user_name%type,
+      p_full_name in ptl_user.full_name%type default null
+   ) return varchar2;
 
    -- ---------------------------------------------------------------------------------------------
    -- landing page data (json for the landing page JavaScript)

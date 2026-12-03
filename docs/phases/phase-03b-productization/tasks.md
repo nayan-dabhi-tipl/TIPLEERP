@@ -392,7 +392,7 @@ Database scripts (`phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03
 
 ### T28 - Hardcoding H-11 and H-12: administrator and role constant
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** The first administrator is an install parameter; `ERP_ADMIN` is a named constant used by one authorization scheme.
 - **Touches:** `ptl_portal_pkg` (`co_role_admin`, `ensure_admin`), master authorization scheme `ptl-is-erp-admin`, `install_core.sql` (`admin_user` parameter).
 - **Do:**

@@ -184,6 +184,81 @@ create or replace package body ptl_portal_pkg is
          raise;
    end is_active_user;
 
+   function is_admin(p_user_name in ptl_user.user_name%type) return varchar2 is
+      l_result varchar2(1 char);
+   begin
+      select case
+                when exists (
+                   select null
+                     from ptl_user u
+                     join ptl_user_role ur on ur.user_id = u.id
+                     join ptl_role r on r.id = ur.role_id
+                    where u.user_name = upper(p_user_name)
+                      and u.is_active = co_yes
+                      and r.is_active = co_yes
+                      and r.role_code = co_role_admin
+                ) then co_yes
+                else co_no
+             end
+        into l_result
+        from dual;
+      return l_result;
+   exception
+      when others then
+         log_unexpected(p_routine => 'is_admin', p_context => p_user_name);
+         raise;
+   end is_admin;
+
+   function ensure_admin(
+      p_user_name in ptl_user.user_name%type,
+      p_full_name in ptl_user.full_name%type default null
+   ) return varchar2 is
+      l_user_name ptl_user.user_name%type := upper(trim(p_user_name));
+      l_role_id   ptl_role.id%type;
+      l_user_id   ptl_user.id%type;
+      l_holders   pls_integer;
+   begin
+      if l_user_name is null then
+         raise_application_error(co_err_user_name_required, 'ensure_admin: the user name is required');
+      end if;
+      begin
+         select r.id
+           into l_role_id
+           from ptl_role r
+          where r.role_code = co_role_admin;
+      exception
+         when no_data_found then
+            raise_application_error(co_err_role_not_found, 'ensure_admin: role ' || co_role_admin || ' does not exist');
+      end;
+      select count(*)
+        into l_holders
+        from ptl_user_role ur
+       where ur.role_id = l_role_id;
+      if l_holders > 0 then
+         return co_no;
+      end if;
+      begin
+         select u.id
+           into l_user_id
+           from ptl_user u
+          where u.user_name = l_user_name;
+      exception
+         when no_data_found then
+            insert into ptl_user (user_name, full_name, is_active, must_change_password)
+            values (l_user_name, coalesce(trim(p_full_name), l_user_name), co_yes, co_yes)
+            returning id into l_user_id;
+      end;
+      insert into ptl_user_role (user_id, role_id)
+      values (l_user_id, l_role_id);
+      return co_yes;
+   exception
+      when e_user_name_required or e_role_not_found then
+         raise;
+      when others then
+         log_unexpected(p_routine => 'ensure_admin', p_context => l_user_name);
+         raise;
+   end ensure_admin;
+
    -- -------------------------------------------------------------------------------------------------
    -- landing page data
    -- -------------------------------------------------------------------------------------------------
