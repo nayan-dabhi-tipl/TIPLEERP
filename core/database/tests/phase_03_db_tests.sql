@@ -199,11 +199,26 @@ begin
    end_session;
    -- PO-05k: sign-in brand panel (public data only, escaped, no inline code)
    l_html := ptl_portal_ui_pkg.get_login_brand_html('<span class="b">ERP</span>', 'Fin <&> "x"');
-   t('PO-05k', instr(l_html, 'All your applications, one sign-in.') > 0
+   t('PO-05k', instr(l_html, ptl_config_pkg.get_text(p_param_code => 'LOGIN_HEADLINE')) > 0
                and regexp_count(l_html, '<span( class="k")?><span class="fa ') = 18
                and regexp_count(l_html, 'class="k"') = 4 and instr(l_html, 'Fin &lt;&amp;&gt;') > 0
                and not regexp_like(l_html, ' style *=| on[a-z]+ *=|<script|<style', 'i'),
       'sign-in brand panel: headline, 18 application icons (4 accents), subtitle escaped, no inline code');
+   -- PO-05n: the sign-in headline and text are read from the parameters and escaped (H-03); the changes are rolled back
+   ptl_config_pkg.set_value(p_param_code => 'LOGIN_HEADLINE', p_param_value => '<b>"head" & x</b>');
+   ptl_config_pkg.set_value(p_param_code => 'LOGIN_TEXT', p_param_value => '<script>alert(1)</script> text');
+   l_html := ptl_portal_ui_pkg.get_login_brand_html(
+                '<span class="b">ERP</span>',
+                ptl_config_pkg.get_text(p_param_code => 'PORTAL_TITLE')
+             );
+   t('PO-05n', instr(l_html, '<b>') = 0 and instr(l_html, '<script>') = 0 and instr(l_html, '&lt;b&gt;') > 0
+               and instr(l_html, '&lt;script&gt;') > 0 and instr(l_html, '<h1>') > 0,
+      'sign-in headline and text from the parameters, hostile values shown escaped');
+   rollback;
+   ptl_config_pkg.refresh_cache;
+   select cp.param_value into l_text from ptl_config_param cp where cp.param_code = 'LOGIN_HEADLINE';
+   t('PO-05o', ptl_config_pkg.get_text(p_param_code => 'LOGIN_HEADLINE') = l_text and instr(l_text, '<b>') = 0,
+      'sign-in parameter changes rolled back');
    -- PO-05g: values are escaped. The session is created first (create_session commits); the changes are then made
    -- and rolled back before the session ends.
    start_session('RAHUL');

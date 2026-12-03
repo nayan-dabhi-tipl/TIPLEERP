@@ -356,7 +356,7 @@ Database scripts (`phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03
 
 ### T25 - Hardcoding H-03: login texts from parameters
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** Headline, text and portal title are data.
 - **Touches:** `ptl_config_param` rows `PORTAL_TITLE`, `LOGIN_HEADLINE`, `LOGIN_TEXT` (core seed, neutral); `ptl_portal_ui_pkg`; page 9999 of the portal.
 - **Do:**

@@ -15,10 +15,9 @@ create or replace package body ptl_portal_ui_pkg is
    co_txt_just_now   constant varchar2(20 char) := 'just now';
    co_txt_yesterday  constant varchar2(20 char) := 'yesterday';
    co_dot            constant varchar2(10 char) := ' &middot; ';
-   co_txt_login_head constant varchar2(60 char) := 'All your applications, one sign-in.';
-   co_txt_login_text constant varchar2(400 char) :=
-      'After login, each user sees only the applications they are authorised for, the pages they worked on last, '
-      || 'and a clean menu for one application at a time.';
+   -- the sign-in headline and text are configuration (parameters LOGIN_HEADLINE and LOGIN_TEXT), not constants
+   co_param_login_head constant ptl_config_param.param_code%type := 'LOGIN_HEADLINE';
+   co_param_login_text constant ptl_config_param.param_code%type := 'LOGIN_TEXT';
    co_login_icon_count constant pls_integer := 18;
    co_login_accent_step constant pls_integer := 5;
    co_login_accent_pos  constant pls_integer := 2;
@@ -429,7 +428,8 @@ create or replace package body ptl_portal_ui_pkg is
       put(l_html, '<div class="lgb"><div class="brand">' || p_brand_html);
       put(l_html, case when p_subtitle is not null
                        then '<span class="lgsub">' || esc(p_subtitle) || '</span>' end);
-      put(l_html, '</div><div><h1>' || esc(co_txt_login_head) || '</h1><p>' || esc(co_txt_login_text) || '</p></div>');
+      put(l_html, '</div><div><h1>' || esc(ptl_config_pkg.get_text(p_param_code => co_param_login_head)) || '</h1><p>'
+                   || esc(ptl_config_pkg.get_text(p_param_code => co_param_login_text)) || '</p></div>');
       put(l_html, '<div class="lgpic" aria-hidden="true">');
       for r in (
          select a.icon_class

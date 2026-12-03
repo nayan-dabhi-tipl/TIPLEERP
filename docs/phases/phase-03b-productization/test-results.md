@@ -152,3 +152,14 @@ Also PASS: all 15 `ptl_` sequences above the maximum id; 0 invalid objects; 13 a
 | Regression: database scripts 24 + 48 + 26 PASS, smoke suite S 55 PASS | PASS |
 
 Test note: the first version of the check compared the escaped attribute text with a plain `includes` and then waited for the config cache of the database session for every page, so it ran longer than its timeout and was terminated after it had set the hostile name. The database was found restored and clean; the script now decodes the entities before comparing, restores on SIGTERM and SIGINT as well, and runs in about one minute.
+
+## Run B1h - hardcoding H-03, sign-in texts from parameters (T25), 2026-12-03
+
+| Test | Result |
+|---|---|
+| Database script `phase_03_db_tests.sql` | PASS: 28 (26 + new PO-05n: headline and text read from the parameters, hostile values `<b>"head" & x</b>` and `<script>alert(1)</script> text` shown escaped; PO-05o: changes rolled back); PO-05k reads the expected headline from the parameter |
+| `node tools/test/check_login.js` | **9 PASS, 0 FAIL**: the sign-in page of the portal shows `PORTAL_TITLE`, `LOGIN_HEADLINE`, `LOGIN_TEXT` as stored; with hostile values the HTML holds `&lt;i&gt;&quot;t&quot;...`, `&lt;script&gt;...` (no `<`, no `"`), the browser reads plain text, no raw tag in the page; the three rows are restored exactly (`lib/params.js`) |
+| Row counts | the seed added the three parameters (`ptl_config_param` 22 to 25 rows, insert only, the only difference in snapshot `t25a`); snapshot `t25` taken after, compare after the browser check and after the smoke run: no difference |
+| Regression | database scripts 24 + 48 + 28 PASS, smoke suite S 55 PASS, 0 invalid objects, `grep -rIil dcm core` 0 |
+
+New baseline of `ptl_config_param`: 25 rows.

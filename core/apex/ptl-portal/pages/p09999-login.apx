@@ -41,7 +41,7 @@ page 9999 (
                    apex_util.prn(
                       p_clob   => ptl_portal_ui_pkg.get_login_brand_html(
                                      p_brand_html => :PTL_HEADER_HTML,
-                                     p_subtitle   => 'ERP Portal'
+                                     p_subtitle   => ptl_config_pkg.get_text(p_param_code => 'PORTAL_TITLE')
                                   ),
                       p_escape => false
                    );
