@@ -291,3 +291,16 @@ Safety step first: before any uninstall script was run against the live schema, 
 | Regression | database scripts 24 + 48 + 26 + 26 PASS (0 compile errors), smoke suite S 55 PASS, `check_upgrade_core.sh` 7 PASS, C-05 (now also comparing the core tables of `uninstall_core.sql` with the registry), manifest check, C-09 (one allow-list entry for the default id base in `install_core.sql`), links: all clean |
 
 Findings: SQLcl refuses an empty command-line argument (Java exception), so `-` means "not given"; the start time of the install is taken with `localtimestamp` (the version table compares session-local time), not `systimestamp`.
+
+## Run B1t - checks C-01 and C-06 (T37), 2026-12-04
+
+| Test | Result |
+|---|---|
+| `check_c01_static.py` on the real core scripts | PASS: 33 files (ddl, packages, data, install, upgrade), 0 violations, empty allow-list (false positives found while building it and handled in the scanner: `update set` inside `merge`, common table expression names, `extract(... from localtimestamp)`) |
+| `check_c06_lint.py` on the real upgrade script `0001_add_portal_base_url.sql` | PASS: 1 script, 0 violations |
+| Fixtures `core/tools/test/fixtures/` run by `selftest_c01_c06.py` | **PASS 10 of 10 plus the two real-script runs**: one passing C-06 script (create table, index, sequence, alter add, comment, insert, merge insert-only, core-owned update, view, annotated widen and block, forbidden words only in comments and strings), one passing C-01 script, and eight failing scripts with the exact rules and lines expected (drop of a K table, foreign insert, update of a parameter value, narrowing `alter ... modify`, delete and truncate, anonymous block / rename / grant / `host`, merge update of a value and update of the control table, missing header and `create or replace table`) |
+| Planted violations on copies of the real upgrade script (spec test) | PASS: `drop table ptl_app;` (rules `c01-client-destructive` and `drop`), `insert into acme_x ...` (`c01-foreign-object`), `update ptl_config_param set param_value = 'x';` (`update-client-column`), `alter table ptl_app modify (app_name varchar2(5 char));` (`alter-modify`): each exit 1 with file and line |
+| Runner integration | PASS: a pending numbered script with `drop table ptl_app` is REFUSED before anything runs (exit 2, version table unchanged, 60 rows); with the test flag `--skip-lint` the same run would proceed (dry run); `check_upgrade_core.sh` now 8 PASS |
+| Regression | database scripts 24 + 48 + 26 + 26 PASS, counts snapshot `t36b` compare: no difference; C-09, C-05, manifest check, links and rename dry run clean |
+
+Notes: the fixture's foreign name is `acme_x`, not `dcm_x` as named in the task, so that the fixtures do not trip check C-09 or the rename tool; any non-`ptl_` name tests the rule equally. The line numbers of the first fixture expectations were wrong (the checkers were right); I corrected the expectations after checking each statement's real line.

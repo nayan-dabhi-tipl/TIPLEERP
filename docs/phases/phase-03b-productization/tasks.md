@@ -501,7 +501,7 @@ Database scripts (`phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03
 
 ### T37 - Checks C-01 and C-06: static scan and upgrade script lint
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** A script that breaks the ownership rules is rejected before it runs.
 - **Touches:** `core/tools/check_c01_static.py`, `core/tools/check_c06_lint.py`, `core/tools/test/fixtures/`.
 - **Do:**

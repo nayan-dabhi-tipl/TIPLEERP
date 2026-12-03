@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # check_upgrade_core.sh - checks of the runner that change nothing in the database (Phase 03b T35):
-#   status and "nothing pending" (twice), refusal of an edited applied script (in a temporary copy of the sources, nothing
-#   runs), the manifest drift check (a planted file and a planted line are detected). Usage: bash tools/test/check_upgrade_core.sh
+#   status and "nothing pending" (twice), refusal of an edited applied script and of a planted upgrade script that breaks
+#   check C-06 (in temporary copies of the sources, nothing runs), the manifest drift check (a planted file and a planted line are detected). Usage: bash tools/test/check_upgrade_core.sh
 set -uo pipefail
 repo="$(cd "$(dirname "$0")/../.." && pwd)"
 scratch="$(bash "$repo/tools/test_scratch.sh" dir)/chk_upgrade"
@@ -17,6 +17,10 @@ mkdir -p "$scratch/a/core"; cp -r "$repo/core/database" "$scratch/a/core/databas
 echo "-- edited after it was applied" >> "$scratch/a/core/database/ddl/tables/ptl_app.sql"
 out=$(run --root "$scratch/a"); rc=$?
 [ $rc -eq 2 ] && echo "$out" | grep -q "REFUSED ddl/tables/ptl_app.sql" && echo "$out" | grep -q "nothing was run" && ok "an edited applied script is refused (exit 2, nothing run)" || bad "refusal: rc=$rc $out"
+mkdir -p "$scratch/l/core"; cp -r "$repo/core/database" "$scratch/l/core/database"
+printf -- '-- module_version: 1.0.2\ndrop table ptl_app;\n' > "$scratch/l/core/database/upgrade/0002_planted_drop.sql"
+out=$(run --root "$scratch/l"); rc=$?
+[ $rc -eq 2 ] && echo "$out" | grep -q "REFUSED C-06" && echo "$out" | grep -q "nothing was run" && ok "a planted upgrade script with drop table is refused by the lint (exit 2, nothing run)" || bad "lint refusal: rc=$rc $out"
 mkdir -p "$scratch/b/core"; cp -r "$repo/core/database" "$scratch/b/core/database"
 echo "-- planted" > "$scratch/b/core/database/data/zz_planted.sql"
 python3 "$repo/core/tools/check_manifest.py" --root "$scratch/b" >/dev/null; [ $? -eq 1 ] && ok "a script file that is not in the manifest is detected" || bad "planted file not detected"

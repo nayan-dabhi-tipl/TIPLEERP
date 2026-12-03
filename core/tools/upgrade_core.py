@@ -19,6 +19,8 @@ Modes:
    --dry-run          like the default but run nothing
    --adopt-baseline   one time, on an install that was made without the runner: record the baseline scripts as applied
                       (no script runs); refuses when ptl_install_version already holds rows or a baseline object is missing
+Before it runs anything it lints the pending numbered scripts with check C-06 (check_c06_lint.py); a violation refuses the whole
+run (exit 2). --skip-lint switches that off for the tests of the checks themselves.
 Options: --expect-user NAME (refuse unless the connection is that database user), --connection NAME (default $PTL_SQLCL_CONNECTION or TIPLERP), --sqlcl PATH (default $PTL_SQLCL or
 ~/oracle/dbhome/bin/sql), --root DIR (repository root, for tests with a copy of the sources).
 Exit codes: 0 PASS, 1 FAIL (a script failed, an object is invalid, client data changed), 2 REFUSED or bad usage.
@@ -208,6 +210,29 @@ end;
         return self.lines("select object_type || ' ' || object_name from user_objects where status <> 'VALID' "
                           "and object_name like 'PTL\\_%' escape '\\';")
 
+    # ---------------------------------------------------------------- lint (check C-06)
+    def lint_pending(self, pending):
+        """Lints the pending numbered scripts before anything runs; False (and a message) when one breaks the rules."""
+        if self.args.skip_lint:
+            if any(s.rel.startswith('upgrade/') for s in pending):
+                print('WARNING upgrade_core: --skip-lint: the upgrade scripts were NOT checked by C-06 (tests only)')
+            return True
+        sys.path.insert(0, str(HERE))
+        import check_c01_static
+        import check_c06_lint
+        import sqlscan
+        reg = sqlscan.registry(self.db / 'ptl_table_owner.csv')
+        allow = check_c01_static.load_allow(HERE / 'c01_allowlist.txt')
+        hits = []
+        for s in pending:
+            if s.rel.startswith('upgrade/'):
+                hits += check_c06_lint.lint(s.rel, s.path.read_text(encoding='utf-8'), reg, allow)
+        for rel, line, rule, what in hits:
+            print('REFUSED C-06 %-22s %s:%d: %s' % (rule, rel, line, what))
+        if hits:
+            print('FAIL upgrade_core: %d lint violation(s) in the pending upgrade script(s); nothing was run' % len(hits))
+        return not hits
+
     # ---------------------------------------------------------------- modes
     def status(self):
         scripts = self.scripts()
@@ -267,6 +292,8 @@ end;
             return 2
         pending = [s for s in scripts if state[s.rel] == 'pending']
         n_applied = len(scripts) - len(pending)
+        if not self.lint_pending(pending):
+            return 2
         if not pending:
             print('PASS upgrade_core: nothing pending (%d script(s) applied, version %s)' % (n_applied, self.version))
             return 0
@@ -317,6 +344,7 @@ def main():
     ap.add_argument('--status', action='store_true')
     ap.add_argument('--dry-run', action='store_true')
     ap.add_argument('--adopt-baseline', action='store_true')
+    ap.add_argument('--skip-lint', action='store_true', help='tests only: do not lint the pending upgrade scripts (C-06)')
     ap.add_argument('--connection')
     ap.add_argument('--expect-user', help='refuse to run when the connection is not this database user')
     ap.add_argument('--sqlcl')
