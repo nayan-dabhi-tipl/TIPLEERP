@@ -480,3 +480,8 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 ## 2026-12-03 - Phase 03b T02: safety tag
 - Tag `before-productization` set on the T01 commit (the safe point named in the Rollback section of `tasks.md`). Test: tag equals HEAD before this commit. No database change.
 - Files: `docs/work-log.md`, `tasks.md`.
+
+## 2026-12-03 - Phase 03b T03: baseline recorded
+- New `tools/backup/baseline_counts.sql` (read-only inventory: rows and hash per `dcm_`/`ptl_` table, objects by type, invalid objects, APEX applications) and `docs/phases/phase-03b-productization/baseline.md` with the output.
+- Ran the three existing database test scripts: 24 + 48 + 26 PASS, 0 FAIL; counts and hashes before and after identical; 0 invalid objects; 4 APEX applications.
+- Finding: the task rule said 30 PASS for phase 03, but the script holds 26 checks (the closed Phase 03 record of "30" was a miscount). All checks pass; baseline for suite R is 98. Recorded in baseline.md; tasks.md pass rule corrected.

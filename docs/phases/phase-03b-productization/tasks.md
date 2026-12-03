@@ -19,7 +19,7 @@
 6. Docs are updated in the same task (work log entry per task with files and results; decisions in `docs/decision-log.md` when a design choice is made).
 
 ## Regression suite R (used in T11, T19, T21, T46)
-Database scripts (`phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03_db_tests.sql` 30 plus the tests added in this phase) + smoke suite S (`tools/test/run_smoke.js`: sign-in of four user types, tile counts, panel switch, menu links in two applications, sign-out, console and CSP clean, no inline code in the HTML, axe 0, layout metrics) + checks C-01 to C-09 once they exist + `grep` for old names + dictionary check of subscriptions + counts compare with `baseline.md`.
+Database scripts (`phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03_db_tests.sql` 26 plus the tests added in this phase) + smoke suite S (`tools/test/run_smoke.js`: sign-in of four user types, tile counts, panel switch, menu links in two applications, sign-out, console and CSP clean, no inline code in the HTML, axe 0, layout metrics) + checks C-01 to C-09 once they exist + `grep` for old names + dictionary check of subscriptions + counts compare with `baseline.md`.
 
 ## Backup convention
 `~/dcm-backups/<yyyymmdd-hhmmss>/` (mode 700, outside OneDrive and the repository): `ddl/`, `data/`, `apex/<id>/`, `repo.bundle`, `MANIFEST.sha256`, `RESTORE.md`; `~/dcm-backups/LATEST` names the newest. It holds password hashes: never copy it to a shared place or into git.
@@ -64,7 +64,7 @@ Database scripts (`phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03
 
 ### T03 - Record the baseline: object inventory, row counts, existing database tests
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** Numbers to compare with at the end (the proof that nothing was lost).
 - **Touches:** `tools/backup/baseline_counts.sql` (new), `docs/phases/phase-03b-productization/baseline.md` (new).
 - **Do:**
@@ -72,7 +72,7 @@ Database scripts (`phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03
   2. Run it: `$HOME/oracle/dbhome/bin/sql -S -name TIPLERP @tools/backup/baseline_counts.sql` and keep the output.
   3. Run the three existing test scripts (`database/tests/phase_01_tests.sql`, `phase_02_db_tests.sql`, `phase_03_db_tests.sql`) through SQLcl, taking the counts before and after.
   4. Write `baseline.md` with all numbers.
-- **Test / pass rule:** Counts before and after the three scripts are identical; PASS totals 24 + 48 + 30; 0 invalid objects.
+- **Test / pass rule:** Counts before and after the three scripts are identical; PASS totals 24 + 48 + 26 (the script holds 26 checks; "30" in the first plan was a miscount, see baseline.md); 0 invalid objects.
 - **Undo:** Delete the two new files (`git restore` / `rm`).
 - **Docs:** baseline.md, work log.
 
@@ -185,7 +185,7 @@ Database scripts (`phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03
   1. `bash tools/test/counts.sh snapshot b0`; `node tools/test/run_smoke.js --label b0`; `bash tools/test/counts.sh compare b0` after cleanup.
   2. Run the three database scripts again (counts rule).
   3. Write Run B0 (date, tester, environment, every check result, row counts before and after).
-- **Test / pass rule:** Every check of suite R is PASS; counts equal after cleanup; database scripts 24 + 48 + 30 PASS.
+- **Test / pass rule:** Every check of suite R is PASS; counts equal after cleanup; database scripts 24 + 48 + 26 PASS.
 - **Undo:** None (read-only apart from the cleaned test users).
 - **Docs:** test-results.md.
 
@@ -249,7 +249,7 @@ Database scripts (`phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03
 - **Touches:** `database/tests/phase_0[123]_*.sql` (renamed).
 - **Do:**
   1. Counts snapshot; run `phase_01_tests.sql`, `phase_02_db_tests.sql`, `phase_03_db_tests.sql`; counts compare.
-- **Test / pass rule:** 24 + 48 + 30 PASS; counts equal before and after (both prefixes); 0 invalid.
+- **Test / pass rule:** 24 + 48 + 26 PASS; counts equal before and after (both prefixes); 0 invalid.
 - **Undo:** Fix the renamed test or code (up to 2 attempts); else `@tools/dev/drop_prefix.sql ptl` and `git revert` T14/T15.
 - **Docs:** test-results.md (Run B1a).
 
@@ -445,7 +445,7 @@ Database scripts (`phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03
 - **Touches:** 4 views (`sys_context('APEX$SESSION','APP_USER')`), packages with `:APP_USER` or `sys_context` of the user.
 - **Do:**
   1. Replace each read; keep user names passed as parameters (`p_user_name`) as they are; recompile.
-- **Test / pass rule:** `grep -rn "APP_USER" core/database` shows only `ptl_session_pkg`; DB tests 24 + 48 + 30 (+ new) PASS; smoke suite PASS.
+- **Test / pass rule:** `grep -rn "APP_USER" core/database` shows only `ptl_session_pkg`; DB tests 24 + 48 + 26 (+ new) PASS; smoke suite PASS.
 - **Undo:** `git revert`; recompile.
 - **Docs:** work log.
 
