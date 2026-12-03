@@ -1,0 +1,75 @@
+app DEMO-INV (
+    name: Inventory & Stores
+    logo {
+        type: custom
+        customHtml: &PTL_HEADER_HTML!RAW.
+    }
+    navigation {
+        homeUrl: {
+            page: 1
+        }
+        loginUrl: {
+            page: LOGIN
+        }
+    }
+    navigationMenu {
+        listTemplate: @/side-navigation-menu
+        templateOptions: [
+            #DEFAULT#
+            t-TreeNav--styleA
+            js-navCollapsed--hidden
+        ]
+        list: @navigation-menu
+    }
+    navigationBar {
+        list: @navigation-bar
+        listTemplate: @/navigation-bar
+        templateOptions: #DEFAULT#
+    }
+    userInterface {
+        currentTheme: @universal-theme
+        globalPage: 0
+        addBuiltWithApexToFooter: false
+    }
+    appFormatMasks {
+        date: DS
+        timestamp: DS
+        timestampTimeZone: DS
+    }
+    authentication {
+        scheme: @ptl-user-login
+    }
+    authorization {
+        scheme: @ptl-has-app-access
+    }
+    css {
+        fileUrls: [
+            f?p=&APP_ID.:&APP_PAGE_ID.:&APP_SESSION.:APPLICATION_PROCESS=PTL_THEME_CSS
+            #APP_FILES#ptl-theme.css
+            #APP_FILES#ptl-login.1.3.0.min.css
+        ]
+    }
+    sessionStateProtection {
+        checksumSalt: 9743D60DA7F6D043ED8B09EE7DE4E661040CD7001E9D173CA8FD3556E7B4DEF5
+    }
+    runtime {
+        allowFeedback: false
+    }
+
+    substitution APP_NAME (
+        value {
+            staticValue: Inventory & Stores
+        }
+    )
+
+    appSetting APP_CODE (
+        subscription {
+            master: @/1100/APP_CODE
+        }
+        value {
+            staticValue: INV
+            onUpgradeKeepValue: true
+        }
+    )
+
+)

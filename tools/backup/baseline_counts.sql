@@ -1,4 +1,4 @@
--- baseline_counts.sql - read-only inventory: row count and data hash per dcm_/ptl_ table,
+-- baseline_counts.sql - read-only inventory: row count and data hash per ptl_/ptl_ table,
 -- object counts by type, invalid objects, APEX application count.
 -- Run: sql -S -name TIPLERP @tools/backup/baseline_counts.sql
 set serveroutput on size unlimited

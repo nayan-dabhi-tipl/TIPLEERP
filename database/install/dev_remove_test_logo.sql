@@ -4,8 +4,8 @@
 --    @dev_remove_test_logo.sql
 -- ====================================================================================================
 begin
-   dcm_portal_pkg.save_brand_asset(
-      p_asset_code    => dcm_portal_pkg.co_asset_header_logo,
+   ptl_portal_pkg.save_brand_asset(
+      p_asset_code    => ptl_portal_pkg.co_asset_header_logo,
       p_file_name     => null,
       p_mime_type     => null,
       p_content       => null,

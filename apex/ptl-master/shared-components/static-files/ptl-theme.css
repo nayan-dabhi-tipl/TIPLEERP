@@ -1,0 +1,48 @@
+/* ==================================================================================================
+   ptl-theme.css
+   Static rules of the DCM ERP portal. Colours are NOT written here: they come from the database as
+   --ptl-* custom properties (application process PTL_THEME_CSS, ptl_portal_pkg.serve_theme_css), which
+   every application loads before this file. A copy of this file is part of each application (static
+   files cannot be subscribed). Phase 02 covers the header; menus and layouts follow in phases 03 to 06.
+   ================================================================================================== */
+
+:root {
+   --ut-header-background-color: var(--ptl-hd, #1c1f24);
+   --ut-header-text-color: var(--ptl-hdink, #ffffff);
+}
+
+.t-Header {
+   background-color: var(--ptl-hd, #1c1f24);
+   color: var(--ptl-hdink, #ffffff);
+}
+
+.t-Header .ptl-brand {
+   display: inline-flex;
+   align-items: center;
+   gap: 0.6rem;
+   color: var(--ptl-hdink, #ffffff);
+}
+
+.t-Header .ptl-brand-badge {
+   background-color: var(--ptl-mark, #0090c9);
+   color: var(--ptl-markink, #1c1f24);
+   font-weight: 700;
+   letter-spacing: 0.04em;
+   padding: 0.25rem 0.55rem;
+   border-radius: 0.35rem;
+}
+
+.t-Header .ptl-brand-logo {
+   display: block;
+   max-height: 2.25rem;
+   width: auto;
+}
+
+.t-Header .ptl-brand-name {
+   font-weight: 600;
+   white-space: nowrap;
+}
+
+.t-Body {
+   background-color: var(--ptl-bg, #f4f5f6);
+}

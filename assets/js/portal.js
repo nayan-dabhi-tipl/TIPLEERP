@@ -1,6 +1,6 @@
 /* ==================================================================================================
-   portal.js - interaction of the DCM-PORTAL landing page (Phase 03). Source of the minified, versioned file.
-   The page is rendered on the server (dcm_portal_ui_pkg); this file only adds behaviour:
+   portal.js - interaction of the PTL-PORTAL landing page (Phase 03). Source of the minified, versioned file.
+   The page is rendered on the server (ptl_portal_ui_pkg); this file only adds behaviour:
    tile hover / focus / tap switches the menu panel, arrows and keys scroll the strip, the filter hides menus,
    the user menu and the header search open and close. No inline handlers, no innerHTML, no eval; every element
    is made with createElement and textContent (strict Content-Security-Policy, D-046).
@@ -12,13 +12,13 @@
   var SCROLL_STEP = 0.8;
   var EDGE_PX = 4;
   var LIVE_MIN_AGE_MS = 5000;
-  var LIVE_REGIONS = ['.dcm-r-greet', '.dcm-r-qa'];
+  var LIVE_REGIONS = ['.ptl-r-greet', '.ptl-r-qa'];
 
   function q(sel, root) { return (root || document).querySelector(sel); }
   function qa(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
 
   function init() {
-    var root = q('.dcm-portal');
+    var root = q('.ptl-portal');
     if (!root) { return; }
     initStrip(root);
     initFilter(root);
@@ -29,10 +29,10 @@
 
   /* ---------- application strip, panel switch ---------- */
   function initStrip(root) {
-    var track = q('#dcm-track', root);
-    var prev = q('#dcm-al', root);
-    var next = q('#dcm-ar', root);
-    var panel = q('#dcm-panel', root);
+    var track = q('#ptl-track', root);
+    var prev = q('#ptl-al', root);
+    var next = q('#ptl-ar', root);
+    var panel = q('#ptl-panel', root);
     if (!track || !panel) { return; }
     var hoverTimer = null;
 
@@ -124,8 +124,8 @@
 
   /* ---------- user menu ---------- */
   function initUserMenu(root) {
-    var button = q('#dcm-hav', root);
-    var menu = q('#dcm-ump', root);
+    var button = q('#ptl-hav', root);
+    var menu = q('#ptl-ump', root);
     if (!button || !menu) { return; }
     function setOpen(open) {
       menu.hidden = !open;
@@ -141,10 +141,10 @@
 
   /* ---------- global menu search (index = the menu links already in the page) ---------- */
   function initSearch(root) {
-    var input = q('#dcm-search', root);
-    var box = q('#dcm-sres', root);
-    var wrap = q('#dcm-srch', root);
-    var toggle = q('#dcm-sbtn', root);
+    var input = q('#ptl-search', root);
+    var box = q('#ptl-sres', root);
+    var wrap = q('#ptl-srch', root);
+    var toggle = q('#ptl-sbtn', root);
     if (!input || !box) { return; }
     var maxResults = parseInt(input.getAttribute('data-max-results'), 10) || 9;
     var minChars = parseInt(input.getAttribute('data-min-chars'), 10) || 1;
@@ -207,9 +207,9 @@
       hits.forEach(function (h, n) {
         var a = document.createElement('a');
         a.href = h.href;
-        a.id = 'dcm-hit-' + n;
+        a.id = 'ptl-hit-' + n;
         a.setAttribute('role', 'option');
-        a.className = 'dcm-app-' + h.code;
+        a.className = 'ptl-app-' + h.code;
         var ic = document.createElement('span');
         ic.className = 'aic';
         var glyphEl = document.createElement('span');

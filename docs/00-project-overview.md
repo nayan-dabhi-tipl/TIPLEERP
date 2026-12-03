@@ -22,7 +22,7 @@ The portal solves this:
 ## Specification
 
 The client approved the clickable HTML wireframe kept in
-[reference/wireframe-dcm-erp-landing.html](reference/wireframe-dcm-erp-landing.html).
+[reference/wireframe-ptl-erp-landing.html](reference/wireframe-ptl-erp-landing.html).
 The APEX build reproduces every feature of it. [05-functional-spec.md](05-functional-spec.md) lists them with ids.
 The sample page content inside the wireframe (tables, forms, KPI tiles) only illustrates the shell; the real
 business pages of each application are outside the portal scope unless the phase plan says otherwise.

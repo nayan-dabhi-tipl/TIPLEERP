@@ -13,7 +13,7 @@ const db = require('./lib/db');
 const users = require('./lib/users');
 
 const CHROME = process.env.PTL_CHROME || '/usr/bin/google-chrome';
-const HEIGHTS = [['.dcm-r-hdr', 58], ['.dcm-r-greet', 100], ['.dcm-r-strip', 203], ['.dcm-r-qa', 301], ['.dcm-r-menu', 460]];
+const HEIGHTS = [['.ptl-r-hdr', 58], ['.ptl-r-greet', 100], ['.ptl-r-strip', 203], ['.ptl-r-qa', 301], ['.ptl-r-menu', 460]];
 const HEIGHT_TOLERANCE = 4;
 const results = [];
 
@@ -114,11 +114,11 @@ async function runUser(browser, base, portal, u, password, p) {
     `select count(distinct ra.app_id) from ${p}_user u join ${p}_user_role ur on ur.user_id = u.id ` +
     `join ${p}_role_app ra on ra.role_id = ur.role_id join ${p}_app a on a.id = ra.app_id ` +
     `where u.user_name = '${u.name}' and a.is_active = 'Y';`));
-  const tiles = await page.$$eval('#dcm-track .tile', (e) => e.length);
+  const tiles = await page.$$eval('#ptl-track .tile', (e) => e.length);
   check(label + ': tile count equals database (' + expected + ')', tiles === expected, 'tiles=' + tiles);
-  const greeting = await page.$eval('.dcm-r-greet h1', (e) => e.textContent.trim()).catch(() => '');
+  const greeting = await page.$eval('.ptl-r-greet h1', (e) => e.textContent.trim()).catch(() => '');
   check(label + ': greeting present', greeting.length > 0, '');
-  check(label + ': Quick access present', (await page.$('.dcm-r-qa')) !== null, '');
+  check(label + ': Quick access present', (await page.$('.ptl-r-qa')) !== null, '');
   const h = {};
   for (const [sel] of HEIGHTS) {
     h[sel] = await page.$eval(sel, (e) => Math.round(e.getBoundingClientRect().height)).catch(() => -1);
@@ -128,11 +128,11 @@ async function runUser(browser, base, portal, u, password, p) {
     check(label + ': region heights at 1366 wide, no history', bad.length === 0, bad.length ? bad.join(' ') : JSON.stringify(h));
   }
   if (tiles > 1) {
-    const all = await page.$$('#dcm-track .tile');
+    const all = await page.$$('#ptl-track .tile');
     const code = await all[1].evaluate((e) => e.getAttribute('data-app'));
     await all[1].hover();
     await page.waitForFunction((c) => {
-      const t = document.querySelector('#dcm-track .tile.on');
+      const t = document.querySelector('#ptl-track .tile.on');
       return t && t.getAttribute('data-app') === c;
     }, { timeout: 4000 }, code)
       .then(() => check(label + ': hover a tile switches the panel', true, code))
@@ -153,8 +153,8 @@ async function runUser(browser, base, portal, u, password, p) {
     await pageChecks(page, label + ' ' + app, label === 'DCM_ADMIN');
     await page.goBack({ waitUntil: 'networkidle2' });
   }
-  await page.click('#dcm-hav').catch(() => {});
-  const out = await page.$$('#dcm-ump a.umi');
+  await page.click('#ptl-hav').catch(() => {});
+  const out = await page.$$('#ptl-ump a.umi');
   if (out.length) {
     await Promise.all([
       page.waitForNavigation({ waitUntil: 'networkidle2' }),

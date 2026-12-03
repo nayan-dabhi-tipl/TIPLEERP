@@ -75,14 +75,14 @@ cd ../tests
 
 Proven in phase 00 (test ENV-06) with a throw-away application. Release 26.1.5, so the `apexlang-26-1-*` skills apply.
 
-1. Applications live as APEXlang source in `apex/<alias in lower case>/`, for example `apex/dcm-fin/`. The folder name
+1. Applications live as APEXlang source in `apex/<alias in lower case>/`, for example `apex/demo-fin/`. The folder name
    is lower case (file naming rule); the application alias inside is upper case (D-017).
 2. **Generate.** Load the `apex` skill (the router picks `apexlang-26-1-inventory`). Start from the `example-0`
    template in `~/.claude/skills/apex/apexlang-26-1-example-applications/assets/example-0` (copy it to
    `apex/<alias>/`) and change the name, titles, region names and the app identifier. Look up every component in the
    inventory before writing it. Always generate a new random `checksumSalt` for a new application.
    - The application alias is the application identifier on the first line, and it must be upper case:
-     `app DCM-FIN (`. There is no `alias:` property on `app`.
+     `app DEMO-FIN (`. There is no `alias:` property on `app`.
    - Keep a login page (page 9999) while the application uses Oracle APEX Accounts authentication. In phase 02 the
      application authenticates through the master application instead.
 3. **Validate.** In SQLcl (no database connection needed):
@@ -101,8 +101,8 @@ Proven in phase 00 (test ENV-06) with a throw-away application. Release 26.1.5, 
 7. Edit in VS Code; the extension validates `.apx` files and shows errors in the Problems panel. If something was changed
    in App Builder, export it back to `apex/` the same day.
 
-Phase 00 result: `apex/dcm-setup-test/` (application 133, alias `DCM-SETUP-TEST`) was validated, imported, run in the
-browser at `/ords/r/tiplerp/dcm-setup-test/home` and then removed.
+Phase 00 result: `apex/ptl-setup-test/` (application 133, alias `DEMO-SETUP-TEST`) was validated, imported, run in the
+browser at `/ords/r/tiplerp/ptl-setup-test/home` and then removed.
 
 ## SQLcl MCP server (`.mcp.json`)
 

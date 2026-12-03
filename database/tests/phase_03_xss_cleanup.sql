@@ -25,18 +25,18 @@ declare
       end if;
    end check_one;
 begin
-   update dcm_app set app_name = 'Purchase' where app_code = 'PUR' and app_name = l_xss_1;
+   update ptl_app set app_name = 'Purchase' where app_code = 'PUR' and app_name = l_xss_1;
    check_one('application PUR', sql%rowcount);
-   update dcm_menu m set m.menu_name = 'Balance Sheet'
+   update ptl_menu m set m.menu_name = 'Balance Sheet'
     where m.menu_code = 'BALANCE_SHEET' and m.menu_name = l_xss_2
-      and m.app_id = (select a.id from dcm_app a where a.app_code = 'FIN');
+      and m.app_id = (select a.id from ptl_app a where a.app_code = 'FIN');
    check_one('menu FIN / BALANCE_SHEET', sql%rowcount);
-   update dcm_user set unit_name = 'Corporate Office, New Delhi' where user_name = 'RAHUL' and unit_name = l_xss_3;
+   update ptl_user set unit_name = 'Corporate Office, New Delhi' where user_name = 'RAHUL' and unit_name = l_xss_3;
    check_one('user RAHUL', sql%rowcount);
-   if dcm_config_pkg.get_text('COMPANY_NAME') <> l_xss_4 then
+   if ptl_config_pkg.get_text('COMPANY_NAME') <> l_xss_4 then
       check_one('parameter COMPANY_NAME', 0);
    end if;
-   dcm_config_pkg.set_value('COMPANY_NAME', 'DCM Shriram');
+   ptl_config_pkg.set_value('COMPANY_NAME', 'DCM Shriram');
    commit;
    dbms_output.put_line('phase_03_xss_cleanup: done. Reload the portal page.');
 exception

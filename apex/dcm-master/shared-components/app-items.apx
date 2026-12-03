@@ -1,5 +1,0 @@
-appItem DCM_HEADER_HTML (
-    security {
-        sessionStateProtection: restricted
-    }
-)

@@ -1,0 +1,27 @@
+authorization ptl-has-app-access (
+    name: PTL Has Application Access
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody: return ptl_portal_pkg.has_app_access(p_user_name => :APP_USER, p_app_code => apex_app_setting.get_value('APP_CODE')) = 'Y';
+    }
+    advanced {
+        evaluationType: perSession
+    }
+    error {
+        errorMessage: You are not allowed to use this application.
+    }
+)
+
+authorization ptl-is-active-user (
+    name: PTL Is Active User
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody: return ptl_portal_pkg.is_active_user(p_user_name => :APP_USER) = 'Y';
+    }
+    advanced {
+        evaluationType: perSession
+    }
+    error {
+        errorMessage: You are not allowed to use this application.
+    }
+)

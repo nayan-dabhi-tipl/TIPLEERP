@@ -49,30 +49,30 @@ Update this table whenever a phase changes status.
 
 ### Phase 01 - Database foundation
 - **Goal:** all tables, packages and seed data the portal needs, built to the coding standard.
-- **Deliverables:** 15 table bundles, `dcm_log_pkg`, `dcm_config_pkg`, `dcm_portal_pkg`, seed data from the
+- **Deliverables:** 15 table bundles, `ptl_log_pkg`, `ptl_config_pkg`, `ptl_portal_pkg`, seed data from the
   wireframe, install and uninstall scripts, automated tests `phase_01_tests.sql`.
 - **Entry criteria:** phase 00 connection works.
 - **Exit criteria:** install runs without errors; tests DB-01 to DB-22 pass; review checklist of the standard passed.
 
 ### Phase 02 - Master application
 - **Goal:** the shared base every application subscribes to.
-- **Deliverables:** application `DCM-MASTER` (APEXlang) with: authentication scheme with workspace session sharing;
-  authorization scheme calling `dcm_portal_pkg.has_app_access`; application items for app code and user layout;
+- **Deliverables:** application `PTL-MASTER` (APEXlang) with: authentication scheme with workspace session sharing;
+  authorization scheme calling `ptl_portal_pkg.has_app_access`; application items for app code and user layout;
   Page 0 with header (logo, company name, app switcher, search, customize and user menu placeholders) and a
-  process calling `log_page_visit`; theme style loading `get_theme_css`; static files `dcm-theme.css`;
+  process calling `log_page_visit`; theme style loading `get_theme_css`; static files `ptl-theme.css`;
   subscription instructions.
 - **Exit criteria:** two test applications subscribed to the master: login once, move between them without a
   second login, a non-granted user is refused, page visits are logged, header shows the logo from the database.
 
 ### Phase 03 - Portal landing page
-- **Goal:** application `DCM-PORTAL` that matches the wireframe landing page.
+- **Goal:** application `PTL-PORTAL` that matches the wireframe landing page.
 - **Deliverables:** landing page with greeting, application strip, menu panel with hover, Quick access, global search,
   user menu; Ajax callbacks returning the package json; `portal.css`, `portal.js`.
 - **Exit criteria:** every FR in scope behaves as in the wireframe for the four sample users; no inline CSS or JS and no CSP violation;
   Lighthouse targets of `docs/phases/phase-03-portal/README.md` section 9 met or accepted by the project lead. Plan: `docs/phases/phase-03-portal/README.md`.
 
 ### Phase 03b - Productization foundation - approved 2026-12-03 (D-093)
-- **Runner:** tasks `T01` to `T47` in `docs/phases/phase-03b-productization/tasks.md` (45 AUTO, 2 STOP-USER: T08 move the repository, T47 browser pass and review). `/next-step` runs them, `/phase-status` shows the state (D-103). Safety first: branch, tag `before-productization`, backup in `~/dcm-backups/`, repository moved out of OneDrive (D-101), dry-run rename report, full regression last.
+- **Runner:** tasks `T01` to `T47` in `docs/phases/phase-03b-productization/tasks.md` (45 AUTO, 2 STOP-USER: T08 move the repository, T47 browser pass and review). `/next-step` runs them, `/phase-status` shows the state (D-103). Safety first: branch, tag `before-productization`, backup in `~/ptl-backups/`, repository moved out of OneDrive (D-101), dry-run rename report, full regression last.
 - **Context:** the module is a Tavish Infotech (TIPL) product; DCM Shriram is the first client; for every new client only configuration and the client's business applications change (D-071, D-087). One schema (`WKSP_TIPLERP`).
 - **Goal:** a neutral, upgradeable core that never touches client data, proven by automated checks.
 - **Deliverables:** safety steps (git tag, backup, repository moved out of OneDrive to `~/projects/`, dry-run rename report); rename `dcm` to `ptl` (D-072, D-074); repository split `core/`, `samples/`, `clients/<code>/` (D-075); removal of the hardcoding of the audit (company name, ids, texts, colours, tests); identity seam `ptl_session_pkg` (no direct `APP_USER` reads); `ptl_install_version`, baseline and numbered upgrade scripts, `install_core`, `upgrade_core`, `uninstall_core` with parameters (workspace, schema, id base, base URL, administrator); ownership registry and automated checks C-01 to C-07 and C-09 including the **client data snapshot comparison** of every upgrade; Developer Guide skeleton; proposed CLAUDE.md rule changes (applied after approval).
@@ -93,7 +93,7 @@ Update this table whenever a phase changes status.
   layouts on Universal Theme; app switcher; breadcrumb; All apps link; `menu-layout.css`, `menu-layout.js`.
   **The header inside an application** carries the portal-level items that the portal header already has and the
   application shell does not have yet (noted on 2026-12-03 after Phase 03): app switcher, All apps link to the portal,
-  the application's own menu, breadcrumb, global menu search (the shared process `DCM_MENU_SEARCH` of the master is
+  the application's own menu, breadcrumb, global menu search (the shared process `PTL_MENU_SEARCH` of the master is
   ready for it) and the user menu (name, designation, unit, Reset menu preferences, Sign out). The header is the shared
   component of D-057.
 - **Exit criteria:** all 3 positions x 3 styles work in both test applications; first-visit dialog appears once; the
@@ -146,8 +146,8 @@ Update this table whenever a phase changes status.
 
 ### Phase 07 - Roll-out of the 30 application shells
 - **Goal:** all business applications exist with the shared shell.
-- **Deliverables:** a generator that creates one APEXlang application per row of `dcm_app` from the template
-  (alias, name, Dashboard page, one placeholder page per `dcm_menu` row); import of all 30; final client list of
+- **Deliverables:** a generator that creates one APEXlang application per row of `ptl_app` from the template
+  (alias, name, Dashboard page, one placeholder page per `ptl_menu` row); import of all 30; final client list of
   applications, menus, roles and users loaded in place of the sample data.
 - **Exit criteria:** each application opens from the portal, shows only its menus and respects access.
 

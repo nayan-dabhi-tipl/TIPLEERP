@@ -5,9 +5,9 @@ Testers: only the project lead and Claude Code (as in Phase 03, D-068); the clie
 
 **Group A** = run by Claude Code (SQLcl, scripts, headless Chrome with puppeteer, axe, Lighthouse CLI).
 **Group B** = run by the project lead in a real Chrome (Incognito, no extensions) or with a screen reader; a run sheet `browser-run-sheet.md` is written before group B starts.
-Test users: DCM_ADMIN (30 applications), RAHUL (10, FIN and INV among them), PRIYA (5, **no FIN**), AMIT (20, INV, no FIN). Group A uses temporary users `ZZP4_*` with roles copied from the sample users and a random password that is never printed or stored; they and their `dcm_user_pref` and activity rows are deleted afterwards. Passwords of real sample users are never used by Claude Code.
-Applications: `DCM-FIN` (1110, 15 menus), `DCM-INV` (1112, 11 menus), `DCM-PORTAL` (1101), `DCM-MASTER` (1100).
-Wireframe reference: `docs/reference/wireframe-dcm-erp-landing.html`, section "Application shell".
+Test users: DCM_ADMIN (30 applications), RAHUL (10, FIN and INV among them), PRIYA (5, **no FIN**), AMIT (20, INV, no FIN). Group A uses temporary users `ZZP4_*` with roles copied from the sample users and a random password that is never printed or stored; they and their `ptl_user_pref` and activity rows are deleted afterwards. Passwords of real sample users are never used by Claude Code.
+Applications: `DEMO-FIN` (1110, 15 menus), `DEMO-INV` (1112, 11 menus), `PTL-PORTAL` (1101), `PTL-MASTER` (1100).
+Wireframe reference: `docs/reference/wireframe-ptl-erp-landing.html`, section "Application shell".
 
 ## 1. Database and package tests (group A, `database/tests/phase_04_db_tests.sql`)
 | Id | Group | Test | Steps | Expected |
@@ -16,7 +16,7 @@ Wireframe reference: `docs/reference/wireframe-dcm-erp-landing.html`, section "A
 | AM-02 | A | Save with "all applications" | User has per-app rows for FIN and INV; call `save_menu_pref(..., 'Y')` | exactly one row, `app_id` null, new codes; per-app rows gone; no commit inside the package |
 | AM-03 | A | Save for one application | User has an all-apps row; save for FIN with 'N' | all-apps row unchanged; one FIN row; INV still gets the all-apps layout; a second save updates, not inserts |
 | AM-04 | A | Reset | User with rows; call `reset_menu_pref` | 0 rows; `get_menu_pref_json` returns NONE and the defaults from `DEFAULT_MENU_POSITION` / `DEFAULT_MENU_DISPLAY` |
-| AM-05 | A | Invalid input | Save with position `BOTTOM`, display `BIG`, unknown app code, unknown user | named exceptions (`e_invalid_menu_pref`, `e_app_not_found`, `e_user_not_found`); nothing saved; error logged by `dcm_log_pkg` for unexpected errors only |
+| AM-05 | A | Invalid input | Save with position `BOTTOM`, display `BIG`, unknown app code, unknown user | named exceptions (`e_invalid_menu_pref`, `e_app_not_found`, `e_user_not_found`); nothing saved; error logged by `ptl_log_pkg` for unexpected errors only |
 | AM-06 | A | Escaping | Temporarily rename a menu, a category, an application and the user unit to `<img src=x onerror=alert(1)>`, `"><script>alert(1)</script>`, `a&b "q" 'x'` (script restores them, run even on failure); read the output of `get_app_header_html`, `get_app_menu_html`, `get_breadcrumb_html`, `get_menu_dialog_html` | no raw `<`, `>`, `"` outside markup; texts are entity-escaped; no `style=`, `<script>`, `on...=` anywhere |
 | AM-07 | A | Defaults from data | Change the two default parameters temporarily (script restores) | a user without a row gets the new defaults; no `'TOP'` literal in the package code (grep) |
 | AM-08 | A | Regression scripts | Run `phase_01_tests.sql`, `phase_02_db_tests.sql`, `phase_03_db_tests.sql`, `phase_04_db_tests.sql` | 24 + 48 + 30 + new count all PASS; 0 invalid objects; no temporary rows left |
@@ -46,7 +46,7 @@ Wireframe reference: `docs/reference/wireframe-dcm-erp-landing.html`, section "A
 | AM-28 | A | Menu links | Click each of the 15 FIN menus in the top bar and in the left sidebar (and a sample in the rail) | the right page opens, the item is marked current (`aria-current="page"`), no page-number URL, no error page, a visit is logged |
 | AM-29 | A | Search inside an application | Type `jour`, `bal`, `pur`; Enter; Esc; click outside; `a` (min chars 1) | results show menu, application, category and icon in the application colour, at most 9; first result highlighted; Enter opens it; Esc closes; results also from other applications; no HTML in results when names are hostile (AM-46) |
 | AM-30 | A | User menu | Open the avatar menu in FIN | name, designation, unit, Reset menu preferences, Sign out; no Theme customizer entry; `aria-expanded` toggles; Esc closes; Sign out ends the session and opens the sign-in page |
-| AM-31 | A | Access isolation | PRIYA-like user: open INV, then type `dcm-fin/home`; menus and switcher in INV | FIN refused with "You are not allowed to use this application."; no Finance menu, search result or switcher entry visible anywhere |
+| AM-31 | A | Access isolation | PRIYA-like user: open INV, then type `demo-fin/home`; menus and switcher in INV | FIN refused with "You are not allowed to use this application."; no Finance menu, search result or switcher entry visible anywhere |
 
 ## 3. Quality, security and responsive tests
 | Id | Group | Test | Steps | Expected |
@@ -62,8 +62,8 @@ Wireframe reference: `docs/reference/wireframe-dcm-erp-landing.html`, section "A
 | AM-48 | A | Responsive matrix | FIN `HOME` in TOP, LEFT, RIGHT and in ICON, at 1280, 1024, 768, 400 and 360 px, with the dialog open, the switcher open and search open | no sideways page scroll, nothing outside the viewport, the sidebar becomes a collapsible "Menu" block and the top bar a scrolling strip at the wireframe breakpoints, switcher and user menu full width at 360 px; 25 screenshots saved. Full phone verification is Phase 06 |
 | AM-49 | A | Errors and expired session | Save with an expired session; save with a forged position; stop the network for the Ajax call | the dialog shows a short error text, no raw error, no stack, the user is sent to the sign-in page when the session ended, no data saved |
 | AM-50 | A / B | Zoom, motion, contrast | 200% zoom; `prefers-reduced-motion`; forced colours | no loss of function at 200%; no animation with reduced motion; focus and current item visible in forced colours; text on the shell colours meets 4.5:1 (axe colour contrast) |
-| AM-51 | B | Wireframe comparison | Wireframe (as RAHUL, application shell) and DCM-FIN side by side at the same width, for the 9 combinations and the dialog | Same layout, colours, borders, dropdowns, rail width 72 px, selected state, dialog look; only accepted differences (no demo bar, no theme button, Font APEX icons, D-049 colours) |
-| AM-52 | A | Server time | Median of 20 page views of FIN `HOME` for a user with 30 applications and one with 10 | recorded; the shell adds no more than the agreed time over a page without it (budget written when measured); no SQL error in `dcm_error_log` |
+| AM-51 | B | Wireframe comparison | Wireframe (as RAHUL, application shell) and DEMO-FIN side by side at the same width, for the 9 combinations and the dialog | Same layout, colours, borders, dropdowns, rail width 72 px, selected state, dialog look; only accepted differences (no demo bar, no theme button, Font APEX icons, D-049 colours) |
+| AM-52 | A | Server time | Median of 20 page views of FIN `HOME` for a user with 30 applications and one with 10 | recorded; the shell adds no more than the agreed time over a page without it (budget written when measured); no SQL error in `ptl_error_log` |
 | AM-53 | A | Install, import and subscriptions | `install_phase_04_db.sql` twice; import 1100, 1110, 1112, 1101 with `-id`; dictionary check | re-runnable install; all imports successful; no stray application; `subscription_needs_refresh` = N except the by-design `APP_CODE` setting; minified files in the four applications identical to `assets/dist`; no Node needed |
 | AM-57 | A / B | Portal regression | Re-run after the header split: PO-20, PO-22 (B), PO-25, PO-26, PO-40 to PO-45, PO-47 (B), PO-62, PO-75 | portal landing page unchanged in look and behaviour; Lighthouse A11y 100, BP 100; no CSP violation |
 | AM-58 | B | Review checklist | Project lead reads `review-checklist.md` (to be written like Phase 03's) | PASS or a list of returned items |
@@ -72,6 +72,6 @@ Wireframe reference: `docs/reference/wireframe-dcm-erp-landing.html`, section "A
 To be written as `browser-run-sheet.md` when the build is finished, in the Phase 03 format (blocks by user, step, test id, what to do, what to see). It will cover AM-41, AM-42, AM-43, AM-44, AM-46, AM-50, AM-51, AM-57 and a confirmation pass of AM-14 and AM-15 to AM-23 in real Chrome, and ends with AM-58.
 
 ## 5. Test data and cleanup rules
-- Temporary users and their `dcm_user_pref` / activity rows are removed at the end of each run; counts before and after are written to `test-results.md`.
+- Temporary users and their `ptl_user_pref` / activity rows are removed at the end of each run; counts before and after are written to `test-results.md`.
 - Logo, names or parameters that a test changes are restored by a script that runs even when a check failed.
 - The sample users' preference rows are not changed by group A; the project lead's own browser run may create rows for RAHUL and others, which `reset_menu_pref` can remove.

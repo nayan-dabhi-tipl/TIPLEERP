@@ -273,3 +273,6 @@ apex/dcm-portal/shared-components/static-files/icons/app-icon-256-rounded.png
 apex/dcm-portal/shared-components/static-files/icons/app-icon-32.png
 apex/dcm-portal/shared-components/static-files/icons/app-icon-512.png
 docs/standards/oracle-plsql-apex-coding-standards.pdf
+
+## Applied (task T14, 2026-12-03)
+`python3 tools/rename_module.py --apply` printed the same counts as this dry run (4,464 replacements in 159 files, 62 renames, 0 uncovered lines); a second dry run after it reports 0 files, 0 renames, 0 uncovered lines (idempotent). Then: `assets/VERSION` 1.2.3 -> 1.3.0, `tools/build-assets.sh` rebuilt `assets/dist/*.1.3.0.min.*` and copied them into the four applications, the old 1.2.3 files were removed and the file references in the `application.apx` and `static-files.apx` files updated. Safe-point tag `before-rename` was set before the change. Folders: `apex/ptl-master`, `apex/ptl-portal`, `apex/demo-fin`, `apex/demo-inv`.

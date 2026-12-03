@@ -6,7 +6,7 @@
 -- Passwords are typed at a hidden prompt (accept ... hide). They are never passed to an AI tool, never written to a
 -- file and never committed. Each password must follow the rules (at least PASSWORD_MIN_LENGTH characters, one letter,
 -- one digit) and must not contain the characters ~ or ' . Each user must change the password at the first login
--- (dcm_auth_pkg.set_password sets must_change_password = Y, D-032).
+-- (ptl_auth_pkg.set_password sets must_change_password = Y, D-032).
 -- Known limit (accepted for DEV, D-032): while the call runs, its text contains the password and can be visible in
 -- the shared SQL area of the database for a short time. This is why the first password is valid only until the
 -- user's first login.
@@ -34,7 +34,7 @@ declare
       p_password  in varchar2
    ) is
    begin
-      dcm_auth_pkg.set_password(p_username => p_user_name, p_new_password => p_password);
+      ptl_auth_pkg.set_password(p_username => p_user_name, p_new_password => p_password);
       dbms_output.put_line(rpad(p_user_name, 12) || ' password set; the user must change it at the first login');
    exception
       when others then
@@ -63,4 +63,4 @@ undefine p_amit
 undefine p_admin
 set verify on
 set feedback on
-prompt Done. The passwords were not saved anywhere except as salted hashes in dcm_user.
+prompt Done. The passwords were not saved anywhere except as salted hashes in ptl_user.

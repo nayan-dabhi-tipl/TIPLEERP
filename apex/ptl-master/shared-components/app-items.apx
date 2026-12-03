@@ -1,0 +1,5 @@
+appItem PTL_HEADER_HTML (
+    security {
+        sessionStateProtection: restricted
+    }
+)

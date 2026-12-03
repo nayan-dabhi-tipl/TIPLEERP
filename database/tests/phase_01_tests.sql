@@ -18,21 +18,21 @@ select tc.test_id,
          -- DB-01: all 15 tables exist
          select 'DB-01' as test_id,
                 case when (select count(ut.table_name) from user_tables ut
-                            where ut.table_name in ('DCM_CONFIG_PARAM', 'DCM_ERROR_LOG', 'DCM_BRAND_ASSET',
-                                                    'DCM_THEME_TOKEN', 'DCM_MENU_CATEGORY', 'DCM_MENU_POSITION',
-                                                    'DCM_MENU_DISPLAY', 'DCM_APP', 'DCM_MENU', 'DCM_ROLE',
-                                                    'DCM_ROLE_APP', 'DCM_USER', 'DCM_USER_ROLE', 'DCM_USER_PREF',
-                                                    'DCM_ACTIVITY_LOG')) = 15
+                            where ut.table_name in ('PTL_CONFIG_PARAM', 'PTL_ERROR_LOG', 'PTL_BRAND_ASSET',
+                                                    'PTL_THEME_TOKEN', 'PTL_MENU_CATEGORY', 'PTL_MENU_POSITION',
+                                                    'PTL_MENU_DISPLAY', 'PTL_APP', 'PTL_MENU', 'PTL_ROLE',
+                                                    'PTL_ROLE_APP', 'PTL_USER', 'PTL_USER_ROLE', 'PTL_USER_PREF',
+                                                    'PTL_ACTIVITY_LOG')) = 15
                      then 1 else 0 end as passed,
                 'All 15 phase 01 tables exist' as description
            from dual
          union all
-         -- DB-02: no invalid dcm objects
+         -- DB-02: no invalid ptl objects
          select 'DB-02',
                 case when not exists (select null from user_objects uo
                                        where uo.status = 'INVALID'
-                                         and uo.object_name like 'DCM\_%' escape '\') then 1 else 0 end,
-                'No invalid DCM objects (tables, triggers, packages)'
+                                         and uo.object_name like 'PTL\_%' escape '\') then 1 else 0 end,
+                'No invalid PTL objects (tables, triggers, packages)'
            from dual
          union all
          -- DB-03: every foreign key has an index whose leading column is the fk column
@@ -44,7 +44,7 @@ select tc.test_id,
                        on ucc.constraint_name = uc.constraint_name
                       and ucc.position = 1
                     where uc.constraint_type = 'R'
-                      and uc.table_name like 'DCM\_%' escape '\'
+                      and uc.table_name like 'PTL\_%' escape '\'
                       and not exists (
                              select null
                                from user_ind_columns uic
@@ -61,7 +61,7 @@ select tc.test_id,
                 case when not exists (
                    select null
                      from user_constraints uc
-                    where uc.table_name like 'DCM\_%' escape '\'
+                    where uc.table_name like 'PTL\_%' escape '\'
                       and uc.constraint_type in ('P', 'U', 'R')
                       and uc.constraint_name like 'SYS\_C%' escape '\'
                 ) then 1 else 0 end,
@@ -75,36 +75,36 @@ select tc.test_id,
                      from user_col_comments ucc
                      join user_tables ut
                        on ut.table_name = ucc.table_name
-                    where ut.table_name like 'DCM\_%' escape '\'
+                    where ut.table_name like 'PTL\_%' escape '\'
                       and ucc.comments is null
                 ) and not exists (
                    select null
                      from user_tab_comments utc
-                    where utc.table_name like 'DCM\_%' escape '\'
+                    where utc.table_name like 'PTL\_%' escape '\'
                       and utc.table_type = 'TABLE'
                       and utc.comments is null
                 ) then 1 else 0 end,
-                'Every DCM table and column has a comment'
+                'Every PTL table and column has a comment'
            from dual
          union all
          select 'DB-06',
-                case when (select count(a.id) from dcm_app a) = 30 then 1 else 0 end,
+                case when (select count(a.id) from ptl_app a) = 30 then 1 else 0 end,
                 'Seed: 30 sample applications'
            from dual
          union all
          select 'DB-07',
-                case when (select count(m.id) from dcm_menu m) = 280 then 1 else 0 end,
+                case when (select count(m.id) from ptl_menu m) = 280 then 1 else 0 end,
                 'Seed: 280 sample menus'
            from dual
          union all
          select 'DB-08',
-                case when (select count(tt.id) from dcm_theme_token tt) = 26 then 1 else 0 end,
+                case when (select count(tt.id) from ptl_theme_token tt) = 26 then 1 else 0 end,
                 'Seed: 26 theme colour tokens'
            from dual
          union all
          select 'DB-09',
-                -- phase 02 adds 7 more parameters (dcm_config_param_phase_02_data.sql); this counts the 11 of phase 01
-                case when (select count(cp.id) from dcm_config_param cp
+                -- phase 02 adds 7 more parameters (ptl_config_param_phase_02_data.sql); this counts the 11 of phase 01
+                case when (select count(cp.id) from ptl_config_param cp
                             where cp.param_code in ('RECENT_PAGE_COUNT', 'MOST_USED_APP_COUNT', 'MOST_USED_DAYS',
                                                     'ACTIVITY_LOG_RETENTION_DAYS', 'DEFAULT_MENU_POSITION',
                                                     'DEFAULT_MENU_DISPLAY', 'COMPANY_NAME', 'COMPANY_SHORT_NAME',
@@ -114,8 +114,8 @@ select tc.test_id,
            from dual
          union all
          select 'DB-10',
-                case when (select count(u.id) from dcm_user u) = 4
-                      and (select count(r.id) from dcm_role r) = 4 then 1 else 0 end,
+                case when (select count(u.id) from ptl_user u) = 4
+                      and (select count(r.id) from ptl_role r) = 4 then 1 else 0 end,
                 'Seed: 4 sample users and 4 roles'
            from dual
          union all
@@ -123,7 +123,7 @@ select tc.test_id,
          select 'DB-11',
                 case when not exists (
                    select null
-                     from dcm_app a
+                     from ptl_app a
                     where a.created_by is null
                        or a.created_at is null
                        or a.row_version is null
@@ -134,9 +134,9 @@ select tc.test_id,
          union all
          -- DB-12: access rules match the wireframe users
          select 'DB-12',
-                case when dcm_portal_pkg.has_app_access(p_user_name => 'PRIYA', p_app_code => 'INV') = 'Y'
-                      and dcm_portal_pkg.has_app_access(p_user_name => 'PRIYA', p_app_code => 'FIN') = 'N'
-                      and dcm_portal_pkg.has_app_access(p_user_name => 'DCM_ADMIN', p_app_code => 'MIS') = 'Y'
+                case when ptl_portal_pkg.has_app_access(p_user_name => 'PRIYA', p_app_code => 'INV') = 'Y'
+                      and ptl_portal_pkg.has_app_access(p_user_name => 'PRIYA', p_app_code => 'FIN') = 'N'
+                      and ptl_portal_pkg.has_app_access(p_user_name => 'DCM_ADMIN', p_app_code => 'MIS') = 'Y'
                      then 1 else 0 end,
                 'has_app_access: Priya sees INV, not FIN; admin sees MIS'
            from dual
@@ -144,32 +144,32 @@ select tc.test_id,
          -- DB-13: landing page json returns the right number of apps per user
          select 'DB-13',
                 case when (select count(jt.app_code)
-                             from json_table(dcm_portal_pkg.get_user_apps_json(p_user_name => 'PRIYA'), '$[*]'
+                             from json_table(ptl_portal_pkg.get_user_apps_json(p_user_name => 'PRIYA'), '$[*]'
                                      columns (app_code varchar2(30 char) path '$.appCode')) jt) = 5
                       and (select count(jt.app_code)
-                             from json_table(dcm_portal_pkg.get_user_apps_json(p_user_name => 'RAHUL'), '$[*]'
+                             from json_table(ptl_portal_pkg.get_user_apps_json(p_user_name => 'RAHUL'), '$[*]'
                                      columns (app_code varchar2(30 char) path '$.appCode')) jt) = 10
                       and (select count(jt.app_code)
-                             from json_table(dcm_portal_pkg.get_user_apps_json(p_user_name => 'AMIT'), '$[*]'
+                             from json_table(ptl_portal_pkg.get_user_apps_json(p_user_name => 'AMIT'), '$[*]'
                                      columns (app_code varchar2(30 char) path '$.appCode')) jt) = 20
                       and (select count(jt.app_code)
-                             from json_table(dcm_portal_pkg.get_user_apps_json(p_user_name => 'DCM_ADMIN'), '$[*]'
+                             from json_table(ptl_portal_pkg.get_user_apps_json(p_user_name => 'DCM_ADMIN'), '$[*]'
                                      columns (app_code varchar2(30 char) path '$.appCode')) jt) = 30
                      then 1 else 0 end,
                 'get_user_apps_json: Priya 5, Rahul 10, Amit 20, Admin 30 apps'
            from dual
          union all
          select 'DB-14',
-                case when dbms_lob.substr(dcm_portal_pkg.get_theme_css, 6, 1) = ':root{'
-                      and dbms_lob.instr(dcm_portal_pkg.get_theme_css, '--dcm-hd:#1c1f24;') > 0
+                case when dbms_lob.substr(ptl_portal_pkg.get_theme_css, 6, 1) = ':root{'
+                      and dbms_lob.instr(ptl_portal_pkg.get_theme_css, '--ptl-hd:#1c1f24;') > 0
                      then 1 else 0 end,
                 'get_theme_css returns a :root rule with the DCM header colour'
            from dual
          union all
          select 'DB-15',
-                case when json_value(dcm_portal_pkg.get_menu_pref_json(p_user_name => 'PRIYA', p_app_code => 'INV'),
+                case when json_value(ptl_portal_pkg.get_menu_pref_json(p_user_name => 'PRIYA', p_app_code => 'INV'),
                                      '$.isSet') = 'N'
-                      and json_value(dcm_portal_pkg.get_menu_pref_json(p_user_name => 'PRIYA', p_app_code => 'INV'),
+                      and json_value(ptl_portal_pkg.get_menu_pref_json(p_user_name => 'PRIYA', p_app_code => 'INV'),
                                      '$.position') = 'TOP'
                      then 1 else 0 end,
                 'get_menu_pref_json: new user gets isSet N and default position TOP'
@@ -178,15 +178,15 @@ select tc.test_id,
          -- DB-25: the three upper-case alias check constraints exist and are enabled and validated
          select 'DB-25',
                 case when (select count(uc.constraint_name) from user_constraints uc
-                            where uc.constraint_name in ('DCM_CK_APP_APEX_APP_ALIAS', 'DCM_CK_APP_HOME_PAGE_ALIAS',
-                                                         'DCM_CK_MENU_APEX_PAGE_ALIAS')
+                            where uc.constraint_name in ('PTL_CK_APP_APEX_APP_ALIAS', 'PTL_CK_APP_HOME_PAGE_ALIAS',
+                                                         'PTL_CK_MENU_APEX_PAGE_ALIAS')
                               and uc.constraint_type = 'C'
                               and uc.status = 'ENABLED'
                               and uc.validated = 'VALIDATED') = 3
-                     and not exists (select null from dcm_app a
+                     and not exists (select null from ptl_app a
                                       where a.apex_app_alias <> upper(a.apex_app_alias)
                                          or a.home_page_alias <> upper(a.home_page_alias))
-                     and not exists (select null from dcm_menu m
+                     and not exists (select null from ptl_menu m
                                       where m.apex_page_alias <> upper(m.apex_page_alias))
                      then 1 else 0 end,
                 'Upper-case alias constraints exist, are validated and all seeded aliases are upper case'
@@ -197,8 +197,8 @@ select tc.test_id,
 prompt === part B: behaviour (all changes rolled back) ===
 
 declare
-   l_row_version dcm_app.row_version%type;
-   l_new_version dcm_app.row_version%type;
+   l_row_version ptl_app.row_version%type;
+   l_new_version ptl_app.row_version%type;
 
    procedure report(
       p_test_id     in varchar2,
@@ -212,7 +212,7 @@ declare
    end report;
 begin
    -- DB-16: save a per-app preference and read it back
-   dcm_portal_pkg.save_menu_pref(
+   ptl_portal_pkg.save_menu_pref(
       p_user_name     => 'PRIYA',
       p_app_code      => 'INV',
       p_position_code => 'LEFT',
@@ -221,13 +221,13 @@ begin
    );
    report(
       p_test_id     => 'DB-16',
-      p_passed      => json_value(dcm_portal_pkg.get_menu_pref_json(p_user_name => 'PRIYA', p_app_code => 'INV'),
+      p_passed      => json_value(ptl_portal_pkg.get_menu_pref_json(p_user_name => 'PRIYA', p_app_code => 'INV'),
                                   '$.position') = 'LEFT',
       p_description => 'save_menu_pref per app is read back'
    );
 
    -- DB-17: apply to all applications
-   dcm_portal_pkg.save_menu_pref(
+   ptl_portal_pkg.save_menu_pref(
       p_user_name     => 'PRIYA',
       p_app_code      => 'INV',
       p_position_code => 'RIGHT',
@@ -236,13 +236,13 @@ begin
    );
    report(
       p_test_id     => 'DB-17',
-      p_passed      => json_value(dcm_portal_pkg.get_menu_pref_json(p_user_name => 'PRIYA', p_app_code => 'WB'),
+      p_passed      => json_value(ptl_portal_pkg.get_menu_pref_json(p_user_name => 'PRIYA', p_app_code => 'WB'),
                                   '$.position') = 'RIGHT',
       p_description => 'save_menu_pref with apply to all is used by another application'
    );
 
    -- DB-18: page visit appears first in recent pages
-   dcm_portal_pkg.log_page_visit(
+   ptl_portal_pkg.log_page_visit(
       p_user_name  => 'PRIYA',
       p_app_code   => 'INV',
       p_page_alias => 'stock-ledger',
@@ -251,23 +251,23 @@ begin
    );
    report(
       p_test_id     => 'DB-18',
-      p_passed      => json_value(dcm_portal_pkg.get_recent_pages_json(p_user_name => 'PRIYA'),
+      p_passed      => json_value(ptl_portal_pkg.get_recent_pages_json(p_user_name => 'PRIYA'),
                                   '$[0].pageTitle') = 'Stock Ledger',
       p_description => 'log_page_visit then get_recent_pages_json shows it first'
    );
    report(
       p_test_id     => 'DB-19',
-      p_passed      => json_value(dcm_portal_pkg.get_most_used_apps_json(p_user_name => 'PRIYA'),
+      p_passed      => json_value(ptl_portal_pkg.get_most_used_apps_json(p_user_name => 'PRIYA'),
                                   '$[0].appCode') = 'INV',
       p_description => 'get_most_used_apps_json counts the visit'
    );
 
    -- DB-20: optimistic locking on theme tokens
    begin
-      dcm_portal_pkg.save_theme_token(p_token_code => 'HEADER_BG', p_token_value => '#000000', p_row_version => 999);
+      ptl_portal_pkg.save_theme_token(p_token_code => 'HEADER_BG', p_token_value => '#000000', p_row_version => 999);
       report(p_test_id => 'DB-20', p_passed => false, p_description => 'stale row_version must be rejected');
    exception
-      when dcm_portal_pkg.e_row_changed then
+      when ptl_portal_pkg.e_row_changed then
          report(p_test_id => 'DB-20', p_passed => true, p_description => 'stale row_version is rejected (-20205)');
    end;
 
@@ -275,25 +275,25 @@ begin
    begin
       report(
          p_test_id     => 'DB-21',
-         p_passed      => dcm_config_pkg.get_number(p_param_code => 'NOT_A_PARAMETER') is null,
+         p_passed      => ptl_config_pkg.get_number(p_param_code => 'NOT_A_PARAMETER') is null,
          p_description => 'missing parameter must raise'
       );
    exception
-      when dcm_config_pkg.e_config_param_missing then
+      when ptl_config_pkg.e_config_param_missing then
          report(p_test_id => 'DB-21', p_passed => true, p_description => 'missing parameter raises -20101');
    end;
 
    -- DB-22: row_version increments on update
    select a.row_version
      into l_row_version
-     from dcm_app a
+     from ptl_app a
     where a.app_code = 'FIN';
-   update dcm_app a
+   update ptl_app a
       set a.app_name = a.app_name
     where a.app_code = 'FIN';
    select a.row_version
      into l_new_version
-     from dcm_app a
+     from ptl_app a
     where a.app_code = 'FIN';
    report(
       p_test_id     => 'DB-22',
@@ -308,7 +308,7 @@ begin
       pragma exception_init(e_check_violated, -2290);
    begin
       begin
-         update dcm_app a
+         update ptl_app a
             set a.apex_app_alias = lower(a.apex_app_alias)
           where a.app_code = 'FIN';
       exception
@@ -316,7 +316,7 @@ begin
             l_rejected := l_rejected + 1;
       end;
       begin
-         update dcm_app a
+         update ptl_app a
             set a.home_page_alias = lower(a.home_page_alias)
           where a.app_code = 'FIN';
       exception
@@ -324,7 +324,7 @@ begin
             l_rejected := l_rejected + 1;
       end;
       begin
-         update dcm_menu m
+         update ptl_menu m
             set m.apex_page_alias = lower(m.apex_page_alias)
           where m.menu_code = 'CHART_OF_ACCOUNTS';
       exception

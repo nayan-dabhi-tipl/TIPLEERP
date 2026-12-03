@@ -1,0 +1,39 @@
+page 105 (
+    name: Item Categories
+    alias: ITEM-CATEGORIES
+    title: Item Categories
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+    config {
+        buildOption: @ptl-placeholder
+    }
+
+    region placeholder (
+        name: Item Categories
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                js-headingLevel-1
+            ]
+        }
+        source {
+            htmlCode: This page is a placeholder. It is built in a later phase.
+        }
+    )
+
+)

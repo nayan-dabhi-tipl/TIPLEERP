@@ -217,7 +217,7 @@ Database scripts (`phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03
 
 ### T14 - Apply the rename in the repository and rebuild the static files
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** The repository uses `ptl`, `PTL-`, `--ptl-` and `DEMO-` names; static files rebuilt with a new version.
 - **Touches:** all of `database/`, `apex/`, `assets/`, `tools/`, living docs.
 - **Do:**

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# counts.sh - row-count rule (D-102): snapshot and compare of dcm_/ptl_ tables, objects and invalid objects.
+# counts.sh - row-count rule (D-102): snapshot and compare of ptl_/ptl_ tables, objects and invalid objects.
 # Usage: bash tools/test/counts.sh snapshot <label>   write ~/.cache/ptl-test/<label>.counts (mode 600)
 #        bash tools/test/counts.sh compare  <label>   print every difference, exit 1 on any
 # The snapshot holds rows and a data hash per table (tools/backup/baseline_counts.sql), read-only.

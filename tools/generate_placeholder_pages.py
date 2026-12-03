@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """generate_placeholder_pages.py - dev tool of Phase 03 (D-053).
 
-Writes one placeholder APEXlang page per menu of DCM-FIN and DCM-INV so that the menu links of the portal can be tested
-before Phase 07 generates the real application shells. Every page belongs to the build option DCM_PLACEHOLDER; Phase 07
+Writes one placeholder APEXlang page per menu of DEMO-FIN and DEMO-INV so that the menu links of the portal can be tested
+before Phase 07 generates the real application shells. Every page belongs to the build option PTL_PLACEHOLDER; Phase 07
 removes every component that uses it.
 The status of the build option is Include: the default status Exclude would remove the pages from the running
 application (HTTP 404) and the portal links would not work.
 
 Input : a tab separated file with the header app_code, menu_code, menu_name, page_alias
-        (default tools/placeholder_menus.tsv, made from dcm_menu with the SQL in the README of phase 03).
+        (default tools/placeholder_menus.tsv, made from ptl_menu with the SQL in the README of phase 03).
 Output: apex/<app>/pages/p<number>-<alias>.apx (page numbers from 101) and the build option in
         apex/<app>/shared-components/build-options.apx.
 Usage : python3 tools/generate_placeholder_pages.py [menus.tsv]
@@ -20,9 +20,9 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-APPS = {'FIN': 'dcm-fin', 'INV': 'dcm-inv'}
+APPS = {'FIN': 'demo-fin', 'INV': 'demo-inv'}
 FIRST_PAGE = 101
-BUILD_OPTION = ('\nbuildOption dcm-placeholder (\n    name: DCM Placeholder\n    status {\n        status: include\n    }\n)\n')
+BUILD_OPTION = ('\nbuildOption ptl-placeholder (\n    name: PTL Placeholder\n    status {\n        status: include\n    }\n)\n')
 
 PAGE = """page {number} (
     name: {name}
@@ -40,7 +40,7 @@ PAGE = """page {number} (
         formAutoComplete: false
     }}
     config {{
-        buildOption: @dcm-placeholder
+        buildOption: @ptl-placeholder
     }}
 
     region placeholder (
@@ -83,7 +83,7 @@ def main():
             number += 1
         options = app_dir / 'shared-components' / 'build-options.apx'
         content = options.read_text(encoding='utf-8')
-        if 'buildOption dcm-placeholder' not in content:
+        if 'buildOption ptl-placeholder' not in content:
             options.write_text(content.rstrip('\n') + '\n' + BUILD_OPTION, encoding='utf-8')
         print(code, number - FIRST_PAGE, 'pages')
 
