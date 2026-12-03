@@ -1,9 +1,8 @@
 -- ====================================================================================================
 -- data : ptl_config_param
 -- Configuration values. Change here, not in code.
--- Re-runnable: merge on the business key. Ids are never written or compared.
--- Values an administrator can change in the application are only inserted, never overwritten.
--- A matched row is updated only when a column really changed (null-safe decode), so row_version stays.
+-- Re-runnable: merge on the business key, insert only. A row that exists is never updated (D-010, D-087).
+-- Ids are never written or compared.
 -- ====================================================================================================
 merge into ptl_config_param t
 using (
@@ -15,12 +14,6 @@ using (
      from dual
 ) s
    on (t.param_code = s.param_code)
- when matched then
-   update
-      set t.data_type = s.data_type,
-          t.description = s.description
-    where decode(t.data_type, s.data_type, 0, 1) = 1
-       or decode(t.description, s.description, 0, 1) = 1
  when not matched then
    insert (
       param_code,
@@ -44,12 +37,6 @@ using (
      from dual
 ) s
    on (t.param_code = s.param_code)
- when matched then
-   update
-      set t.data_type = s.data_type,
-          t.description = s.description
-    where decode(t.data_type, s.data_type, 0, 1) = 1
-       or decode(t.description, s.description, 0, 1) = 1
  when not matched then
    insert (
       param_code,
@@ -73,12 +60,6 @@ using (
      from dual
 ) s
    on (t.param_code = s.param_code)
- when matched then
-   update
-      set t.data_type = s.data_type,
-          t.description = s.description
-    where decode(t.data_type, s.data_type, 0, 1) = 1
-       or decode(t.description, s.description, 0, 1) = 1
  when not matched then
    insert (
       param_code,
@@ -102,12 +83,6 @@ using (
      from dual
 ) s
    on (t.param_code = s.param_code)
- when matched then
-   update
-      set t.data_type = s.data_type,
-          t.description = s.description
-    where decode(t.data_type, s.data_type, 0, 1) = 1
-       or decode(t.description, s.description, 0, 1) = 1
  when not matched then
    insert (
       param_code,
@@ -131,12 +106,6 @@ using (
      from dual
 ) s
    on (t.param_code = s.param_code)
- when matched then
-   update
-      set t.data_type = s.data_type,
-          t.description = s.description
-    where decode(t.data_type, s.data_type, 0, 1) = 1
-       or decode(t.description, s.description, 0, 1) = 1
  when not matched then
    insert (
       param_code,
@@ -160,12 +129,6 @@ using (
      from dual
 ) s
    on (t.param_code = s.param_code)
- when matched then
-   update
-      set t.data_type = s.data_type,
-          t.description = s.description
-    where decode(t.data_type, s.data_type, 0, 1) = 1
-       or decode(t.description, s.description, 0, 1) = 1
  when not matched then
    insert (
       param_code,
@@ -183,18 +146,12 @@ merge into ptl_config_param t
 using (
    select
           'COMPANY_NAME' as param_code,
-          'DCM Shriram' as param_value,
+          'Your company' as param_value,
           'VARCHAR2' as data_type,
           'Company name shown in the header next to the logo.' as description
      from dual
 ) s
    on (t.param_code = s.param_code)
- when matched then
-   update
-      set t.data_type = s.data_type,
-          t.description = s.description
-    where decode(t.data_type, s.data_type, 0, 1) = 1
-       or decode(t.description, s.description, 0, 1) = 1
  when not matched then
    insert (
       param_code,
@@ -212,18 +169,12 @@ merge into ptl_config_param t
 using (
    select
           'COMPANY_SHORT_NAME' as param_code,
-          'DCM' as param_value,
+          'ERP' as param_value,
           'VARCHAR2' as data_type,
           'Text badge shown in the header when no logo is uploaded.' as description
      from dual
 ) s
    on (t.param_code = s.param_code)
- when matched then
-   update
-      set t.data_type = s.data_type,
-          t.description = s.description
-    where decode(t.data_type, s.data_type, 0, 1) = 1
-       or decode(t.description, s.description, 0, 1) = 1
  when not matched then
    insert (
       param_code,
@@ -247,12 +198,6 @@ using (
      from dual
 ) s
    on (t.param_code = s.param_code)
- when matched then
-   update
-      set t.data_type = s.data_type,
-          t.description = s.description
-    where decode(t.data_type, s.data_type, 0, 1) = 1
-       or decode(t.description, s.description, 0, 1) = 1
  when not matched then
    insert (
       param_code,
@@ -276,12 +221,6 @@ using (
      from dual
 ) s
    on (t.param_code = s.param_code)
- when matched then
-   update
-      set t.data_type = s.data_type,
-          t.description = s.description
-    where decode(t.data_type, s.data_type, 0, 1) = 1
-       or decode(t.description, s.description, 0, 1) = 1
  when not matched then
    insert (
       param_code,
@@ -305,12 +244,6 @@ using (
      from dual
 ) s
    on (t.param_code = s.param_code)
- when matched then
-   update
-      set t.data_type = s.data_type,
-          t.description = s.description
-    where decode(t.data_type, s.data_type, 0, 1) = 1
-       or decode(t.description, s.description, 0, 1) = 1
  when not matched then
    insert (
       param_code,

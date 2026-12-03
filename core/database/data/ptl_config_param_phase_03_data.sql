@@ -19,12 +19,6 @@ using (
      from dual
 ) s
    on (t.param_code = s.param_code)
- when matched then
-   update
-      set t.data_type = s.data_type,
-          t.description = s.description
-    where decode(t.data_type, s.data_type, 0, 1) = 1
-       or decode(t.description, s.description, 0, 1) = 1
  when not matched then
    insert (
       param_code,

@@ -1,9 +1,8 @@
 -- ====================================================================================================
 -- data : ptl_app
 -- SAMPLE: the 30 applications of the wireframe. Replace with the client list.
--- Re-runnable: merge on the business key. Ids are never written or compared.
--- Values an administrator can change in the application are only inserted, never overwritten.
--- A matched row is updated only when a column really changed (null-safe decode), so row_version stays.
+-- Re-runnable: merge on the business key, insert only. A row that exists is never updated (D-010, D-087).
+-- Ids are never written or compared.
 -- ====================================================================================================
 merge into ptl_app t
 using (
@@ -19,22 +18,6 @@ using (
      from dual
 ) s
    on (t.app_code = s.app_code)
- when matched then
-   update
-      set t.app_name = s.app_name,
-          t.description = s.description,
-          t.apex_app_alias = s.apex_app_alias,
-          t.home_page_alias = s.home_page_alias,
-          t.icon_class = s.icon_class,
-          t.color_hex = s.color_hex,
-          t.display_seq = s.display_seq
-    where decode(t.app_name, s.app_name, 0, 1) = 1
-       or decode(t.description, s.description, 0, 1) = 1
-       or decode(t.apex_app_alias, s.apex_app_alias, 0, 1) = 1
-       or decode(t.home_page_alias, s.home_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.color_hex, s.color_hex, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_code,
@@ -70,22 +53,6 @@ using (
      from dual
 ) s
    on (t.app_code = s.app_code)
- when matched then
-   update
-      set t.app_name = s.app_name,
-          t.description = s.description,
-          t.apex_app_alias = s.apex_app_alias,
-          t.home_page_alias = s.home_page_alias,
-          t.icon_class = s.icon_class,
-          t.color_hex = s.color_hex,
-          t.display_seq = s.display_seq
-    where decode(t.app_name, s.app_name, 0, 1) = 1
-       or decode(t.description, s.description, 0, 1) = 1
-       or decode(t.apex_app_alias, s.apex_app_alias, 0, 1) = 1
-       or decode(t.home_page_alias, s.home_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.color_hex, s.color_hex, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_code,
@@ -121,22 +88,6 @@ using (
      from dual
 ) s
    on (t.app_code = s.app_code)
- when matched then
-   update
-      set t.app_name = s.app_name,
-          t.description = s.description,
-          t.apex_app_alias = s.apex_app_alias,
-          t.home_page_alias = s.home_page_alias,
-          t.icon_class = s.icon_class,
-          t.color_hex = s.color_hex,
-          t.display_seq = s.display_seq
-    where decode(t.app_name, s.app_name, 0, 1) = 1
-       or decode(t.description, s.description, 0, 1) = 1
-       or decode(t.apex_app_alias, s.apex_app_alias, 0, 1) = 1
-       or decode(t.home_page_alias, s.home_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.color_hex, s.color_hex, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_code,
@@ -172,22 +123,6 @@ using (
      from dual
 ) s
    on (t.app_code = s.app_code)
- when matched then
-   update
-      set t.app_name = s.app_name,
-          t.description = s.description,
-          t.apex_app_alias = s.apex_app_alias,
-          t.home_page_alias = s.home_page_alias,
-          t.icon_class = s.icon_class,
-          t.color_hex = s.color_hex,
-          t.display_seq = s.display_seq
-    where decode(t.app_name, s.app_name, 0, 1) = 1
-       or decode(t.description, s.description, 0, 1) = 1
-       or decode(t.apex_app_alias, s.apex_app_alias, 0, 1) = 1
-       or decode(t.home_page_alias, s.home_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.color_hex, s.color_hex, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_code,
@@ -223,22 +158,6 @@ using (
      from dual
 ) s
    on (t.app_code = s.app_code)
- when matched then
-   update
-      set t.app_name = s.app_name,
-          t.description = s.description,
-          t.apex_app_alias = s.apex_app_alias,
-          t.home_page_alias = s.home_page_alias,
-          t.icon_class = s.icon_class,
-          t.color_hex = s.color_hex,
-          t.display_seq = s.display_seq
-    where decode(t.app_name, s.app_name, 0, 1) = 1
-       or decode(t.description, s.description, 0, 1) = 1
-       or decode(t.apex_app_alias, s.apex_app_alias, 0, 1) = 1
-       or decode(t.home_page_alias, s.home_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.color_hex, s.color_hex, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_code,
@@ -274,22 +193,6 @@ using (
      from dual
 ) s
    on (t.app_code = s.app_code)
- when matched then
-   update
-      set t.app_name = s.app_name,
-          t.description = s.description,
-          t.apex_app_alias = s.apex_app_alias,
-          t.home_page_alias = s.home_page_alias,
-          t.icon_class = s.icon_class,
-          t.color_hex = s.color_hex,
-          t.display_seq = s.display_seq
-    where decode(t.app_name, s.app_name, 0, 1) = 1
-       or decode(t.description, s.description, 0, 1) = 1
-       or decode(t.apex_app_alias, s.apex_app_alias, 0, 1) = 1
-       or decode(t.home_page_alias, s.home_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.color_hex, s.color_hex, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_code,
@@ -325,22 +228,6 @@ using (
      from dual
 ) s
    on (t.app_code = s.app_code)
- when matched then
-   update
-      set t.app_name = s.app_name,
-          t.description = s.description,
-          t.apex_app_alias = s.apex_app_alias,
-          t.home_page_alias = s.home_page_alias,
-          t.icon_class = s.icon_class,
-          t.color_hex = s.color_hex,
-          t.display_seq = s.display_seq
-    where decode(t.app_name, s.app_name, 0, 1) = 1
-       or decode(t.description, s.description, 0, 1) = 1
-       or decode(t.apex_app_alias, s.apex_app_alias, 0, 1) = 1
-       or decode(t.home_page_alias, s.home_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.color_hex, s.color_hex, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_code,
@@ -376,22 +263,6 @@ using (
      from dual
 ) s
    on (t.app_code = s.app_code)
- when matched then
-   update
-      set t.app_name = s.app_name,
-          t.description = s.description,
-          t.apex_app_alias = s.apex_app_alias,
-          t.home_page_alias = s.home_page_alias,
-          t.icon_class = s.icon_class,
-          t.color_hex = s.color_hex,
-          t.display_seq = s.display_seq
-    where decode(t.app_name, s.app_name, 0, 1) = 1
-       or decode(t.description, s.description, 0, 1) = 1
-       or decode(t.apex_app_alias, s.apex_app_alias, 0, 1) = 1
-       or decode(t.home_page_alias, s.home_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.color_hex, s.color_hex, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_code,
@@ -427,22 +298,6 @@ using (
      from dual
 ) s
    on (t.app_code = s.app_code)
- when matched then
-   update
-      set t.app_name = s.app_name,
-          t.description = s.description,
-          t.apex_app_alias = s.apex_app_alias,
-          t.home_page_alias = s.home_page_alias,
-          t.icon_class = s.icon_class,
-          t.color_hex = s.color_hex,
-          t.display_seq = s.display_seq
-    where decode(t.app_name, s.app_name, 0, 1) = 1
-       or decode(t.description, s.description, 0, 1) = 1
-       or decode(t.apex_app_alias, s.apex_app_alias, 0, 1) = 1
-       or decode(t.home_page_alias, s.home_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.color_hex, s.color_hex, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_code,
@@ -478,22 +333,6 @@ using (
      from dual
 ) s
    on (t.app_code = s.app_code)
- when matched then
-   update
-      set t.app_name = s.app_name,
-          t.description = s.description,
-          t.apex_app_alias = s.apex_app_alias,
-          t.home_page_alias = s.home_page_alias,
-          t.icon_class = s.icon_class,
-          t.color_hex = s.color_hex,
-          t.display_seq = s.display_seq
-    where decode(t.app_name, s.app_name, 0, 1) = 1
-       or decode(t.description, s.description, 0, 1) = 1
-       or decode(t.apex_app_alias, s.apex_app_alias, 0, 1) = 1
-       or decode(t.home_page_alias, s.home_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.color_hex, s.color_hex, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_code,
@@ -529,22 +368,6 @@ using (
      from dual
 ) s
    on (t.app_code = s.app_code)
- when matched then
-   update
-      set t.app_name = s.app_name,
-          t.description = s.description,
-          t.apex_app_alias = s.apex_app_alias,
-          t.home_page_alias = s.home_page_alias,
-          t.icon_class = s.icon_class,
-          t.color_hex = s.color_hex,
-          t.display_seq = s.display_seq
-    where decode(t.app_name, s.app_name, 0, 1) = 1
-       or decode(t.description, s.description, 0, 1) = 1
-       or decode(t.apex_app_alias, s.apex_app_alias, 0, 1) = 1
-       or decode(t.home_page_alias, s.home_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.color_hex, s.color_hex, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_code,
@@ -580,22 +403,6 @@ using (
      from dual
 ) s
    on (t.app_code = s.app_code)
- when matched then
-   update
-      set t.app_name = s.app_name,
-          t.description = s.description,
-          t.apex_app_alias = s.apex_app_alias,
-          t.home_page_alias = s.home_page_alias,
-          t.icon_class = s.icon_class,
-          t.color_hex = s.color_hex,
-          t.display_seq = s.display_seq
-    where decode(t.app_name, s.app_name, 0, 1) = 1
-       or decode(t.description, s.description, 0, 1) = 1
-       or decode(t.apex_app_alias, s.apex_app_alias, 0, 1) = 1
-       or decode(t.home_page_alias, s.home_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.color_hex, s.color_hex, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_code,
@@ -631,22 +438,6 @@ using (
      from dual
 ) s
    on (t.app_code = s.app_code)
- when matched then
-   update
-      set t.app_name = s.app_name,
-          t.description = s.description,
-          t.apex_app_alias = s.apex_app_alias,
-          t.home_page_alias = s.home_page_alias,
-          t.icon_class = s.icon_class,
-          t.color_hex = s.color_hex,
-          t.display_seq = s.display_seq
-    where decode(t.app_name, s.app_name, 0, 1) = 1
-       or decode(t.description, s.description, 0, 1) = 1
-       or decode(t.apex_app_alias, s.apex_app_alias, 0, 1) = 1
-       or decode(t.home_page_alias, s.home_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.color_hex, s.color_hex, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_code,
@@ -682,22 +473,6 @@ using (
      from dual
 ) s
    on (t.app_code = s.app_code)
- when matched then
-   update
-      set t.app_name = s.app_name,
-          t.description = s.description,
-          t.apex_app_alias = s.apex_app_alias,
-          t.home_page_alias = s.home_page_alias,
-          t.icon_class = s.icon_class,
-          t.color_hex = s.color_hex,
-          t.display_seq = s.display_seq
-    where decode(t.app_name, s.app_name, 0, 1) = 1
-       or decode(t.description, s.description, 0, 1) = 1
-       or decode(t.apex_app_alias, s.apex_app_alias, 0, 1) = 1
-       or decode(t.home_page_alias, s.home_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.color_hex, s.color_hex, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_code,
@@ -733,22 +508,6 @@ using (
      from dual
 ) s
    on (t.app_code = s.app_code)
- when matched then
-   update
-      set t.app_name = s.app_name,
-          t.description = s.description,
-          t.apex_app_alias = s.apex_app_alias,
-          t.home_page_alias = s.home_page_alias,
-          t.icon_class = s.icon_class,
-          t.color_hex = s.color_hex,
-          t.display_seq = s.display_seq
-    where decode(t.app_name, s.app_name, 0, 1) = 1
-       or decode(t.description, s.description, 0, 1) = 1
-       or decode(t.apex_app_alias, s.apex_app_alias, 0, 1) = 1
-       or decode(t.home_page_alias, s.home_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.color_hex, s.color_hex, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_code,
@@ -784,22 +543,6 @@ using (
      from dual
 ) s
    on (t.app_code = s.app_code)
- when matched then
-   update
-      set t.app_name = s.app_name,
-          t.description = s.description,
-          t.apex_app_alias = s.apex_app_alias,
-          t.home_page_alias = s.home_page_alias,
-          t.icon_class = s.icon_class,
-          t.color_hex = s.color_hex,
-          t.display_seq = s.display_seq
-    where decode(t.app_name, s.app_name, 0, 1) = 1
-       or decode(t.description, s.description, 0, 1) = 1
-       or decode(t.apex_app_alias, s.apex_app_alias, 0, 1) = 1
-       or decode(t.home_page_alias, s.home_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.color_hex, s.color_hex, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_code,
@@ -835,22 +578,6 @@ using (
      from dual
 ) s
    on (t.app_code = s.app_code)
- when matched then
-   update
-      set t.app_name = s.app_name,
-          t.description = s.description,
-          t.apex_app_alias = s.apex_app_alias,
-          t.home_page_alias = s.home_page_alias,
-          t.icon_class = s.icon_class,
-          t.color_hex = s.color_hex,
-          t.display_seq = s.display_seq
-    where decode(t.app_name, s.app_name, 0, 1) = 1
-       or decode(t.description, s.description, 0, 1) = 1
-       or decode(t.apex_app_alias, s.apex_app_alias, 0, 1) = 1
-       or decode(t.home_page_alias, s.home_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.color_hex, s.color_hex, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_code,
@@ -886,22 +613,6 @@ using (
      from dual
 ) s
    on (t.app_code = s.app_code)
- when matched then
-   update
-      set t.app_name = s.app_name,
-          t.description = s.description,
-          t.apex_app_alias = s.apex_app_alias,
-          t.home_page_alias = s.home_page_alias,
-          t.icon_class = s.icon_class,
-          t.color_hex = s.color_hex,
-          t.display_seq = s.display_seq
-    where decode(t.app_name, s.app_name, 0, 1) = 1
-       or decode(t.description, s.description, 0, 1) = 1
-       or decode(t.apex_app_alias, s.apex_app_alias, 0, 1) = 1
-       or decode(t.home_page_alias, s.home_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.color_hex, s.color_hex, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_code,
@@ -937,22 +648,6 @@ using (
      from dual
 ) s
    on (t.app_code = s.app_code)
- when matched then
-   update
-      set t.app_name = s.app_name,
-          t.description = s.description,
-          t.apex_app_alias = s.apex_app_alias,
-          t.home_page_alias = s.home_page_alias,
-          t.icon_class = s.icon_class,
-          t.color_hex = s.color_hex,
-          t.display_seq = s.display_seq
-    where decode(t.app_name, s.app_name, 0, 1) = 1
-       or decode(t.description, s.description, 0, 1) = 1
-       or decode(t.apex_app_alias, s.apex_app_alias, 0, 1) = 1
-       or decode(t.home_page_alias, s.home_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.color_hex, s.color_hex, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_code,
@@ -988,22 +683,6 @@ using (
      from dual
 ) s
    on (t.app_code = s.app_code)
- when matched then
-   update
-      set t.app_name = s.app_name,
-          t.description = s.description,
-          t.apex_app_alias = s.apex_app_alias,
-          t.home_page_alias = s.home_page_alias,
-          t.icon_class = s.icon_class,
-          t.color_hex = s.color_hex,
-          t.display_seq = s.display_seq
-    where decode(t.app_name, s.app_name, 0, 1) = 1
-       or decode(t.description, s.description, 0, 1) = 1
-       or decode(t.apex_app_alias, s.apex_app_alias, 0, 1) = 1
-       or decode(t.home_page_alias, s.home_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.color_hex, s.color_hex, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_code,
@@ -1039,22 +718,6 @@ using (
      from dual
 ) s
    on (t.app_code = s.app_code)
- when matched then
-   update
-      set t.app_name = s.app_name,
-          t.description = s.description,
-          t.apex_app_alias = s.apex_app_alias,
-          t.home_page_alias = s.home_page_alias,
-          t.icon_class = s.icon_class,
-          t.color_hex = s.color_hex,
-          t.display_seq = s.display_seq
-    where decode(t.app_name, s.app_name, 0, 1) = 1
-       or decode(t.description, s.description, 0, 1) = 1
-       or decode(t.apex_app_alias, s.apex_app_alias, 0, 1) = 1
-       or decode(t.home_page_alias, s.home_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.color_hex, s.color_hex, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_code,
@@ -1090,22 +753,6 @@ using (
      from dual
 ) s
    on (t.app_code = s.app_code)
- when matched then
-   update
-      set t.app_name = s.app_name,
-          t.description = s.description,
-          t.apex_app_alias = s.apex_app_alias,
-          t.home_page_alias = s.home_page_alias,
-          t.icon_class = s.icon_class,
-          t.color_hex = s.color_hex,
-          t.display_seq = s.display_seq
-    where decode(t.app_name, s.app_name, 0, 1) = 1
-       or decode(t.description, s.description, 0, 1) = 1
-       or decode(t.apex_app_alias, s.apex_app_alias, 0, 1) = 1
-       or decode(t.home_page_alias, s.home_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.color_hex, s.color_hex, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_code,
@@ -1141,22 +788,6 @@ using (
      from dual
 ) s
    on (t.app_code = s.app_code)
- when matched then
-   update
-      set t.app_name = s.app_name,
-          t.description = s.description,
-          t.apex_app_alias = s.apex_app_alias,
-          t.home_page_alias = s.home_page_alias,
-          t.icon_class = s.icon_class,
-          t.color_hex = s.color_hex,
-          t.display_seq = s.display_seq
-    where decode(t.app_name, s.app_name, 0, 1) = 1
-       or decode(t.description, s.description, 0, 1) = 1
-       or decode(t.apex_app_alias, s.apex_app_alias, 0, 1) = 1
-       or decode(t.home_page_alias, s.home_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.color_hex, s.color_hex, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_code,
@@ -1192,22 +823,6 @@ using (
      from dual
 ) s
    on (t.app_code = s.app_code)
- when matched then
-   update
-      set t.app_name = s.app_name,
-          t.description = s.description,
-          t.apex_app_alias = s.apex_app_alias,
-          t.home_page_alias = s.home_page_alias,
-          t.icon_class = s.icon_class,
-          t.color_hex = s.color_hex,
-          t.display_seq = s.display_seq
-    where decode(t.app_name, s.app_name, 0, 1) = 1
-       or decode(t.description, s.description, 0, 1) = 1
-       or decode(t.apex_app_alias, s.apex_app_alias, 0, 1) = 1
-       or decode(t.home_page_alias, s.home_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.color_hex, s.color_hex, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_code,
@@ -1243,22 +858,6 @@ using (
      from dual
 ) s
    on (t.app_code = s.app_code)
- when matched then
-   update
-      set t.app_name = s.app_name,
-          t.description = s.description,
-          t.apex_app_alias = s.apex_app_alias,
-          t.home_page_alias = s.home_page_alias,
-          t.icon_class = s.icon_class,
-          t.color_hex = s.color_hex,
-          t.display_seq = s.display_seq
-    where decode(t.app_name, s.app_name, 0, 1) = 1
-       or decode(t.description, s.description, 0, 1) = 1
-       or decode(t.apex_app_alias, s.apex_app_alias, 0, 1) = 1
-       or decode(t.home_page_alias, s.home_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.color_hex, s.color_hex, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_code,
@@ -1294,22 +893,6 @@ using (
      from dual
 ) s
    on (t.app_code = s.app_code)
- when matched then
-   update
-      set t.app_name = s.app_name,
-          t.description = s.description,
-          t.apex_app_alias = s.apex_app_alias,
-          t.home_page_alias = s.home_page_alias,
-          t.icon_class = s.icon_class,
-          t.color_hex = s.color_hex,
-          t.display_seq = s.display_seq
-    where decode(t.app_name, s.app_name, 0, 1) = 1
-       or decode(t.description, s.description, 0, 1) = 1
-       or decode(t.apex_app_alias, s.apex_app_alias, 0, 1) = 1
-       or decode(t.home_page_alias, s.home_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.color_hex, s.color_hex, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_code,
@@ -1345,22 +928,6 @@ using (
      from dual
 ) s
    on (t.app_code = s.app_code)
- when matched then
-   update
-      set t.app_name = s.app_name,
-          t.description = s.description,
-          t.apex_app_alias = s.apex_app_alias,
-          t.home_page_alias = s.home_page_alias,
-          t.icon_class = s.icon_class,
-          t.color_hex = s.color_hex,
-          t.display_seq = s.display_seq
-    where decode(t.app_name, s.app_name, 0, 1) = 1
-       or decode(t.description, s.description, 0, 1) = 1
-       or decode(t.apex_app_alias, s.apex_app_alias, 0, 1) = 1
-       or decode(t.home_page_alias, s.home_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.color_hex, s.color_hex, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_code,
@@ -1396,22 +963,6 @@ using (
      from dual
 ) s
    on (t.app_code = s.app_code)
- when matched then
-   update
-      set t.app_name = s.app_name,
-          t.description = s.description,
-          t.apex_app_alias = s.apex_app_alias,
-          t.home_page_alias = s.home_page_alias,
-          t.icon_class = s.icon_class,
-          t.color_hex = s.color_hex,
-          t.display_seq = s.display_seq
-    where decode(t.app_name, s.app_name, 0, 1) = 1
-       or decode(t.description, s.description, 0, 1) = 1
-       or decode(t.apex_app_alias, s.apex_app_alias, 0, 1) = 1
-       or decode(t.home_page_alias, s.home_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.color_hex, s.color_hex, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_code,
@@ -1447,22 +998,6 @@ using (
      from dual
 ) s
    on (t.app_code = s.app_code)
- when matched then
-   update
-      set t.app_name = s.app_name,
-          t.description = s.description,
-          t.apex_app_alias = s.apex_app_alias,
-          t.home_page_alias = s.home_page_alias,
-          t.icon_class = s.icon_class,
-          t.color_hex = s.color_hex,
-          t.display_seq = s.display_seq
-    where decode(t.app_name, s.app_name, 0, 1) = 1
-       or decode(t.description, s.description, 0, 1) = 1
-       or decode(t.apex_app_alias, s.apex_app_alias, 0, 1) = 1
-       or decode(t.home_page_alias, s.home_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.color_hex, s.color_hex, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_code,
@@ -1498,22 +1033,6 @@ using (
      from dual
 ) s
    on (t.app_code = s.app_code)
- when matched then
-   update
-      set t.app_name = s.app_name,
-          t.description = s.description,
-          t.apex_app_alias = s.apex_app_alias,
-          t.home_page_alias = s.home_page_alias,
-          t.icon_class = s.icon_class,
-          t.color_hex = s.color_hex,
-          t.display_seq = s.display_seq
-    where decode(t.app_name, s.app_name, 0, 1) = 1
-       or decode(t.description, s.description, 0, 1) = 1
-       or decode(t.apex_app_alias, s.apex_app_alias, 0, 1) = 1
-       or decode(t.home_page_alias, s.home_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.color_hex, s.color_hex, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_code,

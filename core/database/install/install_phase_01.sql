@@ -1,9 +1,9 @@
 -- ====================================================================================================
 -- install_phase_01.sql
--- Phase 01 - Database foundation of the DCM ERP portal.
+-- Phase 01 - Database foundation of the ERP portal (tables, constraints, three packages). Seed data: install_core.sql.
 -- Run as the workspace schema (WKSP_TIPLERP) from SQLcl or SQL Developer, from this folder:
 --    @install_phase_01.sql
--- Order: tables (parents before children), later constraints, packages (log, config, portal), seed data.
+-- Order: tables (parents before children), later constraints, packages (log, config, portal).
 -- The script does not stop at the first error and does not use 'whenever sqlerror exit', so it cannot end the
 -- session that runs it. Check the output: 'show errors' lists compile errors after every package, and the last
 -- block raises an error if any PTL object is invalid.
@@ -69,32 +69,6 @@ show errors
 prompt ptl_portal_pkg body
 @@../packages/ptl_portal_pkg.pkb
 show errors
-
-prompt === seed data ===
-prompt ptl_menu_category
-@@../data/ptl_menu_category_data.sql
-prompt ptl_menu_position
-@@../data/ptl_menu_position_data.sql
-prompt ptl_menu_display
-@@../data/ptl_menu_display_data.sql
-prompt ptl_config_param
-@@../data/ptl_config_param_data.sql
-prompt ptl_theme_token
-@@../data/ptl_theme_token_data.sql
-prompt ptl_brand_asset
-@@../data/ptl_brand_asset_data.sql
-prompt ptl_app
-@@../data/ptl_app_data.sql
-prompt ptl_menu
-@@../data/ptl_menu_data.sql
-prompt ptl_role
-@@../data/ptl_role_data.sql
-prompt ptl_role_app
-@@../data/ptl_role_app_data.sql
-prompt ptl_user
-@@../data/ptl_user_data.sql
-prompt ptl_user_role
-@@../data/ptl_user_role_data.sql
 
 prompt === invalid objects (expect no rows) ===
 select uo.object_name,

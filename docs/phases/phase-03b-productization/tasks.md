@@ -330,7 +330,7 @@ Database scripts (`phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03
 
 ### T23 - Split the seed data: core, demo, client
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** The core seed is neutral; demo data and DCM data are separate and loaded on top.
 - **Touches:** `core/database/data/` (core seed), `samples/demo/data/`, `clients/dcm/data/`, `core/database/install/install_core.sql`, `install_demo.sql`, `clients/dcm/install_client.sql`.
 - **Do:**

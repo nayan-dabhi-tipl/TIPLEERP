@@ -14,12 +14,7 @@ tools/backup/*	\bdcm\b
 tools/test/lib/db.js	\bdcm\b
 tools/test/README.md	`dcm`
 
-# The brand short name 'DCM' is client seed data (parameter value, badge text, preset names). It leaves the core in T23 (seed split)
-# and T24 to T26 (hardcoding removal); the tests that assert it change at T29 (tests without literal names).
-core/database/data/*config_param_data.sql	'DCM' as param_value
-core/database/tests/*	>DCM<|<span class="b">DCM</span>|badge DCM|DCM header colour
-core/database/ddl/tables/*theme_token.sql	DCM default colour
-core/database/install/dev_set_test_logo.sql	DCM badge
+# Preset names of the functional spec (FR-27, FR-30) are the DCM example; the documents are revised in T44.
 docs/05-functional-spec.md	DCM blue header|Reset to DCM default
 
 # Living documents that talk about the rename itself or hold the old module key line: corrected by hand in T44.

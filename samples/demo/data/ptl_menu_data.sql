@@ -1,9 +1,8 @@
 -- ====================================================================================================
 -- data : ptl_menu
 -- SAMPLE: 280 menus of the wireframe. Replace with the client list.
--- Re-runnable: merge on the business key. Ids are never written or compared.
--- Values an administrator can change in the application are only inserted, never overwritten.
--- A matched row is updated only when a column really changed (null-safe decode), so row_version stays.
+-- Re-runnable: merge on the business key, insert only. A row that exists is never updated (D-010, D-087).
+-- Ids are never written or compared.
 -- ====================================================================================================
 merge into ptl_menu t
 using (
@@ -18,18 +17,6 @@ using (
     where a.app_code = 'FIN'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -62,18 +49,6 @@ using (
     where a.app_code = 'FIN'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -106,18 +81,6 @@ using (
     where a.app_code = 'FIN'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -150,18 +113,6 @@ using (
     where a.app_code = 'FIN'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -194,18 +145,6 @@ using (
     where a.app_code = 'FIN'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -238,18 +177,6 @@ using (
     where a.app_code = 'FIN'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -282,18 +209,6 @@ using (
     where a.app_code = 'FIN'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -326,18 +241,6 @@ using (
     where a.app_code = 'FIN'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -370,18 +273,6 @@ using (
     where a.app_code = 'FIN'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -414,18 +305,6 @@ using (
     where a.app_code = 'FIN'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -458,18 +337,6 @@ using (
     where a.app_code = 'FIN'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -502,18 +369,6 @@ using (
     where a.app_code = 'FIN'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -546,18 +401,6 @@ using (
     where a.app_code = 'FIN'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -590,18 +433,6 @@ using (
     where a.app_code = 'FIN'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -634,18 +465,6 @@ using (
     where a.app_code = 'FIN'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -678,18 +497,6 @@ using (
     where a.app_code = 'PUR'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -722,18 +529,6 @@ using (
     where a.app_code = 'PUR'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -766,18 +561,6 @@ using (
     where a.app_code = 'PUR'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -810,18 +593,6 @@ using (
     where a.app_code = 'PUR'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -854,18 +625,6 @@ using (
     where a.app_code = 'PUR'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -898,18 +657,6 @@ using (
     where a.app_code = 'PUR'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -942,18 +689,6 @@ using (
     where a.app_code = 'PUR'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -986,18 +721,6 @@ using (
     where a.app_code = 'PUR'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -1030,18 +753,6 @@ using (
     where a.app_code = 'PUR'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -1074,18 +785,6 @@ using (
     where a.app_code = 'PUR'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -1118,18 +817,6 @@ using (
     where a.app_code = 'PUR'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -1162,18 +849,6 @@ using (
     where a.app_code = 'PUR'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -1206,18 +881,6 @@ using (
     where a.app_code = 'INV'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -1250,18 +913,6 @@ using (
     where a.app_code = 'INV'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -1294,18 +945,6 @@ using (
     where a.app_code = 'INV'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -1338,18 +977,6 @@ using (
     where a.app_code = 'INV'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -1382,18 +1009,6 @@ using (
     where a.app_code = 'INV'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -1426,18 +1041,6 @@ using (
     where a.app_code = 'INV'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -1470,18 +1073,6 @@ using (
     where a.app_code = 'INV'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -1514,18 +1105,6 @@ using (
     where a.app_code = 'INV'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -1558,18 +1137,6 @@ using (
     where a.app_code = 'INV'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -1602,18 +1169,6 @@ using (
     where a.app_code = 'INV'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -1646,18 +1201,6 @@ using (
     where a.app_code = 'INV'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -1690,18 +1233,6 @@ using (
     where a.app_code = 'SAL'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -1734,18 +1265,6 @@ using (
     where a.app_code = 'SAL'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -1778,18 +1297,6 @@ using (
     where a.app_code = 'SAL'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -1822,18 +1329,6 @@ using (
     where a.app_code = 'SAL'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -1866,18 +1361,6 @@ using (
     where a.app_code = 'SAL'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -1910,18 +1393,6 @@ using (
     where a.app_code = 'SAL'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -1954,18 +1425,6 @@ using (
     where a.app_code = 'SAL'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -1998,18 +1457,6 @@ using (
     where a.app_code = 'SAL'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -2042,18 +1489,6 @@ using (
     where a.app_code = 'SAL'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -2086,18 +1521,6 @@ using (
     where a.app_code = 'SAL'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -2130,18 +1553,6 @@ using (
     where a.app_code = 'SAL'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -2174,18 +1585,6 @@ using (
     where a.app_code = 'SAL'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -2218,18 +1617,6 @@ using (
     where a.app_code = 'HRM'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -2262,18 +1649,6 @@ using (
     where a.app_code = 'HRM'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -2306,18 +1681,6 @@ using (
     where a.app_code = 'HRM'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -2350,18 +1713,6 @@ using (
     where a.app_code = 'HRM'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -2394,18 +1745,6 @@ using (
     where a.app_code = 'HRM'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -2438,18 +1777,6 @@ using (
     where a.app_code = 'HRM'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -2482,18 +1809,6 @@ using (
     where a.app_code = 'HRM'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -2526,18 +1841,6 @@ using (
     where a.app_code = 'HRM'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -2570,18 +1873,6 @@ using (
     where a.app_code = 'HRM'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -2614,18 +1905,6 @@ using (
     where a.app_code = 'HRM'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -2658,18 +1937,6 @@ using (
     where a.app_code = 'PAY'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -2702,18 +1969,6 @@ using (
     where a.app_code = 'PAY'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -2746,18 +2001,6 @@ using (
     where a.app_code = 'PAY'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -2790,18 +2033,6 @@ using (
     where a.app_code = 'PAY'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -2834,18 +2065,6 @@ using (
     where a.app_code = 'PAY'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -2878,18 +2097,6 @@ using (
     where a.app_code = 'PAY'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -2922,18 +2129,6 @@ using (
     where a.app_code = 'PAY'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -2966,18 +2161,6 @@ using (
     where a.app_code = 'PAY'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -3010,18 +2193,6 @@ using (
     where a.app_code = 'PAY'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -3054,18 +2225,6 @@ using (
     where a.app_code = 'PAY'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -3098,18 +2257,6 @@ using (
     where a.app_code = 'PAY'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -3142,18 +2289,6 @@ using (
     where a.app_code = 'ATT'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -3186,18 +2321,6 @@ using (
     where a.app_code = 'ATT'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -3230,18 +2353,6 @@ using (
     where a.app_code = 'ATT'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -3274,18 +2385,6 @@ using (
     where a.app_code = 'ATT'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -3318,18 +2417,6 @@ using (
     where a.app_code = 'ATT'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -3362,18 +2449,6 @@ using (
     where a.app_code = 'ATT'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -3406,18 +2481,6 @@ using (
     where a.app_code = 'ATT'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -3450,18 +2513,6 @@ using (
     where a.app_code = 'ATT'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -3494,18 +2545,6 @@ using (
     where a.app_code = 'ATT'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -3538,18 +2577,6 @@ using (
     where a.app_code = 'ATT'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -3582,18 +2609,6 @@ using (
     where a.app_code = 'ATT'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -3626,18 +2641,6 @@ using (
     where a.app_code = 'PRD'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -3670,18 +2673,6 @@ using (
     where a.app_code = 'PRD'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -3714,18 +2705,6 @@ using (
     where a.app_code = 'PRD'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -3758,18 +2737,6 @@ using (
     where a.app_code = 'PRD'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -3802,18 +2769,6 @@ using (
     where a.app_code = 'PRD'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -3846,18 +2801,6 @@ using (
     where a.app_code = 'PRD'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -3890,18 +2833,6 @@ using (
     where a.app_code = 'PRD'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -3934,18 +2865,6 @@ using (
     where a.app_code = 'PRD'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -3978,18 +2897,6 @@ using (
     where a.app_code = 'PRD'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -4022,18 +2929,6 @@ using (
     where a.app_code = 'PRD'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -4066,18 +2961,6 @@ using (
     where a.app_code = 'QC'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -4110,18 +2993,6 @@ using (
     where a.app_code = 'QC'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -4154,18 +3025,6 @@ using (
     where a.app_code = 'QC'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -4198,18 +3057,6 @@ using (
     where a.app_code = 'QC'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -4242,18 +3089,6 @@ using (
     where a.app_code = 'QC'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -4286,18 +3121,6 @@ using (
     where a.app_code = 'QC'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -4330,18 +3153,6 @@ using (
     where a.app_code = 'QC'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -4374,18 +3185,6 @@ using (
     where a.app_code = 'QC'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -4418,18 +3217,6 @@ using (
     where a.app_code = 'QC'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -4462,18 +3249,6 @@ using (
     where a.app_code = 'MNT'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -4506,18 +3281,6 @@ using (
     where a.app_code = 'MNT'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -4550,18 +3313,6 @@ using (
     where a.app_code = 'MNT'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -4594,18 +3345,6 @@ using (
     where a.app_code = 'MNT'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -4638,18 +3377,6 @@ using (
     where a.app_code = 'MNT'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -4682,18 +3409,6 @@ using (
     where a.app_code = 'MNT'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -4726,18 +3441,6 @@ using (
     where a.app_code = 'MNT'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -4770,18 +3473,6 @@ using (
     where a.app_code = 'MNT'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -4814,18 +3505,6 @@ using (
     where a.app_code = 'MNT'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -4858,18 +3537,6 @@ using (
     where a.app_code = 'MNT'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -4902,18 +3569,6 @@ using (
     where a.app_code = 'CANE'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -4946,18 +3601,6 @@ using (
     where a.app_code = 'CANE'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -4990,18 +3633,6 @@ using (
     where a.app_code = 'CANE'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -5034,18 +3665,6 @@ using (
     where a.app_code = 'CANE'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -5078,18 +3697,6 @@ using (
     where a.app_code = 'CANE'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -5122,18 +3729,6 @@ using (
     where a.app_code = 'CANE'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -5166,18 +3761,6 @@ using (
     where a.app_code = 'CANE'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -5210,18 +3793,6 @@ using (
     where a.app_code = 'CANE'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -5254,18 +3825,6 @@ using (
     where a.app_code = 'CANE'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -5298,18 +3857,6 @@ using (
     where a.app_code = 'CANE'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -5342,18 +3889,6 @@ using (
     where a.app_code = 'SUG'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -5386,18 +3921,6 @@ using (
     where a.app_code = 'SUG'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -5430,18 +3953,6 @@ using (
     where a.app_code = 'SUG'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -5474,18 +3985,6 @@ using (
     where a.app_code = 'SUG'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -5518,18 +4017,6 @@ using (
     where a.app_code = 'SUG'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -5562,18 +4049,6 @@ using (
     where a.app_code = 'SUG'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -5606,18 +4081,6 @@ using (
     where a.app_code = 'SUG'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -5650,18 +4113,6 @@ using (
     where a.app_code = 'SUG'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -5694,18 +4145,6 @@ using (
     where a.app_code = 'SUG'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -5738,18 +4177,6 @@ using (
     where a.app_code = 'FER'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -5782,18 +4209,6 @@ using (
     where a.app_code = 'FER'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -5826,18 +4241,6 @@ using (
     where a.app_code = 'FER'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -5870,18 +4273,6 @@ using (
     where a.app_code = 'FER'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -5914,18 +4305,6 @@ using (
     where a.app_code = 'FER'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -5958,18 +4337,6 @@ using (
     where a.app_code = 'FER'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -6002,18 +4369,6 @@ using (
     where a.app_code = 'FER'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -6046,18 +4401,6 @@ using (
     where a.app_code = 'FER'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -6090,18 +4433,6 @@ using (
     where a.app_code = 'FER'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -6134,18 +4465,6 @@ using (
     where a.app_code = 'CHL'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -6178,18 +4497,6 @@ using (
     where a.app_code = 'CHL'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -6222,18 +4529,6 @@ using (
     where a.app_code = 'CHL'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -6266,18 +4561,6 @@ using (
     where a.app_code = 'CHL'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -6310,18 +4593,6 @@ using (
     where a.app_code = 'CHL'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -6354,18 +4625,6 @@ using (
     where a.app_code = 'CHL'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -6398,18 +4657,6 @@ using (
     where a.app_code = 'CHL'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -6442,18 +4689,6 @@ using (
     where a.app_code = 'CHL'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -6486,18 +4721,6 @@ using (
     where a.app_code = 'PWR'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -6530,18 +4753,6 @@ using (
     where a.app_code = 'PWR'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -6574,18 +4785,6 @@ using (
     where a.app_code = 'PWR'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -6618,18 +4817,6 @@ using (
     where a.app_code = 'PWR'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -6662,18 +4849,6 @@ using (
     where a.app_code = 'PWR'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -6706,18 +4881,6 @@ using (
     where a.app_code = 'PWR'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -6750,18 +4913,6 @@ using (
     where a.app_code = 'PWR'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -6794,18 +4945,6 @@ using (
     where a.app_code = 'PWR'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -6838,18 +4977,6 @@ using (
     where a.app_code = 'LOG'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -6882,18 +5009,6 @@ using (
     where a.app_code = 'LOG'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -6926,18 +5041,6 @@ using (
     where a.app_code = 'LOG'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -6970,18 +5073,6 @@ using (
     where a.app_code = 'LOG'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -7014,18 +5105,6 @@ using (
     where a.app_code = 'LOG'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -7058,18 +5137,6 @@ using (
     where a.app_code = 'LOG'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -7102,18 +5169,6 @@ using (
     where a.app_code = 'LOG'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -7146,18 +5201,6 @@ using (
     where a.app_code = 'LOG'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -7190,18 +5233,6 @@ using (
     where a.app_code = 'LOG'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -7234,18 +5265,6 @@ using (
     where a.app_code = 'LOG'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -7278,18 +5297,6 @@ using (
     where a.app_code = 'WB'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -7322,18 +5329,6 @@ using (
     where a.app_code = 'WB'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -7366,18 +5361,6 @@ using (
     where a.app_code = 'WB'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -7410,18 +5393,6 @@ using (
     where a.app_code = 'WB'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -7454,18 +5425,6 @@ using (
     where a.app_code = 'WB'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -7498,18 +5457,6 @@ using (
     where a.app_code = 'WB'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -7542,18 +5489,6 @@ using (
     where a.app_code = 'WB'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -7586,18 +5521,6 @@ using (
     where a.app_code = 'GATE'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -7630,18 +5553,6 @@ using (
     where a.app_code = 'GATE'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -7674,18 +5585,6 @@ using (
     where a.app_code = 'GATE'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -7718,18 +5617,6 @@ using (
     where a.app_code = 'GATE'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -7762,18 +5649,6 @@ using (
     where a.app_code = 'GATE'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -7806,18 +5681,6 @@ using (
     where a.app_code = 'GATE'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -7850,18 +5713,6 @@ using (
     where a.app_code = 'GATE'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -7894,18 +5745,6 @@ using (
     where a.app_code = 'GATE'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -7938,18 +5777,6 @@ using (
     where a.app_code = 'VEN'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -7982,18 +5809,6 @@ using (
     where a.app_code = 'VEN'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -8026,18 +5841,6 @@ using (
     where a.app_code = 'VEN'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -8070,18 +5873,6 @@ using (
     where a.app_code = 'VEN'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -8114,18 +5905,6 @@ using (
     where a.app_code = 'VEN'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -8158,18 +5937,6 @@ using (
     where a.app_code = 'VEN'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -8202,18 +5969,6 @@ using (
     where a.app_code = 'VEN'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -8246,18 +6001,6 @@ using (
     where a.app_code = 'CUS'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -8290,18 +6033,6 @@ using (
     where a.app_code = 'CUS'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -8334,18 +6065,6 @@ using (
     where a.app_code = 'CUS'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -8378,18 +6097,6 @@ using (
     where a.app_code = 'CUS'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -8422,18 +6129,6 @@ using (
     where a.app_code = 'CUS'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -8466,18 +6161,6 @@ using (
     where a.app_code = 'CUS'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -8510,18 +6193,6 @@ using (
     where a.app_code = 'FA'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -8554,18 +6225,6 @@ using (
     where a.app_code = 'FA'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -8598,18 +6257,6 @@ using (
     where a.app_code = 'FA'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -8642,18 +6289,6 @@ using (
     where a.app_code = 'FA'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -8686,18 +6321,6 @@ using (
     where a.app_code = 'FA'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -8730,18 +6353,6 @@ using (
     where a.app_code = 'FA'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -8774,18 +6385,6 @@ using (
     where a.app_code = 'FA'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -8818,18 +6417,6 @@ using (
     where a.app_code = 'FA'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -8862,18 +6449,6 @@ using (
     where a.app_code = 'FA'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -8906,18 +6481,6 @@ using (
     where a.app_code = 'FA'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -8950,18 +6513,6 @@ using (
     where a.app_code = 'GST'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -8994,18 +6545,6 @@ using (
     where a.app_code = 'GST'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -9038,18 +6577,6 @@ using (
     where a.app_code = 'GST'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -9082,18 +6609,6 @@ using (
     where a.app_code = 'GST'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -9126,18 +6641,6 @@ using (
     where a.app_code = 'GST'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -9170,18 +6673,6 @@ using (
     where a.app_code = 'GST'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -9214,18 +6705,6 @@ using (
     where a.app_code = 'GST'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -9258,18 +6737,6 @@ using (
     where a.app_code = 'GST'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -9302,18 +6769,6 @@ using (
     where a.app_code = 'GST'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -9346,18 +6801,6 @@ using (
     where a.app_code = 'GST'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -9390,18 +6833,6 @@ using (
     where a.app_code = 'BUD'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -9434,18 +6865,6 @@ using (
     where a.app_code = 'BUD'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -9478,18 +6897,6 @@ using (
     where a.app_code = 'BUD'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -9522,18 +6929,6 @@ using (
     where a.app_code = 'BUD'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -9566,18 +6961,6 @@ using (
     where a.app_code = 'BUD'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -9610,18 +6993,6 @@ using (
     where a.app_code = 'BUD'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -9654,18 +7025,6 @@ using (
     where a.app_code = 'BUD'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -9698,18 +7057,6 @@ using (
     where a.app_code = 'BUD'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -9742,18 +7089,6 @@ using (
     where a.app_code = 'TRS'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -9786,18 +7121,6 @@ using (
     where a.app_code = 'TRS'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -9830,18 +7153,6 @@ using (
     where a.app_code = 'TRS'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -9874,18 +7185,6 @@ using (
     where a.app_code = 'TRS'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -9918,18 +7217,6 @@ using (
     where a.app_code = 'TRS'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -9962,18 +7249,6 @@ using (
     where a.app_code = 'TRS'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -10006,18 +7281,6 @@ using (
     where a.app_code = 'TRS'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -10050,18 +7313,6 @@ using (
     where a.app_code = 'TRS'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -10094,18 +7345,6 @@ using (
     where a.app_code = 'TRS'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -10138,18 +7377,6 @@ using (
     where a.app_code = 'EHS'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -10182,18 +7409,6 @@ using (
     where a.app_code = 'EHS'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -10226,18 +7441,6 @@ using (
     where a.app_code = 'EHS'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -10270,18 +7473,6 @@ using (
     where a.app_code = 'EHS'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -10314,18 +7505,6 @@ using (
     where a.app_code = 'EHS'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -10358,18 +7537,6 @@ using (
     where a.app_code = 'EHS'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -10402,18 +7569,6 @@ using (
     where a.app_code = 'EHS'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -10446,18 +7601,6 @@ using (
     where a.app_code = 'EHS'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -10490,18 +7633,6 @@ using (
     where a.app_code = 'EHS'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -10534,18 +7665,6 @@ using (
     where a.app_code = 'PRJ'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -10578,18 +7697,6 @@ using (
     where a.app_code = 'PRJ'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -10622,18 +7729,6 @@ using (
     where a.app_code = 'PRJ'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -10666,18 +7761,6 @@ using (
     where a.app_code = 'PRJ'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -10710,18 +7793,6 @@ using (
     where a.app_code = 'PRJ'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -10754,18 +7825,6 @@ using (
     where a.app_code = 'PRJ'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -10798,18 +7857,6 @@ using (
     where a.app_code = 'PRJ'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -10842,18 +7889,6 @@ using (
     where a.app_code = 'PRJ'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -10886,18 +7921,6 @@ using (
     where a.app_code = 'PRJ'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -10930,18 +7953,6 @@ using (
     where a.app_code = 'CON'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -10974,18 +7985,6 @@ using (
     where a.app_code = 'CON'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -11018,18 +8017,6 @@ using (
     where a.app_code = 'CON'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -11062,18 +8049,6 @@ using (
     where a.app_code = 'CON'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -11106,18 +8081,6 @@ using (
     where a.app_code = 'CON'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -11150,18 +8113,6 @@ using (
     where a.app_code = 'CON'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -11194,18 +8145,6 @@ using (
     where a.app_code = 'CON'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -11238,18 +8177,6 @@ using (
     where a.app_code = 'CON'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -11282,18 +8209,6 @@ using (
     where a.app_code = 'DMS'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -11326,18 +8241,6 @@ using (
     where a.app_code = 'DMS'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -11370,18 +8273,6 @@ using (
     where a.app_code = 'DMS'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -11414,18 +8305,6 @@ using (
     where a.app_code = 'DMS'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -11458,18 +8337,6 @@ using (
     where a.app_code = 'DMS'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -11502,18 +8369,6 @@ using (
     where a.app_code = 'DMS'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -11546,18 +8401,6 @@ using (
     where a.app_code = 'DMS'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -11590,18 +8433,6 @@ using (
     where a.app_code = 'DMS'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -11634,18 +8465,6 @@ using (
     where a.app_code = 'TRV'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -11678,18 +8497,6 @@ using (
     where a.app_code = 'TRV'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -11722,18 +8529,6 @@ using (
     where a.app_code = 'TRV'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -11766,18 +8561,6 @@ using (
     where a.app_code = 'TRV'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -11810,18 +8593,6 @@ using (
     where a.app_code = 'TRV'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -11854,18 +8625,6 @@ using (
     where a.app_code = 'TRV'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -11898,18 +8657,6 @@ using (
     where a.app_code = 'TRV'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -11942,18 +8689,6 @@ using (
     where a.app_code = 'TRV'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -11986,18 +8721,6 @@ using (
     where a.app_code = 'TRV'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -12030,18 +8753,6 @@ using (
     where a.app_code = 'MIS'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -12074,18 +8785,6 @@ using (
     where a.app_code = 'MIS'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -12118,18 +8817,6 @@ using (
     where a.app_code = 'MIS'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -12162,18 +8849,6 @@ using (
     where a.app_code = 'MIS'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -12206,18 +8881,6 @@ using (
     where a.app_code = 'MIS'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -12250,18 +8913,6 @@ using (
     where a.app_code = 'MIS'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,
@@ -12294,18 +8945,6 @@ using (
     where a.app_code = 'MIS'
 ) s
    on (t.app_id = s.app_id and t.menu_code = s.menu_code)
- when matched then
-   update
-      set t.menu_name = s.menu_name,
-          t.category_code = s.category_code,
-          t.apex_page_alias = s.apex_page_alias,
-          t.icon_class = s.icon_class,
-          t.display_seq = s.display_seq
-    where decode(t.menu_name, s.menu_name, 0, 1) = 1
-       or decode(t.category_code, s.category_code, 0, 1) = 1
-       or decode(t.apex_page_alias, s.apex_page_alias, 0, 1) = 1
-       or decode(t.icon_class, s.icon_class, 0, 1) = 1
-       or decode(t.display_seq, s.display_seq, 0, 1) = 1
  when not matched then
    insert (
       app_id,

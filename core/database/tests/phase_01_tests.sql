@@ -136,7 +136,8 @@ select tc.test_id,
          select 'DB-12',
                 case when ptl_portal_pkg.has_app_access(p_user_name => 'PRIYA', p_app_code => 'INV') = 'Y'
                       and ptl_portal_pkg.has_app_access(p_user_name => 'PRIYA', p_app_code => 'FIN') = 'N'
-                      and ptl_portal_pkg.has_app_access(p_user_name => 'DCM_ADMIN', p_app_code => 'MIS') = 'Y'
+                      and ptl_portal_pkg.has_app_access(p_user_name => (select u.user_name from ptl_user u join ptl_user_role ur on ur.user_id = u.id
+                                        join ptl_role r on r.id = ur.role_id where r.role_code = 'ERP_ADMIN' and rownum = 1), p_app_code => 'MIS') = 'Y'
                      then 1 else 0 end,
                 'has_app_access: Priya sees INV, not FIN; admin sees MIS'
            from dual
@@ -153,7 +154,8 @@ select tc.test_id,
                              from json_table(ptl_portal_pkg.get_user_apps_json(p_user_name => 'AMIT'), '$[*]'
                                      columns (app_code varchar2(30 char) path '$.appCode')) jt) = 20
                       and (select count(jt.app_code)
-                             from json_table(ptl_portal_pkg.get_user_apps_json(p_user_name => 'DCM_ADMIN'), '$[*]'
+                             from json_table(ptl_portal_pkg.get_user_apps_json(p_user_name => (select u.user_name from ptl_user u join ptl_user_role ur on ur.user_id = u.id
+                                        join ptl_role r on r.id = ur.role_id where r.role_code = 'ERP_ADMIN' and rownum = 1)), '$[*]'
                                      columns (app_code varchar2(30 char) path '$.appCode')) jt) = 30
                      then 1 else 0 end,
                 'get_user_apps_json: Priya 5, Rahul 10, Amit 20, Admin 30 apps'
@@ -161,9 +163,9 @@ select tc.test_id,
          union all
          select 'DB-14',
                 case when dbms_lob.substr(ptl_portal_pkg.get_theme_css, 6, 1) = ':root{'
-                      and dbms_lob.instr(ptl_portal_pkg.get_theme_css, '--ptl-hd:#1c1f24;') > 0
+                      and dbms_lob.instr(ptl_portal_pkg.get_theme_css, '--ptl-hd:' || (select t.token_value from ptl_theme_token t where t.token_code = 'HEADER_BG') || ';') > 0
                      then 1 else 0 end,
-                'get_theme_css returns a :root rule with the DCM header colour'
+                'get_theme_css returns a :root rule with the header colour of the theme'
            from dual
          union all
          select 'DB-15',

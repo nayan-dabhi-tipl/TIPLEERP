@@ -49,10 +49,6 @@ prompt ptl_auth_pkg body
 @@../packages/ptl_auth_pkg.pkb
 show errors
 
-prompt === seed data ===
-prompt ptl_config_param (phase 02)
-@@../data/ptl_config_param_phase_02_data.sql
-
 prompt === invalid objects (expect no rows) ===
 select uo.object_name,
        uo.object_type

@@ -52,7 +52,7 @@ end;
 prompt === part B: views per user, texts, markup (APEX sessions) ===
 declare
    type t_names is table of varchar2(30 char);
-   l_users   t_names := t_names('RAHUL', 'PRIYA', 'AMIT', 'DCM_ADMIN');
+   l_users   t_names := t_names('RAHUL', 'PRIYA', 'AMIT', 'ADMIN');
    l_apps    t_names := t_names('10', '5', '20', '30');
    l_n       pls_integer;
    l_json    clob;
@@ -90,6 +90,13 @@ begin
    t('PO-01b', l_n = -20201, 'without an APEX user the view fails closed (-20201), it shows no rows');
    delete from ptl_error_log e where e.id > l_max_err;
    commit;
+   select u.user_name
+     into l_users(4)
+     from ptl_user u
+     join ptl_user_role ur on ur.user_id = u.id
+     join ptl_role r on r.id = ur.role_id
+    where r.role_code = 'ERP_ADMIN'
+      and rownum = 1;
    for i in 1 .. l_users.count loop
       start_session(l_users(i));
       select count(*) into l_n from ptl_user_app_v;
@@ -191,7 +198,7 @@ begin
    l_lines(l_lines.count) := 'INFO     sample menu link: ' || regexp_substr(l_html, 'class="mi" href="[^"]*"');
    end_session;
    -- PO-05k: sign-in brand panel (public data only, escaped, no inline code)
-   l_html := ptl_portal_ui_pkg.get_login_brand_html('<span class="b">DCM</span>', 'Fin <&> "x"');
+   l_html := ptl_portal_ui_pkg.get_login_brand_html('<span class="b">ERP</span>', 'Fin <&> "x"');
    t('PO-05k', instr(l_html, 'All your applications, one sign-in.') > 0
                and regexp_count(l_html, '<span( class="k")?><span class="fa ') = 18
                and regexp_count(l_html, 'class="k"') = 4 and instr(l_html, 'Fin &lt;&amp;&gt;') > 0

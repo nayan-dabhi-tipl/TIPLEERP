@@ -124,3 +124,16 @@ Also PASS: all 15 `ptl_` sequences above the maximum id; 0 invalid objects; 13 a
 | Counts compared with `baseline.md` | PASS: rows per table equal for all 15 tables (50, 30, 1, 22, 2, 280, 5, 3, 3, 4, 65, 26, 4, 0, 4). Hashes equal for 12 tables; the 3 tables with a mapped column differ as intended: `app` (alias `DCM-<CODE>` to `DEMO-<CODE>`), `config_param` (`PORTAL_APP_ALIAS`), `theme_token` (`css_variable`); their equality with the mapping applied is proven by Run B1b (21 PASS) |
 | 0 invalid objects | PASS |
 | PB-03 install from zero, PB-07 browser pass | not part of this run: PB-03 comes with the baseline and runner (T35, T42), PB-07 is the project lead's browser pass (T47) |
+
+## Run B1f - seed split (T23), 2026-12-03
+
+| Test | Result |
+|---|---|
+| `install_core.sql`, `install_demo.sql`, `install_client.sql` run twice on the live system | PASS: 0 errors; snapshot `t23` compare after each pass: **no difference** (rows, hashes of all scalar columns including `row_version`, audit columns, object counts), 0 invalid |
+| Fresh-install proof of the client files | PASS: on empty `zz_` copies of `ptl_theme_token` and `ptl_config_param`, the core seed gives `HEADER_BG` #1f2937 and `COMPANY_NAME` "Your company"; after the DCM files `HEADER_BG` #1c1f24 and "DCM Shriram"; the result equals the live tables: 26 of 26 tokens (value and default) and 22 of 22 parameters, 0 differences; the `zz_` tables were dropped |
+| `grep -rIi dcm core/` | PASS: 0 files |
+| `core/tools/check_contrast.py` | PASS: 23 pairs, 0 failed, for the neutral core palette and for the core palette plus the DCM override file |
+| Database scripts | PASS: 24 + 48 + 26 = 98 (the first run showed 36 for `phase_02`: a compile error in my edited test, PLS-00405 subquery in an expression, aborted a block without a FAIL line; fixed with a variable and re-run to 48) |
+| Applications | four imports successful (text of the meta descriptions and of `ptl-theme.css` changed) |
+| Smoke suite S | PASS: 55 of 55 |
+| Rename tool | self-test PASS; dry run 0 changes, 0 uncovered |

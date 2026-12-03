@@ -1,6 +1,6 @@
 -- ====================================================================================================
 -- install_phase_03_db.sql
--- Phase 03 - database part of the portal landing page: parameters, colour changes, four views, package
+-- Phase 03 - database part of the portal landing page: four views, package
 -- ptl_portal_ui_pkg. Run as the workspace schema (WKSP_TIPLERP) from SQLcl, from this folder, after
 -- install_phase_02_db.sql:
 --    @install_phase_03_db.sql
@@ -9,12 +9,6 @@
 set define off
 set verify off
 set feedback on
-
-prompt === parameters and colours ===
-@@../data/ptl_config_param_phase_03_data.sql
-@@../data/ptl_theme_token_data.sql
-@@../data/ptl_theme_token_phase_03_data.sql
-commit;
 
 prompt === views ===
 @@../ddl/views/ptl_user_menu_v.sql

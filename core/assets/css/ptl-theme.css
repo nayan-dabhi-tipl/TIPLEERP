@@ -1,6 +1,6 @@
 /* ==================================================================================================
    ptl-theme.css
-   Static rules of the DCM ERP portal. Colours are NOT written here: they come from the database as
+   Static rules of the ERP portal. Colours are NOT written here: they come from the database as
    --ptl-* custom properties (application process PTL_THEME_CSS, ptl_portal_pkg.serve_theme_css), which
    every application loads before this file. A copy of this file is part of each application (static
    files cannot be subscribed). Phase 02 covers the header; menus and layouts follow in phases 03 to 06.

@@ -34,7 +34,7 @@ comment on column ptl_theme_token.token_name is 'Label shown in the theme custom
 comment on column ptl_theme_token.token_group is 'Group heading in the theme customizer, for example Buttons.';
 comment on column ptl_theme_token.css_variable is 'CSS custom property written for this token, for example --ptl-hd.';
 comment on column ptl_theme_token.token_value is 'Current colour as #rrggbb.';
-comment on column ptl_theme_token.default_value is 'DCM default colour as #rrggbb, used by Reset.';
+comment on column ptl_theme_token.default_value is 'Default colour as #rrggbb, used by Reset.';
 comment on column ptl_theme_token.display_seq is 'Order inside its group in the theme customizer.';
 comment on column ptl_theme_token.created_by is 'User who created the row.';
 comment on column ptl_theme_token.created_at is 'Time the row was created.';

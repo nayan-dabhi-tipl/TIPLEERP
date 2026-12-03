@@ -1,8 +1,8 @@
 -- ====================================================================================================
 -- phase_03_xss_setup.sql  (DEV ONLY, browser test PO-47)
 -- Puts three test strings into 4 display values: app name PUR, menu FIN/BALANCE_SHEET, unit of RAHUL, company name.
--- Run as WKSP_TIPLERP in SQLcl: @phase_03_xss_setup.sql
--- Undo with phase_03_xss_cleanup.sql when the PO-47 step is finished. Do not leave the setup in place.
+-- Run as WKSP_TIPLERP in SQLcl: @phase_03_xss_setup.sql   (note the printed original company name)
+-- Undo with phase_03_xss_cleanup.sql '<original company name>' when the PO-47 step is finished. Do not leave the setup in place.
 -- Safety: every change is guarded. A row is changed only if it still holds the expected value; otherwise
 -- the script stops and rolls back. It changes 4 rows and commits once at the end.
 -- ====================================================================================================
@@ -36,10 +36,9 @@ begin
    -- unit of RAHUL (header user menu, greeting line) : Corporate Office, New Delhi -> xss 3
    update ptl_user set unit_name = l_xss_3 where user_name = 'RAHUL' and unit_name = 'Corporate Office, New Delhi';
    check_one('user RAHUL', sql%rowcount);
-   -- company name (header brand text) : DCM Shriram -> xss 4, through the package so the cache is refreshed
-   if ptl_config_pkg.get_text('COMPANY_NAME') <> 'DCM Shriram' then
-      check_one('parameter COMPANY_NAME', 0);
-   end if;
+   -- company name (header brand text) -> xss 4, through the package so the cache is refreshed.
+   -- The original value is printed: phase_03_xss_cleanup.sql needs it as its argument.
+   dbms_output.put_line('phase_03_xss_setup: original COMPANY_NAME = ' || ptl_config_pkg.get_text('COMPANY_NAME'));
    ptl_config_pkg.set_value('COMPANY_NAME', l_xss_4);
    commit;
    dbms_output.put_line('phase_03_xss_setup: done. Reload the portal page.');

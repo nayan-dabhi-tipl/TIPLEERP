@@ -114,10 +114,10 @@ declare
 begin
    -- MA-23.1: no logo uploaded -> badge with the short name, then the company name
    l_html := ptl_portal_pkg.get_header_html(p_logo_url => 'f?p=1:2');
-   report('MA-23.1', instr(l_html, 'ptl-brand-badge">DCM<') > 0
-                     and instr(l_html, 'ptl-brand-name">DCM Shriram<') > 0
+   report('MA-23.1', instr(l_html, 'ptl-brand-badge">' || ptl_config_pkg.get_text(p_param_code => 'COMPANY_SHORT_NAME') || '<') > 0
+                     and instr(l_html, 'ptl-brand-name">' || ptl_config_pkg.get_text(p_param_code => 'COMPANY_NAME') || '<') > 0
                      and instr(l_html, '<img') = 0,
-          'get_header_html with no logo shows the badge DCM and the company name, no image');
+          'get_header_html with no logo shows the badge (short name) and the company name, no image');
 
    -- MA-23.2: values are escaped (D-027)
    ptl_config_pkg.set_value(p_param_code => 'COMPANY_NAME', p_param_value => 'A<b>&"''x');
@@ -257,7 +257,8 @@ begin
 
    rollback;
    ptl_config_pkg.refresh_cache;
-   report('MA-23.11', ptl_config_pkg.get_text(p_param_code => 'COMPANY_NAME') = 'DCM Shriram'
+   select cp.param_value into l_name from ptl_config_param cp where cp.param_code = 'COMPANY_NAME';
+   report('MA-23.11', ptl_config_pkg.get_text(p_param_code => 'COMPANY_NAME') = l_name
                       and ptl_config_pkg.get_number(p_param_code => 'CONFIG_CACHE_SECONDS') = 60,
           'part B changes rolled back (company name and cache seconds are back)');
 exception
