@@ -565,3 +565,7 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 - Dictionary check: aliases PTL-MASTER (1100), PTL-PORTAL (1101), DEMO-FIN (1110), DEMO-INV (1112); workspace application count 4 (equals the baseline, no stray application); authentication, authorizations, application items, processes and computations of 1101, 1110, 1112 are subscribed with `subscription_needs_refresh` = No (3 authentication, 3 authorization, 3 items, 14 processes, 3 computations; `APP_CODE` is the by-design application setting); no application process named `DCM%` is left.
 - Not run here by design: the smoke suite (T19). No database table change.
 - Files: `docs/work-log.md`, `tasks.md`.
+
+## 2026-12-03 - Phase 03b T19: smoke suite on the renamed system
+- Snapshot `t19`; `run_smoke.js --label b1`: 55 PASS, 0 FAIL (same as B0, region heights exact, axe 0); counts compare no difference. Portal HTML fetched with a temporary admin copy: 3 hits of "dcm", all client brand text (meta description, badge, company name) or the temporary user name; no old identifier. Result recorded as Run B1c in `test-results.md` (B1b was the migration).
+- Files: `docs/phases/phase-03b-productization/test-results.md`, `docs/work-log.md`, `tasks.md`.

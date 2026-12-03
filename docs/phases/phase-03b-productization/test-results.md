@@ -79,3 +79,16 @@ Total 98 PASS, 0 FAIL (equals Run B0). Invalid objects in the schema: 0.
 | user_role | 4 | 4 | equal |
 
 Also PASS: all 15 `ptl_` sequences above the maximum id; 0 invalid objects; 13 audit triggers enabled; no alias starts with `DCM-`. A run without argument is refused (ORA-20910) while `ptl_user` holds password hashes; `FORCE` repeats it with the same result. After the migration the three database scripts give 24 + 48 + 26 PASS, and the counts compare (both prefixes) shows no difference.
+
+## Run B1c - smoke suite S on the renamed system (T19), 2026-12-03
+(The task text calls this "Run B1b"; B1b was already used for the data migration, so it is B1c.)
+
+| Item | Value |
+|---|---|
+| Tester | Claude Code, `tools/test/run_smoke.js --label b1` (headless Chrome 158, axe-core 4.10.2) |
+| Environment | DEV; applications PTL-MASTER 1100, PTL-PORTAL 1101, DEMO-FIN 1110, DEMO-INV 1112 on the `ptl_` objects (static files 1.3.0) |
+| Row counts | snapshot `t19` before and compare after: **no difference** |
+
+**Result: 55 PASS, 0 FAIL, identical to Run B0** (same checks: tile counts 10 / 5 / 20 / 30, greeting, Quick access, hover, 0 CSP events, server HTML without inline code, admin region heights 58 / 100 / 203 / 301 / 460, axe-core 0 violations on landing, FIN and INV pages, sign-out, 0 console errors, temporary users removed).
+
+**HTML check:** the signed-in portal page (139,672 bytes) contains 3 occurrences of "dcm", all client brand text or test data: the meta description "DCM ERP portal ..." (hardcoding H-02, removed in T24), the brand badge and company name "DCM" / "DCM Shriram" (client data in `ptl_config_param`, moves to client data in T23), and the name of the temporary user `ZZ...DCM_ADMIN` (copied from the sample user). No `dcm_` or `dcm-` identifier, class, file name or alias remains.

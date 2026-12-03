@@ -280,7 +280,7 @@ Database scripts (`phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03
 
 ### T19 - Smoke suite on the renamed system
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** Suite S on the renamed build equals Run B0.
 - **Touches:** test-results.md (Run B1b).
 - **Do:**
