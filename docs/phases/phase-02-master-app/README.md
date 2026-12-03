@@ -2,9 +2,9 @@
 
 | Item | Value |
 |---|---|
-| Status | In progress - database (Run 1), applications (Run 2) and the first browser session (Run 3, 2026-12-02) done; F1 closed; the remaining tests are listed in test-results.md ("Tests still NOT RUN") |
+| Status | **Closed** - all 42 tests PASS (Runs 1 to 6), review PASS (`review-checklist.md`) |
 | Started | 2026-12-02 |
-| Closed | |
+| Closed | 2026-12-03 |
 | Requirements | FR-01, FR-03, FR-04, FR-25 (see docs/05-functional-spec.md) |
 
 ## 1. Objective
@@ -56,7 +56,7 @@ and logo upload page (phase 05), the admin user screen with unlock and reset (ph
 | Application process | `appProcess DCM_THEME_CSS`, `executeCode`, point `ajaxCallback` | Writes `dcm_portal_pkg.get_theme_css` as `text/css` with `Cache-Control: no-cache`. | D-006, D-028 |
 | CSS files | `app css.fileUrls` | Url of the theme css process, then `dcm-theme.css` (static rules using the `--dcm-*` variables, from `assets/css/`). | FR-26 base |
 | Page 0 | `page 0` Global Page | Empty in phase 02. The APEXlang compiler does not accept a process inside Page 0 (D-040), so the two processes below are application processes. The header placeholders for app switcher, search, customize and user menu come in phases 03 and 04. | D-040 |
-| Page visit process | `appProcess DCM_RECORD_PAGE_VISIT`, point `afterHeader`, subscribed | Reads page alias and title of the current page from `apex_application_pages` (title with substitutions replaced, spike S5 solved this way), then calls `dcm_portal_pkg.record_page_visit(p_user_name => :APP_USER, p_app_code => apex_app_setting.get_value('APP_CODE'), ...)`. Condition: authenticated and not page 9998. A failure is logged and never raised. Not run on the login page; Ajax requests do not render a page. | FR-25, D-026, D-040 |
+| Page visit process | `appProcess DCM_RECORD_PAGE_VISIT`, point `afterHeader`, subscribed | Reads page alias and title of the current page from `apex_application_pages` (title with substitutions replaced, spike S5 solved this way), then calls `dcm_portal_pkg.record_page_visit(p_user_name => :APP_USER, p_app_code => apex_app_setting.get_value('APP_CODE'), ...)`. Condition: authenticated, not page 9998 and `APP_CODE` not empty (D-044, so the master logs nothing). A failure is logged and never raised. Not run on the login page; Ajax requests do not render a page. | FR-25, D-026, D-040 |
 | Forced password change | `appProcess DCM_FORCE_PASSWORD_CHANGE`, point `beforeHeader`, subscribed | When `dcm_auth_pkg.needs_password_change(:APP_USER)` is `Y` and the page is not 9998 or 9999, redirects to page alias `CHANGE_PASSWORD`. | D-032, D-040 |
 | Login page | Page 9999 (alias `LOGIN`) in each application | Standard login page without the remember-username option; it calls `apex_authentication.login`, which calls the custom scheme. | |
 | Change-password page | Page 9998 (alias `CHANGE_PASSWORD`) in each application | Shows the rules (`dcm_auth_pkg.get_password_rules_text`), three password items (current, new, confirm; request-only session state), a validation that new and confirm are equal, a process calling `dcm_auth_pkg.change_password` that shows the package message inline on a rule error, and a branch to `HOME`. | D-032, D-036 |
@@ -360,20 +360,22 @@ and list the manual steps from section 4.6.
 ## 7. Testing
 The browser run sheet (users, URLs, expected results, in the order MA-41, session sharing, access, header and logo, page visit, forced change) is at the end of `test-plan.md`.
 
-`test-plan.md` has tests MA-01 to MA-42, including the login tests MA-25 to MA-42. Latest runs (test-results.md): Run 1 (database, 70 of 70 PASS) and Run 2 (applications: 72 database checks PASS, import and deployment checks PASS) and Run 3 (first browser session: MA-41, MA-40, MA-42, MA-03, MA-04, MA-06, MA-11, MA-13, MA-15 to MA-17 PASS); the rest is listed in test-results.md. S1 and S2 are recorded in 5.1 and 5.2.
+`test-plan.md` has tests MA-01 to MA-42, including the login tests MA-25 to MA-42. Latest runs (test-results.md): Run 1 (database, 70 of 70 PASS) and Run 2 (applications: 72 database checks PASS, import and deployment checks PASS) and Run 3 (first browser session), Run 4 (MA-01, MA-12, MA-22), Run 5 (second browser session: MA-05, MA-07 to MA-10, MA-14, MA-18 to MA-20, MA-36, MA-40 part 2, all PASS) and Run 6 (Q21 fix, closing regression 48 of 48 and 24 of 24). **42 of 42 tests PASS.** S1 and S2 are recorded in 5.1 and 5.2.
 
 ## 8. Exit criteria
 - [x] Decisions on the open questions recorded (D-020 to D-029)
 - [x] Spike S1 done and the design corrected
 - [x] Spike S2 done and the design corrected (finding F1 still to be checked in a browser, test MA-41)
-- [ ] Spikes S3 and S5 done and the design corrected (built; the rendering is checked by the browser tests)
+- [x] Spikes S3 and S5 done and the design corrected (built; rendering checked by MA-15 to MA-17, page alias and title by MA-11, Run 3)
 - [x] Questions Q11 to Q16 answered (D-030 to D-035)
-- [ ] Client grant `execute on sys.dbms_crypto` requested; option B before TEST and PROD
+- [x] Client grant `execute on sys.dbms_crypto` requested (request sent 2026-12-03); not a blocker of this phase, the follow-up (grant received, option B before TEST and PROD) is an open item of Phase 08 (D-045)
 - [x] Database addendum (DBA-01 to DBA-08, login columns, `dcm_auth_pkg`) installed and its tests pass (Run 1, 2026-12-02)
 - [x] `apex/dcm-master/`, `apex/dcm-fin/`, `apex/dcm-inv/` validated and imported with ids 1100, 1110, 1112 (Run 2, 2026-12-02)
 - [x] The project lead has set the passwords of the four sample users (2026-12-02)
-- [ ] Every test MA-01 onward passed
-- [ ] README complete (install steps, manual steps, known limits)
+- [x] Every test MA-01 onward passed (42 of 42, Run 6 of 2026-12-03)
+- [x] README complete (install steps, manual steps, known limits) - reviewed and confirmed by the project lead 2026-12-03
+- [x] Review checklist `review-checklist.md` signed by the reviewer (Nayan Dabhi, 2026-12-03, Accept)
+- [x] Q21 fix (page visit skipped when `APP_CODE` is empty) built, imported and checked (D-044, Run 6)
 
 ## 9. Decisions and open questions
 
@@ -398,7 +400,7 @@ The browser run sheet (users, URLs, expected results, in the order MA-41, sessio
 | Q16 | `database/ddl/changes/` for changes to closed tables; listed in CLAUDE.md section 6. | D-035 |
 
 ### Open questions for the project lead
-Q17 and Q18 were answered on 2026-12-02 (below). Q19 and Q20 (observations of Run 3) were answered on 2026-12-02. Q21 (OBS-02-03, found in Run 4) is open.
+Q17 and Q18 were answered on 2026-12-02 (below). Q19 and Q20 (observations of Run 3) were answered on 2026-12-02. Q21 (OBS-02-03, found in Run 4) was answered on 2026-12-03 (yes, D-044).
 
 
 | Id | Question | Recommendation |
@@ -406,11 +408,13 @@ Q17 and Q18 were answered on 2026-12-02 (below). Q19 and Q20 (observations of Ru
 | Q17 | Finding F1: test in a browser (MA-41). | **Answered 2026-12-02: yes, MA-41 is the first browser test of the build (D-037); done, PASS, F1 closed (D-042).** The throttle parameters `LOGIN_THROTTLE_DELAY` and `LOGIN_THROTTLE_METHODS` cannot be read by WKSP_TIPLERP (`PLS-00201`), so the cause stays for MA-41. |
 | Q19 | **OBS-02-01.** Typing the Home URL (no `session=`) while a password change is pending goes to the LOGIN page. Change it? | **Answered 2026-12-02: no change; Rejoin Sessions stays off; MA-40 second part reworded (D-043).** |
 | Q20 | **OBS-02-02.** The login message is followed by APEX's throttle sentence. Accept? | **Answered 2026-12-02: accepted (D-043).** |
-| Q21 | **OBS-02-03.** A page view in `DCM-MASTER` (empty `APP_CODE`) writes an error row to `dcm_error_log` through the visit process. Change it? | **Recommendation: yes, a small fix.** Add `and apex_app_setting.get_value('APP_CODE') is not null` to the condition of `DCM_RECORD_PAGE_VISIT`, in the master and in both shells, then re-import (master first) and repeat MA-11 and MA-13. Or accept the noise because nobody should use the master. | 
+| Q21 | **OBS-02-03.** A page view in `DCM-MASTER` (empty `APP_CODE`) writes an error row to `dcm_error_log` through the visit process. Change it? | **Answered 2026-12-03: yes (D-044).** Condition extended in the master and both shells, re-imported in order, checked in Run 6. The two existing error rows stay as evidence. |
 | Q18 | Forced password change (D-032): build `change_password` and the change-password page in this phase? | **Answered 2026-12-02: yes, both are part of phase 02 (D-036).** `change_password` is built and tested; page 9998 follows with the applications. |
 
 ## 10. Known limits and follow-ups
-- Database part 1 and the three applications are built; the browser tests are still to run.
+- Database part 1 and the three applications are built and every test of the plan has passed (Run 6).
+- Carried to Phase 08 (D-045): the client grant `execute on sys.dbms_crypto` (requested 2026-12-03) and hashing option B before TEST and PROD. The browser re-check of the Q21 fix was skipped by the project lead; the database simulation of Run 6 is the evidence.
+- The scratch files of spike S2 under `database/install/tmp/` were removed from git and the folder is ignored (D-045).
 - Finding F1 (login retry) is closed: it is APEX login throttling (MA-41 PASS, Run 3, D-042). The throttle text "Please wait N seconds to sign in again." is added by APEX after our message (OBS-02-02, accepted, Q20, D-043).
 - OBS-02-01: a Home URL typed without `session=` while a password change is pending shows the login page (Rejoin Sessions is disabled); access stays blocked. Accepted, no change (Q19, D-043).
 - The page 0 header placeholders (app switcher, search, customize, user menu) are not built; they belong to phases 03 and 04.

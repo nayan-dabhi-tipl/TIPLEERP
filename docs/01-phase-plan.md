@@ -23,7 +23,7 @@ flowchart LR
 |---|---|---|---|---|
 | 00 | Environment setup | - | Closed | 2026-12-02 |
 | 01 | Database foundation | data and API for FR-02 to FR-31 | Closed | 2026-12-02 |
-| 02 | Master application | FR-01, FR-03, FR-04, FR-25 | In progress (database and the three applications `DCM-MASTER` 1100, `DCM-FIN` 1110, `DCM-INV` 1112 built, imported and checked 2026-12-02; first browser session done (Run 3): MA-41 PASS, F1 closed; the rest of the browser tests are open) | |
+| 02 | Master application | FR-01, FR-03, FR-04, FR-25 | Closed | 2026-12-03 |
 | 03 | Portal landing page | FR-05, FR-07 to FR-17 | Not started | |
 | 04 | Application menu shell | FR-17 to FR-23 | Not started | |
 | 05 | Theme and branding administration | FR-04, FR-06, FR-26 to FR-31 | Not started | |
@@ -96,6 +96,9 @@ Update this table whenever a phase changes status.
   performance check of the landing page, deployment runbook for TEST and PROD, purge scheduler job, user guide,
   administrator guide.
 - **Exit criteria:** client sign-off.
+- **Open items carried from earlier phases:** (1) the client grant `grant execute on sys.dbms_crypto to wksp_tiplerp;` was requested on
+  2026-12-03 (D-045); when it is received, replace the SHA-512 chain hash (option A) by PBKDF2 (option B, D-030) and rehash users at their next
+  login. This must be done **before TEST and PROD**.
 
 ## How every phase is documented
 

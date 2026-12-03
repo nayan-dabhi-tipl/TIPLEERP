@@ -101,6 +101,6 @@ appProcess dcm-record-page-visit (
     }
     serverSideCondition {
         type: expression
-        plsqlExpression: apex_authentication.is_authenticated and :APP_PAGE_ID <> 9998
+        plsqlExpression: apex_authentication.is_authenticated and :APP_PAGE_ID <> 9998 and apex_app_setting.get_value('APP_CODE') is not null
     }
 )

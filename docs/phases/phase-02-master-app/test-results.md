@@ -259,3 +259,102 @@ accepted the calls, and the state afterwards is unchanged (4 users, PRIYA active
 ### Tests still NOT RUN after Run 4 (all need a browser)
 MA-05, MA-07, MA-08, MA-09, MA-10, MA-14, MA-18, MA-19, MA-20, MA-36 (locked and inactive user), MA-40 second part. Checklist: see the
 answer to the project lead of 2026-12-02 and the browser run sheet in `test-plan.md`.
+
+## Run 5 - Browser tests, second session, 2026-12-02 (recorded 2026-12-03)
+
+| Item | Value |
+|---|---|
+| Tester | Nayan Dabhi (project lead), in a browser, with his own SQLcl for the DEV database changes. Claude Code only recorded the results below as reported. |
+| Environment | DEV, applications `DCM-MASTER` 1100, `DCM-FIN` 1110, `DCM-INV` 1112 as imported in Run 2 (before the change of Run 6). |
+| Users | RAHUL, PRIYA, AMIT, DCM_ADMIN. Every DEV change made for a test was undone by the tester (stated per test). |
+
+### Results
+
+| Group | Test | Result | Evidence given by the tester |
+|---|---|---|---|
+| A | MA-05 | **PASS** | `dcm-inv/home` opened without a session: login page; after login as AMIT the INV Home page opened. |
+| A | MA-08 | **PASS** | AMIT: DCM-INV opens (see MA-05); DCM-FIN is refused. |
+| B | MA-40 part 2 | **PASS** | PRIYA, on the change-password page, typed the Home address with `session=` kept: back on the change-password page. (MA-40 is now PASS in both parts: first part in Run 3.) |
+| B | MA-07 | **PASS** | PRIYA: DCM-INV opens, DCM-FIN is refused. |
+| B | MA-10 | **PASS** | Role `STORE_OFFICER` deactivated in the database; the user was refused after sign out and a new login; after the undo the login works again. |
+| C | MA-36 (browser part) | **PASS** | A locked user and an inactive user both get "Invalid username or password." followed by the APEX wait sentence (accepted, D-043). With the unknown-user and wrong-password cases of Run 3 all four browser cases are now covered. |
+| C | MA-09 | **PASS** | After `unlock_user` and `is_active = 'Y'` PRIYA logs in. |
+| D | MA-19 | **PASS** | Header turned dark red after `save_theme_token` (`HEADER_BG`). |
+| D | MA-20 | **PASS** | Back to `#1c1f24` after `reset_theme`. |
+| D | MA-18 | **PASS** | After the company-name change "DCM Shriram TEST" appeared within 60 s and stayed; the undo restored "DCM Shriram". |
+| D | MA-14 | **PASS** | With the user renamed the page still opened. `dcm_error_log` row: module `dcm_portal_pkg.record_page_visit`, message "ORA-20201 Portal user RAHUL not found or inactive.", context "RAHUL / FIN"; no password in it. Undo done. |
+
+### Check by Claude Code afterwards (Run 6, 2026-12-03, read-only)
+`dcm_error_log` holds exactly two rows: id 5 (17:28:02, OBS-02-03) and id 6 (17:59:35, the MA-14 row, as described above). The sample
+users are back to normal (4 users, all active, none locked, no password flag `Y`). 0 invalid DCM objects.
+
+### State after Run 5
+All 42 tests of the plan now have a PASS in some run (list in Run 6). Phase 02 stays open for question Q21, the closing regression and the
+review (Run 6).
+
+## Run 6 - Q21 fix, closing regression, 2026-12-03
+
+| Item | Value |
+|---|---|
+| Tester | Claude Code (AI agent), for the project lead Nayan Dabhi. No browser (an AI agent cannot sign in without the users' passwords). |
+| Environment | DEV, APEX 26.1.5, workspace TIPLERP, schema WKSP_TIPLERP. |
+| Basis | Q21 answered "yes" by the project lead (D-044). |
+
+### Change (OBS-02-03 / Q21)
+The server-side condition of the application process `DCM_RECORD_PAGE_VISIT` is now
+`apex_authentication.is_authenticated and :APP_PAGE_ID <> 9998 and apex_app_setting.get_value('APP_CODE') is not null`
+in `apex/dcm-master/`, `apex/dcm-fin/` and `apex/dcm-inv/` (`shared-components/app-processes.apx`). A backup of `apex/` was made before the edit
+(scratchpad, outside the repository).
+
+| Check | Result |
+|---|---|
+| `apex validate` of the three folders | PASS, "Validation successful." for each |
+| `apex import -id` 1100, then 1110, then 1112 | PASS, "Import successful." for each |
+| Dictionary: condition of `DCM_RECORD_PAGE_VISIT` | PASS. New text in all three applications; shells `is_subscribed` = Yes, `subscription_needs_refresh` = No |
+| Existing `dcm_error_log` rows | Left as evidence: id 5 (OBS-02-03) and id 6 (MA-14), unchanged |
+
+### MA-11 and MA-13 repeated by Claude Code (database simulation, not a browser)
+Method: for each case an APEX session of the application was created with `apex_session.create_session`; the condition and the process code were
+read from `apex_application_processes`, the condition was evaluated and, when true, the process code was executed, with `v('...')` in place of
+the bind variables. Session sign-in was assumed true (`is_authenticated` cannot be true without a login); everything else is the deployed text.
+
+| Case | Process ran? | Rows added to `dcm_error_log` | Rows added to `dcm_activity_log` | Result |
+|---|---|---|---|---|
+| `DCM-MASTER`, page 1, DCM_ADMIN (empty `APP_CODE`) | No | 0 | 0 | PASS - the OBS-02-03 noise is gone |
+| `DCM-FIN`, page 1, RAHUL | Yes | 0 | 1 (FIN, HOME) | PASS (MA-11 behaviour kept) |
+| `DCM-INV`, page 1, AMIT | Yes | 0 | 1 (INV, HOME) | PASS (MA-11 behaviour kept) |
+| `DCM-FIN`, page 9998 (change password), RAHUL | No | 0 | 0 | PASS (MA-13: no row for the change-password page) |
+
+The login page (9999) is not authenticated, so the same condition is false there; a refused page stops at the authorization scheme before the process.
+Both are unchanged by this edit and were shown in Run 3 (MA-13).
+**Side effect and clean-up:** the first attempts committed 4 `HOME` rows (ids 41 to 44, 2026-12-03 10:15, RAHUL/FIN and AMIT/INV) because the
+test sessions were created one after another. They were deleted by id afterwards (`dcm_activity_log` is back to 27 rows, last id 40).
+**Not done:** a click-through in a browser of the changed applications. One minute is enough to confirm it (see the closing report): sign in at
+`dcm-fin/home` as RAHUL and check that a new `HOME` row appears.
+
+### Closing regression
+| Script | Result |
+|---|---|
+| `database/tests/phase_02_db_tests.sql` | **48 of 48 PASS** (DB2-01 to DB2-06, MA-23.1 to MA-23.12, MA-25 to MA-39 database parts, MA-32a to e, MA-CLEAN). One login check 0.35 s. |
+| `database/tests/phase_01_tests.sql` (MA-24) | **24 of 24 PASS** (DB-01 to DB-15, DB-25; DB-16 to DB-22, DB-26) |
+
+State after the run (checked): 4 users, 0 `ZZTEST` users, 2 rows in `dcm_error_log` (the evidence rows), 27 rows in `dcm_activity_log`, 91 DCM
+objects, 0 invalid.
+
+### Status of every test of the plan after Run 6
+
+| Tests | Result | Run |
+|---|---|---|
+| MA-01, MA-12, MA-22 | PASS | 4 |
+| MA-02, MA-21 | PASS | 2 |
+| MA-03, MA-04, MA-06, MA-13, MA-15, MA-16, MA-17, MA-41, MA-42 | PASS | 3 |
+| MA-05, MA-07, MA-08, MA-09, MA-10, MA-14, MA-18, MA-19, MA-20 | PASS | 5 |
+| MA-11 | PASS | 3 (browser), repeated in 6 after the Q21 change (simulation) |
+| MA-36, MA-40 | PASS (database part Run 1; browser parts Run 3 and 5) | 1, 3, 5 |
+| MA-23, MA-24, MA-25 to MA-35, MA-37 to MA-39 | PASS | 1, 2, 6 |
+
+42 of 42 tests PASS. No open defect. Open points are in the README (section 8 and 10) and in `review-checklist.md`.
+
+## Phase close, 2026-12-03
+
+Review (DB-23 equivalent) PASS, signed by Nayan Dabhi, 2026-12-03 (`review-checklist.md`). The optional browser check of the Q21 fix was skipped by the project lead (D-045); Run 6 simulation stands. 42 of 42 tests PASS. Phase 02 closed.

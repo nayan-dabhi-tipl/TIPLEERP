@@ -21,3 +21,6 @@ sqlnet.ora
 .DS_Store
 Thumbs.db
 node_modules/
+
+# scratch files of spikes and agents
+database/install/tmp/

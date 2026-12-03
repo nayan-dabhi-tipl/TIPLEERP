@@ -275,3 +275,42 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 - Dry run of every database statement of the browser checklist in one rolled-back transaction: all work, nothing changed.
 - No application or package change. Nothing committed or pushed.
 - Files: `docs/phases/phase-02-master-app/test-results.md`, `test-plan.md`, `README.md`, `docs/decision-log.md` (D-043), `docs/work-log.md`.
+
+## 2026-12-03 - Phase 02: Run 5 recorded, Q21 fix (D-044), closing regression, review checklist
+
+- Recorded the second browser session of the project lead (done 2026-12-02) as Run 5 in `docs/phases/phase-02-master-app/test-results.md`:
+  MA-05, MA-08, MA-40 part 2, MA-07, MA-10, MA-36 (locked and inactive user), MA-09, MA-19, MA-20, MA-18 and MA-14, all PASS. Checked
+  read-only afterwards: `dcm_error_log` has exactly the two evidence rows (OBS-02-03 and the MA-14 row); users, role `STORE_OFFICER`, company
+  name and `HEADER_BG` are back to normal.
+- Q21 answered yes, recorded as D-044. The condition of `DCM_RECORD_PAGE_VISIT` now also requires a non-empty `APP_CODE`, in
+  `apex/dcm-master/`, `apex/dcm-fin/` and `apex/dcm-inv/` (`shared-components/app-processes.apx`). Validated (3 of 3), imported in order
+  1100, 1110, 1112 (3 of 3 "Import successful."), dictionary shows the new condition and the shells in sync. A backup of `apex/` was taken
+  first (scratchpad). The existing error-log rows were left.
+- MA-11 and MA-13 repeated as a database simulation in APEX sessions (the deployed condition and process code run for master, FIN, INV and
+  page 9998): master adds no row and no error, FIN and INV add one `HOME` row each, page 9998 adds nothing. This is not a browser run; the
+  closing report asks for a one-minute browser confirmation. The simulation committed four test `HOME` rows (ids 41 to 44), which were
+  deleted by id the same session (`dcm_activity_log` back to 27 rows, last id 40).
+- Closing regression: `phase_02_db_tests.sql` 48 of 48 PASS, `phase_01_tests.sql` 24 of 24 PASS (Run 6). State: 4 users, 0 `ZZTEST`, 2 error
+  rows, 91 DCM objects, 0 invalid.
+- New `docs/phases/phase-02-master-app/review-checklist.md` (self-check of the 17 items, doubts D1 to D5, Reviewer and Date empty). Found while
+  doing it: five scratch files of spike S2 are tracked in git under `database/install/tmp/` (commit `84ec5b6`); not removed, listed as D3.
+- README, `docs/01-phase-plan.md` status board and exit criteria updated; the phase is NOT closed (review sign-off, client request for
+  `grant execute on sys.dbms_crypto` and the README confirmation are open).
+- Nothing committed or pushed.
+- Files: `apex/dcm-master/shared-components/app-processes.apx`, `apex/dcm-fin/shared-components/app-processes.apx`,
+  `apex/dcm-inv/shared-components/app-processes.apx`, `docs/phases/phase-02-master-app/test-results.md`, `README.md`,
+  `review-checklist.md`, `docs/decision-log.md` (D-044), `docs/01-phase-plan.md`, `docs/work-log.md`.
+
+## 2026-12-03 - Phase 02 closed
+
+- Review of the project lead recorded in `docs/phases/phase-02-master-app/review-checklist.md` (reviewer Nayan Dabhi, 2026-12-03, Accept; D1 to D5
+  accepted as proposed; Reviewer and Date filled for all 17 items) and as D-045 in `docs/decision-log.md`.
+- Removed the scratch files of spikes S1 and S2 from git (`git rm -r database/install/tmp`, 5 files, staged, not committed) and added
+  `database/install/tmp/` to `.gitignore`.
+- The `dbms_crypto` grant request was sent to the client on 2026-12-03; moved to the open items of Phase 08 in `docs/01-phase-plan.md`
+  (option B before TEST and PROD). The optional browser check of the Q21 fix was skipped by decision.
+- README of Phase 02: status Closed, closed 2026-12-03, all exit criteria ticked. Status board: Phase 02 Closed 2026-12-03. `test-results.md`
+  has a short close note.
+- No code change. Nothing committed or pushed (the `git rm` is staged only).
+- Files: `.gitignore`, `database/install/tmp/` (removed), `docs/phases/phase-02-master-app/README.md`, `review-checklist.md`, `test-results.md`,
+  `docs/01-phase-plan.md`, `docs/decision-log.md`, `docs/work-log.md`.
