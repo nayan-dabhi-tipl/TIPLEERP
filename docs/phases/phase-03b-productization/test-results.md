@@ -105,3 +105,22 @@ Also PASS: all 15 `ptl_` sequences above the maximum id; 0 invalid objects; 13 a
 | Row counts | snapshot `t20` after the drop; compare after the database scripts and after each smoke run: no difference |
 
 `database/tests/migration_dcm_to_ptl_check.sql` can no longer run (its source tables are gone); its result is recorded in Run B1b. Both migration scripts move to `clients/dcm/migration/` in T22.
+
+## Run B1 - regression suite R after the rename (T21), 2026-12-03
+
+| Item | Value |
+|---|---|
+| Tester | Claude Code (AI agent) |
+| Environment | DEV; only `ptl_` objects; applications 1100, 1101, 1110, 1112 imported from the renamed sources; static files 1.3.0 |
+| Row counts | snapshot `t21` before; compare after the smoke run: no difference |
+
+| Test (README section 15) | Result |
+|---|---|
+| PB-01 rename report and grep | PASS: `rename_module.py --dry-run` after the rename: 0 files with replacements, 0 renames, 0 uncovered lines (the two one-time migration scripts and `drop_prefix.sql` are allow-listed with a reason); self-test PASS |
+| PB-02 object inventory | PASS: 15 tables, 15 sequences, 13 triggers, 4 views, 5 packages, 5 bodies, 60 constraints, 40 indexes, all `ptl_`; 0 `DCM%` objects; 0 invalid |
+| PB-04 database regression | PASS: 24 + 48 + 26 = 98, 0 FAIL |
+| PB-05 import and subscriptions | PASS: four imports OK (T18); dictionary check: 26 subscribed components with `subscription_needs_refresh` = No (3 authentication, 3 authorization, 3 items, 14 processes, 3 computations), 0 `Yes`, 0 application processes named `DCM%` |
+| PB-06 portal regression (suite S) | PASS: 55 of 55 (identical to Run B0) |
+| Counts compared with `baseline.md` | PASS: rows per table equal for all 15 tables (50, 30, 1, 22, 2, 280, 5, 3, 3, 4, 65, 26, 4, 0, 4). Hashes equal for 12 tables; the 3 tables with a mapped column differ as intended: `app` (alias `DCM-<CODE>` to `DEMO-<CODE>`), `config_param` (`PORTAL_APP_ALIAS`), `theme_token` (`css_variable`); their equality with the mapping applied is proven by Run B1b (21 PASS) |
+| 0 invalid objects | PASS |
+| PB-03 install from zero, PB-07 browser pass | not part of this run: PB-03 comes with the baseline and runner (T35, T42), PB-07 is the project lead's browser pass (T47) |

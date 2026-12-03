@@ -305,7 +305,7 @@ Database scripts (`phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03
 
 ### T21 - Regression after the rename (Run B1) and safe-point tag
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** Proof that the rename changed names only.
 - **Touches:** test-results.md; git tag `after-rename`.
 - **Do:**

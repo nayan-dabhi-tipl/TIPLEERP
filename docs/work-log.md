@@ -575,3 +575,9 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 - Fix to the tool found by this task: `drop_prefix.sql` stopped with "Substitution cancelled" when called with one argument (the form used by the T15 undo step); the second argument now defaults to DROP and both arguments are quoted. The first attempts dropped nothing (checked: 97 objects still there), the third did the job.
 - Tests: `DCM%` = 0; `ptl_` counts equal T17; 0 invalid; database scripts 24 + 48 + 26 PASS; smoke suite 55 PASS (one transient Chrome crash, repeated and passed); counts compare `t20` no difference. Recorded as Run B1d.
 - Files: `tools/dev/drop_prefix.sql`, `README.md` (2.3 step 4), `test-results.md`, `docs/work-log.md`, `tasks.md`. Database: all `dcm_` objects dropped.
+
+## 2026-12-03 - Phase 03b T21: regression after the rename (Run B1), tag after-rename
+- Suite R: database scripts 24 + 48 + 26 PASS; smoke suite S 55 PASS; rename dry run 0 changes and 0 uncovered; dictionary check 26 subscribed components, all `No`; inventory and counts equal the baseline per table (rows all equal; hashes equal except the 3 mapped tables, proven by B1b); 0 invalid. Counts compare `t21`: no difference.
+- `tools/rename_allowlist.txt`: the two one-time migration scripts and `drop_prefix.sql` allow-listed with a reason (found by the post-rename dry run: without it a second `--apply` would have rewritten them). Self-test PASS.
+- Git tag `after-rename` set on the T21 commit. PB-03 and PB-07 remain for later tasks (T35/T42, T47).
+- Files: `tools/rename_allowlist.txt`, `docs/phases/phase-03b-productization/test-results.md`, `docs/work-log.md`, `tasks.md`.

@@ -25,3 +25,9 @@ docs/05-functional-spec.md	DCM blue header|Reset to DCM default
 # Living documents that talk about the rename itself or hold the old module key line: corrected by hand in T44.
 docs/01-phase-plan.md	rename `dcm` to `ptl`|no DCM text
 docs/03-coding-standards.md	Module key for this project: `dcm`
+
+# The one-time migration scripts of T17 read the old dcm_ tables by definition (content and file names stay; both move to
+# clients/dcm/migration/ in T22). The development tool drop_prefix.sql accepts dcm as a legal prefix value.
+database/install/migrate_dcm_to_ptl.sql	(?s).*
+database/tests/migration_dcm_to_ptl_check.sql	(?s).*
+tools/dev/drop_prefix.sql	\bdcm\b|dcm_
