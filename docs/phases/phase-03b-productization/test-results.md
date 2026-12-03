@@ -304,3 +304,17 @@ Findings: SQLcl refuses an empty command-line argument (Java exception), so `-` 
 | Regression | database scripts 24 + 48 + 26 + 26 PASS, counts snapshot `t36b` compare: no difference; C-09, C-05, manifest check, links and rename dry run clean |
 
 Notes: the fixture's foreign name is `acme_x`, not `dcm_x` as named in the task, so that the fixtures do not trip check C-09 or the rename tool; any non-`ptl_` name tests the rule equally. The line numbers of the first fixture expectations were wrong (the checkers were right); I corrected the expectations after checking each statement's real line.
+
+## Run B1u - checks C-02 and C-03 (T38), 2026-12-04
+
+| Test | Result |
+|---|---|
+| C-02 on the real schema | PASS: 0 violations, 161 dependencies (owners seen: own schema `ptl_` objects, `SYS`, `PUBLIC`, `APEX_260100`) |
+| Probes created: table `dcm_zz_client_probe` (2 rows), package `dcm_zz_client_pkg` (reads it) | C-02 still PASS (client code may depend on the client table; core may not) |
+| Planted `ptl_zz_bad_v` (select from `dcm_zz_client_probe`) | **C-02 FAIL**: "PTL_ZZ_BAD_V (VIEW) depends on WKSP_TIPLERP.DCM_ZZ_CLIENT_PROBE (TABLE)", exit 1; view dropped, C-02 PASS again |
+| C-03 snapshot with the probes (3 foreign objects: package, body, table with 2 rows), then a core install run (`install_core.sql`: nothing pending) and compare | **PASS: no change** |
+| Probe table altered (`alter table ... add (x number)`) | **C-03 FAIL**: the last DDL time of the table differs, exit 1 |
+| A new foreign table appears and the other probes are removed | C-03 FAIL listing the removed and the added object |
+| Cleanup | all probes and the planted view dropped; C-03 snapshot "0 foreign object(s)"; counts snapshot `t38` compare: no difference; `dcm_%` tables 0 |
+
+Defect found and fixed during this task (my own): the first version of `check_c03.sh compare` printed the differences but returned PASS, because with `set -o pipefail` the pipeline `diff | grep` has the exit status of `diff` (1) when `grep` finds lines, so the `if` took the wrong branch. The differences are now collected in a variable and tested for being non-empty; the sequence above was repeated with fresh probes.

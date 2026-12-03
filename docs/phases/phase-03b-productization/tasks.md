@@ -514,7 +514,7 @@ Database scripts (`phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03
 
 ### T38 - Checks C-02 and C-03: dependencies and foreign objects
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** The database proves that core code does not reference client objects and that an install leaves other objects untouched.
 - **Touches:** `core/database/tests/check_c02_dependencies.sql`, `check_c03_foreign_objects.sql`.
 - **Do:**
