@@ -53,7 +53,7 @@ Database scripts (`phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03
 
 ### T02 - Safety tag before-productization
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** A named safe point to return to.
 - **Touches:** git tag `before-productization` on the T01 commit.
 - **Do:**

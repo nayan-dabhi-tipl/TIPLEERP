@@ -476,3 +476,7 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 - `.gitignore` gets `__pycache__/` so the compiled guard hook file is not committed.
 - Test: branch is `phase-03b`, working tree clean, `phase_tasks.py status` runs. No database change.
 - Files: `.gitignore`, `docs/work-log.md`, `docs/phases/phase-03b-productization/tasks.md`, setup files.
+
+## 2026-12-03 - Phase 03b T02: safety tag
+- Tag `before-productization` set on the T01 commit (the safe point named in the Rollback section of `tasks.md`). Test: tag equals HEAD before this commit. No database change.
+- Files: `docs/work-log.md`, `tasks.md`.
