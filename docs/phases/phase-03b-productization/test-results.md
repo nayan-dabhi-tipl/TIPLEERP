@@ -39,3 +39,19 @@ Total 98 PASS, 0 FAIL (equals `baseline.md`).
 ### Notes
 - The cloud host name sometimes fails to resolve for a moment (ORA-17868, temporary failure in name resolution); `tools/test/lib/db.js` now retries that one error (up to 6 times).
 - `tools/apex_import.sh` needs SQLcl 26.x (`PTL_SQLCL` set to the VS Code extension's `sql`); the 25.4 in `~/oracle/dbhome` has no `apex validate`.
+
+## Run B1a - renamed database scripts on the `ptl_` objects, 2026-12-03
+
+| Item | Value |
+|---|---|
+| Tester | Claude Code (AI agent), SQLcl 25.4 |
+| Environment | DEV; `ptl_` objects installed next to the `dcm_` objects (T15); the applications still use `dcm_` |
+| Row counts | snapshot `t16` (both prefixes, 39 lines) before; compare after: **no difference** |
+
+| Script | PASS | FAIL |
+|---|---|---|
+| `phase_01_tests.sql` | 24 | 0 |
+| `phase_02_db_tests.sql` | 48 | 0 |
+| `phase_03_db_tests.sql` | 26 | 0 |
+
+Total 98 PASS, 0 FAIL (equals Run B0). Invalid objects in the schema: 0.

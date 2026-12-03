@@ -244,7 +244,7 @@ Database scripts (`phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03
 
 ### T16 - Run the renamed database test scripts
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** The three database test scripts pass on the `ptl_` objects.
 - **Touches:** `database/tests/phase_0[123]_*.sql` (renamed).
 - **Do:**

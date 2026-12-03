@@ -549,3 +549,7 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 - Inventory with prefix `ptl_`: 15 tables, 15 sequences, 13 triggers, 4 views, 5 package specs and 5 bodies, 60 constraints, 40 indexes; 0 invalid objects in the whole schema. The new `ptl_` tables hold the seed data (for example `ptl_menu` 280, `ptl_app` 30, `ptl_user` 4, `ptl_activity_log` 0). Compare with snapshot `t15`: no `dcm_` table row count or hash changed; only the new `PTL_` lines and the object totals (tables 16 to 31, packages 5 to 10 and so on) differ.
 - Notes: the install scripts have no `exit`, so SQLcl waits for input at the end when stdin is open; run them with `< /dev/null`. The `ptl_user` rows have no password yet (T17 migrates the data and hashes; `set_initial_passwords.sql` stays a manual step of the project lead).
 - Files: `tools/dev/drop_prefix.sql`, `docs/work-log.md`, `tasks.md`. Database: new `ptl_` objects only.
+
+## 2026-12-03 - Phase 03b T16: renamed database test scripts
+- Snapshot `t16`; `phase_01_tests.sql` 24 PASS, `phase_02_db_tests.sql` 48 PASS, `phase_03_db_tests.sql` 26 PASS, 0 FAIL, on the `ptl_` objects; compare: no difference (both prefixes); 0 invalid objects. No fix needed.
+- Files: `docs/phases/phase-03b-productization/test-results.md` (Run B1a), `docs/work-log.md`, `tasks.md`.
