@@ -172,3 +172,14 @@ New baseline of `ptl_config_param`: 25 rows.
 | `node tools/test/check_css_defaults.js` | **13 PASS, 0 FAIL**: on the sign-in pages of PTL-PORTAL, PTL-MASTER and DEMO-FIN the custom property `--ptl-hd` is the database value (#1c1f24) and the panel is rgb(28, 31, 36); with the request of `PTL_THEME_CSS` blocked it is the generated default (#1f2937) and the panel rgb(31, 41, 55) (each probe in a fresh browser context: a stylesheet in the memory cache of an earlier page bypasses the request block) |
 | Smoke suite S with the live DCM theme | PASS: 55 of 55, axe-core 0 violations, region heights unchanged (58 / 100 / 203 / 301 / 460) |
 | Database scripts | PASS: 24 + 48 + 28; counts snapshot `t25` compare: no difference; four applications imported (static files 1.3.1) |
+
+## Run B1j - hardcoding H-09, application id base and renderer (T27), 2026-12-03
+
+| Test | Result |
+|---|---|
+| `render_apex.py --base 1100 --samples` against the sources | PASS: 0 files changed; `diff -r` identical for ptl-master, ptl-portal, demo-fin, demo-inv |
+| `render_apex.py --base 2100 --samples` | PASS: 18 files changed, 35 references `@/2100/`, 0 left of `@/1100/`; id plan 2100 / 2101 / 2110 / 2112 |
+| `install_apex.sh --base 2100 --samples --validate-only` and `--base 1100 --samples --validate-only` | PASS: "Validation successful" for all four applications in both bases; a real import of 2100 is refused by `tools/apex_import.sh` (id not in `tools/apex_allowed_ids.txt`), as designed |
+| `grep -rn "1110\|1112" core/database` | PASS: empty (the test reads the application id from the dictionary by the alias of `ptl_app`) |
+| Database scripts | PASS: 24 + 48 + 28 |
+| Test tools without ids (`lib/apps.js`) | PASS: `check_css_defaults.js` 13 PASS, smoke suite S 55 PASS; counts `t25` equal |

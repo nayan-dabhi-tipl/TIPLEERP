@@ -8,6 +8,7 @@ const os = require('os');
 const path = require('path');
 const puppeteer = require('puppeteer-core');
 const db = require('./lib/db');
+const apps = require('./lib/apps');
 
 const results = [];
 function check(name, ok, detail) {
@@ -49,7 +50,8 @@ async function main() {
   const live = (await db.scalar(`select lower(token_value) from ${p}_theme_token where token_code = 'HEADER_BG';`)).trim();
   const dflt = seedDefault('HEADER_BG');
   check('default HEADER_BG read from the core seed', dflt !== null && dflt !== live, dflt + ' (live ' + live + ')');
-  const aliases = (await db.lines(`select lower(alias) from apex_applications where workspace = 'TIPLERP' and application_id in (1100, 1101, 1110) order by application_id;`)).map((a) => a.trim());
+  const al = await apps.aliases();
+  const aliases = [al.master, al.portal, al.fin].filter(Boolean);
   const browser = await puppeteer.launch({ executablePath: process.env.PTL_CHROME || '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox'] });
   try {
     for (const a of aliases) {

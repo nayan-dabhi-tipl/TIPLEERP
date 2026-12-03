@@ -14,6 +14,7 @@ const path = require('path');
 const puppeteer = require('puppeteer-core');
 const db = require('./lib/db');
 const users = require('./lib/users');
+const apps = require('./lib/apps');
 
 const HOSTILE = 'A"><script>alert(1)</script>&';
 const results = [];
@@ -65,9 +66,8 @@ async function main() {
     `select row_version || '|' || updated_by || '|' || to_char(updated_at, 'YYYY-MM-DD HH24:MI:SS.FF6') ` +
     `from ${p}_config_param where param_code = 'COMPANY_NAME';`);
   const [rowVersion, updatedBy, updatedAt] = saved.split('|');
-  const aliases = (await db.lines(
-    `select lower(alias) from apex_applications where workspace = 'TIPLERP' and application_id in (1100, 1101, 1110, 1112) ` +
-    `order by application_id;`)).map((a) => a.trim());
+  const al = await apps.aliases();
+  const aliases = [al.master, al.portal, al.fin, al.inv].filter(Boolean);
   let pwFile = null;
   let browser = null;
   let changed = false;

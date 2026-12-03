@@ -614,3 +614,9 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 - `core/assets/VERSION` 1.3.1; old 1.3.0 files removed; references updated in the four applications; all four imported.
 - New `tools/test/check_css_defaults.js` (13 PASS). Smoke 55 PASS with axe 0 and identical region heights; database scripts 24 + 48 + 28; counts equal.
 - Files: `core/assets/css/*.css`, `core/assets/dist/*`, `core/apex/*/shared-components/static-files/*`, `samples/demo/apex/*/...`, `core/tools/gen_theme_defaults.py`, `core/tools/build-assets.sh`, `tools/test/check_css_defaults.js`, README 3, `test-results.md`, `docs/work-log.md`, `tasks.md`.
+
+## 2026-12-03 - Phase 03b T27: hardcoding H-09 closed (application id base and renderer)
+- Finding: the sources contain no application id at all (the id is given at import); the only ids are the 35 subscription references `@/1100/...`, plus the literal 1110 in the database test and ids in the test tools.
+- New `core/tools/render_apex.py` (`--base N --out build/apex [--samples] [--list]`; id plan D-078; base 1100 output identical to the sources), `core/tools/install_apex.sh` (render, validate, import in order through `tools/apex_import.sh`; `--validate-only`, `--dry-run`), `core/docs/install-guide.md` (skeleton, id section). `phase_03_db_tests.sql` reads the id of the finance sample application from `apex_applications` by the alias in `ptl_app`; `run_smoke.js`, `check_meta.js`, `check_css_defaults.js` use the new `tools/test/lib/apps.js` (aliases from `PORTAL_APP_ALIAS` and `ptl_app`).
+- Tests: see test-results.md Run B1j. `build/` is git-ignored; its rendered copy stays on disk.
+- Files: `core/tools/render_apex.py`, `core/tools/install_apex.sh`, `core/docs/install-guide.md`, `core/database/tests/phase_03_db_tests.sql`, `tools/test/*.js`, `tools/test/lib/apps.js`, README 3, `test-results.md`, `docs/work-log.md`, `tasks.md`.

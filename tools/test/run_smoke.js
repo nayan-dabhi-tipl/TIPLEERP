@@ -2,8 +2,8 @@
 // run_smoke.js - suite S: headless browser smoke test of the portal for temporary users.
 // Usage: node tools/test/run_smoke.js [--selfcheck] [--out <file.json>]
 // Base URL: env PTL_BASE_URL (for example https://<host>/ords/r/<workspace>/) or the first line of
-// ~/.cache/ptl-test/base_url. The portal alias is read from the database (application 1101) unless
-// PTL_PORTAL_ALIAS is set. No password is printed or logged.
+// ~/.cache/ptl-test/base_url. The portal alias is read from the parameter PORTAL_APP_ALIAS unless
+// PTL_PORTAL_ALIAS is set (no application id is written in the tools). No password is printed or logged.
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -11,6 +11,7 @@ const puppeteer = require('puppeteer-core');
 const axeSource = require('axe-core').source;
 const db = require('./lib/db');
 const users = require('./lib/users');
+const apps = require('./lib/apps');
 
 const CHROME = process.env.PTL_CHROME || '/usr/bin/google-chrome';
 const HEIGHTS = [['.ptl-r-hdr', 58], ['.ptl-r-greet', 100], ['.ptl-r-strip', 203], ['.ptl-r-qa', 301], ['.ptl-r-menu', 460]];
@@ -171,8 +172,7 @@ async function runUser(browser, base, portal, u, password, p) {
 async function smoke() {
   const base = baseUrl();
   const p = await db.prefix();
-  const portal = (process.env.PTL_PORTAL_ALIAS ||
-    await db.scalar("select lower(alias) from apex_applications where workspace = 'TIPLERP' and application_id = 1101;")).toLowerCase();
+  const portal = (process.env.PTL_PORTAL_ALIAS || (await apps.aliases()).portal).toLowerCase();
   const runId = String(Date.now()).slice(-6);
   let pwFile = null;
   let browser = null;

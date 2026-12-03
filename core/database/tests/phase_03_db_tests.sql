@@ -4,7 +4,7 @@
 --    @phase_03_db_tests.sql
 -- Expected: every line PASS. Ids match docs/phases/phase-03-portal/test-plan.md (PO-01 to PO-06).
 -- The views read the APEX user, so each check runs inside an APEX session (apex_session.create_session of
--- application 1110, no password involved). Part B changes data inside a transaction that is rolled back.
+-- the sample finance application, found by its alias; no password involved). Part B changes data inside a transaction that is rolled back.
 -- ====================================================================================================
 set serveroutput on size unlimited
 set define off
@@ -58,6 +58,7 @@ declare
    l_json    clob;
    l_html    clob;
    l_hdr     clob;
+   l_app_id  number;
    l_text    varchar2(200 char);
    l_all_ok  boolean := true;
    l_max_err number;
@@ -71,7 +72,7 @@ declare
    end t;
    procedure start_session(p_user in varchar2) is
    begin
-      apex_session.create_session(p_app_id => 1110, p_page_id => 1, p_username => p_user);
+      apex_session.create_session(p_app_id => l_app_id, p_page_id => 1, p_username => p_user);
    end start_session;
    procedure end_session is
    begin
@@ -90,6 +91,13 @@ begin
    t('PO-01b', l_n = -20201, 'without an APEX user the view fails closed (-20201), it shows no rows');
    delete from ptl_error_log e where e.id > l_max_err;
    commit;
+   -- the application id is never written in a test: it is read from the dictionary by the alias in ptl_app
+   select a.application_id
+     into l_app_id
+     from apex_applications a
+     join ptl_app pa on pa.apex_app_alias = a.alias
+    where pa.app_code = 'FIN'
+      and a.owner = sys_context('USERENV', 'CURRENT_SCHEMA');
    select u.user_name
      into l_users(4)
      from ptl_user u

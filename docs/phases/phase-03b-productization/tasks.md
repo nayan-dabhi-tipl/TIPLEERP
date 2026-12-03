@@ -379,7 +379,7 @@ Database scripts (`phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03
 
 ### T27 - Hardcoding H-09: application id base and renderer
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** No application id is fixed; ids come from an install parameter (default 1100).
 - **Touches:** `core/tools/render_apex.py`, `core/tools/install_apex.sh`, `database/tests` that used `p_app_id => 1110`.
 - **Do:**
