@@ -32,12 +32,16 @@ flowchart TB
 
 ## Request flows
 
-### Landing page load
-1. User logs in to `DCM-PORTAL`.
-2. The page calls Ajax callbacks that return `get_user_profile_json`, `get_user_apps_json`,
-   `get_recent_pages_json`, `get_most_used_apps_json` and `get_branding_json`.
-3. `portal.js` renders the strip, panel, quick access and search from that json. Hover only switches data already
-   in the browser, so there is no server call per hover.
+### Landing page load (revised 2026-12-03, D-047, D-048)
+1. User signs in (to `DCM-PORTAL`, or to an application and is then sent to the portal sign-in once PS-5b proves it).
+2. The page is rendered **on the server** with APEX components. Regions read four views (`dcm_user_app_v`, `dcm_user_menu_v`, `dcm_recent_page_v`,
+   `dcm_most_used_app_v`), each a `json_table` projection of `get_user_apps_json`, `get_recent_pages_json` or `get_most_used_apps_json`
+   for `sys_context('APEX$SESSION','APP_USER')`. The greeting uses `get_user_profile_json`; the branding comes from `get_branding_json` through the header computation.
+   Menu and application links are real links built from the application alias and page alias.
+3. `portal.js` (static, minified, versioned) only adds interaction: tile hover/focus/tap switches the menu panel, arrow buttons and keys scroll the strip,
+   the filter box hides menus, the header search fetches the menu index once through the Ajax callback `DCM_MENU_SEARCH` (the same JSON as `get_user_apps_json`).
+   Hover only switches HTML already in the page, so there is no server call per hover.
+4. No inline CSS or JavaScript is written by us; the page runs under a Content-Security-Policy without `unsafe-inline` (build rules, D-046).
 
 ### Opening a menu
 1. The link goes to the target application and page alias.
@@ -48,8 +52,8 @@ flowchart TB
 5. The menu renders in the chosen position and style.
 
 ### Theme and logo
-- Page 0 of every application writes `get_theme_css` into a `<style>` block. Universal Theme and the shared CSS read
-  these `--dcm-*` variables, so a saved colour changes every application at the next page load.
+- Every application links the theme css served by the application process `DCM_THEME_CSS` (`get_theme_css`, `no-cache`, D-028); no `<style>` block is written
+  (D-046). Universal Theme and the shared CSS read these `--dcm-*` variables, so a saved colour changes every application at the next page load.
 - The header logo is served from `dcm_brand_asset` through an application process; when no logo exists the short
   name badge is shown.
 

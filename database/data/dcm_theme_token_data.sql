@@ -100,8 +100,8 @@ using (
           'Logo badge' as token_name,
           'Header & logo' as token_group,
           '--dcm-mark' as css_variable,
-          '#0090c9' as token_value,
-          '#0090c9' as default_value,
+          '#007bb0' as token_value,
+          '#007bb0' as default_value,
           30 as display_seq
      from dual
 ) s
@@ -188,8 +188,8 @@ using (
           'Primary button' as token_name,
           'Buttons' as token_group,
           '--dcm-btn' as css_variable,
-          '#0090c9' as token_value,
-          '#0090c9' as default_value,
+          '#007bb0' as token_value,
+          '#007bb0' as default_value,
           50 as display_seq
      from dual
 ) s
@@ -408,8 +408,8 @@ using (
           'Secondary text' as token_name,
           'Text & links' as token_group,
           '--dcm-mute' as css_variable,
-          '#6b6f75' as token_value,
-          '#6b6f75' as default_value,
+          '#676b71' as token_value,
+          '#676b71' as default_value,
           100 as display_seq
      from dual
 ) s
@@ -452,8 +452,8 @@ using (
           'Links & active items' as token_name,
           'Text & links' as token_group,
           '--dcm-acc' as css_variable,
-          '#007bb0' as token_value,
-          '#007bb0' as default_value,
+          '#00749f' as token_value,
+          '#00749f' as default_value,
           110 as display_seq
      from dual
 ) s
@@ -936,8 +936,8 @@ using (
           'Card background' as token_name,
           'Continue card' as token_group,
           '--dcm-hero' as css_variable,
-          '#0090c9' as token_value,
-          '#0090c9' as default_value,
+          '#007bb0' as token_value,
+          '#007bb0' as default_value,
           220 as display_seq
      from dual
 ) s

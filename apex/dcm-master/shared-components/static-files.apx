@@ -28,3 +28,16 @@ file "dcm-theme.css" (
     mimeType: text/css
     charSet: utf-8
 )
+
+file "dcm-login.1.1.0.min.css" (
+    mimeType: text/css
+    charSet: utf-8
+)
+
+file "Inter-latin-wght.woff2" (
+    mimeType: font/woff2
+)
+
+file "Montserrat-latin-wght.woff2" (
+    mimeType: font/woff2
+)

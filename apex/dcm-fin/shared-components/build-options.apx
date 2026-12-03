@@ -2,3 +2,9 @@ buildOption commented-out (
     name: Commented Out
 )
 
+buildOption dcm-placeholder (
+    name: DCM Placeholder
+    status {
+        status: include
+    }
+)

@@ -101,6 +101,17 @@ File names are lowercase and equal to the object name.
   Page 0, theme style and shared files.
 - Page processes, validations and Ajax callbacks call `dcm_portal_pkg` or another package. No business SQL in pages.
 - Icons use Font APEX classes (`fa-...`) stored in the data, not hardcoded in pages.
+- **Page build rules (D-046, all phases):**
+  - No HTML copied into Static Content regions. Use native APEX components first (Cards, Template Components, Lists,
+    Universal Theme templates and template options); where nothing native fits, build a reusable Template Component plug-in.
+  - No inline CSS or JS in pages: no `<style>`, no `<script>` with code, no `style=""` attribute, no inline event handler
+    (`onclick=` and similar), no page-level CSS or JavaScript code. All CSS and JS live in versioned, minified static files
+    linked by URL (source in `assets/`, minified file committed too).
+  - Security-audit ready: Content-Security-Policy without `unsafe-inline`, authorization and session state protection on every
+    page, all output escaped, no sensitive data in URLs, secure HTTP headers.
+  - No external CDN and no Google Fonts: fonts are self-hosted static files (Montserrat, Inter).
+  - Lighthouse targets: Accessibility 100, Best Practices 100, SEO 100, Performance as high as APEX allows; WCAG 2.1 AA
+    (keyboard, focus, labels, contrast, ARIA). Record the scores in the phase test results.
 
 ## 8. Security
 

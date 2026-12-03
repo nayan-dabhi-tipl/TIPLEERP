@@ -1,0 +1,36 @@
+page 105 (
+    name: Voucher Series
+    alias: VOUCHER-SERIES
+    title: Voucher Series
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+    config {
+        buildOption: @dcm-placeholder
+    }
+
+    region placeholder (
+        name: Voucher Series
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        source {
+            htmlCode: This page is a placeholder. It is built in a later phase.
+        }
+    )
+
+)

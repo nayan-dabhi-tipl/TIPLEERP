@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DCM Portal colour comparison</title>
+<style>
+body{font:15px/1.5 system-ui,Segoe UI,Arial,sans-serif;color:#222;margin:24px auto;max-width:1000px;padding:0 16px}
+h1{font-size:24px;margin:0 0 4px} h2{font-size:17px;margin:28px 0 8px} p,li{max-width:70ch}
+table{border-collapse:collapse;width:100%} th,td{border:1px solid #d9d9d9;padding:8px 10px;text-align:left;vertical-align:middle}
+th{background:#f0f2f4;font-size:13px}
+.sw{display:inline-block;padding:8px 14px;border-radius:8px;font-weight:600;min-width:150px}
+.ok{color:#1f6b3a;font-weight:700}.bad{color:#a52d1c;font-weight:700}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.panel{border:1px solid #d9d9d9;border-radius:12px;padding:14px}
+.panel h3{margin:0 0 10px;font-size:14px}
+.card{border-radius:12px;padding:14px;margin-top:10px}
+.btn{display:inline-block;border-radius:8px;padding:8px 16px;font-weight:600}
+.note{color:#555;font-size:13px}
+@media(max-width:700px){.pair{grid-template-columns:1fr}}
+</style></head><body>
+<h1>DCM ERP Portal - colour comparison</h1>
+<p class="note">For the client. Left: colours of the approved wireframe. Right: proposed colours that pass WCAG 2.1 AA (text contrast at least 4.5 : 1). Brand blue #0090c9 stays for icons, bars, borders and large decorative areas. Ratios are calculated with the WCAG formula.</p>
+<div class="pair">
+<div class="panel"><h3>Wireframe (current)</h3>
+<span class="btn" style="background:#0090c9;color:#fff">Open app</span>
+<span class="btn" style="background:#0090c9;color:#fff;margin-left:8px">DCM</span>
+<div class="card" style="background:#0090c9;color:#fff"><div style="color:#c7e7f3;font-size:13px">Continue where you left off</div><div style="font:700 20px system-ui">Journal Voucher</div><div style="margin-top:8px"><span class="btn" style="background:#fff;color:#0090c9">Resume</span></div></div>
+<div class="card" style="background:#e3f3fa;border:1px solid #d9d9d9"><span style="color:#007bb0;font-weight:600">Chart of Accounts</span><br><span style="color:#6b6f75;font-size:13px">Finance and Accounts - Masters</span></div>
+<div style="margin-top:10px;display:flex;gap:10px;align-items:center"><span style="color:#0090c9;font-size:22px">&#9679;</span><div style="flex:1;height:6px;border-radius:4px;background:#0090c9"></div><span class="note">icon and bar: unchanged</span></div>
+</div><div class="panel"><h3>Proposed (AA)</h3>
+<span class="btn" style="background:#007bb0;color:#fff">Open app</span>
+<span class="btn" style="background:#007bb0;color:#fff;margin-left:8px">DCM</span>
+<div class="card" style="background:#007bb0;color:#fff"><div style="color:#ffffff;font-size:13px">Continue where you left off</div><div style="font:700 20px system-ui">Journal Voucher</div><div style="margin-top:8px"><span class="btn" style="background:#fff;color:#007bb0">Resume</span></div></div>
+<div class="card" style="background:#e3f3fa;border:1px solid #d9d9d9"><span style="color:#00749f;font-weight:600">Chart of Accounts</span><br><span style="color:#676b71;font-size:13px">Finance and Accounts - Masters</span></div>
+<div style="margin-top:10px;display:flex;gap:10px;align-items:center"><span style="color:#0090c9;font-size:22px">&#9679;</span><div style="flex:1;height:6px;border-radius:4px;background:#0090c9"></div><span class="note">icon and bar: unchanged</span></div>
+</div></div>
+<h2>Contrast of every text pair that changes</h2><table><tr><th>Where</th><th>Wireframe</th><th>Ratio</th><th>Proposed</th><th>Ratio</th></tr>
+<tr><td>Primary button text (Open app, Sign in)</td><td><span class="sw" style="background:#0090c9;color:#ffffff">#ffffff on #0090c9</span></td><td class="bad">3.60 : 1 fail</td><td><span class="sw" style="background:#007bb0;color:#ffffff">#ffffff on #007bb0</span></td><td class="ok">4.71 : 1 pass</td></tr>
+<tr><td>Logo badge and user initials</td><td><span class="sw" style="background:#0090c9;color:#ffffff">#ffffff on #0090c9</span></td><td class="bad">3.60 : 1 fail</td><td><span class="sw" style="background:#007bb0;color:#ffffff">#ffffff on #007bb0</span></td><td class="ok">4.71 : 1 pass</td></tr>
+<tr><td>Continue card, small text</td><td><span class="sw" style="background:#0090c9;color:#c7e7f3">#c7e7f3 on #0090c9</span></td><td class="bad">2.77 : 1 fail</td><td><span class="sw" style="background:#007bb0;color:#ffffff">#ffffff on #007bb0</span></td><td class="ok">4.71 : 1 pass</td></tr>
+<tr><td>Continue card, title (20 px bold)</td><td><span class="sw" style="background:#0090c9;color:#ffffff">#ffffff on #0090c9</span></td><td class="ok">3.60 : 1 pass</td><td><span class="sw" style="background:#007bb0;color:#ffffff">#ffffff on #007bb0</span></td><td class="ok">4.71 : 1 pass</td></tr>
+<tr><td>Link / selected menu text on selected background</td><td><span class="sw" style="background:#e3f3fa;color:#007bb0">#007bb0 on #e3f3fa</span></td><td class="bad">4.14 : 1 fail</td><td><span class="sw" style="background:#e3f3fa;color:#00749f">#00749f on #e3f3fa</span></td><td class="ok">4.62 : 1 pass</td></tr>
+<tr><td>Secondary text on selected background</td><td><span class="sw" style="background:#e3f3fa;color:#6b6f75">#6b6f75 on #e3f3fa</span></td><td class="bad">4.44 : 1 fail</td><td><span class="sw" style="background:#e3f3fa;color:#676b71">#676b71 on #e3f3fa</span></td><td class="ok">4.71 : 1 pass</td></tr>
+</table>
+<p class="note">Large text (20 px bold or more) needs 3 : 1; all other text 4.5 : 1.</p>
+<h2>What changes in the database (table dcm_theme_token, default and current value)</h2>
+<table><tr><th>Token</th><th>Now</th><th>Proposed</th><th>Why</th></tr>
+<tr><td>BUTTON_PRIMARY_BG</td><td>#0090c9</td><td>#007bb0</td><td>white text on it: 3.60 -> 4.71</td></tr>
+<tr><td>LOGO_BADGE_BG (badge and user initials)</td><td>#0090c9</td><td>#007bb0</td><td>white text on it: 3.60 -> 4.71</td></tr>
+<tr><td>CONTINUE_CARD_BG</td><td>#0090c9</td><td>#007bb0</td><td>white text on it: 3.60 -> 4.71 (small text no longer 78 % transparent)</td></tr>
+<tr><td>LINK_ACTIVE</td><td>#007bb0</td><td>#00749f</td><td>link on selected background: 4.14 -> 4.62</td></tr>
+<tr><td>TEXT_SECONDARY</td><td>#6b6f75</td><td>#676b71</td><td>secondary text on selected background: 4.44 -> 4.5 or more</td></tr>
+<tr><td>ICON, CHART_BAR, borders, header, page background</td><td colspan="3">unchanged (brand blue #0090c9 stays; graphics need only 3 : 1)</td></tr></table>
+<p class="note">The client may keep the exact wireframe colours. Then Lighthouse Accessibility cannot reach 100 and the page does not meet WCAG 2.1 AA for the items marked "fail". A preset "DCM wireframe colours" can be kept in the theme presets of Phase 05.</p>
+</body></html>

@@ -104,3 +104,37 @@ appProcess dcm-record-page-visit (
         plsqlExpression: apex_authentication.is_authenticated and :APP_PAGE_ID <> 9998 and apex_app_setting.get_value('APP_CODE') is not null
     }
 )
+
+appProcess dcm-app-colour-css (
+    name: DCM_APP_COLOUR_CSS
+    type: executeCode
+    execution {
+        point: ajaxCallback
+        sequence: 30
+    }
+    source {
+        plsqlCode:
+            ```plsql
+            begin
+               dcm_portal_ui_pkg.serve_app_colour_css;
+            end;
+            ```
+    }
+)
+
+appProcess dcm-menu-search (
+    name: DCM_MENU_SEARCH
+    type: executeCode
+    execution {
+        point: ajaxCallback
+        sequence: 40
+    }
+    source {
+        plsqlCode:
+            ```plsql
+            begin
+               dcm_portal_ui_pkg.serve_menu_search_json(p_user_name => :APP_USER);
+            end;
+            ```
+    }
+)

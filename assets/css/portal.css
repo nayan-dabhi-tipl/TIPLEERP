@@ -1,0 +1,150 @@
+/* ==================================================================================================
+   portal.css - landing page of DCM-PORTAL (Phase 03). Source of the minified, versioned file.
+   Ported from the approved wireframe (docs/reference/wireframe-dcm-erp-landing.html), landing part only.
+   Every rule is scoped under .dcm-portal (a CSS class set on the page body by the page attribute 'CSS classes'). Colours are read from the --dcm-* tokens served from the database
+   (DCM_THEME_CSS); the per-application colour comes from the generated classes .dcm-app-<CODE> (DCM_APP_COLOUR_CSS).
+   No colour literal is written here except as fallback. Fonts are self-hosted (OFL), see assets/fonts.
+   ================================================================================================== */
+@font-face{font-family:Montserrat;src:url(Montserrat-latin-wght.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:Inter;src:url(Inter-latin-wght.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+body.dcm-portal{margin:0;background:var(--dcm-bg,#f4f5f6);--dcm-gut:max(2vw,16px)}
+body.dcm-portal #wwvFlowForm,body.dcm-portal .t-Body-main,body.dcm-portal .t-Body-content{min-width:0;max-width:100%}
+/* page layout: the page is one grid, every region is a direct child (full width, wireframe gutter at the sides) */
+body.dcm-portal main.t-Body-contentInner{display:grid;grid-template-columns:var(--dcm-gut) minmax(0,360px) 16px minmax(0,1fr) var(--dcm-gut);align-items:start;align-content:start;padding:0;max-width:none;min-width:0}
+body.dcm-portal main.t-Body-contentInner>span{position:absolute}
+.dcm-portal .dcm-r-hdr{grid-column:1/-1;position:sticky;top:0;z-index:40}
+.dcm-portal .dcm-r-greet,.dcm-portal .dcm-r-strip{grid-column:2/5}
+.dcm-portal .dcm-r-qa{grid-column:2/3;margin:16px 0 40px}
+.dcm-portal .dcm-r-menu{grid-column:4/5;margin:16px 0 40px}
+@media(max-width:960px){body.dcm-portal main.t-Body-contentInner{grid-template-columns:var(--dcm-gut) minmax(0,1fr) var(--dcm-gut)}.dcm-portal .dcm-r-greet,.dcm-portal .dcm-r-strip,.dcm-portal .dcm-r-qa,.dcm-portal .dcm-r-menu{grid-column:2/3}.dcm-portal .dcm-r-menu{margin-top:0}.dcm-portal .dcm-r-qa{margin-bottom:16px}}
+.dcm-portal{--dcm-sh:0 1px 2px rgb(0 0 0/.06),0 4px 14px rgb(0 0 0/.06);--dcm-hot:var(--dcm-bad,#c93a26);box-sizing:border-box;min-height:100vh;background:var(--dcm-bg,#f4f5f6);color:var(--dcm-ink,#383838);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.dcm-portal *{box-sizing:border-box;min-width:0}
+.dcm-portal h1,.dcm-portal h2,.dcm-portal h3{font-family:Montserrat,Inter,sans-serif;letter-spacing:-.02em;margin:0;line-height:1.1}
+.dcm-portal button,.dcm-portal input{font:inherit;color:inherit}
+.dcm-portal button{cursor:pointer}
+.dcm-portal a{color:inherit;text-decoration:none}
+.dcm-portal :focus-visible{outline:2px solid var(--dcm-acc,#00749f);outline-offset:2px}
+.dcm-portal [hidden]{display:none!important}
+.dcm-portal .i{display:inline-block;flex:none;width:20px;height:20px;font-size:20px;line-height:20px;text-align:center}
+.dcm-portal .i.s{width:16px;height:16px;font-size:16px;line-height:16px}
+.dcm-portal .hbtn[aria-disabled=true]{cursor:default}
+.dcm-portal .tile,.dcm-portal .mi,.dcm-portal .mu a,.dcm-portal .rl a,.dcm-portal .sres a,.dcm-portal .ump a{text-decoration:none}
+.dcm-portal .tile b,.dcm-portal .tile small{display:block}
+.dcm-portal .ump a.umi{display:flex;gap:10px;align-items:center;width:100%;padding:10px;border-radius:6px}
+.dcm-portal .resume a.btn{text-decoration:none}
+.dcm-portal .sres a.f{background:var(--dcm-accbg,#e3f3fa)}
+.dcm-portal .i{width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none}
+.dcm-portal .i.s{width: 16px; height: 16px}
+.dcm-portal .brand{display: flex; align-items: center; gap: 10px; font: 700 18px Montserrat, sans-serif}
+.dcm-portal .mark{width: 34px; height: 34px; border-radius: 8px; background: var(--dcm-mark); color: var(--dcm-markink); display: grid; place-items: center; font: 700 13px Montserrat, sans-serif}
+.dcm-portal .inp{height: 44px; border: 1px solid var(--dcm-line); border-radius: 8px; background: var(--dcm-surf); padding: 0 12px; font-size: 16px; width: 100%}
+.dcm-portal .btn{height: 42px; padding: 0 18px; border-radius: 8px; border: 1px solid var(--dcm-line); background: var(--dcm-btn2); color: var(--dcm-btn2ink); font-weight: 600; display: inline-flex; align-items: center; gap: 8px; justify-content: center; white-space: nowrap}
+.dcm-portal .btn.p{background: var(--dcm-btn); border-color: var(--dcm-btn); color: var(--dcm-btnink)}
+.dcm-portal .btn.sm{height: 34px; padding: 0 12px; font-size: 14px}
+.dcm-portal .note{font-size: 13px; color: var(--dcm-mute)}
+.dcm-portal .hdr{background: var(--dcm-hd); color: var(--dcm-hdink); height: 58px; display: flex; align-items: center; gap: 14px; padding: 0 var(--dcm-gut)}
+.dcm-portal .hdr .sp{flex: 1}
+.dcm-portal .hbtn{height: 38px; min-width: 38px; border-radius: 8px; border: 0; background: color-mix(in srgb, var(--dcm-hdink) 10%, transparent); color: var(--dcm-hdink); display: inline-flex; align-items: center; gap: 8px; padding: 0 10px; white-space: nowrap}
+.dcm-portal .hbtn:hover{background: color-mix(in srgb, var(--dcm-hdink) 20%, transparent)}
+.dcm-portal .srch{position: relative; width: min(420px, 40vw)}
+.dcm-portal .srch input{width: 100%; height: 38px; border-radius: 8px; border: 0; background: color-mix(in srgb, var(--dcm-hdink) 14%, transparent); color: var(--dcm-hdink); padding: 0 12px 0 36px; font-size: 15px}
+.dcm-portal .srch input::placeholder{color: color-mix(in srgb, var(--dcm-hdink) 70%, transparent)}
+.dcm-portal .srch>.i{position: absolute; left: 10px; top: 11px; color: color-mix(in srgb, var(--dcm-hdink) 70%, transparent)}
+.dcm-portal .sres{position: absolute; top: 44px; left: 0; right: 0; background: var(--dcm-surf); color: var(--dcm-ink); border: 1px solid var(--dcm-line); border-radius: 10px; box-shadow: var(--dcm-sh); display: none; max-height: 380px; overflow: auto; z-index: 50}
+.dcm-portal .sres.on{display: block}
+.dcm-portal .sres button,.dcm-portal .sres a{display: flex; gap: 10px; width: 100%; border: 0; background: none; text-align: left; padding: 10px 12px; align-items: center}
+.dcm-portal .sres button:hover,.dcm-portal .sres a:hover,.dcm-portal .sres button.f,.dcm-portal .sres a.f{background: var(--dcm-accbg)}
+.dcm-portal .sres small{display: block; color: var(--dcm-mute); font-size: 13px}
+.dcm-portal .sres .em{padding: 14px; color: var(--dcm-mute)}
+.dcm-portal .um{position: relative}
+.dcm-portal .ump{position: absolute; right: 0; top: 46px; width: 250px; background: var(--dcm-surf); color: var(--dcm-ink); border: 1px solid var(--dcm-line); border-radius: 10px; box-shadow: var(--dcm-sh); padding: 8px; display: none; z-index: 50}
+.dcm-portal .ump.on{display: block}
+.dcm-portal .ump .who{padding: 8px 10px 10px; border-bottom: 1px solid var(--dcm-line); margin-bottom: 6px}
+.dcm-portal .ump .who small{color: var(--dcm-mute); display: block}
+.dcm-portal .ump button,.dcm-portal .ump a{display: flex; gap: 10px; width: 100%; border: 0; background: none; padding: 10px; border-radius: 6px; text-align: left; align-items: center}
+.dcm-portal .ump button:hover,.dcm-portal .ump a:hover{background: var(--dcm-accbg)}
+.dcm-portal .hav{width: 34px; height: 34px; border-radius: 50%; background: var(--dcm-mark); color: var(--dcm-markink); border: 0; font-weight: 600; font-size: 13px}
+.dcm-portal .greet{display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 22px 0 12px}
+.dcm-portal .greet h1{font-size: clamp(26px, 3vw, 34px)}
+.dcm-portal .greet p{margin: 6px 0 0; color: var(--dcm-mute)}
+.dcm-portal .stat{display: flex; gap: 22px}
+.dcm-portal .stat div{font-size: 13px; color: var(--dcm-mute)}
+.dcm-portal .stat b{display: block; font: 700 24px Montserrat, sans-serif; color: var(--dcm-ink)}
+.dcm-portal .strip{position: relative; background: var(--dcm-surf); border: 1px solid var(--dcm-line); border-radius: 14px; padding: 14px 52px; box-shadow: var(--dcm-sh)}
+.dcm-portal .strip-h{display: flex; justify-content: space-between; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; margin: 0 0 10px}
+.dcm-portal .strip-h h2{white-space: nowrap}
+.dcm-portal .strip-h h2{font-size: 16px}
+.dcm-portal .strip-h span{font-size: 13px; color: var(--dcm-mute)}
+.dcm-portal .track{display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; padding: 2px}
+.dcm-portal .track::-webkit-scrollbar{display: none}
+.dcm-portal .tile{flex: 0 0 138px; scroll-snap-align: start; border: 1px solid var(--dcm-line); background: var(--dcm-surf2); border-radius: 12px; padding: 12px; text-align: left; display: flex; flex-direction: column; gap: 10px; min-height: 112px; transition: border-color .15s, background .15s, transform .15s}
+.dcm-portal .tile:hover{transform: translateY(-2px)}
+.dcm-portal .tile.on{border-color: var(--c); background: color-mix(in srgb, var(--c) 9%, var(--dcm-surf)); box-shadow: inset 0 -3px 0 var(--c)}
+.dcm-portal .tile b{font-weight: 600; font-size: 14px; line-height: 1.25}
+.dcm-portal .tile small{color: var(--dcm-mute); font-size: 12.5px; margin-top: auto}
+.dcm-portal .aic{width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 15%, transparent); color: var(--c)}
+.dcm-portal .arr{position: absolute; top: 50%; margin-top: -4px; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--dcm-line); background: var(--dcm-surf); display: grid; place-items: center; box-shadow: var(--dcm-sh)}
+.dcm-portal .arr:disabled{opacity: .35; cursor: default}
+.dcm-portal .arr.l{left: 8px}
+.dcm-portal .arr.r{right: 8px}
+.dcm-portal .card{background: var(--dcm-surf); border: 1px solid var(--dcm-line); border-radius: 14px; box-shadow: var(--dcm-sh)}
+.dcm-portal .card-h{padding: 14px 16px; border-bottom: 1px solid var(--dcm-line); display: flex; align-items: center; gap: 10px}
+.dcm-portal .card-h h2{font-size: 16px}
+.dcm-portal .card-h .note{margin-left: auto}
+.dcm-portal .qa{display: grid}
+.dcm-portal .resume{margin: 14px; border-radius: 12px; background: var(--dcm-hero); color: var(--dcm-heroink); padding: 16px; display: grid; gap: 10px}
+.dcm-portal .resume small{color: color-mix(in srgb, var(--dcm-heroink) 78%, transparent); font-size: 13px}
+.dcm-portal .resume h3{font-size: 20px}
+.dcm-portal .resume .row{display: flex; align-items: center; gap: 10px; justify-content: space-between; flex-wrap: wrap}
+.dcm-portal .resume .btn{background: var(--dcm-heroink); color: var(--dcm-hero); border: 0}
+.dcm-portal .chip{display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; padding: 2px 8px; border-radius: 20px; background: color-mix(in srgb, var(--dcm-heroink) 14%, transparent)}
+.dcm-portal .sub{padding: 6px 16px 4px; font-size: 13px; font-weight: 600; color: var(--dcm-mute)}
+.dcm-portal .rl{list-style: none; margin: 0; padding: 0 8px 8px}
+.dcm-portal .rl button,.dcm-portal .rl a{display: flex; gap: 10px; align-items: center; width: 100%; border: 0; background: none; padding: 9px 8px; border-radius: 8px; text-align: left}
+.dcm-portal .rl button:hover,.dcm-portal .rl a:hover{background: var(--dcm-surf2)}
+.dcm-portal .rl .dot{width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 15%, transparent); color: var(--c); flex: none}
+.dcm-portal .rl .t{flex: 1}
+.dcm-portal .rl b{font-weight: 500; display: block; font-size: 14px}
+.dcm-portal .rl small{color: var(--dcm-mute); font-size: 12.5px}
+.dcm-portal .rl time{font-size: 12.5px; color: var(--dcm-mute); white-space: nowrap}
+.dcm-portal .mu{padding: 4px 16px 16px; display: grid; gap: 10px}
+.dcm-portal .mu button,.dcm-portal .mu a{border: 0; background: none; padding: 0; text-align: left; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; font-size: 14px}
+.dcm-portal .mu .bar{grid-column: 1/-1; height: 6px; border-radius: 4px; background: var(--dcm-surf2); overflow: hidden}
+.dcm-portal .mu .bar i{display: block; height: 100%; background: var(--c); border-radius: 4px}
+.dcm-portal .mu em{font-style: normal; color: var(--dcm-mute); font-size: 13px}
+.dcm-portal .mp{min-height: 460px}
+.dcm-portal .mp-h{padding: 16px; border-bottom: 1px solid var(--dcm-line); display: flex; gap: 14px; align-items: center; flex-wrap: wrap}
+.dcm-portal .mp-h .aic{width: 48px; height: 48px}
+.dcm-portal .mp-h h2{font-size: 22px}
+.dcm-portal .mp-h p{margin: 2px 0 0; color: var(--dcm-mute); font-size: 14px}
+.dcm-portal .mp-h .t{flex: 1}
+.dcm-portal .mp-tools{display: flex; gap: 8px; align-items: center; flex-wrap: wrap}
+.dcm-portal .mp-tools .inp{height: 36px; width: 200px; font-size: 14px}
+.dcm-portal .mgrid{display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 18px; padding: 16px}
+.dcm-portal .mcat h3{font-size: 13px; font-family: Inter, sans-serif; font-weight: 600; color: var(--dcm-mute); display: flex; align-items: center; gap: 8px; letter-spacing: 0; padding: 0 8px 8px; border-bottom: 1px solid var(--dcm-line); margin-bottom: 6px}
+.dcm-portal .mcat h3 em{font-style: normal; margin-left: auto; font-weight: 500}
+.dcm-portal .mi{display: flex; gap: 10px; align-items: center; width: 100%; border: 0; background: none; padding: 8px; border-radius: 8px; text-align: left; font-size: 14px}
+.dcm-portal .mi:hover{background: color-mix(in srgb, var(--c) 10%, transparent); color: var(--dcm-ink)}
+.dcm-portal .mi .i{color: var(--c)}
+.dcm-portal .mi .go{margin-left: auto; opacity: 0; color: var(--dcm-mute)}
+.dcm-portal .mi:hover .go{opacity: 1}
+.dcm-portal .mp-f{padding: 10px 16px; border-top: 1px solid var(--dcm-line); font-size: 13px; color: var(--dcm-mute); display: flex; gap: 8px; align-items: center}
+.dcm-portal .mp.fade .mgrid{animation: fd .22s ease}
+@keyframes fd{from { opacity: .2; transform: translateY(4px) } to { opacity: 1; transform: none }}
+.dcm-portal .empty{padding: 30px 16px; color: var(--dcm-mute); text-align: center}
+.dcm-portal .sbtn{display: none}
+.dcm-portal .brand,.dcm-portal .hbtn,.dcm-portal .hav,.dcm-portal .mark{flex: none}
+.dcm-portal .brand .logo{display: flex; align-items: center; height: 38px; max-width: 180px}
+.dcm-portal .brand .logo img{max-height: 30px; max-width: 164px; object-fit: contain; display: block}
+.dcm-portal .bname{white-space: nowrap}
+@media(max-width:760px){.dcm-portal .srch{display: none}.dcm-portal .srch.open{display: block; position: fixed; top: 58px; left: 0; right: 0; width: auto; padding: 8px 10px; background: var(--dcm-hd); z-index: 45}.dcm-portal .srch.open>.i{left: 20px; top: 19px}.dcm-portal .srch.open .sres{top: 54px; left: 10px; right: 10px}.dcm-portal .sbtn{display: inline-flex}.dcm-portal .hlab{display: none}.dcm-portal .hdr{gap: 6px; padding: 0 10px}.dcm-portal .hbtn{padding: 0 9px}.dcm-portal .brand .logo{max-width: 96px}.dcm-portal .brand .logo img{max-width: 80px}.dcm-portal .ump{position: fixed; top: 58px; right: 8px}.dcm-portal .greet h1{font-size: 24px}.dcm-portal .mp-tools,.dcm-portal .mp-tools .inp{width: 100%}.dcm-portal .mp-tools .inp{flex: 1 1 100%}.dcm-portal .card-h{flex-wrap: wrap}.dcm-portal .strip{padding: 12px}.dcm-portal .arr{display: none}.dcm-portal .stat{display: none}}
+.dcm-portal .resume small{color:var(--dcm-heroink,#fff)}
+.dcm-portal .resume .chip{background:color-mix(in srgb,var(--dcm-hero,#007bb0) 80%,#000);color:var(--dcm-heroink,#fff)}
+.dcm-portal .brand .dcm-brand{display:inline-flex;align-items:center;gap:10px;color:var(--dcm-hdink,#fff)}
+.dcm-portal .brand .dcm-brand-badge{display:grid;place-items:center;width:34px;height:34px;padding:0;border-radius:8px;background:var(--dcm-mark,#007bb0);color:var(--dcm-markink,#fff);font:700 13px Montserrat,sans-serif}
+.dcm-portal .brand .dcm-brand-name{font:700 18px Montserrat,sans-serif;white-space:nowrap}
+.dcm-portal .brand .dcm-brand-logo{display:block;max-width:164px;max-height:30px;object-fit:contain}
+.dcm-portal .skip{position:absolute;left:-9999px;top:8px;z-index:60;padding:8px 14px;border-radius:8px;background:var(--dcm-surf,#fff);color:var(--dcm-ink,#383838)}
+.dcm-portal .skip:focus{left:8px}
+@media(max-width:760px){.dcm-portal .brand .dcm-brand-name{display:none}.dcm-portal .brand .dcm-brand-logo{max-width:80px}}
+@media(prefers-reduced-motion:reduce){.dcm-portal *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

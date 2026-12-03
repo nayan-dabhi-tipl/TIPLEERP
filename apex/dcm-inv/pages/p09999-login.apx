@@ -3,8 +3,9 @@ page 9999 (
     alias: LOGIN
     title: Inventory & Stores - Log In
     appearance {
-        pageTemplate: @/login
+        pageTemplate: @/blank
         templateOptions: #DEFAULT#
+        cssClasses: dcm-login
     }
     navigation {
         warnOnUnsavedChanges: false
@@ -14,17 +15,56 @@ page 9999 (
         pageAccessProtection: argumentsMustHaveChecksum
         formAutoComplete: false
     }
+    htmlHeader {
+        htmlHeader:
+            ```
+            <meta name="description" content="Sign in to the DCM ERP portal.">
+            ```
+    }
 
-    region login (
-        name: Inventory & Stores
-        type: staticContent
+    region brand (
+        name: Brand
+        type: plSqlDynamicContent
         layout {
             sequence: 10
-            slot: contentBody
+            slot: body
         }
         appearance {
-            template: @/login
+            template: @/blank-with-attributes
             templateOptions: #DEFAULT#
+        }
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   -- R3 (D-063): brand panel built and escaped in dcm_portal_ui_pkg
+                   apex_util.prn(
+                      p_clob   => dcm_portal_ui_pkg.get_login_brand_html(
+                                     p_brand_html => :DCM_HEADER_HTML,
+                                     p_subtitle   => apex_application.do_substitutions('&APP_NAME.')
+                                  ),
+                      p_escape => false
+                   );
+                end;
+                ```
+        }
+    )
+
+    region login (
+        name: Sign in
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noBorder
+                t-Region--scrollBody
+            ]
+            cssClasses: dcm-lg-form
         }
     )
 
@@ -32,7 +72,7 @@ page 9999 (
         type: textField
         label {
             label: Username
-            alignment: right
+            alignment: left
         }
         layout {
             sequence: 10
@@ -41,11 +81,9 @@ page 9999 (
             alignment: left
         }
         appearance {
-            template: @/hidden
+            template: @/optional-above
             templateOptions: #DEFAULT#
-            icon: fa-user
             width: 40
-            valuePlaceholder: Username
         }
         validation {
             maxLength: 100
@@ -62,7 +100,7 @@ page 9999 (
         type: password
         label {
             label: Password
-            alignment: right
+            alignment: left
         }
         layout {
             sequence: 20
@@ -71,11 +109,9 @@ page 9999 (
             alignment: left
         }
         appearance {
-            template: @/hidden
+            template: @/optional-above
             templateOptions: #DEFAULT#
-            icon: fa-key
             width: 40
-            valuePlaceholder: Password
         }
         validation {
             maxLength: 100
@@ -94,7 +130,7 @@ page 9999 (
         layout {
             sequence: 40
             region: @login
-            slot: next
+            slot: bottom
         }
         appearance {
             buttonTemplate: @/text

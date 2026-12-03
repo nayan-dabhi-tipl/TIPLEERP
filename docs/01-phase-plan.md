@@ -24,7 +24,7 @@ flowchart LR
 | 00 | Environment setup | - | Closed | 2026-12-02 |
 | 01 | Database foundation | data and API for FR-02 to FR-31 | Closed | 2026-12-02 |
 | 02 | Master application | FR-01, FR-03, FR-04, FR-25 | Closed | 2026-12-03 |
-| 03 | Portal landing page | FR-05, FR-07 to FR-17 | Not started | |
+| 03 | Portal landing page | FR-05, FR-07 to FR-17 | In progress (built and imported 2026-12-03: `DCM-PORTAL` 1101; 98 database checks PASS, Lighthouse A11y 100 / BP 100 / SEO 63 by decision; waiting for the browser tests of the project lead) | |
 | 04 | Application menu shell | FR-17 to FR-23 | Not started | |
 | 05 | Theme and branding administration | FR-04, FR-06, FR-26 to FR-31 | Not started | |
 | 06 | Responsive layout and report cards | FR-32 to FR-36 | Not started | |
@@ -63,7 +63,8 @@ Update this table whenever a phase changes status.
 - **Goal:** application `DCM-PORTAL` that matches the wireframe landing page.
 - **Deliverables:** landing page with greeting, application strip, menu panel with hover, Quick access, global search,
   user menu; Ajax callbacks returning the package json; `portal.css`, `portal.js`.
-- **Exit criteria:** every FR in scope behaves as in the wireframe for the four sample users.
+- **Exit criteria:** every FR in scope behaves as in the wireframe for the four sample users; no inline CSS or JS and no CSP violation;
+  Lighthouse targets of `docs/phases/phase-03-portal/README.md` section 9 met or accepted by the project lead. Plan: `docs/phases/phase-03-portal/README.md`.
 
 ### Phase 04 - Application menu shell
 - **Goal:** inside any application the menu follows the user's choice.

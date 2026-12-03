@@ -46,6 +46,7 @@ app DCM-INV (
         fileUrls: [
             f?p=&APP_ID.:&APP_PAGE_ID.:&APP_SESSION.:APPLICATION_PROCESS=DCM_THEME_CSS
             #APP_FILES#dcm-theme.css
+            #APP_FILES#dcm-login.1.1.0.min.css
         ]
     }
     sessionStateProtection {

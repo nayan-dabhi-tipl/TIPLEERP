@@ -11,3 +11,17 @@ authorization dcm-has-app-access (
         errorMessage: You are not allowed to use this application.
     }
 )
+
+authorization dcm-is-active-user (
+    name: DCM Is Active User
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody: return dcm_portal_pkg.is_active_user(p_user_name => :APP_USER) = 'Y';
+    }
+    advanced {
+        evaluationType: perSession
+    }
+    error {
+        errorMessage: You are not allowed to use this application.
+    }
+)

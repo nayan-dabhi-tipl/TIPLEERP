@@ -314,3 +314,62 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 - No code change. Nothing committed or pushed (the `git rm` is staged only).
 - Files: `.gitignore`, `database/install/tmp/` (removed), `docs/phases/phase-02-master-app/README.md`, `review-checklist.md`, `test-results.md`,
   `docs/01-phase-plan.md`, `docs/decision-log.md`, `docs/work-log.md`.
+
+## 2026-12-03 - Phase 03 (Portal landing page): planning only
+
+- Studied the wireframe (markup, 1100 lines of CSS, landing JavaScript), `docs/05-functional-spec.md`, `dcm_portal_pkg` and the JSON of its
+  functions for RAHUL, the APEXlang 26.1 inventory (template component plug-ins, theme page and region templates, `httpResponseHeaders`) and the
+  APEX 26.1 CSP documentation (read through a web-fetch agent; web search for the nonce substitutions).
+- Created `docs/phases/phase-03-portal/` from the template: `README.md` (design: build rules, element-by-component table, data flow, static files, security header
+  and CSP, Lighthouse targets, links, login flow, placeholder pages, spikes PS-1 to PS-6, database addendum PDB-01 to PDB-05, 16 open questions Q22 to Q37),
+  `test-plan.md` (PO-01 to PO-65) and an empty `test-results.md`.
+- Recorded the build rules as D-046 and added them to CLAUDE.md section 7. Status board: Phase 03 In progress (planning).
+- Findings: the wireframe is built entirely by JavaScript with inline styles (against the new rules; `docs/02-architecture.md` "Landing page load" must be corrected
+  after Q22); the wireframe's default colours fail WCAG AA (white on `#0090c9` is 3.60:1, Continue-card small text 2.77:1), so Accessibility 100 needs a
+  data change decided in Q24; Font APEX glyphs differ from the wireframe's SVG icons (Q25).
+- Nothing built, imported or changed in the database. Nothing committed or pushed.
+- Files: `docs/phases/phase-03-portal/README.md`, `test-plan.md`, `test-results.md`, `CLAUDE.md`, `docs/decision-log.md` (D-046), `docs/01-phase-plan.md`, `docs/work-log.md`.
+
+## 2026-12-03 - Phase 03: answers recorded (D-047 to D-062) and spikes PS-1 to PS-6
+
+- Recorded the answers to Q22 to Q37 as D-047 to D-062 (Q24 with the exact token values, Q29 with the demo rule, Q33 with the SEO consequence, Q35 never at runtime,
+  Q36 licence files kept). Updated README section 11, the status, the work plan and exit criteria, `docs/02-architecture.md` ("Landing page load", theme css) and
+  `test-plan.md` (SEO wording, headers, PO-16 to PO-18, PO-66). New `docs/phases/phase-03-portal/colour-comparison.html` (before/after for the client, checked in a screenshot).
+- Spikes (README 5.1), with throw-away applications 9301 to 9305 and a temporary DEV user `ZZSPIKE` (random password never printed, shredded): PS-1 CSP passes
+  (0 violations, no exception needed), PS-6 headers answered (our `X-Content-Type-Options` line dropped, `noindex` added), PS-2/PS-3/PS-4/PS-5 only partly answered:
+  a custom template-component plug-in and a custom classic-report template import, but cannot be used by a region in validated APEXlang (attribute binding unsolved, page
+  HTTP 400, `apex export` of the plug-in app fails ORA-01403; region templates accept only built-in names; custom page templates not selectable); the cross-application
+  `invalidSessionUrl` was not accepted in 4 forms; the built-in Cards region draws on the client. The `json_table` query over `get_user_apps_json` works (280 rows, 30 apps, 99 groups).
+- New questions Q38 (build route R1/R2/R3), Q39 (single sign-in, PS-5b), Q40 (header search, PS-4b).
+- Cleanup and check: 5 spike applications removed, temporary user and its 17 activity rows deleted; state 4 users, 27 activity rows, 2 error rows, 3 real applications, 0 invalid objects.
+  No change to any real application, package or table; the real `DCM-PORTAL` is not built.
+- Nothing committed or pushed.
+- Files: `docs/phases/phase-03-portal/README.md`, `test-plan.md`, `colour-comparison.html`, `docs/02-architecture.md`, `docs/decision-log.md`, `docs/work-log.md`.
+
+## 2026-12-03 - Phase 03: decisions D-063 to D-066 and the build of `DCM-PORTAL`
+
+- Recorded Q38 (R1 + R3, no PS-2b), Q39 (no single sign-in, phase 02 login stays), Q40 (header search in the R3 header) and the acceptance of the colour changes as D-063 to D-066.
+- README of phase 03: final element -> component -> R1/R3 table (section 15.1), files, install steps, results, limits.
+- Database: parameters, the five colour tokens (seed + one-off update), 4 views, package `dcm_portal_ui_pkg` (greeting, relative time, header, landing markup, app colour css, menu search json),
+  `install_phase_03_db.sql`, `phase_03_db_tests.sql` (26 PASS). Regressions: phase 02 48 PASS, phase 01 24 PASS.
+- APEX: master gets authorization `dcm-is-active-user` and processes `DCM_APP_COLOUR_CSS`, `DCM_MENU_SEARCH`; new `apex/dcm-portal/` (1101) with `HOME`, `LOGIN`, `CHANGE_PASSWORD`, security headers (CSP with nonce,
+  `X-Robots-Tag: noindex`), 6 static files; 26 placeholder pages in `DCM-FIN` and `DCM-INV` under build option `DCM_PLACEHOLDER` (status Include). Import order 1100, 1110, 1112, 1101: all successful, subscriptions in sync.
+- Static: `assets/css/portal.css` (ported from the wireframe, scoped), `assets/js/portal.js`, self-hosted Inter and Montserrat (OFL texts kept), `tools/build-assets.sh` (esbuild, dev only), `tools/generate_placeholder_pages.py`.
+- Checks without a browser (headless Chrome with a temporary user, removed afterwards): headers, server HTML free of inline css/js, 0 CSP events and 0 console errors in the full flow, Lighthouse A11y 100, BP 100, SEO 63 (noindex); first Lighthouse run found two contrast failures, fixed.
+  `colour-comparison.html` made for the client. Run 1 in `test-results.md`; browser run sheet at the end of `test-plan.md`.
+- Problems found and fixed during the build are listed in Run 1 (one test run committed three test changes for a few minutes: menu name, FIN name, RAHUL unit; restored and the test corrected).
+- Open: the sign-in page is only restyled, not the wireframe's two-panel page (README 15.5).
+- Nothing committed or pushed.
+- Files: see README section 15.2.
+
+## 2026-12-03 - Phase 03 - Feedback round 1 (sign-in page, regions, width, responsive)
+- Feedback of the project lead recorded as defects DEF-03-01 to DEF-03-04 (`test-results.md` Run 2), decision D-067.
+- Package `dcm_portal_ui_pkg`: `get_landing_html` replaced by four region functions (`get_greeting_html`, `get_strip_html`, `get_quick_access_html`, `get_panels_html`), `get_selected_app_code` (private), new `get_login_brand_html`; header skip link now targets `#main`.
+- `DCM-PORTAL` page 1: five regions (Header, Greeting and counts, My applications, Quick access, Menus) with css classes `dcm-r-*`; page class `dcm-portal`; `main` is a grid, full width, wireframe gutter, stacked below 960 px.
+- Sign-in page (page 9999) rebuilt in `DCM-PORTAL`, `DCM-FIN`, `DCM-INV`, `DCM-MASTER`: template `blank`, region Brand (R3) and region Sign in (native items, button, process); new `assets/css/dcm-login.css`; meta description added.
+- Static files version 1.1.0 (`portal`, `dcm-login`); `tools/build-assets.sh` also builds `dcm-login` and copies it with the fonts into the four applications; login rules moved out of `portal.css`.
+- Tests: `phase_03_db_tests.sql` 28 PASS (PO-05j, PO-05k added), phase 02 48 PASS, phase 01 24 PASS. Headless: CSP 0 violations, 0 console errors, no inline css/js, Lighthouse A11y 100 / BP 100 / SEO 63 (landing and sign-in, desktop and mobile), 28 screenshots (7 widths) in `docs/phases/phase-03-portal/screenshots/`, no sideways scroll.
+- Temporary test user removed afterwards (4 users, 0 invalid objects). Import order 1100, 1110, 1112, 1101: all successful.
+- README (15.1 to 15.5), `test-results.md` (Run 2), `test-plan.md` (PO-70 to PO-74, steps 14 to 18) updated. Nothing committed or pushed.
+- Files: `database/packages/dcm_portal_ui_pkg.pks/.pkb`, `database/tests/phase_03_db_tests.sql`, `assets/css/portal.css`, `assets/css/dcm-login.css`, `assets/VERSION`, `assets/dist/*`, `tools/build-assets.sh`, `apex/dcm-portal|dcm-master|dcm-fin|dcm-inv` (application.apx, static-files, `p09999-login.apx`, static files), `apex/dcm-portal/pages/p00001-home.apx`, docs of phase 03.
+

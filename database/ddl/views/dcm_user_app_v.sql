@@ -1,0 +1,39 @@
+-- ====================================================================================================
+-- view : dcm_user_app_v
+-- Applications of the signed-in APEX user (sys_context APEX$SESSION APP_USER), one row per application,
+-- in display order, with the number of menus and categories. A projection of
+-- dcm_portal_pkg.get_user_apps_json (D-048): the package stays the only place that knows who may see what.
+-- Without an APEX session the user is null and no row returns.
+-- ====================================================================================================
+create or replace view dcm_user_app_v as
+select a.app_seq,
+       a.app_code,
+       a.app_name,
+       a.description,
+       a.app_alias,
+       a.home_page_alias,
+       a.icon_class,
+       a.color_hex,
+       coalesce(c.menu_count, 0) as menu_count,
+       coalesce(c.category_count, 0) as category_count
+  from json_table(
+          dcm_portal_pkg.get_user_apps_json(sys_context('APEX$SESSION', 'APP_USER')),
+          '$[*]' columns (
+             app_seq for ordinality,
+             app_code        varchar2(30 char)  path '$.appCode',
+             app_name        varchar2(200 char) path '$.name',
+             description     varchar2(500 char) path '$.description',
+             app_alias       varchar2(60 char)  path '$.alias',
+             home_page_alias varchar2(60 char)  path '$.homePage',
+             icon_class      varchar2(60 char)  path '$.icon',
+             color_hex       varchar2(7 char)   path '$.color'
+          )
+       ) a
+  left join (
+          select v.app_code,
+                 count(v.menu_code) as menu_count,
+                 count(distinct v.category_code) as category_count
+            from dcm_user_menu_v v
+           group by v.app_code
+       ) c
+    on c.app_code = a.app_code;
