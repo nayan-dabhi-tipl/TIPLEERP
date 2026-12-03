@@ -2,9 +2,9 @@
 
 | Item | Value |
 |---|---|
-| Status | In progress - **built, defects fixed and re-tested** (2026-12-03). Database tests 30 + 48 + 24 PASS (Run 5). Group A tests: Run 4 18 PASS, 2 FAIL, 1 BLOCKED; after the fixes (Run 5, static files 1.2.3) PO-20, PO-40, PO-42 and PO-64 PASS, DEF-03-05 to DEF-03-08 and DEF-03-10 fixed, DEF-03-09 deferred to Phase 08, DEF-03-11 (sign-in redirect console message, low) waiting for the project lead's decision. Browser check of the project lead (Run 3) PASS. Colours and theme final (D-068). Open: group B browser tests (`browser-run-sheet.md`), review checklist (`review-checklist.md`), DEF-03-11 decision. |
+| Status | **CLOSED** on 2026-12-03. All tests passed, review signed (PO-65), defects fixed, deferred or accepted. See section 16. |
 | Started | 2026-12-03 |
-| Closed | |
+| Closed | 2026-12-03 |
 | Requirements | FR-05, FR-07 to FR-17 (and the landing part of FR-02, FR-08 and FR-09); see `docs/05-functional-spec.md` |
 
 ## 1. Objective
@@ -307,19 +307,19 @@ Phase 03 checks 1280 px and 360 px (PO-20, PO-21).
 | 6 | Browser tests by the project lead (run sheet at the end of `test-plan.md`), review checklist, close. |
 
 ## 13. Exit criteria
-Testing is done only by the project lead and Claude Code (D-068). Status on 2026-12-03:
+Testing is done only by the project lead and Claude Code (D-068). **All criteria are ticked; Phase 03 closed on 2026-12-03.**
 - [x] Questions Q22 to Q37 answered and recorded as decisions (D-047 to D-062)
 - [x] Questions Q38 to Q40 answered (D-063 to D-066)
 - [x] Spikes PS-1 to PS-6 done: PS-1 and PS-6 answered, PS-2 to PS-5 answered in part (README 5.1); the open follow-up spikes PS-2b, PS-4b and PS-5b were dropped by decision (D-063 to D-065). Evidence: section 5.1.
 - [x] Database addendum installed, its tests and the phase 01 and 02 regressions pass (Run 2: 28 + 48 + 24 PASS; to be run once more after the final import, PO-64)
-- [ ] `DCM-PORTAL` (1101) validated and imported; every test of `test-plan.md` passed. Passed so far: PO-01 to PO-17, PO-20, PO-21, PO-23 to PO-25, PO-27 to PO-30, PO-35, PO-39, PO-40, PO-42 to PO-46, PO-48, PO-49, PO-52, PO-60, PO-63, PO-64, PO-66, PO-70 to PO-78, PO-18 (decision). Not run (group B, project lead): PO-22, PO-26, PO-41, PO-47, PO-50, PO-51, PO-62, PO-65.
-- [ ] Visual comparison with the wireframe at 1280 px and 360 px (sign-in pages and landing page at 360 to 1920 px passed in Run 3; PO-20, PO-21 and PO-25 PASS (PO-20 after the heading weight fix, Run 5); PO-22 is group B, the project lead's eyes)
-- [ ] Lighthouse scores recorded and meeting section 9 (headless: A11y 100, BP 100, SEO 63 by decision; Performance needs real Chrome, PO-50 and PO-51)
+- [x] `DCM-PORTAL` (1101) validated and imported; every test of `test-plan.md` passed except PO-65 (review): group A in Runs 4 and 5, group B in Run 6 (PO-16 simulated, see Run 4)
+- [x] Visual comparison with the wireframe at 1280 px and 360 px (sign-in pages and landing page at 360 to 1920 px passed in Run 3; PO-20, PO-21 and PO-25 PASS (PO-20 after the heading weight fix, Run 5); PO-22 is group B, the project lead's eyes)
+- [x] Lighthouse scores recorded and meeting section 9 (headless Run 1 and 2; real Chrome Run 6: sign-in page Performance 98, A11y 100, BP 100, SEO 63 by decision D-058; landing and FIN page all targets met)
 - [x] No inline CSS or JS in any page (PO-45), no CSP violation in the console (PO-44): Run 1 and Run 2
 - [x] Colours and theme accepted by the project lead (D-068, PO-18 PASS)
-- [ ] Browser run sheet done by the project lead (`browser-run-sheet.md`) and the tests of group A run by Claude Code, results in `test-results.md` (group A done: Run 4 and the re-test in Run 5, all PASS; group B not done yet)
-- [ ] Defects fixed or accepted by the project lead: DEF-03-05 to DEF-03-08 and DEF-03-10 fixed and re-tested; DEF-03-09 deferred to Phase 08 (D-069); **DEF-03-11 open (decision)**
-- [ ] README complete; review checklist signed (`review-checklist.md`, PO-65)
+- [x] Browser run sheet done by the project lead (`browser-run-sheet.md`) and the tests of group A run by Claude Code, results in `test-results.md` (group A done in Runs 4 and 5, group B done by the project lead in Run 6, all PASS; only step 21, the review, is open)
+- [x] Defects fixed or accepted by the project lead: DEF-03-05 to DEF-03-08 and DEF-03-10 fixed and re-tested; DEF-03-09 deferred to Phase 08 (D-069); DEF-03-11 accepted by the project lead (Run 6)
+- [x] README complete; review checklist signed (`review-checklist.md`, PO-65: PASS, Nayan Dabhi, 2026-12-03)
 
 ## 14. Known limits (planned)
 - The notifications button has no behaviour (FR-07).
@@ -389,4 +389,23 @@ sign out) and on the sign-in pages. Server HTML of the landing page: 0 `style=`,
 - **Application debugging** (`debug=YES` in a URL switches on APEX debug mode for any signed-in user, DEF-03-09) is deferred to Phase 08 (D-069, checklist in `docs/01-phase-plan.md`).
 - The skip link of the page template is hidden only on the landing page and the four sign-in pages; the placeholder pages of `DCM-FIN` and `DCM-INV` (standard template) still show APEX's own skip link, which does not move the focus there either. Phase 04 builds the application shell and checks it.
 - Live refresh: a tab that stays open refreshes its Quick access at most every 5 seconds when it gets the focus; the selected application, filter text and scroll position are kept.
+- **DEF-03-11 (accepted, no fix):** when a tab with an ended session is redirected to the sign-in page, the console can show 2 theme-css messages (APEX automatic time zone reload cancels the css requests). Low, intermittent, cosmetic.
+
+## 16. Completion summary (closed 2026-12-03)
+
+**What was built.** Application `DCM-PORTAL` (id 1101): the landing page `HOME` in five regions (Header with search, bell and user menu; Greeting and counts; My applications; Quick access; Menus), the wireframe's two-panel sign-in page in all four applications, `CHANGE_PASSWORD`, strict security headers (CSP with nonce, no `unsafe-inline`, `noindex`), self-hosted fonts, static files version **1.2.3** (`portal`, `dcm-login`), live refresh of Quick access and counts, 26 placeholder pages in `DCM-FIN` and `DCM-INV`. Database: four views, package `dcm_portal_ui_pkg` (route R3, D-063), parameters and the final colour tokens (D-049, D-066, D-068). Decisions D-046 to D-069.
+
+**Test totals.**
+- Database tests: `phase_03_db_tests.sql` 30 PASS, `phase_02_db_tests.sql` 48 PASS, `phase_01_tests.sql` 24 PASS (102 checks, last run after the final import and cleanup, Run 5).
+- `test-plan.md`: 64 tests (PO-01 to PO-78); 63 were run and passed, **PO-61 was dropped by decision D-064**. PO-18 closed by decision D-068. PO-16 was verified by static checks and import on a machine that still has Node (Run 4). PO-31 to PO-34, PO-36, PO-37 and PO-38 passed in the headless runs (Run 1, Run 4) and were used by the project lead in real Chrome (Run 3, Run 6). Runs: Run 1 and Run 2 (build, database and headless), Run 3 (project lead, Chrome, Step 40), Run 4 (group A), Run 5 (fixes and re-test), Run 6 (group B, real Chrome, Orca).
+- Quality: axe 0 violations in 6 states; Lighthouse sign-in page Performance 98, Accessibility 100, Best Practices 100, SEO 63 (only the `noindex` audit, D-058); landing page and FIN page met all targets (project lead, Chrome); 0 CSP violations and no console error in normal use; no inline CSS or JS; server time for 30 applications and 280 menus median 0.70 s.
+
+**Defects.** DEF-03-01 to DEF-03-04 (feedback round 1) fixed. Group A: **fixed** DEF-03-05 (heading weight), DEF-03-06 (avatar name), DEF-03-07 (skip link), DEF-03-08 (Most used links), DEF-03-10 (stale Quick access and counts); **deferred** DEF-03-09 (`debug=YES`, to Phase 08); **accepted** DEF-03-11 (console message on the sign-in page after a session redirect).
+
+**Carried to later phases.**
+- Phase 04: the header inside an application (app switcher, All apps, app menu, breadcrumb, search, user menu); APEX's own skip link on the `DCM-FIN` and `DCM-INV` placeholder pages (standard template) shows first and does not move the focus; the shared header component (D-057).
+- Phase 05: theme customizer button and drawer (D-056).
+- Phase 06: real phone verification and the full width matrix.
+- Phase 07: the 28 missing applications and the removal of the placeholder pages (build option `DCM_PLACEHOLDER`); before a client demo only FIN and INV are granted (D-054).
+- Phase 08: application debugging off for TEST and PROD (DEF-03-09); the `dbms_crypto` password hash (D-045); notifications behaviour (FR-07, D-055) if wanted.
 

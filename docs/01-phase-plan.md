@@ -24,7 +24,7 @@ flowchart LR
 | 00 | Environment setup | - | Closed | 2026-12-02 |
 | 01 | Database foundation | data and API for FR-02 to FR-31 | Closed | 2026-12-02 |
 | 02 | Master application | FR-01, FR-03, FR-04, FR-25 | Closed | 2026-12-03 |
-| 03 | Portal landing page | FR-05, FR-07 to FR-17 | In progress (built and imported 2026-12-03: `DCM-PORTAL` 1101; 98 database checks PASS, Lighthouse A11y 100 / BP 100 / SEO 63 by decision; waiting for the browser tests of the project lead) | |
+| 03 | Portal landing page | FR-05, FR-07 to FR-17 | Closed | 2026-12-03 |
 | 04 | Application menu shell | FR-17 to FR-23 | Not started | |
 | 05 | Theme and branding administration | FR-04, FR-06, FR-26 to FR-31 | Not started | |
 | 06 | Responsive layout and report cards | FR-32 to FR-36 | Not started | |

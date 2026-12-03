@@ -230,3 +230,40 @@ Reproduced in headless Chrome with the back/forward cache switched on (as in a r
 ### Cleanup (done at the end of the run)
 - Removed: the temporary users `ZZP3_RAHUL`, `ZZP3_ADMIN`, `ZZP3_FRESH` and all their `dcm_activity_log` rows; the password file was shredded. The temporary role of Run 4 was already removed. The XSS scripts were not run.
 - Counts after the cleanup and after the three test scripts: **users 4** (RAHUL, PRIYA, AMIT, DCM_ADMIN), temporary users 0, temporary roles 0, **invalid objects 0**, `dcm_error_log` 2 rows (unchanged), `dcm_activity_log` 39 rows (none from a temporary user; same count as at the end of Run 4), **applications 4** (1100, 1101, 1110, 1112; the stray application 150 is gone).
+
+## Run 6 - group B browser tests by the project lead (2026-12-03)
+
+| Item | Value |
+|---|---|
+| Tests | `browser-run-sheet.md` steps 1 to 20 (PO-22, PO-26, PO-41, PO-47, PO-50, PO-51, PO-62, PO-75 Back-button check). Step 21 (PO-65, review) is not done. |
+| Tester | Project lead, real Chrome in Incognito (screen reader: Orca on Ubuntu). Recorded here by Claude Code from the project lead's report; not re-run by the agent. |
+| Build | static files 1.2.3, applications 1100, 1101, 1110, 1112 as imported in Run 5. |
+
+| Id | Result | Notes (as reported by the project lead) |
+|---|---|---|
+| PO-22 | PASS | Six states and application colours compared with the wireframe (steps 5 and 8). |
+| PO-26 | PASS | Tile counts as expected: DCM_ADMIN 30, RAHUL 10, PRIYA 5, AMIT 20. |
+| PO-41 | PASS | Screen reader Orca on Ubuntu: headings, search, user menu and tiles announced correctly. (NVDA and VoiceOver were not used.) |
+| PO-47 | PASS | XSS strings in the application name, menu name, unit and company name shown as plain text; no alert; layout fine. |
+| PO-50 | PASS | Landing page in Chrome Lighthouse: all targets met (the individual scores were not sent). |
+| PO-51 | PASS | Sign-in page: Performance 98, Accessibility 100, Best Practices 100, SEO 63 (only the `noindex` audit, D-058). FIN page: all targets met. |
+| PO-62 | PASS | Steps 2, 3, 9, 16 and 19 (MA-03, MA-05, MA-06, MA-07, MA-08, MA-42): sign-in first for a typed URL, one login for several applications, FIN and INV refused for the users without access. |
+| PO-75 | PASS | Back-button refresh of the counts and Quick access, in real Chrome (step 9). |
+
+Steps 2 to 20: all PASS. Defects found in this run: none.
+
+### Confirmation of the cleanup of PO-47 (read-only queries by Claude Code, after the project lead ran `phase_03_xss_cleanup.sql`)
+Application `PUR` = "Purchase"; menu `FIN` / `BALANCE_SHEET` = "Balance Sheet"; unit of `RAHUL` = "Corporate Office, New Delhi"; `COMPANY_NAME` = "DCM Shriram". 0 rows with `<` or `onerror` in `dcm_app`, `dcm_menu`, `dcm_user` or `dcm_config_param`. 0 invalid objects, 0 temporary users. The cleanup was not run again.
+
+### Decision on DEF-03-11
+**DEF-03-11 (console message on the sign-in page after a session redirect) is ACCEPTED as a known limit by the project lead (2026-12-03); no fix.** Reason: low severity, intermittent, only in the edge case of a redirect to the sign-in page, cosmetic (default colours). It is listed in README 15.5.
+
+### Status after Run 6
+All tests of `test-plan.md` have a PASS except **PO-65** (review checklist, waiting for the project lead's signature) and the case of PO-16 that is simulated (README, Run 4). All defects are fixed, deferred (DEF-03-09, Phase 08) or accepted (DEF-03-11).
+
+## Run 7 - review and close (2026-12-03)
+| Id | Result | Notes |
+|---|---|---|
+| PO-65 | PASS | `review-checklist.md` refreshed against the final build (static files 1.2.3) by Claude Code and signed by Nayan Dabhi (project lead), 2026-12-03, decision PASS; doubts D1 to D5 accepted (D-070). No check failed on the refresh. |
+
+**Final totals.** Database tests 30 + 48 + 24 PASS. `test-plan.md`: 64 tests, 63 run and PASS, PO-61 dropped by decision (D-064), PO-18 closed by decision (D-068). Defects: 11 recorded; DEF-03-01 to DEF-03-08 and DEF-03-10 fixed, DEF-03-09 deferred to Phase 08, DEF-03-11 accepted. Phase 03 closed on 2026-12-03.

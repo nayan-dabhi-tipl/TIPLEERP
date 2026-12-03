@@ -405,3 +405,17 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 - Re-test (Run 5): PO-20, PO-40, PO-42, PO-64, DEF-03-10 (back/forward cache, other tab, ended session, selection and filter kept), CSP and console on the landing and sign-in pages: PASS. Regression scripts 30 + 48 + 24 PASS after the cleanup. New low defect DEF-03-11 (intermittent console message on the sign-in page reached by a session redirect, caused by the APEX automatic time zone reload) waits for the project lead.
 - Cleanup: temporary users `ZZP3_*` and their activity rows removed, password file shredded; counts: 4 users, 0 invalid objects, 2 error rows, 39 activity rows, 4 applications. Nothing committed or pushed.
 - Files: `assets/css/portal.css`, `dcm-login.css`, `assets/js/portal.js`, `assets/VERSION`, `assets/dist/*`, `database/packages/dcm_portal_ui_pkg.pkb`, `database/tests/phase_03_db_tests.sql`, `apex/dcm-portal|dcm-master|dcm-fin|dcm-inv` (file names in `application.apx` and `static-files.apx`, static files), `docs/01-phase-plan.md`, `docs/decision-log.md`, `docs/work-log.md`, phase 03 `README.md`, `test-plan.md`, `test-results.md`, `browser-run-sheet.md`.
+
+## 2026-12-03 - Phase 03 - Group B browser results recorded (Run 6)
+- The project lead's real-Chrome results (steps 1 to 20 of the run sheet: PO-22, PO-26, PO-41 with Orca, PO-47, PO-50, PO-51 sign-in page Performance 98 / Accessibility 100 / Best Practices 100 / SEO 63, PO-62, PO-75) recorded as Run 6 in `test-results.md`, all PASS.
+- Read-only check after the project lead ran `phase_03_xss_cleanup.sql`: normal names back (Purchase, Balance Sheet, Corporate Office, New Delhi, DCM Shriram), 0 XSS rows, 0 invalid objects, 0 temporary users. The cleanup was not run again.
+- DEF-03-11 accepted as a known limit (no fix), recorded in Run 6 and README 15.5.
+- README: status line and exit criteria updated; only the review (PO-65, signature) and "README complete" remain. Phase not signed or closed. Nothing committed or pushed.
+- Files: `docs/phases/phase-03-portal/test-results.md`, `README.md`, `docs/work-log.md`.
+
+## 2026-12-03 - Phase 03 closed
+- Refreshed the evidence of `review-checklist.md` against the final build (static files 1.2.3): re-ran the greps on the final code (no `select *`, `nvl`, `commit`, `dbms_output`; 11 `when others`, all log and re-raise; 0 lines over 120 characters and no tab in the Phase 03 database files; no `innerHTML`, `eval` or inline code in `portal.js`; no external host; the minified files and fonts in the four applications identical to `assets/dist`; no Node reference in the install chain; no Static Content region). Added row 22 for the fixes. Nothing failed.
+- Doubts D1 to D5 recorded as ACCEPTED with reasons; checklist signed: reviewer Nayan Dabhi (project lead), 2026-12-03, PASS (PO-65). Decision D-070.
+- README of phase 03: last exit criterion ticked, status CLOSED, completion summary added (section 16: what was built, test totals, defects, items carried to later phases). `docs/01-phase-plan.md`: Phase 03 Closed 2026-12-03.
+- No code change in this step. Nothing committed or pushed.
+- Files: `docs/phases/phase-03-portal/review-checklist.md`, `README.md`, `docs/01-phase-plan.md`, `docs/decision-log.md`, `docs/work-log.md`.
