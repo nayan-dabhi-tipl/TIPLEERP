@@ -193,3 +193,14 @@ New baseline of `ptl_config_param`: 25 rows.
 | Authorization scheme `ptl-is-erp-admin` in the master (per session, not assigned to a page) | PASS: present in application 1100 next to the two existing schemes; master, DEMO-FIN, DEMO-INV and the portal imported; 32 subscribed components `No`, 0 `Yes` (the portal had to be re-imported once after the master: its three components showed `Yes`) |
 | Install | PASS: `install_core.sql` twice, 0 errors, 0 invalid; the invalid-object checks of the phase scripts first recompile invalid `ptl_` objects (`_compile_invalid.sql`): a change of a package specification had made the check of an earlier script fail |
 | Regression | database scripts 24 + 48 + 28 + 9 PASS, smoke suite S 55 PASS; counts snapshot `t28` compare after every step: no difference; no `ZZ` user left |
+
+## Run B1l - hardcoding H-18, XSS helper scripts without literals (T29), 2026-12-03
+
+| Test | Result |
+|---|---|
+| Setup, then cleanup | PASS: setup changed 4 rows (application PUR, menu FIN / BALANCE_SHEET, unit of RAHUL, COMPANY_NAME) and saved values plus `row_version`, `updated_by`, `updated_at` in `zz_xss_backup`; cleanup restored them exactly: snapshot `t29` compare **no difference** (hash of all columns of every table, audit columns included), `zz_xss_backup` gone, the four audit triggers `ENABLED` |
+| Guards | PASS: a second setup is refused (ORA-20998) and keeps the backup; a second cleanup is refused (ORA-20998, nothing to restore) |
+| `grep -n 'Purchase\|Balance Sheet\|Corporate Office\|New Delhi\|DCM Shriram' core/database/tests/*.sql` | PASS: 0 lines |
+| Regression | database scripts 24 + 48 + 28 + 9 PASS; smoke suite S 55 PASS; no `zz_` table left |
+
+**Defect found and fixed during this task (my own, in the first version of the new setup script).** The error handler of `phase_03_xss_setup.sql` dropped `zz_xss_backup` on any failure, so the refused second run deleted the backup written by the first run: the four rows kept their test strings and the originals were lost; the first cleanup then correctly stopped with "nothing to restore". The originals were recovered from the pre-migration data backup `~/dcm-backups/20261203-165620/data/` (the four rows were migrated unchanged, so their values and audit columns are exact), restored with the audit triggers disabled only for the restore, and proven by the snapshot compare `t29` (identical hash). Fix: the handler drops the table only when this run created it (`l_created`). The full sequence was then repeated successfully.

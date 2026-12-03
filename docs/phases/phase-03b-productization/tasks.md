@@ -405,7 +405,7 @@ Database scripts (`phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03
 
 ### T29 - Hardcoding H-18: tests without literal names
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** The XSS setup and cleanup scripts and the database tests restore what they changed, whatever the value was.
 - **Touches:** `core/database/tests/phase_03_xss_setup.sql`, `phase_03_xss_cleanup.sql`, `phase_03_db_tests.sql`.
 - **Do:**
