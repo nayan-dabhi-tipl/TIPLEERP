@@ -513,3 +513,9 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 - T08 (project lead): repository cloned to `~/projects/ptl-erp-portal`; origin `https://github.com/nayan-dabhi-tipl/TIPLEERP.git`; branch `phase-03b` and tag `before-productization` are on GitHub; old folder renamed `DCM_ERP.archived-do-not-use`; VS Code opened in the new folder; tree clean.
 - T09 checks: path has no OneDrive and no space; branch `phase-03b`; remote shows the GitHub URL; tag present; tree clean; `phase_tasks.py status` runs; `apex_import.sh 1100 apex/dcm-master --dry-run` prints validate + import with `-id 1100`; guard blocks `git push` (exit 2); SQLcl connection TIPLERP (third attempt, the first two failed with a temporary DNS error) and `select user from dual` = `WKSP_TIPLERP`; node v22.22.1, Python 3.14.4. All PASS.
 - Files: `CLAUDE.md` (section 10 working location), `docs/work-log.md`, `tasks.md`. No database change.
+
+## 2026-12-03 - Phase 03b T10: regression tooling
+- New `tools/test/`: `counts.sh` (snapshot / compare of the row-count rule, built on `baseline_counts.sql`), `run_smoke.js` (suite S, headless Chrome, `--selfcheck`), `lib/db.js`, `lib/users.js`, `package.json` (puppeteer-core 24.2.1, axe-core 4.10.2), `README.md`. The tools detect the prefix (`dcm`/`ptl`) so they keep working after the rename.
+- Tests: `counts.sh snapshot a` then `compare a` = no difference (PASS); `run_smoke.js --selfcheck` = 3 PASS, Chrome closed (PASS); `test_scratch.sh check` OK; create and removal of 4 temporary users via `lib/users.js` with snapshot `t10` compare = no difference (PASS).
+- Not run yet: the full suite S against the live portal, because the portal base URL is not in the repository (it is read from `PTL_BASE_URL` or `~/.cache/ptl-test/base_url`; the project lead sets it once). Suite S runs at T11 and later.
+- Files: `tools/test/*`, `docs/work-log.md`, `tasks.md`.

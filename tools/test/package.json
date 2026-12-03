@@ -1,0 +1,10 @@
+{
+  "name": "ptl-test",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Headless regression and smoke harness (suite S) for the ERP portal",
+  "dependencies": {
+    "axe-core": "4.10.2",
+    "puppeteer-core": "24.2.1"
+  }
+}

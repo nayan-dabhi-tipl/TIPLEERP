@@ -162,7 +162,7 @@ Database scripts (`phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03
 
 ### T10 - Regression tooling: row counts and the headless smoke harness
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** A repeatable regression suite R that can run before and after every risky task, and the row-count rule as a script.
 - **Touches:** `tools/test/counts.sh`, `tools/test/package.json`, `tools/test/lib/*.js`, `tools/test/run_smoke.js`, `tools/test/README.md`; scratch folder `~/.cache/ptl-test/` (mode 700, outside the repository).
 - **Do:**
