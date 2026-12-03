@@ -186,7 +186,8 @@ create or replace package body dcm_portal_ui_pkg is
       put(l_html, '<button class="hbtn" type="button" id="dcm-bell" aria-label="Notifications" aria-disabled="true"');
       put(l_html, ' title="Notifications">' || icon('fa-bell-o') || '</button>');
       put(l_html, '<div class="um"><button class="hav" type="button" id="dcm-hav" aria-haspopup="true"');
-      put(l_html, ' aria-expanded="false" aria-controls="dcm-ump" aria-label="User menu">' || esc(l_initials));
+      put(l_html, ' aria-expanded="false" aria-controls="dcm-ump" aria-label="' || attr(l_initials) || ', user menu">');
+      put(l_html, esc(l_initials));
       put(l_html, '</button><div class="ump" id="dcm-ump" hidden><div class="who"><b>' || esc(l_full_name) || '</b>');
       put(l_html, '<small>' || esc(l_designation) || '</small><small>' || esc(l_unit) || '</small></div>');
       put(l_html, '<a class="umi" href="' || attr(p_reset_url) || '">' || icon('fa-refresh', ' s'));
@@ -333,15 +334,18 @@ create or replace package body dcm_portal_ui_pkg is
       put(l_html, '</ul><div class="sub">Most used applications</div><div class="mu">');
       select coalesce(max(u.visit_count), 0) into l_max_visits from dcm_most_used_app_v u;
       for r in (
-         select u.app_code, u.app_name, u.visit_count
+         select u.app_code, u.app_name, u.visit_count, a.app_alias, a.home_page_alias
            from dcm_most_used_app_v u
+           join dcm_user_app_v a
+             on a.app_code = u.app_code
           order by u.usage_seq
       ) loop
          l_width := least(
                        co_bar_steps_total * co_bar_step,
                        greatest(co_bar_step, ceil(r.visit_count / l_max_visits * co_bar_steps_total) * co_bar_step)
                     );
-         put(l_html, '<a href="#dcm-panel" class="dcm-app-' || attr(r.app_code) || '" data-prev="');
+         put(l_html, '<a href="' || app_url(r.app_alias, r.home_page_alias) || '" class="dcm-app-' || attr(r.app_code));
+         put(l_html, '" data-prev="');
          put(l_html, attr(r.app_code) || '"><span>' || esc(r.app_name) || '</span><em>' || r.visit_count);
          put(l_html, ' visits</em><span class="bar"><i class="dcm-w-' || l_width || '"></i></span></a>');
       end loop;

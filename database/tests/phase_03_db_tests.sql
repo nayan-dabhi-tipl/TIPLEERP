@@ -175,6 +175,11 @@ begin
       'exactly one panel is visible, the other 9 are hidden');
    t('PO-05f', not regexp_like(l_html, 'href="[^"]*(application_id|f\?p=1[0-9]{3}:)'),
       'links use aliases, no application id');
+   -- PO-05l: no fragment-only link (it would resolve against the APEX base url and open the ORDS page, DEF-03-08)
+   t('PO-05l', not regexp_like(l_html, 'href="#')
+               and regexp_count(l_html, '<a href="[^#"][^"]*" class="dcm-app-[A-Z]+" data-prev="') =
+                   regexp_count(l_html, 'data-prev="'),
+      'Most used rows are links to the application home, no href="#..."');
    -- PO-05j: one function per region, each small and independent
    t('PO-05j', instr(dcm_portal_ui_pkg.get_greeting_html('RAHUL'), '<h1>') > 0
                and regexp_count(dcm_portal_ui_pkg.get_strip_html, 'class="tile ') = 10
@@ -210,6 +215,8 @@ begin
    t('PO-05h', not regexp_like(l_hdr, ' style *=', 'i') and not regexp_like(l_hdr, ' on[a-z]+ *=', 'i')
                and not regexp_like(l_hdr, '<script', 'i'),
       'header markup: no style attribute or event handler');
+   t('PO-05m', regexp_like(l_hdr, 'aria-label="([^",]+), user menu">\1</button>'),
+      'avatar button: the accessible name starts with the visible initials (label in name)');
    rollback;
    end_session;
    select count(*) into l_n from dcm_menu m where m.menu_name like '<img%';

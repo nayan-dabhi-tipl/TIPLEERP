@@ -54,3 +54,5 @@ body.dcm-login .lgb .lgsub::before{content:none}
 body.dcm-login .dcm-lg-form{padding:28px 20px 40px;max-width:none}
 }
 @media(prefers-reduced-motion:reduce){body.dcm-login *{animation:none!important;transition:none!important}}
+/* The page template skip link does nothing on this page (DEF-03-07); the form is the first control anyway. */
+body.dcm-login #t_Body_skipToContent{display:none}

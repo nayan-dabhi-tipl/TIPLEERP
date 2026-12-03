@@ -2,7 +2,7 @@
 
 | Item | Value |
 |---|---|
-| Status | In progress - **built, changed after the project lead's feedback (Run 2) and checked without a browser** (2026-12-03): `DCM-PORTAL` (1101) with one region per landing part, two-panel sign-in in all four applications, full-width layout. 28 + 48 + 24 database checks PASS, headless checks, 28 screenshots, Lighthouse done. Waiting for the browser tests of the project lead (`test-plan.md`, run sheet at the end). |
+| Status | In progress - **built, defects fixed and re-tested** (2026-12-03). Database tests 30 + 48 + 24 PASS (Run 5). Group A tests: Run 4 18 PASS, 2 FAIL, 1 BLOCKED; after the fixes (Run 5, static files 1.2.3) PO-20, PO-40, PO-42 and PO-64 PASS, DEF-03-05 to DEF-03-08 and DEF-03-10 fixed, DEF-03-09 deferred to Phase 08, DEF-03-11 (sign-in redirect console message, low) waiting for the project lead's decision. Browser check of the project lead (Run 3) PASS. Colours and theme final (D-068). Open: group B browser tests (`browser-run-sheet.md`), review checklist (`review-checklist.md`), DEF-03-11 decision. |
 | Started | 2026-12-03 |
 | Closed | |
 | Requirements | FR-05, FR-07 to FR-17 (and the landing part of FR-02, FR-08 and FR-09); see `docs/05-functional-spec.md` |
@@ -205,7 +205,7 @@ Cross-Origin-Opener-Policy: same-origin
 Also application attributes: `embedInFrames: deny` (X-Frame-Options), `referrerPolicy: strict-origin` (already default), `browserCache: false`,
 `htmlEscapingMode: extended` (already `E`), `deepLinking` disabled, session cookie `Secure`/`HttpOnly`/`SameSite` as set by ORDS (checked in PS-6).
 `Strict-Transport-Security` is a property of the Autonomous Database / load balancer, not of the application; it is checked in PS-6 and, if absent,
-raised to the client's DBA (it cannot be set from APEX for every response).
+raised to the DBA (it cannot be set from APEX for every response).
 
 **What APEX 26.1 can and cannot do (from the documentation read, spike PS-1 proves it on this workspace):**
 - Can: the header text above through *Security Attributes > Browser Security > HTTP Response Headers*; nonces on APEX's own inline script and
@@ -265,7 +265,7 @@ Phase 03 checks 1280 px and 360 px (PO-20, PO-21).
 |---|---|---|
 | Q22 | Server-rendered Template Components; JavaScript only for interaction. | D-047 |
 | Q23 | Views over the package JSON. | D-048 |
-| Q24 | Yes, where text sits on the colour: `btn`, `mark` (badge and avatar) and `hero` to `#007bb0`; icons, bars, lines keep `#0090c9`; link/selected pair fixed by `#00749f` and `#676b71`. Comparison for the client: `colour-comparison.html`. | D-049 |
+| Q24 | Yes, where text sits on the colour: `btn`, `mark` (badge and avatar) and `hero` to `#007bb0`; icons, bars, lines keep `#0090c9`; link/selected pair fixed by `#00749f` and `#676b71`. Comparison: `colour-comparison.html`. | D-049 |
 | Q25 | Accept Font APEX icons. | D-050 |
 | Q26 | Single portal sign-in with an allow-listed `next`, after PS-5 proves it (not proven yet, Q39). | D-051 |
 | Q27 | Wireframe-styled sign-in page in this phase. | D-052 |
@@ -307,15 +307,19 @@ Phase 03 checks 1280 px and 360 px (PO-20, PO-21).
 | 6 | Browser tests by the project lead (run sheet at the end of `test-plan.md`), review checklist, close. |
 
 ## 13. Exit criteria
+Testing is done only by the project lead and Claude Code (D-068). Status on 2026-12-03:
 - [x] Questions Q22 to Q37 answered and recorded as decisions (D-047 to D-062)
 - [x] Questions Q38 to Q40 answered (D-063 to D-066)
-- [ ] Spikes PS-1 to PS-6 done and this README corrected (PS-1 and PS-6 answered; PS-2 to PS-5 partly, section 5.1)
-- [ ] Database addendum installed, its tests and the phase 01 and 02 regressions pass
-- [ ] `DCM-PORTAL` (1101) validated and imported; every test PO-01 onward passed
-- [ ] Visual comparison with the wireframe signed off at 1280 px and 360 px
-- [ ] Lighthouse scores recorded and meeting section 9
-- [ ] No inline CSS or JS in any page (PO-32), no CSP violation in the console (PO-31)
-- [ ] README complete; review checklist signed
+- [x] Spikes PS-1 to PS-6 done: PS-1 and PS-6 answered, PS-2 to PS-5 answered in part (README 5.1); the open follow-up spikes PS-2b, PS-4b and PS-5b were dropped by decision (D-063 to D-065). Evidence: section 5.1.
+- [x] Database addendum installed, its tests and the phase 01 and 02 regressions pass (Run 2: 28 + 48 + 24 PASS; to be run once more after the final import, PO-64)
+- [ ] `DCM-PORTAL` (1101) validated and imported; every test of `test-plan.md` passed. Passed so far: PO-01 to PO-17, PO-20, PO-21, PO-23 to PO-25, PO-27 to PO-30, PO-35, PO-39, PO-40, PO-42 to PO-46, PO-48, PO-49, PO-52, PO-60, PO-63, PO-64, PO-66, PO-70 to PO-78, PO-18 (decision). Not run (group B, project lead): PO-22, PO-26, PO-41, PO-47, PO-50, PO-51, PO-62, PO-65.
+- [ ] Visual comparison with the wireframe at 1280 px and 360 px (sign-in pages and landing page at 360 to 1920 px passed in Run 3; PO-20, PO-21 and PO-25 PASS (PO-20 after the heading weight fix, Run 5); PO-22 is group B, the project lead's eyes)
+- [ ] Lighthouse scores recorded and meeting section 9 (headless: A11y 100, BP 100, SEO 63 by decision; Performance needs real Chrome, PO-50 and PO-51)
+- [x] No inline CSS or JS in any page (PO-45), no CSP violation in the console (PO-44): Run 1 and Run 2
+- [x] Colours and theme accepted by the project lead (D-068, PO-18 PASS)
+- [ ] Browser run sheet done by the project lead (`browser-run-sheet.md`) and the tests of group A run by Claude Code, results in `test-results.md` (group A done: Run 4 and the re-test in Run 5, all PASS; group B not done yet)
+- [ ] Defects fixed or accepted by the project lead: DEF-03-05 to DEF-03-08 and DEF-03-10 fixed and re-tested; DEF-03-09 deferred to Phase 08 (D-069); **DEF-03-11 open (decision)**
+- [ ] README complete; review checklist signed (`review-checklist.md`, PO-65)
 
 ## 14. Known limits (planned)
 - The notifications button has no behaviour (FR-07).
@@ -343,20 +347,22 @@ no external host; never HTML in a Static Content region (the portal has none). B
 | 10 | Reset menu preferences | FR-08 | Page process (executeCode -> `dcm_portal_pkg.reset_menu_pref`) on request `RESET_PREFS` + native success message | **R1** | Native process and message. |
 | 11 | Sign out | FR-08 | Built-in substitution `&LOGOUT_URL.` | **R1** | Native. |
 | 12 | Application colour classes and bar widths | FR-10 | Application process `DCM_APP_COLOUR_CSS` (`serve_app_colour_css`) linked as css | **R1** | Same pattern as the theme css (D-028). |
-| 13 | Colours and fonts | FR-04 | `DCM_THEME_CSS` (tokens), `portal.1.1.0.min.css`, `dcm-login.1.1.0.min.css`, self-hosted fonts | **R1** | Static files, no inline css. |
+| 13 | Colours and fonts | FR-04 | `DCM_THEME_CSS` (tokens), `portal.1.2.3.min.css`, `dcm-login.1.2.3.min.css`, self-hosted fonts | **R1** | Static files, no inline css. |
 | 14 | Menu index for search in other applications (Phase 04) | FR-05 | Application process `DCM_MENU_SEARCH` in the master | **R1** | Not used by the portal page (it searches the links in the page). |
 | 15 | Access: any active user | D-023 | Authorization scheme `dcm-is-active-user` (master, subscribed) | **R1** | Native. |
 | 16 | **Sign-in page, left brand panel** (brand, headline, text, 18 application icons): all four applications | FR-01 | `get_login_brand_html` in region *Brand* of page 9999 (`p_subtitle`: "ERP Portal" in the portal, the application name in the others) | **R3** | Brand panel, headline and the icon grid of the wireframe have no built-in equivalent; the data is public (icons of the active applications) and escaped. |
-| 16a | **Sign-in page, right panel**: title, Username, Password, Sign In, error message | FR-01 | Built-in region (template `standard`, class `dcm-lg-form`), page items (template *Optional - Above*), button and `APEX_AUTHENTICATION.LOGIN` process, all native; `dcm-login.1.1.0.min.css` | **R1** | The page template is `blank`; the page is a two-column grid like the wireframe (one column below 760 px). |
+| 16a | **Sign-in page, right panel**: title, Username, Password, Sign In, error message | FR-01 | Built-in region (template `standard`, class `dcm-lg-form`), page items (template *Optional - Above*), button and `APEX_AUTHENTICATION.LOGIN` process, all native; `dcm-login.1.2.3.min.css` | **R1** | The page template is `blank`; the page is a two-column grid like the wireframe (one column below 760 px). |
 | 17 | Placeholder pages of `DCM-FIN` (15) and `DCM-INV` (11) | D-053 | `tools/generate_placeholder_pages.py`, build option `DCM_PLACEHOLDER` with status Include | **R1** | Page text without HTML tags. |
+| 18 | **Live data**: Quick access and the counts stay current after Back, after a link and after another tab (DEF-03-10, D-069) | FR-09, FR-13 to FR-15 | `portal.js` (`initLive`): on `pageshow` (persisted) and on `visibilitychange` / `focus` (at most every 5 s) it fetches the page again and replaces the two regions `dcm-r-greet` and `dcm-r-qa` (DOMParser + `importNode`) | **R1** | The page is `no-store`, but the back/forward cache and a tab that stays open show old data. No inline script, no `innerHTML`. |
+| 19 | Skip link | WCAG 2.4.1 | Own link `get_header_html` (first tab stop); the page-template link of APEX is hidden by `portal.css` and `dcm-login.css` (DEF-03-07) | R3 / R1 | The APEX link has no working target on the `blank` template. |
 
 ### 15.2 What was built (files)
 - Database: `database/data/dcm_config_param_phase_03_data.sql` (4 parameters), `dcm_theme_token_data.sql` (5 values) and `dcm_theme_token_phase_03_data.sql`, views `ddl/views/dcm_user_menu_v.sql`, `dcm_user_app_v.sql`, `dcm_recent_page_v.sql`, `dcm_most_used_app_v.sql`, package `packages/dcm_portal_ui_pkg.pks`/`.pkb`, `install/install_phase_03_db.sql`, `tests/phase_03_db_tests.sql`.
 - Master (`apex/dcm-master/`): authorization `dcm-is-active-user`, application processes `DCM_APP_COLOUR_CSS` and `DCM_MENU_SEARCH`.
-- `apex/dcm-portal/` (id 1101): pages `HOME` (1), `CHANGE_PASSWORD` (9998), `LOGIN` (9999); subscriptions to the master for authentication, authorization, application item and computation, `APP_CODE` and 6 processes; application attributes for css and js files, auto time zone and the security headers; 7 static files (`portal.1.1.0.min.css`, `portal.1.1.0.min.js`, `dcm-login.1.1.0.min.css`, 2 fonts, 2 licence texts); page `HOME` has 5 regions (Header, Greeting and counts, My applications, Quick access, Menus), page `LOGIN` has 2 (Brand, Sign in).
-- `apex/dcm-fin/` (15) and `apex/dcm-inv/` (11): placeholder pages `p00101-...` and the build option. `apex/dcm-master/`, `dcm-fin` and `dcm-inv`: sign-in page `LOGIN` rebuilt like the portal one, plus `dcm-login.1.1.0.min.css` and the two fonts in their static files (static files cannot be subscribed, so each application carries a copy; `tools/build-assets.sh` copies them).
+- `apex/dcm-portal/` (id 1101): pages `HOME` (1), `CHANGE_PASSWORD` (9998), `LOGIN` (9999); subscriptions to the master for authentication, authorization, application item and computation, `APP_CODE` and 6 processes; application attributes for css and js files, auto time zone and the security headers; 7 static files (`portal.1.2.3.min.css`, `portal.1.2.3.min.js`, `dcm-login.1.2.3.min.css`, 2 fonts, 2 licence texts); page `HOME` has 5 regions (Header, Greeting and counts, My applications, Quick access, Menus), page `LOGIN` has 2 (Brand, Sign in).
+- `apex/dcm-fin/` (15) and `apex/dcm-inv/` (11): placeholder pages `p00101-...` and the build option. `apex/dcm-master/`, `dcm-fin` and `dcm-inv`: sign-in page `LOGIN` rebuilt like the portal one, plus `dcm-login.1.2.3.min.css` and the two fonts in their static files (static files cannot be subscribed, so each application carries a copy; `tools/build-assets.sh` copies them).
 - Static sources: `assets/css/portal.css`, `assets/css/dcm-login.css`, `assets/js/portal.js`, `assets/fonts/`, `assets/VERSION`, minified files in `assets/dist/`; tools `tools/build-assets.sh`, `tools/generate_placeholder_pages.py`, `tools/placeholder_menus.tsv`.
-- Evidence of the colour decision: `colour-comparison.html`.
+- Evidence of the colour decision: `colour-comparison.html`. The colours and theme are final, accepted by the project lead on 2026-12-03 (D-068); the client takes no part in any Phase 03 test.
 
 ### 15.3 How to install or reproduce
 1. `@database/install/install_phase_03_db.sql` (as WKSP_TIPLERP; re-runnable), then `@database/tests/phase_03_db_tests.sql`, `phase_02_db_tests.sql`, `phase_01_tests.sql`.
@@ -375,8 +381,12 @@ sign out) and on the sign-in pages. Server HTML of the landing page: 0 `style=`,
 - **Sign-in page:** built as the wireframe's two panels in all four applications (R3 brand panel, native form). Not built: the wireframe's demo user cards (demo only). The password visibility button of APEX is kept (accessibility).
 - **Performance score** and the exact Lighthouse numbers on the project lead's machine: PO-50, PO-52.
 - Menu grid: on very wide screens an application with few categories leaves free space to the right of the last category (the wireframe's `auto-fill` grid); the page itself uses the full width.
-- Greeting, counts and Quick access are R3 although native components may match (rows 5 and 7); revisit if the client or the auditor wants more native components.
+- Greeting, counts and Quick access are R3 although native components may match (rows 5 and 7); revisit if the project lead or the auditor wants more native components.
 - `portal.css` source has long lines (rule per line, generated from the wireframe); the minified file is what runs.
 - Menu links are absolute URLs with `session=` (APEX standard); no user name or token.
 - A tile of an application that does not exist yet (28 of 30) opens an APEX error page (D-054: before a client demo grant only FIN and INV).
 - Not built by decision: theme customizer button (Phase 05), notifications behaviour, single portal sign-in (D-064).
+- **Application debugging** (`debug=YES` in a URL switches on APEX debug mode for any signed-in user, DEF-03-09) is deferred to Phase 08 (D-069, checklist in `docs/01-phase-plan.md`).
+- The skip link of the page template is hidden only on the landing page and the four sign-in pages; the placeholder pages of `DCM-FIN` and `DCM-INV` (standard template) still show APEX's own skip link, which does not move the focus there either. Phase 04 builds the application shell and checks it.
+- Live refresh: a tab that stays open refreshes its Quick access at most every 5 seconds when it gets the focus; the selected application, filter text and scroll position are kept.
+

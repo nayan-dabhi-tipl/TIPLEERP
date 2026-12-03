@@ -2,6 +2,7 @@
 
 Written before the build (2026-12-03). It will be refined after the answers to the open questions (README section 11) and after the spikes;
 a refinement is recorded in the work log, never silently.
+Testers: only the project lead and Claude Code (D-068); the client is not part of any test.
 Users: RAHUL (10 applications), PRIYA (5), AMIT (20), DCM_ADMIN (30). Passwords are typed by the tester and never written down.
 Tools: Chrome (current), Chrome DevTools (Console, Network, Lighthouse, device toolbar), the axe DevTools extension, `curl`, SQLcl.
 Type: auto = script or SQL, manual = a person with a browser. The wireframe is `docs/reference/wireframe-dcm-erp-landing.html` opened in the same browser at the same width.
@@ -81,20 +82,20 @@ For each check open the wireframe (landing screen, user RAHUL) and `DCM-PORTAL` 
 | PO-52 | Performance | manual | Network and Performance panels: total transfer, number of requests, render-blocking resources, font load, layout shift on load, time of server render (`Server-Timing` or TTFB) for 5 and for 30 applications. | Landing page for DCM_ADMIN (30 applications, 280 menus) renders in under 1 s server time; CLS 0; no render-blocking script of ours; fonts preloaded; results used to confirm or revise the Performance targets (decision of the project lead). |
 
 | PO-17 | D-061 | auto | List `assets/fonts/`. | Each font file has its SIL OFL licence text next to it; no font file without a licence. |
-| PO-18 | D-049 | manual | Open `colour-comparison.html` with the client; after the colour seed script, compare the portal with the left and right panel. | The client signs the colour version (proposed or wireframe); the Phase 03 seed script holds the signed values; `reset_theme` returns the signed default. |
+| PO-18 | D-049, D-068 | closed | Colour decision. | **PASS by decision D-068 (2026-12-03):** the colours and theme are final, accepted by the project lead. The client takes no part in any Phase 03 test. The Phase 03 seed script holds the final values; `reset_theme` returns them. |
 
 ## F. Login flow and regression
 
 | Id | Requirement | Type | Steps | Expected result |
 |---|---|---|---|---|
-| PO-60 | FR-01, D-064 | manual | Sign-in page of the portal at 1280 and 360 px; wrong password; correct password; a user with the forced password change. | Dark page, white card, headline "All your applications, one sign-in.", Username, Password, Sign In (the wireframe's two-panel layout is not built, README 15.5); generic failure message; success opens the landing page; a user who must change the password is sent to the change page first (phase 02). |
+| PO-60 | FR-01, D-064 | manual | Sign-in page of the portal at 1280 and 360 px; wrong password; correct password; a user with the forced password change. | Two panels like the wireframe: dark brand panel (brand, headline "All your applications, one sign-in.", text, application icons) on the left, form on the right with Username, Password and a visible Sign In button; at 760 px or less one column and no icon grid; wrong password shows the generic failure toast and the page does not move; success opens the landing page; a user who must change the password is sent to the change page first (phase 02). Wrong and right password and the layout passed in Run 3 (PO-70, PO-71, PO-73); the forced password change is still to be tested. |
 | PO-61 | D-064 | - | Single portal sign-in with an allow-listed `next` page. | **Dropped by decision D-064**; each application keeps its phase 02 login page. |
 | PO-62 | FR-01, FR-03 | manual | The browser tests MA-03, MA-05, MA-06, MA-07, MA-08, MA-42 of phase 02 repeated once with the portal as the entry point. | All still PASS. |
 | PO-63 | FR-25 | manual | Open portal `HOME` several times, then a FIN page. Query `dcm_activity_log` and `dcm_error_log`. | No row for the portal home (empty `APP_CODE`, D-044), one row for the FIN page, no error row. |
 | PO-64 | regression | auto | Run `phase_01_tests.sql`, `phase_02_db_tests.sql`, `phase_03_db_tests.sql` after the final import; re-import the master and the shells in order. | All PASS; shells still in sync with the master (0 subscriptions needing refresh). |
 | PO-65 | review | manual | Phase 03 code review checklist (`review-checklist.md`, written at the end of the phase). | Signed by the reviewer. |
 
-| PO-66 | D-054 | manual | **Demo readiness.** Before a client demo: grant the demo users only FIN and INV (database change, undone afterwards), sign in, click every tile, menu, Resume, Recent page, search result and *Open app*. | No APEX error page appears anywhere; every link opens a built page (placeholder pages of Q28 included). |
+| PO-66 | D-054 | manual | **Demo readiness.** Before a demo: grant the demo users only FIN and INV (database change, undone afterwards), sign in, click every tile, menu, Resume, Recent page, search result and *Open app*. | No APEX error page appears anywhere; every link opens a built page (placeholder pages of Q28 included). |
 
 ## Browser run sheet (for the project lead)
 
@@ -114,7 +115,6 @@ Base URL `https://<host>/ords/r/tiplerp/`. Start at `dcm-portal/login`. Password
 | 9 | PO-40, PO-41 | RAHUL, keyboard only | Tab through the whole page; use search, strip, filter, user menu; Esc. | Everything reachable, visible focus ring, "Skip to main content" works, no trap. |
 | 10 | PO-44, PO-45, PO-47, PO-48 | RAHUL, DevTools | Console while using every function; Elements (no `style=` / `<style>` written by us); Network (all requests to the same host, fonts and css/js from `/files/static/v...`). | No CSP violation or error in the Console; one origin only; versioned file names. |
 | 11 | PO-50, PO-51, PO-52 | RAHUL, Chrome Lighthouse (desktop and mobile, incognito) | Run it on the landing page and on the sign-in page. | Accessibility 100, Best Practices 100; SEO about 63 because of `noindex` (D-058); write down Performance and LCP (headless Chrome could not score it). |
-| 12 | PO-18 | the client | Open `colour-comparison.html`. | The client chooses the AA colours or the wireframe colours. |
 | 13 | PO-66 | demo users | Before a demo grant only FIN and INV, click every tile, menu, Resume, search result. | No APEX error page. |
 | 14 | PO-70 | no session, `dcm-portal/login`, `dcm-fin/login`, `dcm-inv/login`; wireframe sign-in beside it | At 1280 px: compare with the wireframe sign-in. | Two panels, centred form, visible Sign In button. |
 | 15 | PO-71 | RAHUL | Wrong password, then the right one. | Error message, no layout break; then the landing page. |
@@ -132,3 +132,8 @@ After the run send the results; they are written to `test-results.md` as Run 2.
 | PO-72 | Landing page at 1280, 1440, 1920 px and wider | No empty band left or right; header full width; content from the 2 % gutter to the other gutter; Quick access 360 px, Menus take the rest |
 | PO-73 | Landing and sign-in at 360, 400, 768, 1024, 1280, 1440, 1920 px | No sideways scroll (except the tile strip), nothing overlapping, no clipped text; below 960 px the columns stack (Quick access, then Menus) |
 | PO-74 | Page Designer / page source of `HOME` in `DCM-PORTAL` | Five regions (Header, Greeting and counts, My applications, Quick access, Menus), each one function of `dcm_portal_ui_pkg`; no Static Content region |
+| PO-75 | DEF-03-10 | auto + manual | Sign in. Note the counts and Quick access (Continue card, Recent pages, Most used). Open a menu page of FIN. Then come back to the portal in each way: (a) browser **Back** button (the page is restored from the back/forward cache), (b) a link or the address of the portal, (c) open a page in a second tab (also Ctrl+click on a menu) and return to the portal tab after at least 5 seconds. Also: select another tile and type a filter before leaving. | The counts ("recent pages") and the Quick access region show the page just opened **without a manual refresh**: (a) within about 1 second after the page appears, (b) at once, (c) within about 1 second after the tab becomes visible. The selected tile, the filter text and the scroll position are not lost. When the session was ended in another tab, the tab shows the sign-in page and no console error. No CSP violation, no console error. |
+| PO-76 | DEF-03-08 | auto + manual | In "Most used applications" use a plain click, a middle click, Ctrl+click and "Copy link address" on a row. Database test PO-05l. | A plain click selects the tile and does not leave the page; a middle click or Ctrl+click opens the application home in a new tab (never the ORDS page); the link address is the application home alias URL, not `#...`. |
+| PO-77 | DEF-03-06, DEF-03-07 | auto | axe scan (PO-42) and the keyboard walk (PO-40) after the fixes; database test PO-05m; sign-in pages of the four applications. | 0 axe violations; the accessible name of the avatar button starts with the visible initials (for example "RZ, user menu"); the first tab stop of the landing page is "Skip to main content" and it works; the page-template skip link of APEX is hidden on the landing page and on the four sign-in pages. |
+| PO-78 | DEF-03-05 | auto | Computed `font-weight` of `h1`, `h2`, `h3` of the landing page against the wireframe (PO-20). | Same weights as the wireframe (700 for the greeting, section titles and panel title; 600 for the menu category titles). |
+

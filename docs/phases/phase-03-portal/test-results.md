@@ -112,3 +112,121 @@ PO-16 (build on a machine without Node), PO-18 (client colour sign-off), PO-20 t
 
 ### Not tested by me
 Anything that needs a real browser and the project lead's judgement: side-by-side comparison with the wireframe, touch behaviour, keyboard walk, Lighthouse in Chrome with Performance, Edge/Firefox/Safari. See the run sheet at the end of `test-plan.md` (steps 14 to 18 are for this change).
+
+## Run 3 - browser check by the project lead (2026-12-03)
+
+| Item | Value |
+|---|---|
+| Change tested | Step 39 (two-panel sign-in page, landing page in five regions, full width, responsive 360 to 1920 px), static files version 1.1.0 |
+| Tester | Project lead, in a real Chrome browser (Step 40). Recorded here by Claude Code from the project lead's report; not re-run by the agent. |
+| Date | 2026-12-03 |
+
+| Test | Result | What the project lead checked |
+|---|---|---|
+| PO-70 Sign-in pages, 1280 px | PASS | `DCM-PORTAL`, `DCM-FIN` and `DCM-INV` match the wireframe sign-in; the Sign In button text is visible. |
+| PO-73 (part) Sign-in pages, 360 and 400 px | PASS | One column, icon grid hidden, no clipped text. |
+| PO-71 Wrong and right password | PASS | Wrong password: toast top right, page does not move. Right password: lands on the landing page. |
+| PO-72 Landing page (RAHUL), 1440 and 1920 px | PASS | No empty band at the sides; header runs edge to edge. |
+| PO-73 Landing page (RAHUL), 360, 400, 768 and 1024 px | PASS | No sideways scroll except the tile strip; Quick access sits above Menus below 960 px. |
+| PO-74 `DCM-PORTAL` page 1 in App Builder | PASS | Five regions, no Static Content region. |
+
+Run sheet steps 14 to 18 are done. `DCM-MASTER` sign-in page was not part of this check (same source as the other three).
+Defects found in this run: none. DEF-03-01 to DEF-03-04 are confirmed fixed by the browser check.
+Still open: see "Tests not run yet" in Run 1; PO-70 to PO-74 are no longer open.
+
+## Decision record (2026-12-03, no test run)
+| Id | Result | Notes |
+|---|---|---|
+| PO-18 Colour sign-off | PASS (by decision) | D-068: the client takes no part in any Phase 03 test; the colours and theme are final, accepted by the project lead on 2026-12-03. The "client colour sign-off" mentioned in Run 1 is therefore closed. |
+
+## Run 4 - group A tests run by Claude Code (2026-12-03)
+
+| Item | Value |
+|---|---|
+| Tests | PO-16, PO-20, PO-21, PO-23, PO-24, PO-25, PO-27, PO-28, PO-29, PO-35, PO-39, PO-40, PO-42, PO-43, PO-48, PO-49, PO-52, PO-60 (forced password change), PO-63, PO-64, PO-66 |
+| Tester | Claude Code (AI agent), headless Chrome 158 (puppeteer-core, axe-core 4) signed in with temporary DEV users `ZZP3_RAHUL`, `ZZP3_PRIYA`, `ZZP3_ADMIN`, `ZZP3_NOROLE`, `ZZP3_INACT`, `ZZP3_MUST`, `ZZP3_NEW`, `ZZP3_DEMO` (roles copied from the sample users, one random password, never written to a repository file; the passwords of RAHUL, PRIYA, AMIT and DCM_ADMIN were not used or changed). |
+| Environment | DEV, APEX 26.1.5, applications 1100, 1101, 1110, 1112 as imported in Step 39 (not re-imported in this run, see PO-64). Before the run: only change was a comment line in `dcm_portal_ui_pkg.pks` (spec and body recompiled, 0 invalid objects). |
+| Build | static files version 1.1.0 |
+
+### Results
+| Id | Result | Notes |
+|---|---|---|
+| PO-16 | PASS (simulated) | No `esbuild`, `node`, `npm` or `npx` in `database/`, `apex/` or `docs/04-environment-setup.md` (grep). The `.min` files and fonts in the static files of all four applications are byte-identical to `assets/dist` and `assets/fonts` (`cmp`). The import chain is SQLcl (Java) only. Limit: this machine still has Node installed, so a real Node-free machine was not tested. |
+| PO-20 | **FAIL** | At 1280 px, header 58 px, strip, tiles (138 px), card radius 14 px, Montserrat headings and Inter text, columns 360 px + 16 px gap all equal the wireframe (computed styles, no difference). Content width is now the full page by D-067, not 1360 px. Difference: headings `h1` and `h2` have `font-weight` 500 in the portal and 700 in the wireframe: **DEF-03-05**. Other differences are data only (user without history, different menu counts). |
+| PO-21 | PASS | 360 px: `scrollWidth` 360 = `clientWidth` 360; search field hidden, search icon button shown and opens a full-width fixed bar (360 px) with focus in the field; header buttons are icons with `aria-label` only; counts hidden; one column, Quick access (y 384) above Menus (y 700); the tile strip scrolls inside itself (tiles 138 px). |
+| PO-23 | PASS | No logo: badge `DCM` 34 x 34 px and "DCM Shriram", header 58 px. With the DEV test logo (`dev_set_test_logo.sql`): image 100 x 30 px (natural 120 x 36), alt "DCM Shriram", loaded. **Restored:** `dev_remove_test_logo.sql` run; `dcm_brand_asset` row `HEADER_LOGO` is back to no file, no type, no content, `show_on_plate` Y (same as before). |
+| PO-24 | PASS | Every text of the test plan list exists in both the wireframe and the portal (page, package or `portal.js`). The `aria-label`, `placeholder` and `title` sets differ only by: wireframe demo bar "Hide" and "Theme customizer" (not built by decision); portal extras "Search results", "User menu", "Menus of the selected application", "Skip to main content" (accessibility additions). Greeting, empty states and toast text identical. |
+| PO-25 | PASS | 33 widths from 1280 to 360 px: layout changes only at 960 px (columns 5 to 3, same as the wireframe 2 to 1) and 760 px (search to icon, counts hidden), as in the wireframe; no sideways scroll, no clipped text, no element outside the page at any width (also at 961/960/959, 761/760/759, 641/640/639, 601/600/599). With `prefers-reduced-motion: reduce` every transition and animation is 0 s (tile hover 0.15 s in normal mode). |
+| PO-27 | PASS | RAHUL (10 tiles, 10 Open app buttons, 100 menu links): no link holds an application id or page number; built applications use `/ords/r/tiplerp/dcm-fin/<page alias>?session=...`, an unbuilt one `f?p=DCM-PUR:HOME` (alias form). Open app (FIN), a menu (Chart of Accounts), a search result (Journal Voucher), Resume and a Recent page all open without a second login. The unbuilt application PUR ends on an ORDS "404 Not Found" page (accepted, README 10 and D-054). |
+| PO-28 | PASS | PRIYA typing the FIN URL: 400 "You are not allowed to use this application."; RAHUL typing the INV URL: same text. A FIN menu link rendered before the role was removed (temporary user, DB change, undone by the cleanup): refused after the removal, and the portal then shows 0 tiles. |
+| PO-29 | PASS | Inactive user with the right password: stays on the sign-in page with the same message as a wrong password ("Invalid username or password."). Active user with no role: portal opens (200), 0 tiles, "0 applications / 0 menus available", texts "No recent pages yet.", "Pages you open will appear here.", "No application is assigned to you yet."; no error text, no console error. |
+| PO-35 | PASS | User without history: first application FIN selected (tile, `aria-current`, panel). Admin after visiting an INV page: INV selected although FIN is the first tile; after a FIN page: FIN selected again; the Continue card follows the last page. |
+| PO-39 | PASS | All 24 local hours tested with browser time zones `Etc/GMT-14..+12`: hours 0 to 11 "Good morning", 12 to 16 "Good afternoon", 17 to 23 "Good evening" (same rule as the wireframe, limits 12 and 17 from the parameters). Designation and unit line correct. First names by the package function for the four sample users (no sign-in): Rahul, Priya, Amit, System (the full name of `DCM_ADMIN` is "System ..."). |
+| PO-40 | PASS (with DEF-03-07) | 30 tab stops in a logical order (skip link, search, bell, avatar, strip, 10 tiles, next arrow, Resume, recent rows, panel filter, Open app, menu links), then the focus leaves the page: no trap. 0 stops without a visible focus style (2 px outline `#00749f`), 0 invisible stops. Enter and Down in search open and select a result; Esc closes the list (`aria-expanded`); avatar button opens the menu with Enter, Esc closes it and returns the focus; outside click closes; the bell is `aria-disabled`; Right on the strip scrolls it; Shift+Tab works; one `h1`, one header, one main, one search landmark. Defect found: the first tab stop is APEX's own "Skip to Main Content" link and it does nothing (DEF-03-07); the portal's own skip link works. Focus stays on the avatar button when the menu opens (not moved into the menu). |
+| PO-42 | **FAIL** | axe-core (WCAG 2 A/AA, 2.1 A/AA, best practices) in 6 states (default, search open, user menu open, panel filter, 360 px, admin with 30 tiles): 1 violation in every state, rule `label-content-name-mismatch` (serious) on the avatar button `#dcm-hav`: visible text "RZ" is not in the accessible name "User menu" (WCAG 2.5.3): **DEF-03-06**. No other violation. Two "needs review" colour-contrast items on the counts and user menu were checked by computation (PO-43): no failure. |
+| PO-43 | PASS | Contrast computed for 23 distinct text/background pairs in 4 states (default, tile hovered, user menu open, search open): lowest 4.71:1 (white on `#007bb0`), 0 below 4.5:1 (large text 3:1). Focus ring `#00749f`, 2 px. Zoom 200 % (640 px) and 400 % (320 px): no sideways scroll, no clipped text. WCAG 1.4.12 text spacing (line height 1.5, letter spacing 0.12 em, word spacing 0.16 em): no sideways scroll, no clipped box. Reduced motion: PO-25. Forced colours (`forced-colors: active`): text, tiles, cards, search and buttons stay readable, tile borders stay; the avatar button has no border (only its initials show). |
+| PO-48 | PASS (note DEF-03-09) | 115 requests in the flow, one origin, 0 URLs with a user name, password, token or e-mail. Extra item `P0_SEARCH=x`, unknown item `P1_X=1` and `request=RESET_PREFS` without checksum: "Session state protection violation" (400). Session id reused in a second browser without cookie (portal and FIN) and by `fetch`: sign-in page / 302. After Sign out: sign-in page; Back button shows the sign-in page, no portal content; the old session id gives the sign-in page. The session id is in APEX URLs (standard, README 15.5). Note: `debug=YES` in the URL is accepted for a signed-in user (debug mode switches on; links then carry `debug=YES`): DEF-03-09. |
+| PO-49 | PASS | Two ORDS session cookies: `Secure`, `HttpOnly`, `SameSite=Lax`, path `/ords/`. Page header `X-Frame-Options: DENY` and CSP `frame-ancestors 'self'`: an iframe of the portal and of the sign-in page from another origin (`http://localhost`) is refused (frames end on `chrome-error`). |
+| PO-52 | PASS | Server response (TTFB, 5 runs): 5 applications 187 / 124 / 132 / 177 / 135 ms (median 135); 30 applications and 280 menus 1270 (first, cold) / 693 / 893 / 702 / 646 ms (median 702, below 1 s). CLS 0.000 in all runs; FCP 280 ms and 800 ms (median); LCP not reported for the 30-application page in headless Chrome. HTML 33 KB and 141 KB compressed, 22 requests. No script in `<head>`; all scripts at the end of the body; the two fonts are preloaded. No `Server-Timing` header. |
+| PO-60 | PASS | Forced password change (`ZZP3_MUST`): after sign-in the user lands on `CHANGE_PASSWORD`; typing the portal home or the FIN home leads back to it (`dcm-fin/change_password`); wrong confirmation: "The new password and the confirmation are not the same."; weak password: "The password must have at least 10 characters."; valid change: opens the portal home with the tiles. |
+| PO-63 | PASS | Three portal home visits: 0 rows in `dcm_activity_log` for the user (empty `APP_CODE`, D-044). One FIN page (`CHART-OF-ACCOUNTS`): 1 row. `dcm_error_log` unchanged (2 rows). |
+| PO-64 | BLOCKED (re-import only) | `phase_03_db_tests.sql` **28 of 28 PASS**, `phase_02_db_tests.sql` **48 of 48 PASS**, `phase_01_tests.sql` **24 of 24 PASS** (run after the cleanup, DB-10 PASS). `apex validate` of `dcm-master`: "Validation successful.". The `apex import` of the four applications was refused by the tool permission check, so it was not run (the applications are those imported in Step 39; the source did not change). Dictionary: authentication, authorization, items, computations, processes and pages of 1110 and 1112 have 0 subscriptions needing refresh; the only two flagged rows are the application setting `APP_CODE` of 1110 and 1112 (own value FIN / INV against the empty value of the master, by design). |
+| PO-66 | PASS | Temporary user with a temporary role for FIN and INV only (2 tiles, 26 menu links): 29 distinct pages opened (tiles, Open app, every menu link, Resume, 6 Recent pages, 19 distinct search results): all 200, no error page, no "not allowed" or "not found". The two Most-used rows have `href="#dcm-panel"` (selected by `portal.js`, no page to open; see DEF-03-08). |
+
+### Defects (not fixed in this run)
+| Id | Test | Description | Cause | Proposed fix |
+|---|---|---|---|---|
+| DEF-03-05 | PO-20 | Headings (`h1` greeting, `h2` section titles, the application name in the panel) are lighter than the wireframe: `font-weight` 500 instead of 700. | `portal.css` sets the family, letter spacing, margin and line height for `h1,h2,h3` but not the weight; the wireframe shows the browser default (bold), Universal Theme sets 500. | In `assets/css/portal.css` add `font-weight:700` to the rule `.dcm-portal h1,.dcm-portal h2,.dcm-portal h3` (line 22), check the weights of the other headings against the wireframe, rebuild `assets/dist`, bump the version, update the four applications, re-measure PO-20. |
+| DEF-03-06 | PO-42 | axe rule `label-content-name-mismatch` (serious) on the user-menu button: visible initials "RZ", accessible name "User menu" (WCAG 2.5.3 Label in Name). | `get_header_html` sets `aria-label="User menu"` on a button whose visible text is the initials. | Start the label with the visible text, for example `aria-label="RZ, user menu"` (initials from the same value), or give the initials `aria-hidden` and keep a name that contains them; re-run axe. |
+| DEF-03-07 | PO-40 | The first tab stop is APEX's own "Skip to Main Content" link; pressing Enter does nothing (focus stays on it). The portal's own "Skip to main content" link (second stop) works. Two skip links are announced. | The `blank` page template renders its built-in skip link whose target (`#t_Body_content`) does not exist on this page. | Hide APEX's link with one rule in `portal.css` and `dcm-login.css` (for example `.dcm-portal #t_Body_skipToContent{display:none}`) so the portal link is the only one; re-run PO-40. |
+| DEF-03-08 | PO-66 (side finding) | The "Most used applications" rows are links with `href="#dcm-panel"`. Under the APEX `<base href=".../ords/">` such a link resolves to `/ords/#dcm-panel` (the ORDS landing page) when `portal.js` does not handle the click: middle click, "open in new tab", copy link, or JavaScript off. A normal click is handled by `portal.js` and works (Run 1). | Fragment-only `href` plus `<base>`. | Use a `button` for these rows, or set the `href` to the application home URL (as the tile) and let `portal.js` keep the select-on-click behaviour. |
+| DEF-03-09 | PO-48 (observation, low) | `debug=YES` in a URL switches on APEX debug mode for any signed-in user. | Application attribute *Debugging* is enabled (APEX default). | Set `security.debugging` off (or restrict it) before TEST and PROD; record the setting in Phase 08. Not needed in DEV. |
+
+### Cleanup (done at the end of the run)
+- Removed: 8 temporary users (`ZZP3_*`), the temporary role `ZZP3_DEMO_ROLE` with its 2 role-application rows, all their `dcm_activity_log` rows. Restored: the test logo (PO-23), the roles of `ZZP3_RAHUL` (temporary user). Not run: the XSS scripts (group B).
+- Counts after the cleanup and after the three test scripts: **users 4** (RAHUL, PRIYA, AMIT, DCM_ADMIN), temporary users 0, temporary roles 0, **invalid objects 0**, `dcm_error_log` 2 rows (unchanged), `dcm_activity_log` 39 rows, none from a temporary user. The 11 rows above the earlier 28 are visits of RAHUL and PRIYA made between 12:38 and 12:46 today in the project lead's own browser test; they were left untouched.
+- The password file of the run was shredded; scratch scripts and screenshots stay outside the repository (session scratchpad).
+- The only change to project files before the run: the 125-character comment line in `database/packages/dcm_portal_ui_pkg.pks` split into two lines (comment only; spec and body recompiled, `dcm_portal_ui_pkg` valid).
+
+## Run 5 - fixes of DEF-03-05 to DEF-03-10 and re-test (2026-12-03)
+
+| Item | Value |
+|---|---|
+| Change | Static files version **1.2.3** (`portal`, `dcm-login`): headings weight 700, hidden page-template skip link, live refresh of Quick access and counts in `portal.js`. Package `dcm_portal_ui_pkg`: avatar `aria-label`, Most used rows are real links. Database tests PO-05l and PO-05m added. Applications 1100, 1110, 1112 and 1101 re-imported (all four with `-id`, in that order, three times because the static file version changed twice more during the fix of the live refresh). |
+| Tester | Claude Code (headless Chrome 158, puppeteer-core, axe-core 4) with temporary DEV users `ZZP3_RAHUL`, `ZZP3_ADMIN`, `ZZP3_FRESH` (roles copied from the sample users, one random password, never in a repository file); the passwords of the sample users were not used. |
+| Import incident | The first `apex import` of `dcm-master` ran without `-id 1100` and created a stray application 150 (`DCM-MASTER150`). It was removed (with the project lead's approval) and the real import was run with `-id 1100`. After the run: only applications 1100, 1101, 1110, 1112 exist. |
+| Subscriptions | `DCM-MASTER` shared components did not change (only the sign-in css file name and its static file), so no subscription refresh was needed. Dictionary after the imports: 0 subscriptions needing refresh except the application setting `APP_CODE` of 1110 and 1112 (own value against the empty master value, by design). |
+
+### Cause of DEF-03-10 (stale Quick access and counts)
+Reproduced in headless Chrome with the back/forward cache switched on (as in a real Chrome): the portal answers with `Cache-Control: no-store`, but after a menu page in FIN and **Back** the browser restored the old page from the back/forward cache (`pageshow` with `persisted = true`): counts "0 recent pages", no Continue card, although a page was opened. Opening the portal by **a link or its address** is rendered by the server again and was current at once (tested: "2 recent pages", Continue card correct), so that way needs no code. A third way: a portal tab that stays open while a page is used in another tab keeps the data of its load time.
+
+### Results
+| Id | Result | Notes |
+|---|---|---|
+| DEF-03-05 / PO-20 / PO-78 | PASS | `font-weight` of `h1`, `h2` and the panel title is 700 as in the wireframe; menu category titles 600 as in the wireframe. Header, strip, tiles, radii, fonts, columns 360 px + 16 px unchanged and equal. The only differences are data (menu counts, history). |
+| DEF-03-06 / PO-42 / PO-77 | PASS | axe-core: **0 violations** in all 6 states (default, search open, user menu open, panel filter, 360 px, admin with 30 tiles). The avatar button is now "RZ, user menu". Database test PO-05m PASS. (Two "needs review" contrast items under open pop-ups were computed in Run 4: no failure.) |
+| DEF-03-07 / PO-40 / PO-77 | PASS | The page-template skip link is `display:none` on the landing page and on the sign-in pages of the portal, FIN, INV and master (checked). The first tab stop of the landing page is the portal's own "Skip to main content" and it works (`#main`). 30 tab stops, no trap, 0 stops without a visible focus style, Esc, Enter and arrow keys as before. Note: the placeholder pages of FIN and INV use the standard template and still show APEX's own skip link first, which does not move the focus there (README 15.5; Phase 04). |
+| DEF-03-08 / PO-76 | PASS | "Most used applications" rows are links to the application home (`/ords/r/tiplerp/dcm-fin/home?...`), no `#...`. A plain click selects the tile and stays on the page; Ctrl+click and middle click are not intercepted (default not prevented), so a new tab opens the application, never the ORDS page. Database test PO-05l PASS. |
+| DEF-03-10 / PO-75 | PASS | (a) **Back / back/forward cache** (`pageshow persisted`): "0 recent pages" before, after Back the counts and Quick access showed "1 recent pages", Continue card "Chart of Accounts", "Finance & Accounts 1 visits" within about 1 second; the selected tile and the filter text were kept. (b) **Link / address:** current at once (already the case). (c) **Other tab:** a page opened in a second tab, return to the portal tab after at least 5 seconds: the Continue card changed from "Home" to "Store Locations" without a refresh. (d) **Session ended in another tab:** the tab shows the sign-in page. After the swap the Most used rows still work (delegated click). No CSP violation and no console error in these flows (see below for one intermittent sign-in page message). |
+| CSP / console, landing and sign-in pages | PASS | Sign-in pages of the portal, FIN, INV: 0 console messages, 0 `securitypolicyviolation`. Landing page, after hover, filter, search and user menu, after a FIN page and Back (live refresh), after Sign out: 0 console messages, 0 violations. A page with an unknown session id lands on the sign-in page: 0 messages. |
+| PO-64 | PASS | `phase_03_db_tests.sql` **30 of 30 PASS** (new: PO-05l, PO-05m), `phase_02_db_tests.sql` **48 of 48 PASS**, `phase_01_tests.sql` **24 of 24 PASS** (run after the cleanup, DB-10 PASS). `apex validate` of all four applications "Validation successful."; all four re-imported with `-id` ("Import successful."). Subscriptions in sync (see above). |
+
+### New defect found while testing
+| Id | Test | Description | Cause | Proposed fix |
+|---|---|---|---|---|
+| DEF-03-11 (low, intermittent, not caused by the fixes) | PO-75 (d) | When a tab whose session has ended is sent to the sign-in page by a redirect (the session ended in another tab, or expired), the console sometimes shows 2 messages "Refused to apply style ... `APPLICATION_PROCESS=DCM_THEME_CSS` / `DCM_APP_COLOUR_CSS` ... MIME type ''". Seen in about 1 of 3 runs of that edge case, never on a direct visit of the sign-in page, never on a typed address, never on a manual reload (tested several times). The sign-in page then renders with the default colours. | The sign-in page is first loaded with a new session and then reloaded by APEX with `&tz=...` (application attribute *Automatic time zone*); the css requests of the first load are cancelled by that reload, so the browser reports an empty MIME type. | Decision for the project lead: accept (cosmetic, only in this edge case), or switch off *Automatic time zone* for the sign-in page. Not changed in this run. |
+
+### Defects: status
+| Id | Status |
+|---|---|
+| DEF-03-05 heading weight | **Fixed**, re-tested PASS (static files 1.2.3). |
+| DEF-03-06 avatar name | **Fixed**, re-tested PASS (PO-42, PO-05m). |
+| DEF-03-07 skip link | **Fixed** on the landing and sign-in pages, re-tested PASS; the FIN and INV placeholder pages are Phase 04. |
+| DEF-03-08 Most used links | **Fixed**, re-tested PASS (PO-76, PO-05l). |
+| DEF-03-09 `debug=YES` | **Deferred to Phase 08** (D-069); item added to the Phase 08 checklist in `docs/01-phase-plan.md`. |
+| DEF-03-10 stale Quick access and counts | **Fixed**, re-tested PASS (PO-75). |
+| DEF-03-11 sign-in redirect console message | Open, low, awaiting the project lead's decision. |
+
+### Cleanup (done at the end of the run)
+- Removed: the temporary users `ZZP3_RAHUL`, `ZZP3_ADMIN`, `ZZP3_FRESH` and all their `dcm_activity_log` rows; the password file was shredded. The temporary role of Run 4 was already removed. The XSS scripts were not run.
+- Counts after the cleanup and after the three test scripts: **users 4** (RAHUL, PRIYA, AMIT, DCM_ADMIN), temporary users 0, temporary roles 0, **invalid objects 0**, `dcm_error_log` 2 rows (unchanged), `dcm_activity_log` 39 rows (none from a temporary user; same count as at the end of Run 4), **applications 4** (1100, 1101, 1110, 1112; the stray application 150 is gone).

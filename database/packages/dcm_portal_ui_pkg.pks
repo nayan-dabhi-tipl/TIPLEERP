@@ -1,7 +1,8 @@
 create or replace package dcm_portal_ui_pkg is
 
    -- Markup and files of the portal landing page and the sign-in pages (Phase 03, route R3 of D-063): HTML that
-   -- APEX built-in components cannot match is generated here, like dcm_portal_pkg.get_header_html. Rules for every function:
+   -- APEX built-in components cannot match is generated here, like dcm_portal_pkg.get_header_html.
+   -- Rules for every function:
    -- every value goes through apex_escape, no style attribute, no script, no event handler (strict CSP, D-046).
    -- The data comes from the views dcm_user_app_v, dcm_user_menu_v, dcm_recent_page_v and dcm_most_used_app_v,
    -- so the functions need an APEX session (the views read the APEX user).

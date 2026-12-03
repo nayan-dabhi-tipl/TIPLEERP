@@ -11,6 +11,8 @@
   var HOVER_DELAY_MS = 90;
   var SCROLL_STEP = 0.8;
   var EDGE_PX = 4;
+  var LIVE_MIN_AGE_MS = 5000;
+  var LIVE_REGIONS = ['.dcm-r-greet', '.dcm-r-qa'];
 
   function q(sel, root) { return (root || document).querySelector(sel); }
   function qa(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
@@ -22,6 +24,7 @@
     initFilter(root);
     initUserMenu(root);
     initSearch(root);
+    initLive(root);
   }
 
   /* ---------- application strip, panel switch ---------- */
@@ -82,14 +85,16 @@
     if (prev) { prev.addEventListener('click', function () { track.scrollBy({ left: -track.clientWidth * SCROLL_STEP }); }); }
     if (next) { next.addEventListener('click', function () { track.scrollBy({ left: track.clientWidth * SCROLL_STEP }); }); }
 
-    qa('[data-prev]', root).forEach(function (link) {
-      link.addEventListener('click', function (e) {
-        e.preventDefault();
-        var code = link.getAttribute('data-prev');
-        select(code, true);
-        var tile = q('.tile[data-app="' + code + '"]', track);
-        if (tile) { tile.scrollIntoView({ block: 'nearest', inline: 'center' }); }
-      });
+    /* Most used applications: delegated, so the rows still work after the live refresh replaced them. A plain click
+       selects the tile; middle click, ctrl-click and "open in new tab" use the real link (the application home). */
+    root.addEventListener('click', function (e) {
+      var link = e.target.closest ? e.target.closest('[data-prev]') : null;
+      if (!link || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) { return; }
+      e.preventDefault();
+      var code = link.getAttribute('data-prev');
+      select(code, true);
+      var tile = q('.tile[data-app="' + code + '"]', track);
+      if (tile) { tile.scrollIntoView({ block: 'nearest', inline: 'center' }); }
     });
     arrows();
   }
@@ -259,6 +264,62 @@
         if (open) { input.focus(); }
       });
     }
+  }
+
+  /* ---------- Quick access and the counts stay current (DEF-03-10) ----------
+     The page is not cached (Cache-Control: no-store), but the browser can show an old copy: Back or Forward restore
+     the page from the back/forward cache, and a tab that stayed open while the user worked in another tab or window
+     shows the data of the moment it was loaded. So the page asks the server for its own address again and swaps only
+     the greeting/counts region and the Quick access region. The selected application, the filter and the scroll
+     position of the user stay as they are. If the answer is not a portal page (the session ended in another tab) the
+     page is reloaded, which shows the sign-in page. The answer is parsed with DOMParser (no script runs) and the nodes
+     are imported; nothing is written with innerHTML. */
+  function initLive(root) {
+    var busy = false;
+    var loadedAt = Date.now();
+
+    function liveUrl() {
+      var url = new URL(window.location.href);
+      url.searchParams.delete('request');
+      url.searchParams.delete('cs');
+      url.hash = '';
+      return url.href;
+    }
+
+    function swap(text) {
+      var doc = new DOMParser().parseFromString(text, 'text/html');
+      var pairs = LIVE_REGIONS.map(function (sel) { return [q(sel, root), doc.querySelector(sel)]; });
+      var complete = pairs.every(function (pair) { return pair[0] && pair[1]; });
+      if (!complete) { return false; }
+      pairs.forEach(function (pair) {
+        var fresh = document.importNode(pair[1], true);
+        pair[0].replaceChildren.apply(pair[0], Array.prototype.slice.call(fresh.childNodes));
+      });
+      return true;
+    }
+
+    function refresh(force) {
+      if (busy || (!force && Date.now() - loadedAt < LIVE_MIN_AGE_MS)) { return; }
+      busy = true;
+      fetch(liveUrl(), { credentials: 'same-origin', cache: 'no-store', redirect: 'manual' })
+        .then(function (response) {
+          /* a redirect means the session ended: reload, the server then shows the sign-in page */
+          if (response.type === 'opaqueredirect') { window.location.reload(); return null; }
+          return response.ok ? response.text() : null;
+        })
+        .then(function (text) {
+          if (text === null) { return; }
+          if (swap(text)) { loadedAt = Date.now(); } else { window.location.reload(); }
+        })
+        .catch(function () { /* offline or server error: keep what the page shows */ })
+        .then(function () { busy = false; });
+    }
+
+    window.addEventListener('pageshow', function (e) { if (e.persisted) { refresh(true); } });
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') { refresh(false); }
+    });
+    window.addEventListener('focus', function () { refresh(false); });
   }
 
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', init); } else { init(); }

@@ -70,7 +70,13 @@ Update this table whenever a phase changes status.
 - **Goal:** inside any application the menu follows the user's choice.
 - **Deliverables:** customize dialog page in the master application; rendering of Top, Left, Right and Icon-only
   layouts on Universal Theme; app switcher; breadcrumb; All apps link; `menu-layout.css`, `menu-layout.js`.
-- **Exit criteria:** all 3 positions x 3 styles work in both test applications; first-visit dialog appears once.
+  **The header inside an application** carries the portal-level items that the portal header already has and the
+  application shell does not have yet (noted on 2026-12-03 after Phase 03): app switcher, All apps link to the portal,
+  the application's own menu, breadcrumb, global menu search (the shared process `DCM_MENU_SEARCH` of the master is
+  ready for it) and the user menu (name, designation, unit, Reset menu preferences, Sign out). The header is the shared
+  component of D-057.
+- **Exit criteria:** all 3 positions x 3 styles work in both test applications; first-visit dialog appears once; the
+  header items above work inside both test applications.
 
 ### Phase 05 - Theme and branding administration
 - **Goal:** the client changes colours and logo without a developer.
@@ -97,6 +103,9 @@ Update this table whenever a phase changes status.
   performance check of the landing page, deployment runbook for TEST and PROD, purge scheduler job, user guide,
   administrator guide.
 - **Exit criteria:** client sign-off.
+- **Security hardening checklist (carried from Phase 03):** (a) turn application debugging off (or restrict it to developers) for TEST and PROD in all
+  applications: today `debug=YES` in a URL switches on debug mode for any signed-in user (DEF-03-09, deferred to this phase); (b) check that
+  only `ERP_ADMIN` or developers can view debug output; (c) repeat the CSP / console check on the final build.
 - **Open items carried from earlier phases:** (1) the client grant `grant execute on sys.dbms_crypto to wksp_tiplerp;` was requested on
   2026-12-03 (D-045); when it is received, replace the SHA-512 chain hash (option A) by PBKDF2 (option B, D-030) and rehash users at their next
   login. This must be done **before TEST and PROD**.
