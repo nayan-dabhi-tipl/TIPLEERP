@@ -1,0 +1,4 @@
+# client name and sample user stay
+*	DCM Shriram
+*	DCM ERP
+*	\bDCM_ADMIN\b

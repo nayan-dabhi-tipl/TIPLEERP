@@ -1,0 +1,8 @@
+page 1 (
+    alias: HOME
+    application: DEMO-FIN
+    parent: PTL-MASTER and PTL-PORTAL and DEMO-INV
+    subscribe: @/1100/ptl-user-login
+    cssClasses: ptl-r-hdr ptl-app-FIN
+    source: demo-fin demo-inv
+)

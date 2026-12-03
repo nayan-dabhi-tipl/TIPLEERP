@@ -191,7 +191,7 @@ Database scripts (`phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03
 
 ### T12 - Rename tool with self-test
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** A safe, repeatable `dcm` to `ptl` text rename (rules of README section 2.4).
 - **Touches:** `tools/rename_module.py`, `tools/rename_allowlist.txt`, `tools/test/rename_fixture/` (new).
 - **Do:**

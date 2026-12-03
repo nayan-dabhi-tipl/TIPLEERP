@@ -1,0 +1,4 @@
+# Text that keeps the client name or sample data (file glob <TAB> regex). Text matched here is protected from every rule.
+*	DCM Shriram
+*	DCM ERP
+*	\bDCM_ADMIN\b
