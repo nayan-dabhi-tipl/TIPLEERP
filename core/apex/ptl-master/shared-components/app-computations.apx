@@ -10,3 +10,16 @@ appComputation ptl-header-html (
         plsqlFunctionBody: return ptl_portal_pkg.get_header_html(p_logo_url => apex_page.get_url(p_request => 'APPLICATION_PROCESS=PTL_BRAND_LOGO', p_plain_url => true));
     }
 )
+
+appComputation ptl-company-name (
+    itemName: PTL_COMPANY_NAME
+    execution {
+        point: beforeHeader
+        sequence: 5
+    }
+    computation {
+        type: functionBody
+        language: plsql
+        plsqlFunctionBody: return ptl_config_pkg.get_text(p_param_code => 'COMPANY_NAME');
+    }
+)

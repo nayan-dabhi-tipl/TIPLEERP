@@ -137,3 +137,18 @@ Also PASS: all 15 `ptl_` sequences above the maximum id; 0 invalid objects; 13 a
 | Applications | four imports successful (text of the meta descriptions and of `ptl-theme.css` changed) |
 | Smoke suite S | PASS: 55 of 55 |
 | Rename tool | self-test PASS; dry run 0 changes, 0 uncovered |
+
+## Run B1g - hardcoding H-02, meta descriptions (T24), 2026-12-03
+
+`node tools/test/check_meta.js`: **13 PASS, 0 FAIL**.
+
+| Check | Result |
+|---|---|
+| Sign-in pages of PTL-MASTER, PTL-PORTAL, DEMO-FIN, DEMO-INV and the landing page: description contains the company name from the data ("Sign in to the DCM Shriram portal.", "DCM Shriram portal: your applications, recent pages and menus.") | PASS (5) |
+| Company name set to `A"><script>alert(1)</script>&`: in the HTML the attribute holds `A&#x22;&#x3E;&#x3C;script&#x3E;...` (no `<` and no `"`), the browser reads it as plain text, no raw script tag in the head, on the landing page and on all four sign-in pages | PASS (6) |
+| Parameter restored (value, `row_version`, audit columns; trigger disabled only for the restore, enabled again) and temporary users removed | PASS (2); counts compare `t24`: no difference |
+| Source grep: `grep -rIi dcm core samples/demo/apex` | 0 files |
+| Subscriptions: item and computation `PTL_COMPANY_NAME` in 1101, 1110, 1112 with `subscription_needs_refresh` = No (32 subscribed components, 0 `Yes`) | PASS |
+| Regression: database scripts 24 + 48 + 26 PASS, smoke suite S 55 PASS | PASS |
+
+Test note: the first version of the check compared the escaped attribute text with a plain `includes` and then waited for the config cache of the database session for every page, so it ran longer than its timeout and was terminated after it had set the hostile name. The database was found restored and clean; the script now decodes the entities before comparing, restores on SIGTERM and SIGINT as well, and runs in about one minute.

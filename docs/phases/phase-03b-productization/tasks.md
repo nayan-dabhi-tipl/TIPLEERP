@@ -344,7 +344,7 @@ Database scripts (`phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03
 
 ### T24 - Hardcoding H-02: meta descriptions from the company name
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** No `DCM` text in page sources.
 - **Touches:** master: application item `PTL_COMPANY_NAME` and computation; the five pages (4 sign-in pages, portal HOME) meta description.
 - **Do:**

@@ -18,7 +18,7 @@ page 9999 (
     htmlHeader {
         htmlHeader:
             ```
-            <meta name="description" content="Sign in to the DCM ERP portal.">
+            <meta name="description" content="Sign in to the &PTL_COMPANY_NAME!ATTR. portal.">
             ```
     }
 

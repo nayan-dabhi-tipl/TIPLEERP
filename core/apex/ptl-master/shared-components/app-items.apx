@@ -3,3 +3,9 @@ appItem PTL_HEADER_HTML (
         sessionStateProtection: restricted
     }
 )
+
+appItem PTL_COMPANY_NAME (
+    security {
+        sessionStateProtection: restricted
+    }
+)
