@@ -23,6 +23,6 @@ Thumbs.db
 node_modules/
 
 # scratch files of spikes and agents
-database/install/tmp/
+core/database/install/tmp/
 build/
 __pycache__/

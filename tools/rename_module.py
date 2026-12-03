@@ -14,7 +14,8 @@ Rules, applied in this order (case sensitive, longest first):
 The rules apply to file contents and to file and folder names (git mv when the folder is a git work tree).
 
 Never touched: .git, node_modules, docs/reference, docs/work-log.md, docs/decision-log.md, docs/phases/phase-0[0-3]*,
-fonts, binary files, this tool, its allow-list and its fixture, .claude, tools/hooks, CLAUDE.md (protected files).
+fonts, binary files, this tool, its allow-list and its fixture, .claude, tools/hooks, CLAUDE.md (protected files),
+clients/ (client data).
 Allow-list (tools/rename_allowlist.txt): lines "<file glob><TAB><regex>"; text matched by the regex in a file matching the
 glob is protected from every rule (client name, sample user). Lines starting with # are comments.
 
@@ -46,6 +47,7 @@ EXCLUDES = [
     'docs/phases/phase-0[0-3]*', '**/fonts', 'assets/fonts', 'core/assets/fonts',
     'tools/rename_module.py', 'tools/rename_allowlist.txt', 'tools/test/rename_fixture',
     '.claude', 'tools/hooks', 'CLAUDE.md', '**/__pycache__',
+    'clients',  # client folders (clients/<code>/) are client data: the module rename never touches them
 ]
 BINARY_SUFFIXES = {'.png', '.jpg', '.jpeg', '.gif', '.ico', '.woff', '.woff2', '.ttf', '.otf', '.zip', '.gz', '.pdf',
                    '.sso', '.p12', '.jks', '.bundle', '.svgz', '.webp', '.bin'}

@@ -16,10 +16,10 @@ tools/test/README.md	`dcm`
 
 # The brand short name 'DCM' is client seed data (parameter value, badge text, preset names). It leaves the core in T23 (seed split)
 # and T24 to T26 (hardcoding removal); the tests that assert it change at T29 (tests without literal names).
-database/data/*config_param_data.sql	'DCM' as param_value
-database/tests/*	>DCM<|<span class="b">DCM</span>|badge DCM|DCM header colour
-database/ddl/tables/*theme_token.sql	DCM default colour
-database/install/dev_set_test_logo.sql	DCM badge
+core/database/data/*config_param_data.sql	'DCM' as param_value
+core/database/tests/*	>DCM<|<span class="b">DCM</span>|badge DCM|DCM header colour
+core/database/ddl/tables/*theme_token.sql	DCM default colour
+core/database/install/dev_set_test_logo.sql	DCM badge
 docs/05-functional-spec.md	DCM blue header|Reset to DCM default
 
 # Living documents that talk about the rename itself or hold the old module key line: corrected by hand in T44.
@@ -28,6 +28,10 @@ docs/03-coding-standards.md	Module key for this project: `dcm`
 
 # The one-time migration scripts of T17 read the old dcm_ tables by definition (content and file names stay; both move to
 # clients/dcm/migration/ in T22). The development tool drop_prefix.sql accepts dcm as a legal prefix value.
-database/install/migrate_dcm_to_ptl.sql	(?s).*
-database/tests/migration_dcm_to_ptl_check.sql	(?s).*
+clients/dcm/migration/migrate_dcm_to_ptl.sql	(?s).*
+clients/dcm/migration/migration_dcm_to_ptl_check.sql	(?s).*
 tools/dev/drop_prefix.sql	\bdcm\b|dcm_
+
+# The approved wireframe is the specification and keeps its file name (docs/reference/ is never renamed); links to it must
+# not be rewritten. (Found by the link check of T22: the first rename had changed these references.)
+*	wireframe-dcm-erp-landing

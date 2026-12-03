@@ -1,6 +1,6 @@
 /* ==================================================================================================
    portal.css - landing page of PTL-PORTAL (Phase 03). Source of the minified, versioned file.
-   Ported from the approved wireframe (docs/reference/wireframe-ptl-erp-landing.html), landing part only.
+   Ported from the approved wireframe (the approved wireframe in docs/reference/), landing part only.
    Every rule is scoped under .ptl-portal (a CSS class set on the page body by the page attribute 'CSS classes'). Colours are read from the --ptl-* tokens served from the database
    (PTL_THEME_CSS); the per-application colour comes from the generated classes .ptl-app-<CODE> (PTL_APP_COLOUR_CSS).
    No colour literal is written here except as fallback. Fonts are self-hosted (OFL), see assets/fonts.

@@ -1,6 +1,6 @@
 # 05 - Functional specification
 
-Source: the approved wireframe [reference/wireframe-ptl-erp-landing.html](reference/wireframe-ptl-erp-landing.html).
+Source: the approved wireframe [reference/wireframe-dcm-erp-landing.html](reference/wireframe-dcm-erp-landing.html).
 Every feature below exists in the wireframe and must behave the same way in Oracle APEX.
 The **Phase** column says where it is built; the **Data / API** column names the database objects that support it.
 

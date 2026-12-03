@@ -8,10 +8,10 @@ The status of the build option is Include: the default status Exclude would remo
 application (HTTP 404) and the portal links would not work.
 
 Input : a tab separated file with the header app_code, menu_code, menu_name, page_alias
-        (default tools/placeholder_menus.tsv, made from ptl_menu with the SQL in the README of phase 03).
-Output: apex/<app>/pages/p<number>-<alias>.apx (page numbers from 101) and the build option in
-        apex/<app>/shared-components/build-options.apx.
-Usage : python3 tools/generate_placeholder_pages.py [menus.tsv]
+        (default core/tools/placeholder_menus.tsv, made from ptl_menu with the SQL in the README of phase 03).
+Output: samples/demo/apex/<app>/pages/p<number>-<alias>.apx (page numbers from 101) and the build option in
+        samples/demo/apex/<app>/shared-components/build-options.apx.
+Usage : python3 core/tools/generate_placeholder_pages.py [menus.tsv]
 The generated pages call no package, hold no HTML and no inline code (rules of D-046).
 """
 import csv
@@ -19,7 +19,8 @@ import pathlib
 import re
 import sys
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
+ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
+APEX_DIR = ROOT / 'samples' / 'demo' / 'apex'
 APPS = {'FIN': 'demo-fin', 'INV': 'demo-inv'}
 FIRST_PAGE = 101
 BUILD_OPTION = ('\nbuildOption ptl-placeholder (\n    name: PTL Placeholder\n    status {\n        status: include\n    }\n)\n')
@@ -67,11 +68,11 @@ PAGE = """page {number} (
 
 
 def main():
-    tsv = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'tools' / 'placeholder_menus.tsv'
+    tsv = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else pathlib.Path(__file__).resolve().parent / 'placeholder_menus.tsv'
     with open(tsv, newline='', encoding='utf-8') as handle:
         rows = list(csv.DictReader(handle, delimiter='\t'))
     for code, folder in APPS.items():
-        app_dir = ROOT / 'apex' / folder
+        app_dir = APEX_DIR / folder
         pages = app_dir / 'pages'
         for old in pages.glob('p001??-*.apx'):
             old.unlink()

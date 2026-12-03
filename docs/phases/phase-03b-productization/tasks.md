@@ -317,7 +317,7 @@ Database scripts (`phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03
 
 ### T22 - Restructure the repository into core, samples and clients
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** The folder layout of CLAUDE.md section 6 (target layout).
 - **Touches:** `git mv` of folders; install, build and test paths; `tools/apex_allowed_ids.txt` and `.claude/settings.json` path patterns.
 - **Do:**

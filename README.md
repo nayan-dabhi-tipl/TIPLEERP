@@ -31,7 +31,7 @@ applications they are allowed to use, the pages they worked on last, and a clean
 Connect as `WKSP_TIPLERP` with SQLcl or SQL Developer, then:
 
 ```sql
-cd database/install
+cd core/database/install
 @install_phase_01.sql
 cd ../tests
 @phase_01_tests.sql

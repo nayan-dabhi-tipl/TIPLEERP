@@ -8,7 +8,7 @@
 | Requirements | FR-17 to FR-23, and the in-application part of FR-04, FR-05, FR-08 (header items), see `docs/05-functional-spec.md` |
 
 ## 1. Objective
-Inside every business application the user sees the same shell as in the approved wireframe (`docs/reference/wireframe-ptl-erp-landing.html`,
+Inside every business application the user sees the same shell as in the approved wireframe (`docs/reference/wireframe-dcm-erp-landing.html`,
 section "APPLICATION SHELL" and "CUSTOMIZE MODAL"): a header (brand, **All apps**, **application switcher**, menu search, **Customize menu**,
 user menu), the application's own menu in the position (Top, Left, Right) and style (Icon + label, Label only, Icon only) the user chose,
 and a breadcrumb. The first time a user enters an application with no saved layout a dialog asks once. The shell is built once, in the shared

@@ -7,7 +7,7 @@ Testers: only the project lead and Claude Code (as in Phase 03, D-068); the clie
 **Group B** = run by the project lead in a real Chrome (Incognito, no extensions) or with a screen reader; a run sheet `browser-run-sheet.md` is written before group B starts.
 Test users: DCM_ADMIN (30 applications), RAHUL (10, FIN and INV among them), PRIYA (5, **no FIN**), AMIT (20, INV, no FIN). Group A uses temporary users `ZZP4_*` with roles copied from the sample users and a random password that is never printed or stored; they and their `ptl_user_pref` and activity rows are deleted afterwards. Passwords of real sample users are never used by Claude Code.
 Applications: `DEMO-FIN` (1110, 15 menus), `DEMO-INV` (1112, 11 menus), `PTL-PORTAL` (1101), `PTL-MASTER` (1100).
-Wireframe reference: `docs/reference/wireframe-ptl-erp-landing.html`, section "Application shell".
+Wireframe reference: `docs/reference/wireframe-dcm-erp-landing.html`, section "Application shell".
 
 ## 1. Database and package tests (group A, `database/tests/phase_04_db_tests.sql`)
 | Id | Group | Test | Steps | Expected |

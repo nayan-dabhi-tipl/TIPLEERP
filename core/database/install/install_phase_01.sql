@@ -12,43 +12,43 @@ set define off
 
 prompt === tables ===
 prompt ptl_config_param
-@@../ddl/tables/ptl_config_param.sql
+@@_run_if_missing.sql TABLE ptl_config_param ../ddl/tables/ptl_config_param.sql
 prompt ptl_error_log
-@@../ddl/tables/ptl_error_log.sql
+@@_run_if_missing.sql TABLE ptl_error_log ../ddl/tables/ptl_error_log.sql
 prompt ptl_brand_asset
-@@../ddl/tables/ptl_brand_asset.sql
+@@_run_if_missing.sql TABLE ptl_brand_asset ../ddl/tables/ptl_brand_asset.sql
 prompt ptl_theme_token
-@@../ddl/tables/ptl_theme_token.sql
+@@_run_if_missing.sql TABLE ptl_theme_token ../ddl/tables/ptl_theme_token.sql
 prompt ptl_menu_category
-@@../ddl/tables/ptl_menu_category.sql
+@@_run_if_missing.sql TABLE ptl_menu_category ../ddl/tables/ptl_menu_category.sql
 prompt ptl_menu_position
-@@../ddl/tables/ptl_menu_position.sql
+@@_run_if_missing.sql TABLE ptl_menu_position ../ddl/tables/ptl_menu_position.sql
 prompt ptl_menu_display
-@@../ddl/tables/ptl_menu_display.sql
+@@_run_if_missing.sql TABLE ptl_menu_display ../ddl/tables/ptl_menu_display.sql
 prompt ptl_app
-@@../ddl/tables/ptl_app.sql
+@@_run_if_missing.sql TABLE ptl_app ../ddl/tables/ptl_app.sql
 prompt ptl_menu
-@@../ddl/tables/ptl_menu.sql
+@@_run_if_missing.sql TABLE ptl_menu ../ddl/tables/ptl_menu.sql
 prompt ptl_role
-@@../ddl/tables/ptl_role.sql
+@@_run_if_missing.sql TABLE ptl_role ../ddl/tables/ptl_role.sql
 prompt ptl_role_app
-@@../ddl/tables/ptl_role_app.sql
+@@_run_if_missing.sql TABLE ptl_role_app ../ddl/tables/ptl_role_app.sql
 prompt ptl_user
-@@../ddl/tables/ptl_user.sql
+@@_run_if_missing.sql TABLE ptl_user ../ddl/tables/ptl_user.sql
 prompt ptl_user_role
-@@../ddl/tables/ptl_user_role.sql
+@@_run_if_missing.sql TABLE ptl_user_role ../ddl/tables/ptl_user_role.sql
 prompt ptl_user_pref
-@@../ddl/tables/ptl_user_pref.sql
+@@_run_if_missing.sql TABLE ptl_user_pref ../ddl/tables/ptl_user_pref.sql
 prompt ptl_activity_log
-@@../ddl/tables/ptl_activity_log.sql
+@@_run_if_missing.sql TABLE ptl_activity_log ../ddl/tables/ptl_activity_log.sql
 
 prompt === constraints added after the first table scripts ===
 prompt ptl_ck_app_apex_app_alias
-@@../ddl/constraints/ptl_ck_app_apex_app_alias.sql
+@@_run_if_missing.sql CONSTRAINT ptl_ck_app_apex_app_alias ../ddl/constraints/ptl_ck_app_apex_app_alias.sql
 prompt ptl_ck_app_home_page_alias
-@@../ddl/constraints/ptl_ck_app_home_page_alias.sql
+@@_run_if_missing.sql CONSTRAINT ptl_ck_app_home_page_alias ../ddl/constraints/ptl_ck_app_home_page_alias.sql
 prompt ptl_ck_menu_apex_page_alias
-@@../ddl/constraints/ptl_ck_menu_apex_page_alias.sql
+@@_run_if_missing.sql CONSTRAINT ptl_ck_menu_apex_page_alias ../ddl/constraints/ptl_ck_menu_apex_page_alias.sql
 
 prompt === packages ===
 prompt ptl_log_pkg
