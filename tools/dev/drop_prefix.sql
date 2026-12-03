@@ -7,8 +7,10 @@
 set serveroutput on size unlimited
 set verify off
 set feedback off
-define p_prefix = &1
-define p_action = &2
+column 2 new_value 2
+select '' as "2" from dual where 1 = 0;
+define p_prefix = '&1'
+define p_action = '&2'
 declare
    co_prefix  constant varchar2(10 char) := lower('&p_prefix');
    co_action  constant varchar2(10 char) := upper(coalesce('&p_action', 'DROP'));

@@ -92,3 +92,16 @@ Also PASS: all 15 `ptl_` sequences above the maximum id; 0 invalid objects; 13 a
 **Result: 55 PASS, 0 FAIL, identical to Run B0** (same checks: tile counts 10 / 5 / 20 / 30, greeting, Quick access, hover, 0 CSP events, server HTML without inline code, admin region heights 58 / 100 / 203 / 301 / 460, axe-core 0 violations on landing, FIN and INV pages, sign-out, 0 console errors, temporary users removed).
 
 **HTML check:** the signed-in portal page (139,672 bytes) contains 3 occurrences of "dcm", all client brand text or test data: the meta description "DCM ERP portal ..." (hardcoding H-02, removed in T24), the brand badge and company name "DCM" / "DCM Shriram" (client data in `ptl_config_param`, moves to client data in T23), and the name of the temporary user `ZZ...DCM_ADMIN` (copied from the sample user). No `dcm_` or `dcm-` identifier, class, file name or alias remains.
+
+## Run B1d - after dropping the old `dcm_` objects (T20), 2026-12-03
+
+| Item | Value |
+|---|---|
+| Preconditions checked | backup `~/dcm-backups/20261203-165620` (LATEST): `sha256sum -c MANIFEST.sha256` 238 of 238 OK; its `row_counts.csv` equals the `dcm_` counts of snapshot `t19` (15 tables); T17 comparison recorded (21 PASS); T19 PASS; `grep -rIl dcm_ apex database assets` lists only the two one-time migration scripts; a fresh export of the four applications contains no `dcm_` or `dcm-` text (149 files); no `ptl_` object depends on a `dcm_` object |
+| Action | `tools/dev/drop_prefix.sql dcm`: 52 statements (4 views, 5 packages, 13 triggers, 15 tables with purge, 15 sequences) |
+| Final inventory | `DCM%` objects: 0; recycle bin: 0 `DCM%`; other objects: `DBTOOLS$MCP_LOG` and its identity sequence only; `ptl_`: 15 tables, 15 sequences, 13 triggers, 4 views, 5 packages and 5 bodies, 60 constraints, 40 indexes (equal to T15 / T17); invalid objects 0 |
+| Database scripts | 24 + 48 + 26 = 98 PASS, 0 FAIL |
+| Smoke suite S | 55 PASS, 0 FAIL (the first attempt aborted after 44 checks with a Chrome "Target closed" error, a transient browser crash; the temporary users were cleaned and the repeated run passed 55 of 55) |
+| Row counts | snapshot `t20` after the drop; compare after the database scripts and after each smoke run: no difference |
+
+`database/tests/migration_dcm_to_ptl_check.sql` can no longer run (its source tables are gone); its result is recorded in Run B1b. Both migration scripts move to `clients/dcm/migration/` in T22.

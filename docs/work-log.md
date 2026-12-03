@@ -569,3 +569,9 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 ## 2026-12-03 - Phase 03b T19: smoke suite on the renamed system
 - Snapshot `t19`; `run_smoke.js --label b1`: 55 PASS, 0 FAIL (same as B0, region heights exact, axe 0); counts compare no difference. Portal HTML fetched with a temporary admin copy: 3 hits of "dcm", all client brand text (meta description, badge, company name) or the temporary user name; no old identifier. Result recorded as Run B1c in `test-results.md` (B1b was the migration).
 - Files: `docs/phases/phase-03b-productization/test-results.md`, `docs/work-log.md`, `tasks.md`.
+
+## 2026-12-03 - Phase 03b T20: old dcm_ objects dropped
+- Preconditions asserted first (backup manifest 238 of 238 OK, backup row counts equal the live `dcm_` counts, T17 and T19 recorded, repository and a fresh application export free of `dcm_`, no dependency of `ptl_` objects on `dcm_`). Then `tools/dev/drop_prefix.sql dcm`: 52 statements executed. Final inventory: 0 `DCM%` objects; `ptl_` inventory unchanged; 0 invalid; only `DBTOOLS$MCP_LOG` (and its identity sequence) outside `ptl_`.
+- Fix to the tool found by this task: `drop_prefix.sql` stopped with "Substitution cancelled" when called with one argument (the form used by the T15 undo step); the second argument now defaults to DROP and both arguments are quoted. The first attempts dropped nothing (checked: 97 objects still there), the third did the job.
+- Tests: `DCM%` = 0; `ptl_` counts equal T17; 0 invalid; database scripts 24 + 48 + 26 PASS; smoke suite 55 PASS (one transient Chrome crash, repeated and passed); counts compare `t20` no difference. Recorded as Run B1d.
+- Files: `tools/dev/drop_prefix.sql`, `README.md` (2.3 step 4), `test-results.md`, `docs/work-log.md`, `tasks.md`. Database: all `dcm_` objects dropped.

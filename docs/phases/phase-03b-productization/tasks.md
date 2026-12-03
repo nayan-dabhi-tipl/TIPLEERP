@@ -292,7 +292,7 @@ Database scripts (`phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03
 
 ### T20 - Drop the old dcm_ objects
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** The schema holds only `ptl_` objects of this module (plus the SQLcl tool table).
 - **Touches:** database: every object whose name starts with `DCM_`.
 - **Do:**
