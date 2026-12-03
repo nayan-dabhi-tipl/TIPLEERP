@@ -485,3 +485,8 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 - New `tools/backup/baseline_counts.sql` (read-only inventory: rows and hash per `dcm_`/`ptl_` table, objects by type, invalid objects, APEX applications) and `docs/phases/phase-03b-productization/baseline.md` with the output.
 - Ran the three existing database test scripts: 24 + 48 + 26 PASS, 0 FAIL; counts and hashes before and after identical; 0 invalid objects; 4 APEX applications.
 - Finding: the task rule said 30 PASS for phase 03, but the script holds 26 checks (the closed Phase 03 record of "30" was a miscount). All checks pass; baseline for suite R is 98. Recorded in baseline.md; tasks.md pass rule corrected.
+
+## 2026-12-03 - Phase 03b T04: backup of the database DDL
+- New `tools/backup/backup_ddl.sql` (dbms_metadata, one file per object, `NN_<type>_<name>.sql`, read-only) and `tools/backup/backup_all.sh [prefix]` (creates `~/dcm-backups/<timestamp>/` mode 700, writes `LATEST`, runs the DDL step and, once they exist, the data, APEX and finish steps of T05 to T07).
+- Result for prefix `dcm` (folder `~/dcm-backups/20261203-165620`): 67 object files (15 sequences, 15 tables, 10 indexes not backing a constraint, 4 views, 5 package specs, 5 bodies, 13 triggers) = 67 objects of `user_objects`; plus 5 foreign-key files (`30_refcons_*`); no empty file; `00_run_all.sql` lists each of the 72 files once, in run order. Foreign keys come after all tables.
+- Files: `tools/backup/backup_ddl.sql`, `tools/backup/backup_all.sh`, `docs/work-log.md`. No database change.

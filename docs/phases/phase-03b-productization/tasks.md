@@ -78,7 +78,7 @@ Database scripts (`phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03
 
 ### T04 - Backup: DDL of every database object
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** A complete DDL copy of all `dcm_` objects, outside the repository.
 - **Touches:** `tools/backup/backup_ddl.sql`, `tools/backup/backup_all.sh` (new); output `~/dcm-backups/<timestamp>/ddl/`.
 - **Do:**
