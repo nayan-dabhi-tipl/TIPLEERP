@@ -91,7 +91,7 @@ Database scripts (`phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03
 
 ### T05 - Backup: data of every dcm_ table
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** A loadable copy of all rows, including password hashes (so the folder is private).
 - **Touches:** `~/dcm-backups/<timestamp>/data/`.
 - **Do:**

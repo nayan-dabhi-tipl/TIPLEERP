@@ -490,3 +490,8 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 - New `tools/backup/backup_ddl.sql` (dbms_metadata, one file per object, `NN_<type>_<name>.sql`, read-only) and `tools/backup/backup_all.sh [prefix]` (creates `~/dcm-backups/<timestamp>/` mode 700, writes `LATEST`, runs the DDL step and, once they exist, the data, APEX and finish steps of T05 to T07).
 - Result for prefix `dcm` (folder `~/dcm-backups/20261203-165620`): 67 object files (15 sequences, 15 tables, 10 indexes not backing a constraint, 4 views, 5 package specs, 5 bodies, 13 triggers) = 67 objects of `user_objects`; plus 5 foreign-key files (`30_refcons_*`); no empty file; `00_run_all.sql` lists each of the 72 files once, in run order. Foreign keys come after all tables.
 - Files: `tools/backup/backup_ddl.sql`, `tools/backup/backup_all.sh`, `docs/work-log.md`. No database change.
+
+## 2026-12-03 - Phase 03b T05: backup of the table data
+- New `tools/backup/backup_data.sh <prefix> <folder>` (called by `backup_all.sh`): tables in foreign-key order (parents first), one INSERT file per table (`set sqlformat insert`, explicit columns, ids kept), `row_counts.csv`, `99_load_all.sql` (ends with commit); files mode 600.
+- Result in `~/dcm-backups/20261203-165620/data/`: 15 tables, insert count equals table row count for every table (PASS 15 of 15); counts equal the baseline (for example dcm_menu 280, dcm_activity_log 50). `dcm_brand_asset.content` is null (no BLOB file needed).
+- Files: `tools/backup/backup_data.sh`, `docs/work-log.md`. No database change (read-only).
