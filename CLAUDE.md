@@ -155,7 +155,7 @@ File names are lowercase and equal to the object name.
 - Before a mass change create a git tag (a safe point) and a backup (`tools/backup/backup_all.sh`, stored in `~/dcm-backups/`). The rollback is described in `tasks.md`.
 - Only objects starting with `dcm_` or `ptl_` (and `zz` test objects) may be created, changed or dropped. `DBTOOLS$MCP_LOG` and everything else is never touched.
 - Never `git push`; never `git reset --hard` on `main` without a tag on HEAD; never `rm -r` outside the repository (and `~/dcm-backups/`, the scratch folders); the guard hook enforces these.
-- The repository lives under `~/projects/`, not in OneDrive: paths with a space and OneDrive sync can break Git and SQLcl.
+- The working location is `/home/nayan-dabhi/projects/ptl-erp-portal` (moved by T08, verified by T09). The repository lives under `~/projects/`, not in OneDrive: paths with a space and OneDrive sync can break Git and SQLcl.
 
 ## 11. Before you finish any task
 

@@ -508,3 +508,8 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 - Rehearsal: `dcm_zz_restore_test` created, the `dcm_config_param.sql` insert file (table name replaced in a scratch copy) loaded: 22 rows = `row_counts.csv` (22); table dropped (0 left). Counts and hashes of all tables before and after identical (`baseline_counts.sql` output compared).
 - README: expected test total corrected from 24 + 48 + 30 = 102 to 24 + 48 + 26 = 98 (see T03); safety checkbox annotated (tag and backup done; repository move is T08).
 - Files: `tools/backup/backup_finish.sh`, `docs/phases/phase-03b-productization/README.md`, `docs/work-log.md`.
+
+## 2026-12-03 - Phase 03b T08 and T09: repository moved, new location verified
+- T08 (project lead): repository cloned to `~/projects/ptl-erp-portal`; origin `https://github.com/nayan-dabhi-tipl/TIPLEERP.git`; branch `phase-03b` and tag `before-productization` are on GitHub; old folder renamed `DCM_ERP.archived-do-not-use`; VS Code opened in the new folder; tree clean.
+- T09 checks: path has no OneDrive and no space; branch `phase-03b`; remote shows the GitHub URL; tag present; tree clean; `phase_tasks.py status` runs; `apex_import.sh 1100 apex/dcm-master --dry-run` prints validate + import with `-id 1100`; guard blocks `git push` (exit 2); SQLcl connection TIPLERP (third attempt, the first two failed with a temporary DNS error) and `select user from dual` = `WKSP_TIPLERP`; node v22.22.1, Python 3.14.4. All PASS.
+- Files: `CLAUDE.md` (section 10 working location), `docs/work-log.md`, `tasks.md`. No database change.

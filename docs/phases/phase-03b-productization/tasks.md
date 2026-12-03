@@ -130,7 +130,7 @@ Database scripts (`phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03
 
 ### T08 - Move the repository out of OneDrive (the project lead)
 - **Type:** STOP-USER
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** The repository lives in `~/projects/ptl-erp-portal` (no space, no OneDrive sync) before the mass rename (D-101).
 - **Touches:** A new clone; nothing in the old folder is changed.
 - **Do:**
@@ -148,7 +148,7 @@ Database scripts (`phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03
 
 ### T09 - Verify the new location and the tools
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** Everything the runner needs works from `~/projects/ptl-erp-portal`.
 - **Touches:** No file changes except the work log and CLAUDE.md note.
 - **Do:**
