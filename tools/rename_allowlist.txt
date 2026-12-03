@@ -1,4 +1,27 @@
-# Text that keeps the client name or sample data (file glob <TAB> regex). Text matched here is protected from every rule.
+# rename_allowlist.txt - text that the rename keeps (file glob <TAB> regex). Matched text is protected from every rule and
+# is not reported as uncovered. Every entry has a reason line above it. Format: glob, TAB, regex.
+
+# Client name and sample user: client data, not module key (README 2.4). Sample users are replaced by neutral demo data in T23.
 *	DCM Shriram
 *	DCM ERP
 *	\bDCM_ADMIN\b
+
+# The count and inventory tool must see the old and the new tables during the migration (T15 to T20).
+tools/backup/baseline_counts.sql	DCM\\_%
+
+# The prefix of the module is a parameter of these tools (they work on dcm and on ptl); the word is a legal value.
+tools/backup/*	\bdcm\b
+tools/test/lib/db.js	\bdcm\b
+tools/test/README.md	`dcm`
+
+# The brand short name 'DCM' is client seed data (parameter value, badge text, preset names). It leaves the core in T23 (seed split)
+# and T24 to T26 (hardcoding removal); the tests that assert it change at T29 (tests without literal names).
+database/data/*config_param_data.sql	'DCM' as param_value
+database/tests/*	>DCM<|<span class="b">DCM</span>|badge DCM|DCM header colour
+database/ddl/tables/*theme_token.sql	DCM default colour
+database/install/dev_set_test_logo.sql	DCM badge
+docs/05-functional-spec.md	DCM blue header|Reset to DCM default
+
+# Living documents that talk about the rename itself or hold the old module key line: corrected by hand in T44.
+docs/01-phase-plan.md	rename `dcm` to `ptl`|no DCM text
+docs/03-coding-standards.md	Module key for this project: `dcm`

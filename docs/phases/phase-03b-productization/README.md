@@ -97,6 +97,8 @@ Order:
 | `dcmPortal` | `ptlPortal` | JS namespace |
 | `DCM Shriram`, `DCM ERP`, `DCM` as short name | **not by rule**: moved to client data (brand rows) and replaced by a neutral default text in core | seed data, meta descriptions |
 
+**Dry-run result (task T13, 2026-12-03, `rename-dry-run.md`).** 4,464 replacements in 159 files and 62 file or folder renames; **0 uncovered lines** after adding the word-form rules R2b and R3c to R3g (`DCM-<` placeholders, `DCM\_` in LIKE patterns, `'DCM%'`, component names such as "DCM Master", "DCM object(s)") and an allow-list with a reason for every entry (client name and sample user, prefix-aware tools, brand short name until the seed split and hardcoding tasks, two living documents corrected by hand in T44). Today's total is 6,493 hits of "dcm" in the repository (about 5,700 on the day of the count, plus the new work-log and task text); 2,222 are in paths the tool never touches (history, wireframe, `CLAUDE.md`, `.claude`, `tools/hooks`, the tool and its fixture) and 576 are in this phase's own documents (`phase-03b*` is matched by the exclusion `phase-0[0-3]*`).
+
 Because the three-letter options keep the same length, line lengths (120 limit), column alignment and the 128-byte identifier limit are unchanged.
 
 ### 2.5 Three neutral prefix options (**decided: `ptl`, D-072**)

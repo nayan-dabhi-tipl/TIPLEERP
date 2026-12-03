@@ -9,6 +9,8 @@ Rules, applied in this order (case sensitive, longest first):
    5. dcm-fin / dcm-inv (folders and names) -> demo-fin / demo-inv
    6. dcm- -> <prefix>-
    7. dcmPortal -> <prefix>Portal
+   plus word forms: DCM\\_ in LIKE patterns, 'DCM%', component names ("DCM Master", "DCM User Login" ...), "DCM object(s)",
+   "DCM-<" placeholders (rules R2b, R3c to R3g)
 The rules apply to file contents and to file and folder names (git mv when the folder is a git work tree).
 
 Never touched: .git, node_modules, docs/reference, docs/work-log.md, docs/decision-log.md, docs/phases/phase-0[0-3]*,
@@ -54,6 +56,17 @@ def build_rules(prefix):
     return [
         ('R1 DCM-MASTER/PORTAL', re.compile(r'DCM-(MASTER|PORTAL)\b'), lambda m: up + '-' + m.group(1)),
         ('R2 DCM-<CODE> -> DEMO-<CODE>', re.compile(r'DCM-([A-Z][A-Z0-9_]*)'), lambda m: 'DEMO-' + m.group(1)),
+        ('R2b DCM-<placeholder>', re.compile(r'DCM-(?=<)'), lambda m: 'DEMO-'),
+        ('R3c DCM\\_ (escaped underscore in LIKE)', re.compile(r'(DCM|dcm)\\_'),
+         lambda m: (up if m.group(1) == 'DCM' else prefix) + '\\_'),
+        ('R3d LIKE DCM%', re.compile(r"(?<=')DCM(?=%')"), lambda m: up),
+        ('R3e component names', re.compile(
+            r'DCM (?=Master|Portal|User Login|Has Application Access|Is Active User|Placeholder|Page 0 page visit|[Ss]hell)'),
+         lambda m: up + ' '),
+        ('R3f DCM + object word', re.compile(r'\bDCM(?= (?:objects?|tables?|packages?|applications?|columns?)\b)'),
+         lambda m: up),
+        ('R3g dcm + object word', re.compile(r'\bdcm(?= (?:objects?|tables?|packages?|applications?|columns?)\b)'),
+         lambda m: prefix),
         ('R3a dcm_', re.compile(r'dcm_'), lambda m: prefix + '_'),
         ('R3b DCM_', re.compile(r'DCM_'), lambda m: up + '_'),
         ('R4 --dcm-', re.compile(r'--dcm-'), lambda m: '--' + prefix + '-'),

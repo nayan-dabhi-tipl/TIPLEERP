@@ -205,7 +205,7 @@ Database scripts (`phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03
 
 ### T13 - Dry-run rename report
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** Know exactly what the rename will change, and that nothing is left uncovered.
 - **Touches:** `docs/phases/phase-03b-productization/rename-dry-run.md` (new), `tools/rename_allowlist.txt`.
 - **Do:**
