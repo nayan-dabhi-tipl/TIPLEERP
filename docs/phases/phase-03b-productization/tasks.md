@@ -489,7 +489,7 @@ Database scripts (`phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03
 
 ### T36 - install_core, uninstall_core and their guards
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** Parameterised install and a guarded uninstall.
 - **Touches:** `core/database/install/install_core.sql` (parameters workspace, schema check, `app_id_base`, `base_url`, `admin_user`), `uninstall_core.sql`.
 - **Do:**

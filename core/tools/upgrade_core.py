@@ -19,7 +19,7 @@ Modes:
    --dry-run          like the default but run nothing
    --adopt-baseline   one time, on an install that was made without the runner: record the baseline scripts as applied
                       (no script runs); refuses when ptl_install_version already holds rows or a baseline object is missing
-Options: --connection NAME (default $PTL_SQLCL_CONNECTION or TIPLERP), --sqlcl PATH (default $PTL_SQLCL or
+Options: --expect-user NAME (refuse unless the connection is that database user), --connection NAME (default $PTL_SQLCL_CONNECTION or TIPLERP), --sqlcl PATH (default $PTL_SQLCL or
 ~/oracle/dbhome/bin/sql), --root DIR (repository root, for tests with a copy of the sources).
 Exit codes: 0 PASS, 1 FAIL (a script failed, an object is invalid, client data changed), 2 REFUSED or bad usage.
 The interim snapshot (rows and hash of the K and L tables of the registry) is replaced by check C-07 in task T39.
@@ -57,8 +57,8 @@ class Runner:
         self.db = self.root / 'core' / 'database'
         self.conn = args.connection or os.environ.get('PTL_SQLCL_CONNECTION', 'TIPLERP')
         self.sqlcl = args.sqlcl or os.environ.get('PTL_SQLCL', os.path.expanduser('~/oracle/dbhome/bin/sql'))
-        self.version = (self.db / 'VERSION').read_text().strip()
         self.args = args
+        self.version = None  # the current release: the version of the last script (set in scripts())
 
     # ---------------------------------------------------------------- database access
     def sql(self, text, timeout=600):
@@ -87,20 +87,27 @@ class Runner:
     def scripts(self):
         out = []
         manifest = self.db / 'baseline' / 'manifest.txt'
-        for raw in manifest.read_text(encoding='utf-8').splitlines():
+        text = manifest.read_text(encoding='utf-8')
+        m = re.search(r'^#\s*baseline_version:\s*(\S+)', text, re.M)
+        if not m:
+            raise SystemExit('upgrade_core: manifest.txt has no "# baseline_version: x.y.z" line')
+        baseline_version = m.group(1)
+        for raw in text.splitlines():
             if not raw.strip() or raw.lstrip().startswith('#'):
                 continue
             kind, cls, rel = raw.split('\t')
-            out.append(Script(kind, cls, rel, self.db, self.version))
+            out.append(Script(kind, cls, rel, self.db, baseline_version))
         for f in sorted((self.db / 'upgrade').glob('[0-9][0-9][0-9][0-9]_*.sql')):
             s = Script('UPGRADE', 'once', 'upgrade/' + f.name, self.db, self.version)
             m = re.search(r'^--\s*module_version:\s*(\S+)', f.read_text(encoding='utf-8'), re.M)
-            if m:
-                s.version = m.group(1)
+            if not m:
+                raise SystemExit('upgrade_core: %s has no "-- module_version: x.y.z" line' % f.name)
+            s.version = m.group(1)
             out.append(s)
         missing = [s.rel for s in out if s.checksum is None]
         if missing:
             raise SystemExit('upgrade_core: script file missing: ' + ', '.join(missing))
+        self.version = out[-1].version
         return out
 
     def applied(self):
@@ -311,10 +318,16 @@ def main():
     ap.add_argument('--dry-run', action='store_true')
     ap.add_argument('--adopt-baseline', action='store_true')
     ap.add_argument('--connection')
+    ap.add_argument('--expect-user', help='refuse to run when the connection is not this database user')
     ap.add_argument('--sqlcl')
     ap.add_argument('--root', default=str(DEFAULT_ROOT))
     a = ap.parse_args()
     r = Runner(a)
+    if a.expect_user:
+        user = r.lines('select user from dual;')[0]
+        if user.upper() != a.expect_user.upper():
+            print('upgrade_core: REFUSED: connected as %s, expected %s' % (user, a.expect_user))
+            return 2
     if a.status:
         return r.status()
     if a.adopt_baseline:

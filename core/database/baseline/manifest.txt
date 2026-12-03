@@ -1,4 +1,5 @@
-# manifest.txt - baseline 1.0.0 of the core database (Phase 03b T35). One script per line, in run order:
+# manifest.txt - baseline 1.0.0 of the core database (Phase 03b T35).
+# baseline_version: 1.0.0 One script per line, in run order:
 #   kind <TAB> class <TAB> path relative to core/database
 # kind : INSTALL (structure and code) or SEED (default rows, insert only)
 # class: once = applied once; an edit after it was applied is refused (add an upgrade script instead)

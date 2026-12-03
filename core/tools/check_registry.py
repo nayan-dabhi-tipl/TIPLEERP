@@ -2,11 +2,13 @@
 """check_registry.py - check C-05: every ptl_ table is in the ownership registry and the registry has no stale entry
 (Phase 03b T34, README 5.2). The registry is core/database/ptl_table_owner.csv.
 
-Rules: every table of the schema whose name starts with ptl_ must have a row; every row with status active must have a
-table; a row with status planned must not have a table yet (mark it active when the table is built); a class must be one of
-R, K, L, C, T; the table name must be lower case ptl_ and listed once.
+Rules: every table of the schema whose name starts with ptl_ must have a row; every row with status active must
+have a table; a row with status planned must not have a table yet (mark it active when the table is built); a class
+must be one of R, K, L, C, T; the table name must be lower case ptl_ and listed once.
+The core tables named in core/database/install/uninstall_core.sql (constant co_core_tables) must be exactly the active
+tables of class R and C of the registry: the uninstall guard treats every other ptl_ table as client data.
 
-Usage: python3 core/tools/check_registry.py [--registry FILE] [--tables FILE]
+Usage: python3 core/tools/check_registry.py [--registry FILE] [--tables FILE] [--uninstall FILE]
    --tables FILE   read the table names (one per line) from FILE instead of the database (for tests)
 Without --tables the names come from the saved SQLcl connection (PTL_SQLCL_CONNECTION, default TIPLERP; PTL_SQLCL).
 Exit 1 with a line per problem.
@@ -21,6 +23,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 DEFAULT_REGISTRY = ROOT / 'core' / 'database' / 'ptl_table_owner.csv'
+DEFAULT_UNINSTALL = ROOT / 'core' / 'database' / 'install' / 'uninstall_core.sql'
 CLASSES = {'R', 'K', 'L', 'C', 'T'}
 STATUSES = {'active', 'planned'}
 
@@ -51,6 +54,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--registry', default=str(DEFAULT_REGISTRY))
     ap.add_argument('--tables')
+    ap.add_argument('--uninstall', default=str(DEFAULT_UNINSTALL))
     a = ap.parse_args()
     rows = read_registry(a.registry)
     tables = [ln.strip().lower() for ln in open(a.tables, encoding='utf-8') if ln.strip()] if a.tables else db_tables()
@@ -79,6 +83,18 @@ def main():
             problems.append('registry lists %s as active but the table does not exist' % name)
         if status == 'planned' and name in tables:
             problems.append('registry lists %s as planned but the table exists: mark it active' % name)
+    uninstall = pathlib.Path(a.uninstall)
+    if uninstall.exists():
+        text = uninstall.read_text(encoding='utf-8')
+        m = re.search(r"co_core_tables\s+constant\s+varchar2\(\d+ char\)\s*:=\s*'([^']*)'", text)
+        listed = {t.lower() for t in m.group(1).split(',') if t} if m else None
+        core = {n for n, r in seen.items()
+                if (r.get('class') or '').strip() in ('R', 'C') and (r.get('status') or '').strip() == 'active'}
+        if listed is None:
+            problems.append('uninstall_core.sql has no co_core_tables constant')
+        elif listed != core:
+            problems.append('uninstall_core.sql core tables %s differ from the registry classes R and C %s' %
+                            (sorted(listed), sorted(core)))
     for p in problems:
         print('C-05 ' + p)
     print('C-05 registry %s: %d table(s) in the schema, %d registry row(s), %d problem(s)' %

@@ -274,3 +274,20 @@ Note: my first version of part C had a compile error (`exists` inside a PL/SQL e
 | Regression | database scripts 24 + 48 + 26 + 26 PASS (0 compile errors), smoke suite S 55 PASS, C-05 and C-09 clean, links 0 broken, rename dry run 0 changes; `ptl_install_version` unique key changed to (script, checksum, status) and test IV-03 updated |
 
 Not tested here (planned): a fresh install from an empty schema through the runner is rehearsed in T42; the strict client data snapshot is T39.
+
+## Run B1s - install_core and uninstall_core with guards (T36), 2026-12-04
+
+Safety step first: before any uninstall script was run against the live schema, a full backup was made with `tools/backup/backup_all.sh ptl` (folder `~/dcm-backups/20261204-041915`, `LATEST`): `sha256sum -c MANIFEST.sha256` 244 of 244 OK, 16 tables in `row_counts.csv` (for example `ptl_install_version` 59, `ptl_app` 30, `ptl_user` 4), four application exports, mode 700.
+
+| Test (live schema) | Result |
+|---|---|
+| `uninstall_core.sql YES YES YES` (dry run with force) | PASS: "DRY RUN, nothing is dropped (client rows: 496, force: YES)", 56 statements listed (4 views, 6 packages, 14 triggers, 16 tables, 16 sequences), nothing dropped (counts `t36` compare: no difference) |
+| `uninstall_core.sql YES` (no force) | **PASS: refused**, ORA-20971 "client tables hold 496 row(s) (ptl_activity_log 50, ptl_app 30, ptl_brand_asset 1, ptl_config_param 25, ..."; nothing dropped |
+| `uninstall_core.sql` (no confirm) and `uninstall_core.sql NO YES` | PASS: refused, ORA-20970, nothing dropped; counts unchanged |
+| `install_core.sql WKSP_TIPLERP TIPLERP - - ZZ_ADM1 TIPLERP`, first run | PASS: guards, runner applied the pending numbered script `0001_add_portal_base_url.sql` (6.6 s; "PTL_CONFIG_PARAM: 1 row(s) added (default rows)", client data of 13 K/L tables otherwise unchanged), checks passed (60 version rows), `ensure_admin`: "an administrator already exists, nothing changed". Differences against snapshot `t36`: the new parameter row and the version row only; new baseline `t36b` |
+| `install_core.sql`, second run | **PASS: changes nothing** ("nothing pending (60 script(s) applied, version 1.0.1)"; counts `t36b` compare: no difference) |
+| Guards of `install_core.sql` | PASS: wrong schema (ORA-20961), id base `abc` (ORA-20962), no schema (ORA-20960): each refused before the runner started |
+| Base address | PASS: with a url the value `NOT_SET` is replaced ("PORTAL_BASE_URL stored"); a second url is not applied ("already set, not changed"); the parameter row was restored exactly (`lib/params.js`), counts `t36b` equal |
+| Regression | database scripts 24 + 48 + 26 + 26 PASS (0 compile errors), smoke suite S 55 PASS, `check_upgrade_core.sh` 7 PASS, C-05 (now also comparing the core tables of `uninstall_core.sql` with the registry), manifest check, C-09 (one allow-list entry for the default id base in `install_core.sql`), links: all clean |
+
+Findings: SQLcl refuses an empty command-line argument (Java exception), so `-` means "not given"; the start time of the install is taken with `localtimestamp` (the version table compares session-local time), not `systimestamp`.

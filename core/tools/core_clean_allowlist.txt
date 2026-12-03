@@ -16,6 +16,8 @@ core/apex/*/shared-components/static-files/*-LICENSE.txt	host	.*
 core/tools/render_apex.py	appid	.*
 core/tools/install_apex.sh	appid	.*
 core/docs/*.md	appid	.*
+# install_core.sql names the default of its app_id_base parameter (CLAUDE.md 5.1: the install parameter default).
+core/database/install/install_core.sql	appid	1100
 
 # The database tests run against the DEMO dataset (sample users RAHUL, PRIYA, AMIT) and use invented inputs. They are rewritten
 # on neutral fixtures when the core test suite is moved onto the upgrade runner (T41, T46); until then the names stay here.

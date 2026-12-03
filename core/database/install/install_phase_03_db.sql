@@ -1,3 +1,6 @@
+-- SUPERSEDED (Phase 03b T36): the baseline manifest (core/database/baseline/manifest.txt) and the runner
+-- core/tools/upgrade_core.py install the views and the UI package now; use install_core.sql. This script is kept for reference and may differ
+-- from the baseline; it is removed when the documentation is revised (T44).
 -- ====================================================================================================
 -- install_phase_03_db.sql
 -- Phase 03 - database part of the portal landing page: four views, package

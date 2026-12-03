@@ -40,6 +40,18 @@ def main():
         for f in sorted(up.glob('*')):
             if f.is_file() and f.name not in ('README.md', '.gitkeep') and not re.fullmatch(r'\d{4}_[a-z0-9_]+\.sql', f.name):
                 problems.append('upgrade script with a bad name (NNNN_what.sql): ' + f.name)
+    versions = []
+    mm = re.search(r'^#\s*baseline_version:\s*(\S+)', (db / 'baseline' / 'manifest.txt').read_text(encoding='utf-8'), re.M)
+    versions.append(mm.group(1) if mm else None)
+    if up.is_dir():
+        for f in sorted(up.glob('[0-9][0-9][0-9][0-9]_*.sql')):
+            mv = re.search(r'^--\s*module_version:\s*(\S+)', f.read_text(encoding='utf-8'), re.M)
+            if not mv:
+                problems.append('upgrade script without "-- module_version:": ' + f.name)
+            else:
+                versions.append(mv.group(1))
+    if versions and versions[-1] and (db / 'VERSION').read_text().strip() != versions[-1]:
+        problems.append('VERSION is %s but the last script belongs to %s' % ((db / 'VERSION').read_text().strip(), versions[-1]))
     for p in problems:
         print('MANIFEST ' + p)
     print('MANIFEST %s: %d manifest line(s), %d script file(s), %d problem(s)' %
