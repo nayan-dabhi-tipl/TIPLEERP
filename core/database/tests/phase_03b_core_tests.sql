@@ -140,7 +140,7 @@ end;
 /
 
 -- ====================================================================================================
--- Part B (SS-01 to SS-07): identity seam ptl_session_pkg (T31). Needs the temporary users ZZT31_<n> (copies of the
+-- Part B (SS-01 to SS-11): identity seam ptl_session_pkg (T31). Needs the temporary users ZZT31_<n> (copies of the
 -- existing users with their roles); apex_session.create_session commits, so they are committed first and removed at
 -- the end, also after an error. Expected: every line PASS.
 -- ====================================================================================================
@@ -251,10 +251,40 @@ begin
    apex_session.detach;
    report('SS-06', l_raised, 'the public user NOBODY raises e_no_session_user');
 
-   -- SS-07: clean up; nothing is left
+   -- SS-08: without a session find_user_name is null, get_audit_user is the database user, the view raises (no user)
+   l_raised := false;
+   begin
+      select count(*) into l_n from ptl_user_app_v;
+   exception
+      when ptl_portal_pkg.e_user_not_found then
+         l_raised := true;
+   end;
+   report('SS-08', ptl_session_pkg.find_user_name is null
+                   and ptl_session_pkg.get_audit_user = sys_context('USERENV', 'SESSION_USER') and l_raised,
+          'no session: find_user_name is null, get_audit_user is the database user, ptl_user_app_v raises ORA-20201');
+
+   -- SS-09: in a session the audit user is the portal user (trigger and function); the public user is not one
+   l_name := co_prefix || '1';
+   apex_session.create_session(p_app_id => l_app_id, p_page_id => 1, p_username => l_name);
+   update ptl_user u set u.unit_name = u.unit_name where u.user_name = l_name;
+   select u.updated_by into l_got from ptl_user u where u.user_name = l_name;
+   report('SS-09', ptl_session_pkg.get_audit_user = l_name and ptl_session_pkg.find_user_name = l_name
+                   and l_got = l_name,
+          'in a session the audit columns and get_audit_user show the portal user: ' || l_got);
+   rollback;
+   select count(*) into l_n from ptl_user_app_v;
+   apex_session.detach;
+   apex_session.create_session(p_app_id => l_app_id, p_page_id => 1, p_username => 'nobody');
+   l_ok := ptl_session_pkg.get_audit_user = sys_context('USERENV', 'SESSION_USER')
+           and ptl_session_pkg.find_user_name is null;
+   apex_session.detach;
+   report('SS-10', l_ok and l_n > 0, 'the public user: find_user_name null, get_audit_user the database user; the view '
+                                       || 'returns rows for a signed-in copy (' || l_n || ')');
+
+   -- SS-11: clean up; nothing is left
    remove_temp_users;
    select count(*) into l_n from ptl_user;
-   report('SS-07', l_n = l_users_before, 'temporary users removed, user count as before (' || l_n || ')');
+   report('SS-11', l_n = l_users_before, 'temporary users removed, user count as before (' || l_n || ')');
 exception
    when others then
       begin

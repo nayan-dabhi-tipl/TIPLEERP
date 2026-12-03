@@ -1,9 +1,9 @@
 -- ====================================================================================================
 -- view : ptl_user_app_v
--- Applications of the signed-in APEX user (sys_context APEX$SESSION APP_USER), one row per application,
+-- Applications of the signed-in APEX user (ptl_session_pkg.find_user_name), one row per application,
 -- in display order, with the number of menus and categories. A projection of
 -- ptl_portal_pkg.get_user_apps_json (D-048): the package stays the only place that knows who may see what.
--- Without an APEX session the user is null and no row returns.
+-- Without a signed-in user the package raises ORA-20201 (portal user not found): read the view in an APEX session.
 -- ====================================================================================================
 create or replace view ptl_user_app_v as
 select a.app_seq,
@@ -17,7 +17,7 @@ select a.app_seq,
        coalesce(c.menu_count, 0) as menu_count,
        coalesce(c.category_count, 0) as category_count
   from json_table(
-          ptl_portal_pkg.get_user_apps_json(sys_context('APEX$SESSION', 'APP_USER')),
+          ptl_portal_pkg.get_user_apps_json(ptl_session_pkg.find_user_name),
           '$[*]' columns (
              app_seq for ordinality,
              app_code        varchar2(30 char)  path '$.appCode',

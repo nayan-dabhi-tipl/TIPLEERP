@@ -31,27 +31,3 @@ comment on column ptl_menu_category.created_at is 'Time the row was created.';
 comment on column ptl_menu_category.updated_by is 'User who last updated the row.';
 comment on column ptl_menu_category.updated_at is 'Time the row was last updated.';
 comment on column ptl_menu_category.row_version is 'Optimistic locking counter, incremented on every update.';
-
-create or replace trigger ptl_menu_category_biu
-   for insert or update on ptl_menu_category
-   compound trigger
-
-   before each row is
-      l_user varchar2(255 char);
-   begin
-      l_user := coalesce(sys_context('APEX$SESSION', 'APP_USER'), sys_context('USERENV', 'SESSION_USER'));
-      if inserting then
-         :new.created_by  := l_user;
-         :new.created_at  := systimestamp;
-         :new.row_version := 1;
-      else
-         :new.created_by  := :old.created_by;
-         :new.created_at  := :old.created_at;
-         :new.row_version := :old.row_version + 1;
-      end if;
-      :new.updated_by := l_user;
-      :new.updated_at := systimestamp;
-   end before each row;
-
-end ptl_menu_category_biu;
-/

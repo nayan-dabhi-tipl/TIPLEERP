@@ -225,3 +225,14 @@ New baseline of `ptl_config_param`: 25 rows.
 | Regression | `install_core.sql` 0 errors, 0 invalid objects; database scripts 24 + 48 + 26 + 16 PASS; smoke suite S 55 PASS; check C-09 clean; counts snapshot `t31` compare: no difference after each step |
 
 Observation, not explained: the smoke suite failed twice in a row with "Navigation timeout of 30000 ms exceeded" at its very first page right after `install_core.sql` had recompiled the packages and the four applications had been imported; a login of each of the four user copies in isolation took about 2 seconds, the sign-in page answered in 2 seconds, and the third run passed 55 of 55 with the same code. The likely cause is a cold cache after the recompilation; it is watched in the next runs (if it recurs after a recompile, the runner should warm the portal once before the suite).
+
+## Run B1o - direct APP_USER reads removed from the database code (T32), 2026-12-04
+
+| Test | Result |
+|---|---|
+| `grep -rniI APP_USER core/database` | PASS: only `ptl_session_pkg` (the one read of `sys_context('APEX$SESSION','APP_USER')` in the body and its comments). Dictionary check: 13 of 13 audit triggers call `ptl_session_pkg.get_audit_user`, 0 triggers, views or packages outside the seam read `APP_USER` |
+| `install_core.sql` twice | PASS: 0 errors, 0 invalid objects, 13 triggers, 6 packages; counts snapshot `t32` compare: no difference |
+| `phase_03b_core_tests.sql` part B (SS-01 to SS-11) | PASS: 11 (new SS-08 to SS-10: without a session `find_user_name` is null, `get_audit_user` the database user and the view raises ORA-20201 as before; in a session an update through the trigger writes `updated_by` = the portal user and `get_audit_user` agrees; the public user gives the database user; the view returns 10 rows for a signed-in copy). Whole script 19 PASS |
+| Regression | database scripts 24 + 48 + 26 + 19 PASS; smoke suite S 55 PASS; `check_identity.js` 4 PASS; C-09 clean |
+
+Notes: (1) the first test run after a direct recompile of the package specification showed DB-02 FAIL (invalid objects: the dependents of the changed specification were not yet recompiled); after `install_core.sql` it passed, which is the documented install path. (2) The view comments claimed "no row returns without a session"; the package has always raised ORA-20201 for a null user, the comments were corrected.

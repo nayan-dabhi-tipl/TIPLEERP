@@ -17,7 +17,7 @@ select r.recent_seq,
        r.category_name,
        r.visited_at
   from json_table(
-          ptl_portal_pkg.get_recent_pages_json(sys_context('APEX$SESSION', 'APP_USER')),
+          ptl_portal_pkg.get_recent_pages_json(ptl_session_pkg.find_user_name),
           '$[*]' columns (
              recent_seq for ordinality,
              app_code      varchar2(30 char)  path '$.appCode',

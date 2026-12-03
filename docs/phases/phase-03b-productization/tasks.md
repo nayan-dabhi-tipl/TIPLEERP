@@ -440,7 +440,7 @@ Database scripts (`phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03
 
 ### T32 - Replace direct APP_USER reads in views and packages
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** Database code reads the user only through `ptl_session_pkg`.
 - **Touches:** 4 views (`sys_context('APEX$SESSION','APP_USER')`), packages with `:APP_USER` or `sys_context` of the user.
 - **Do:**

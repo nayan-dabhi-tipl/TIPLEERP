@@ -22,7 +22,7 @@ create or replace package body ptl_log_pkg is
          substr(p_message, 1, co_max_text),
          substr(p_backtrace, 1, co_max_text),
          substr(p_context, 1, co_max_text),
-         coalesce(sys_context('APEX$SESSION', 'APP_USER'), sys_context('USERENV', 'SESSION_USER')),
+         ptl_session_pkg.get_audit_user,
          systimestamp
       );
       commit;

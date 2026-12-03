@@ -29,5 +29,14 @@ create or replace package ptl_session_pkg is
    -- of the session (sys_context APEX$SESSION / APP_USER, passed through resolve_login_user). Raises
    -- e_no_session_user when there is no APEX session or the session is the public user.
    function get_user_name return ptl_user.user_name%type;
+
+   -- Like get_user_name, but returns null instead of raising when there is no signed-in portal user. Used by the
+   -- views, which return no row without a session.
+   function find_user_name return ptl_user.user_name%type;
+
+   -- The user to write into audit columns (created_by, updated_by, logged_by) and logs: the signed-in portal user as in
+   -- get_user_name; when there is no APEX session (SQLcl, a job, an install script) or the session is the public user, the
+   -- database user. Never raises and never logs, so it is safe in triggers and in the error log itself.
+   function get_audit_user return varchar2;
 end ptl_session_pkg;
 /

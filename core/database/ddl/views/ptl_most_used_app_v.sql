@@ -11,7 +11,7 @@ select u.usage_seq,
        u.color_hex,
        u.visit_count
   from json_table(
-          ptl_portal_pkg.get_most_used_apps_json(sys_context('APEX$SESSION', 'APP_USER')),
+          ptl_portal_pkg.get_most_used_apps_json(ptl_session_pkg.find_user_name),
           '$[*]' columns (
              usage_seq for ordinality,
              app_code    varchar2(30 char)  path '$.appCode',

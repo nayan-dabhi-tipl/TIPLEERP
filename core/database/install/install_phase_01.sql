@@ -3,7 +3,8 @@
 -- Phase 01 - Database foundation of the ERP portal (tables, constraints, three packages). Seed data: install_core.sql.
 -- Run as the workspace schema (the portal schema) from SQLcl or SQL Developer, from this folder:
 --    @install_phase_01.sql
--- Order: tables (parents before children), later constraints, packages (log, config, portal).
+-- Order: tables (parents before children), later constraints, packages (log, session, config, portal; the specs
+-- first), audit triggers (they call ptl_session_pkg).
 -- The script does not stop at the first error and does not use 'whenever sqlerror exit', so it cannot end the
 -- session that runs it. Check the output: 'show errors' lists compile errors after every package, and the last
 -- block raises an error if any PTL object is invalid.
@@ -54,6 +55,9 @@ prompt === packages ===
 prompt ptl_log_pkg
 @@../packages/ptl_log_pkg.pks
 show errors
+prompt ptl_session_pkg (identity seam)
+@@../packages/ptl_session_pkg.pks
+show errors
 prompt ptl_config_pkg
 @@../packages/ptl_config_pkg.pks
 show errors
@@ -63,12 +67,30 @@ show errors
 prompt ptl_log_pkg body
 @@../packages/ptl_log_pkg.pkb
 show errors
+prompt ptl_session_pkg body
+@@../packages/ptl_session_pkg.pkb
+show errors
 prompt ptl_config_pkg body
 @@../packages/ptl_config_pkg.pkb
 show errors
 prompt ptl_portal_pkg body
 @@../packages/ptl_portal_pkg.pkb
 show errors
+
+prompt === audit triggers (they call ptl_session_pkg, so they come after the packages) ===
+@@../ddl/triggers/ptl_app_biu.sql
+@@../ddl/triggers/ptl_brand_asset_biu.sql
+@@../ddl/triggers/ptl_config_param_biu.sql
+@@../ddl/triggers/ptl_menu_biu.sql
+@@../ddl/triggers/ptl_menu_category_biu.sql
+@@../ddl/triggers/ptl_menu_display_biu.sql
+@@../ddl/triggers/ptl_menu_position_biu.sql
+@@../ddl/triggers/ptl_role_app_biu.sql
+@@../ddl/triggers/ptl_role_biu.sql
+@@../ddl/triggers/ptl_theme_token_biu.sql
+@@../ddl/triggers/ptl_user_biu.sql
+@@../ddl/triggers/ptl_user_pref_biu.sql
+@@../ddl/triggers/ptl_user_role_biu.sql
 
 @@_compile_invalid.sql
 prompt === invalid objects (expect no rows) ===
