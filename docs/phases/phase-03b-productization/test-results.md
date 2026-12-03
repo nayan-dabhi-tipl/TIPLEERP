@@ -259,3 +259,18 @@ Notes: (1) the first test run after a direct recompile of the package specificat
 | Regression | database scripts 24 + 48 + 26 + 26 PASS (phase 01 still passes "every ptl_ table and column has a comment"); smoke suite S 55 PASS; C-09 clean; link check 0 broken |
 
 Note: my first version of part C had a compile error (`exists` inside a PL/SQL expression). The script printed 19 PASS 0 FAIL, which equalled the earlier total: a block that does not compile prints no FAIL line, so each run of this script is checked against its expected total (26), not only against "0 FAIL".
+
+## Run B1r - baseline, upgrade layout and the runner (T35), 2026-12-04
+
+| Test | Result |
+|---|---|
+| Back-fill on the live database: `upgrade_core.sh --adopt-baseline` | PASS: 59 baseline scripts recorded (INSTALL 50, SEED 9, all OK, first row `ddl/tables/ptl_install_version.sql`); a second `--adopt-baseline` is REFUSED (exit 2, "already holds 59 row(s)") |
+| `upgrade_core.sh` with nothing pending, run twice | **PASS** both times ("nothing pending, 59 script(s) applied"); counts snapshot `t35` compare: the only difference is `ptl_install_version` 0 to 59 rows; new baseline `t35b`, compare after the whole task: no difference |
+| Edited applied `once` script (temporary copy, `ptl_app.sql` plus one comment line) | PASS: REFUSED, exit 2, "nothing was run", version table unchanged (59) |
+| Failing script (temporary copy with `data/zz_fail.sql`, `select * from` a missing table) | PASS: one FAILED row with the first error (ORA-00942), run stopped (exit 1); a second run failed again and recorded no second row |
+| Changed code script (temporary copy: comment added to `ptl_session_pkg.pkb`) | PASS: 1 script applied (4,193 ms) and recorded OK, package valid, 0 invalid objects, interim client data snapshot of 13 K/L tables: no row changed or removed. Documented limit confirmed: after this run the repository text (older recorded checksum) counts as applied |
+| Cleanup of the two mutating tests | PASS: the real body of `ptl_session_pkg` re-applied from the repository, the two test rows deleted with the insert-only trigger disabled only for that statement (trigger `ENABLED` afterwards), version rows 59, counts equal `t35b`, scratch copies removed |
+| `bash tools/test/check_upgrade_core.sh` (changes nothing) | **7 PASS**: status, two PASS runs, refusal, planted file and planted line detected by `check_manifest.py`, repository manifest in step |
+| Regression | database scripts 24 + 48 + 26 + 26 PASS (0 compile errors), smoke suite S 55 PASS, C-05 and C-09 clean, links 0 broken, rename dry run 0 changes; `ptl_install_version` unique key changed to (script, checksum, status) and test IV-03 updated |
+
+Not tested here (planned): a fresh install from an empty schema through the runner is rehearsed in T42; the strict client data snapshot is T39.

@@ -476,7 +476,7 @@ Database scripts (`phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03
 
 ### T35 - Baseline, upgrade layout and the runner
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** Fresh install and upgrade share one path.
 - **Touches:** `core/database/baseline/`, `core/database/upgrade/`, `core/tools/upgrade_core.sh`, `core/database/install/install_core.sql`.
 - **Do:**

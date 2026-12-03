@@ -366,9 +366,11 @@ begin
    select count(*) into l_n from ptl_install_version v where v.script_name = 'zz/t1.sql';
    report('IV-02', l_raised = 0 and l_n = 1, 'a valid row is inserted');
 
-   -- IV-03: the same script with the same checksum is refused; the same script with another checksum is a new row
-   report('IV-03', code_of(ins('t1', co_sum_a)) = -1 and code_of(ins('t1', co_sum_b)) = 0,
-          'script + checksum is unique (ORA-00001); an edited script (other checksum) is another row');
+   -- IV-03: the same script + checksum + status is refused; a failed run of it or an edited script (other checksum) is
+   -- another row
+   report('IV-03', code_of(ins('t1', co_sum_a)) = -1 and code_of(ins('t1', co_sum_a, p_status => 'FAILED')) = 0
+                   and code_of(ins('t1', co_sum_b)) = 0,
+          'script + checksum + status is unique (ORA-00001); a FAILED row and an edited script are other rows');
 
    -- IV-04: kind and status are checked
    report('IV-04', code_of(ins('t2', co_sum_a, p_kind => 'DROP')) = -2290

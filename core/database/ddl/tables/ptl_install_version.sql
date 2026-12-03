@@ -2,8 +2,8 @@
 -- table : ptl_install_version
 -- note  : Class C (core control table, README 5.2). Exempt from audit columns: insert-only control table (see the
 --         exemption list in CLAUDE.md); a trigger refuses update and delete. The business identifier is the script
---         together with its checksum: an edited script that was already applied is a different row, so the runner
---         can see it.
+--         with its checksum and status: an edited script that was already applied is a different row, so the runner
+--         can see it, and a failed run can be recorded and later repeated successfully without changing a row.
 -- index map:
 --    none beyond primary and unique keys
 -- ====================================================================================================
@@ -21,7 +21,7 @@ create table ptl_install_version (
    duration_ms     number(12)                                 not null,
    notes           varchar2(4000 char),
    constraint ptl_pk_install_version primary key (id),
-   constraint ptl_uk_install_version_script unique (script_name, script_checksum),
+   constraint ptl_uk_install_version_script unique (script_name, script_checksum, status),
    constraint ptl_ck_install_version_kind check (kind in ('INSTALL', 'UPGRADE', 'SEED')),
    constraint ptl_ck_install_version_status check (status in ('OK', 'FAILED')),
    constraint ptl_ck_install_version_duration check (duration_ms >= 0)
@@ -32,7 +32,7 @@ comment on table ptl_install_version is
 comment on column ptl_install_version.id is 'Surrogate key. Used only for joins and foreign keys.';
 comment on column ptl_install_version.module_version is 'Core release the script belongs to, for example 1.0.0.';
 comment on column ptl_install_version.script_name is
-   'Script path relative to core/database, the business key together with the checksum.';
+   'Script path relative to core/database; business key together with checksum and status.';
 comment on column ptl_install_version.script_checksum is 'SHA-256 of the script file, hexadecimal.';
 comment on column ptl_install_version.kind is 'INSTALL (baseline), UPGRADE (numbered script) or SEED (default rows).';
 comment on column ptl_install_version.status is 'OK or FAILED.';

@@ -1,0 +1,326 @@
+#!/usr/bin/env python3
+"""upgrade_core.py - the one runner for a fresh install and for an upgrade of the core database (Phase 03b T35, README 5.3).
+
+Scripts, in order: core/database/baseline/manifest.txt (baseline 1.0.0, kind INSTALL or SEED) and then the numbered scripts
+core/database/upgrade/NNNN_<what>.sql (kind UPGRADE). A fresh install and an upgrade are the same run: the runner applies
+every script that is not recorded yet, so the two paths cannot drift.
+
+For every script it computes the SHA-256 of the file and looks at table ptl_install_version:
+   recorded OK with the same checksum        -> skipped
+   class once, recorded OK, checksum changed -> REFUSED (an applied script must not be edited; add an upgrade script)
+   anything else                             -> pending: run, then record one row (OK, or FAILED with the first error)
+Class code (create or replace of a package, view or trigger) is applied again when its checksum is new.
+Known limit: going back to the text of an older checksum counts as applied (the same checksum is recorded); change code
+forward, never by reverting a file after a newer version was applied.
+
+Modes:
+   (default)          run what is pending; with a previous install: client data snapshot before and after
+   --status           print every script with its state, change nothing
+   --dry-run          like the default but run nothing
+   --adopt-baseline   one time, on an install that was made without the runner: record the baseline scripts as applied
+                      (no script runs); refuses when ptl_install_version already holds rows or a baseline object is missing
+Options: --connection NAME (default $PTL_SQLCL_CONNECTION or TIPLERP), --sqlcl PATH (default $PTL_SQLCL or
+~/oracle/dbhome/bin/sql), --root DIR (repository root, for tests with a copy of the sources).
+Exit codes: 0 PASS, 1 FAIL (a script failed, an object is invalid, client data changed), 2 REFUSED or bad usage.
+The interim snapshot (rows and hash of the K and L tables of the registry) is replaced by check C-07 in task T39.
+"""
+import argparse
+import csv
+import hashlib
+import os
+import pathlib
+import re
+import subprocess
+import sys
+import time
+
+HERE = pathlib.Path(__file__).resolve().parent
+DEFAULT_ROOT = HERE.parent.parent
+
+
+class Script:
+    def __init__(self, kind, cls, rel, db, version):
+        self.kind, self.cls, self.rel = kind, cls, rel
+        self.path = db / rel
+        self.version = version
+        self.checksum = hashlib.sha256(self.path.read_bytes()).hexdigest() if self.path.exists() else None
+        self.name = pathlib.PurePosixPath(rel).stem
+
+
+def q(text):
+    return str(text).replace("'", "''")
+
+
+class Runner:
+    def __init__(self, args):
+        self.root = pathlib.Path(args.root).resolve()
+        self.db = self.root / 'core' / 'database'
+        self.conn = args.connection or os.environ.get('PTL_SQLCL_CONNECTION', 'TIPLERP')
+        self.sqlcl = args.sqlcl or os.environ.get('PTL_SQLCL', os.path.expanduser('~/oracle/dbhome/bin/sql'))
+        self.version = (self.db / 'VERSION').read_text().strip()
+        self.args = args
+
+    # ---------------------------------------------------------------- database access
+    def sql(self, text, timeout=600):
+        script = ('set define off\nset sqlblanklines on\nset verify off\nset feedback off\nset heading off\n'
+                  'set pagesize 0\nset linesize 1000\nset trimout on\n' + text + '\nexit\n')
+        r = subprocess.run([self.sqlcl, '-S', '-name', self.conn], input=script, capture_output=True, text=True,
+                           timeout=timeout)
+        return r.returncode, r.stdout
+
+    def sql_checked(self, text, timeout=600):
+        for attempt in range(1, 6):
+            rc, out = self.sql(text, timeout)
+            if re.search(r'ORA-17868|name resolution', out) and attempt < 5:
+                time.sleep(3 * attempt)
+                continue
+            return rc, out
+        return rc, out
+
+    def lines(self, text):
+        rc, out = self.sql_checked(text)
+        if re.search(r'ORA-\d+|SP2-\d+', out):
+            raise SystemExit('upgrade_core: database error: ' + next(l for l in out.splitlines() if re.search(r'ORA-|SP2-', l)).strip())
+        return [l.strip() for l in out.splitlines() if l.strip()]
+
+    # ---------------------------------------------------------------- scripts
+    def scripts(self):
+        out = []
+        manifest = self.db / 'baseline' / 'manifest.txt'
+        for raw in manifest.read_text(encoding='utf-8').splitlines():
+            if not raw.strip() or raw.lstrip().startswith('#'):
+                continue
+            kind, cls, rel = raw.split('\t')
+            out.append(Script(kind, cls, rel, self.db, self.version))
+        for f in sorted((self.db / 'upgrade').glob('[0-9][0-9][0-9][0-9]_*.sql')):
+            s = Script('UPGRADE', 'once', 'upgrade/' + f.name, self.db, self.version)
+            m = re.search(r'^--\s*module_version:\s*(\S+)', f.read_text(encoding='utf-8'), re.M)
+            if m:
+                s.version = m.group(1)
+            out.append(s)
+        missing = [s.rel for s in out if s.checksum is None]
+        if missing:
+            raise SystemExit('upgrade_core: script file missing: ' + ', '.join(missing))
+        return out
+
+    def applied(self):
+        """None when the version table does not exist, else a list of (name, checksum, status)."""
+        if self.lines("select count(*) from user_tables where table_name = 'PTL_INSTALL_VERSION';")[0] == '0':
+            return None
+        rows = self.lines("select script_name || '|' || script_checksum || '|' || status from ptl_install_version order by id;")
+        return [tuple(r.split('|')) for r in rows]
+
+    def classify(self, scripts, applied):
+        state = {}
+        ok = {(n, c) for n, c, st in (applied or []) if st == 'OK'}
+        ok_names = {n for n, c in ok}
+        for s in scripts:
+            if (s.rel, s.checksum) in ok:
+                state[s.rel] = 'applied'
+            elif s.cls == 'once' and s.rel in ok_names:
+                state[s.rel] = 'REFUSED'
+            else:
+                state[s.rel] = 'pending'
+        return state
+
+    # ---------------------------------------------------------------- recording
+    def record(self, s, status, ms, notes=None):
+        notes_sql = "'" + q(notes[:3900]) + "'" if notes else 'null'
+        rc, out = self.sql_checked(
+            "insert into ptl_install_version (module_version, script_name, script_checksum, kind, status, applied_by, "
+            "duration_ms, notes) values ('%s', '%s', '%s', '%s', '%s', user, %d, %s);\ncommit;"
+            % (q(s.version), q(s.rel), s.checksum, s.kind, status, ms, notes_sql))
+        if re.search(r'ORA-00942', out):
+            return False  # the version table does not exist yet
+        if re.search(r'ORA-00001', out):
+            return True   # the same failure is already recorded
+        if re.search(r'ORA-\d+', out):
+            raise SystemExit('upgrade_core: cannot record %s: %s' % (s.rel, out.strip()[:200]))
+        return True
+
+    # ---------------------------------------------------------------- snapshot (interim, see C-07 in T39)
+    def registry_tables(self):
+        tables = []
+        with open(self.db / 'ptl_table_owner.csv', newline='', encoding='utf-8') as fh:
+            for r in csv.DictReader([l for l in fh if l.strip() and not l.lstrip().startswith('#')]):
+                if r['class'] in ('K', 'L') and r['status'] == 'active':
+                    tables.append(r['table_name'].upper())
+        return tables
+
+    def snapshot(self):
+        names = ", ".join("'%s'" % t for t in self.registry_tables())
+        text = """set serveroutput on size unlimited
+declare
+   l_cols  varchar2(32000);
+   l_count number;
+   l_hash  number;
+begin
+   for t in (select table_name from user_tables where table_name in (%s) order by table_name) loop
+      l_cols := null;
+      for c in (select column_name from user_tab_columns
+                 where table_name = t.table_name
+                   and data_type in ('NUMBER','VARCHAR2','CHAR','DATE','TIMESTAMP(6)','TIMESTAMP(6) WITH LOCAL TIME ZONE')
+                 order by column_id) loop
+         l_cols := l_cols || case when l_cols is not null then q'[ || '|' || ]' end || 'to_char("' || c.column_name || '")';
+      end loop;
+      execute immediate 'select count(*) from ' || t.table_name into l_count;
+      if l_cols is null or l_count = 0 then
+         l_hash := 0;
+      else
+         execute immediate 'select coalesce(sum(ora_hash(' || l_cols || ')), 0) from ' || t.table_name into l_hash;
+      end if;
+      dbms_output.put_line('SNAP|' || t.table_name || '|' || l_count || '|' || l_hash);
+   end loop;
+end;
+/""" % names
+        rc, out = self.sql_checked(text)
+        snap = {}
+        for l in out.splitlines():
+            if l.startswith('SNAP|'):
+                _, t, n, h = l.strip().split('|')
+                snap[t] = (int(n), int(h))
+        return snap
+
+    # ---------------------------------------------------------------- run one script
+    def run_script(self, s):
+        started = time.time()
+        rc, out = self.sql_checked('whenever sqlerror exit failure\n@%s\ncommit;' % s.path, timeout=1800)
+        ms = int((time.time() - started) * 1000)
+        err = next((l.strip() for l in out.splitlines() if re.search(r'ORA-\d+|SP2-\d+|PLS-\d+', l)), None)
+        if rc != 0 or err:
+            return False, ms, err or 'sqlcl exit code %d' % rc
+        if s.cls == 'code':
+            lines = self.lines("select text from user_errors where name = upper('%s') and attribute = 'ERROR' "
+                               "order by sequence fetch first 1 rows only;" % s.name)
+            if lines:
+                return False, ms, 'compiled with errors: ' + lines[0]
+        return True, ms, None
+
+    def invalid_objects(self):
+        self.sql_checked('@%s' % (self.db / 'install' / '_compile_invalid.sql'))
+        return self.lines("select object_type || ' ' || object_name from user_objects where status <> 'VALID' "
+                          "and object_name like 'PTL\\_%' escape '\\';")
+
+    # ---------------------------------------------------------------- modes
+    def status(self):
+        scripts = self.scripts()
+        applied = self.applied()
+        state = self.classify(scripts, applied)
+        for s in scripts:
+            print('%-8s %-7s %-7s %s' % (state[s.rel], s.kind, s.cls, s.rel))
+        n = {k: sum(1 for v in state.values() if v == k) for k in ('applied', 'pending', 'REFUSED')}
+        print('upgrade_core: version %s, %d script(s): %d applied, %d pending, %d refused%s' %
+              (self.version, len(scripts), n['applied'], n['pending'], n['REFUSED'],
+               '' if applied is not None else ' (ptl_install_version does not exist: fresh install)'))
+        return 2 if n['REFUSED'] else 0
+
+    def adopt(self):
+        scripts = [s for s in self.scripts() if not s.rel.startswith('upgrade/')]
+        applied = self.applied()
+        if applied is None:
+            print('upgrade_core: REFUSED: ptl_install_version does not exist; nothing to adopt (run the installer)')
+            return 2
+        if applied:
+            print('upgrade_core: REFUSED: ptl_install_version already holds %d row(s); adopting is a one-time step' % len(applied))
+            return 2
+        tables = [s.name.upper() for s in scripts if s.rel.startswith('ddl/tables/')]
+        found = set(self.lines("select table_name from user_tables where table_name like 'PTL\\_%' escape '\\';"))
+        absent = [t for t in tables if t not in found]
+        code_objects = [s.name.upper() for s in scripts if s.cls == 'code']
+        have = set(self.lines("select object_name from user_objects where object_name like 'PTL\\_%' escape '\\' "
+                              "and object_type in ('PACKAGE', 'VIEW', 'TRIGGER');"))
+        absent += [c for c in code_objects if c not in have]
+        if absent:
+            print('upgrade_core: REFUSED: baseline objects missing in the database: ' + ', '.join(sorted(set(absent))))
+            return 2
+        if self.args.dry_run:
+            print('upgrade_core: dry run: would record %d baseline script(s) as applied' % len(scripts))
+            return 0
+        notes = q('adopted: baseline %s recorded from the existing install (T35), script not run' % self.version)
+        inserts = ''.join(
+            "insert into ptl_install_version (module_version, script_name, script_checksum, kind, status, applied_by, "
+            "duration_ms, notes) values ('%s', '%s', '%s', '%s', 'OK', user, 0, '%s');\n"
+            % (q(s.version), q(s.rel), s.checksum, s.kind, notes) for s in scripts)
+        rc, out = self.sql_checked('whenever sqlerror exit failure rollback\n' + inserts + 'commit;')
+        if rc != 0 or re.search(r'ORA-\d+', out):
+            print('FAIL upgrade_core: adopting failed and was rolled back: ' + out.strip()[:200])
+            return 1
+        print('PASS upgrade_core: %d baseline script(s) recorded as applied (version %s)' % (len(scripts), self.version))
+        return 0
+
+    def run(self):
+        scripts = self.scripts()
+        applied = self.applied()
+        state = self.classify(scripts, applied)
+        refused = [s.rel for s in scripts if state[s.rel] == 'REFUSED']
+        if refused:
+            for r in refused:
+                print('REFUSED %s was edited after it was applied: do not change an applied script, add an upgrade script' % r)
+            print('FAIL upgrade_core: %d applied script(s) changed; nothing was run' % len(refused))
+            return 2
+        pending = [s for s in scripts if state[s.rel] == 'pending']
+        n_applied = len(scripts) - len(pending)
+        if not pending:
+            print('PASS upgrade_core: nothing pending (%d script(s) applied, version %s)' % (n_applied, self.version))
+            return 0
+        print('upgrade_core: %d pending script(s) of %d%s' % (len(pending), len(scripts),
+                                                              ' (fresh install)' if applied is None else ''))
+        if self.args.dry_run:
+            for s in pending:
+                print('  would run %-7s %s' % (s.kind, s.rel))
+            print('PASS upgrade_core: dry run, nothing was run')
+            return 0
+        upgrade_of_existing = bool(applied)
+        pre = self.snapshot() if upgrade_of_existing else None
+        failed = None
+        for s in pending:
+            ok, ms, err = self.run_script(s)
+            if not ok:
+                failed = (s, ms, err)
+                break
+            self.record(s, 'OK', ms)
+            print('  OK     %-7s %5d ms  %s' % (s.kind, ms, s.rel))
+        if failed:
+            s, ms, err = failed
+            self.record(s, 'FAILED', ms, err)
+            print('  FAILED %-7s %s: %s' % (s.kind, s.rel, err))
+            print('FAIL upgrade_core: stopped at %s (recorded as FAILED); fix it and run again' % s.rel)
+            return 1
+        invalid = self.invalid_objects()
+        if invalid:
+            print('FAIL upgrade_core: invalid object(s) after the run: ' + ', '.join(invalid))
+            return 1
+        if pre is not None:
+            post = self.snapshot()
+            changed = [t for t in sorted(pre) if t in post and (post[t][0] < pre[t][0] or
+                                                               (post[t][0] == pre[t][0] and post[t][1] != pre[t][1]))]
+            added = [t for t in sorted(pre) if t in post and post[t][0] > pre[t][0]]
+            for t in added:
+                print('  NOTE   %s: %d row(s) added (default rows)' % (t, post[t][0] - pre[t][0]))
+            if changed:
+                print('FAIL upgrade_core: client data changed in: ' + ', '.join(changed))
+                return 1
+            print('  client data of %d K/L table(s): no row changed or removed' % len(pre))
+        print('PASS upgrade_core: %d script(s) applied, 0 invalid objects' % len(pending))
+        return 0
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--status', action='store_true')
+    ap.add_argument('--dry-run', action='store_true')
+    ap.add_argument('--adopt-baseline', action='store_true')
+    ap.add_argument('--connection')
+    ap.add_argument('--sqlcl')
+    ap.add_argument('--root', default=str(DEFAULT_ROOT))
+    a = ap.parse_args()
+    r = Runner(a)
+    if a.status:
+        return r.status()
+    if a.adopt_baseline:
+        return r.adopt()
+    return r.run()
+
+
+if __name__ == '__main__':
+    sys.exit(main())
