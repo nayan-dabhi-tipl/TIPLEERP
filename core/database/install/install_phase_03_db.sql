@@ -1,7 +1,7 @@
 -- ====================================================================================================
 -- install_phase_03_db.sql
 -- Phase 03 - database part of the portal landing page: four views, package
--- ptl_portal_ui_pkg. Run as the workspace schema (WKSP_TIPLERP) from SQLcl, from this folder, after
+-- ptl_portal_ui_pkg. Run as the workspace schema (the portal schema) from SQLcl, from this folder, after
 -- install_phase_02_db.sql:
 --    @install_phase_03_db.sql
 -- Re-runnable. The last block raises an error if any PTL object is invalid.

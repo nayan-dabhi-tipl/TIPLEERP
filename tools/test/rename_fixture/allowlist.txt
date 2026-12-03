@@ -2,3 +2,4 @@
 *	DCM Shriram
 *	DCM ERP
 *	\bDCM_ADMIN\b
+protected.txt	(?s).*

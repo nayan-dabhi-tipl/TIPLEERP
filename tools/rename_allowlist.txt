@@ -30,3 +30,7 @@ tools/dev/drop_prefix.sql	\bdcm\b|dcm_
 # The approved wireframe is the specification and keeps its file name (docs/reference/ is never renamed); links to it must
 # not be rewritten. (Found by the link check of T22: the first rename had changed these references.)
 *	wireframe-dcm-erp-landing
+
+# The core-clean check names the client words it looks for (its own text must not be rewritten).
+core/tools/check_core_clean.py	(?s).*
+core/tools/core_clean_allowlist.txt	(?s).*

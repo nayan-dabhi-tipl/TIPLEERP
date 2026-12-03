@@ -1,6 +1,6 @@
 -- ====================================================================================================
 -- phase_03_db_tests.sql
--- Automated checks for Phase 03 (landing page data and markup). Run as WKSP_TIPLERP after install_phase_03_db.sql:
+-- Automated checks for Phase 03 (landing page data and markup). Run as the portal schema after install_phase_03_db.sql:
 --    @phase_03_db_tests.sql
 -- Expected: every line PASS. Ids match docs/phases/phase-03-portal/test-plan.md (PO-01 to PO-06).
 -- The views read the APEX user, so each check runs inside an APEX session (apex_session.create_session of
@@ -29,17 +29,6 @@ begin
           )
       and cp.data_type = 'NUMBER';
    t('PO-02a', l_n = 4, 'the 4 phase 03 parameters exist (NUMBER)');
-   select count(*) into l_n from ptl_theme_token tt
-    where (tt.token_code, tt.default_value) in (
-             ('BUTTON_PRIMARY_BG', '#007bb0'), ('LOGO_BADGE_BG', '#007bb0'), ('CONTINUE_CARD_BG', '#007bb0'),
-             ('LINK_ACTIVE', '#00749f'), ('TEXT_SECONDARY', '#676b71'),
-             ('ICON', '#0090c9'), ('CHART_BAR', '#0090c9'), ('HEADER_BG', '#1c1f24')
-          );
-   t('PO-18a', l_n = 8, 'AA colour defaults (D-049) set; icon, bar and header keep their values');
-   select count(*) into l_n from ptl_theme_token tt
-    where tt.token_code in ('BUTTON_PRIMARY_BG', 'LOGO_BADGE_BG', 'CONTINUE_CARD_BG', 'LINK_ACTIVE', 'TEXT_SECONDARY')
-      and tt.token_value = tt.default_value;
-   t('PO-18b', l_n = 5, 'the 5 colour tokens use the new default as current value');
    select count(*) into l_n from user_source us
     where us.name = 'PTL_PORTAL_UI_PKG' and us.type = 'PACKAGE BODY'
       and (regexp_like(us.text, 'select +\*', 'i') or regexp_like(us.text, '\mcommit\M', 'i')

@@ -1,0 +1,25 @@
+# core_clean_allowlist.txt - exceptions of check C-09 (core/tools/check_core_clean.py). Format: file glob, TAB, rule (client, name,
+# hex, host, appid, wksp or * for any), TAB, regex that the matched text must match. Every entry has its reason above it.
+
+# The check defines the words it looks for; its own files and this list name them.
+core/tools/check_core_clean.py	*	.*
+core/tools/core_clean_allowlist.txt	*	.*
+
+# The neutral default theme of the core is the one place with colour values (the generated css block is exempt in the code).
+core/database/data/ptl_theme_token_data.sql	hex	.*
+
+# Licence texts of the self-hosted fonts name the font projects (the same files are copied into the portal application).
+core/assets/fonts/*-LICENSE.txt	host	.*
+core/apex/*/shared-components/static-files/*-LICENSE.txt	host	.*
+
+# The renderer, the installer and their guide hold the default id base 1100 and the id plan; that is their job (D-078).
+core/tools/render_apex.py	appid	.*
+core/tools/install_apex.sh	appid	.*
+core/docs/*.md	appid	.*
+
+# The database tests run against the DEMO dataset (sample users RAHUL, PRIYA, AMIT) and use invented inputs. They are rewritten
+# on neutral fixtures when the core test suite is moved onto the upgrade runner (T41, T46); until then the names stay here.
+core/database/tests/phase_0*.sql	name	.*
+# 'https://x.example/a.png' is a url-handling test input on the reserved example domain, '#000000' an invented colour that must be refused.
+core/database/tests/phase_02_db_tests.sql	host	https://x\.example/.*
+core/database/tests/phase_01_tests.sql	hex	#000000

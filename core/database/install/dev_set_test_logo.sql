@@ -1,7 +1,7 @@
 -- ====================================================================================================
 -- dev_set_test_logo.sql  (DEV ONLY, for the browser tests MA-16 and MA-17)
 -- Uploads a small generated test picture (120 x 36 px PNG, orange and blue with white stripes) as HEADER_LOGO.
--- Run as WKSP_TIPLERP in SQLcl, from this folder: @dev_set_test_logo.sql
+-- Run as the portal schema in SQLcl, from this folder: @dev_set_test_logo.sql
 -- Then reload a page of DEMO-FIN or DEMO-INV: the picture replaces the text badge. Undo with dev_remove_test_logo.sql.
 -- ====================================================================================================
 set define off

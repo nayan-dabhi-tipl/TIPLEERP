@@ -416,7 +416,7 @@ Database scripts (`phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03
 
 ### T30 - Check C-09: the core is clean
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** An automatic check that the core folders hold nothing of a client.
 - **Touches:** `core/tools/check_core_clean.sh` (+ python helper), `core/tools/core_clean_allowlist.txt`.
 - **Do:**

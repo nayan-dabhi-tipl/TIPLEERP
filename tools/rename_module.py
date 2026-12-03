@@ -130,7 +130,13 @@ def mask(text, rel, allow):
 
 
 def unmask(text, saved):
-    return re.sub(r'\x00(\d+)\x00', lambda m: saved[int(m.group(1))], text)
+    # an entry can protect text that already holds the placeholder of an earlier entry: restore until none is left
+    while '\x00' in text:
+        new = re.sub(r'\x00(\d+)\x00', lambda m: saved[int(m.group(1))], text)
+        if new == text:
+            break
+        text = new
+    return text
 
 
 def transform(text, rel, rules, allow, counts):

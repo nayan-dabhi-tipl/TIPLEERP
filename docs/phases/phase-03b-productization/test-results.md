@@ -204,3 +204,13 @@ New baseline of `ptl_config_param`: 25 rows.
 | Regression | database scripts 24 + 48 + 28 + 9 PASS; smoke suite S 55 PASS; no `zz_` table left |
 
 **Defect found and fixed during this task (my own, in the first version of the new setup script).** The error handler of `phase_03_xss_setup.sql` dropped `zz_xss_backup` on any failure, so the refused second run deleted the backup written by the first run: the four rows kept their test strings and the originals were lost; the first cleanup then correctly stopped with "nothing to restore". The originals were recovered from the pre-migration data backup `~/dcm-backups/20261203-165620/data/` (the four rows were migrated unchanged, so their values and audit columns are exact), restored with the audit triggers disabled only for the restore, and proven by the snapshot compare `t29` (identical hash). Fix: the handler drops the table only when this run created it (`l_created`). The full sequence was then repeated successfully.
+
+## Run B1m - check C-09, the core is clean (T30), 2026-12-04
+
+| Test | Result |
+|---|---|
+| `core/tools/check_core_clean.sh` on the repository | PASS: "core is CLEAN: 0 hit(s)" (without allow-list: 149 hits in 9 groups; fixed in code: `WKSP_` in 8 comments, the DCM example colour in two package comments, the DCM palette assertions PO-18a / PO-18b moved to `clients/dcm/tests/dcm_client_tests.sql` as DCM-01 and DCM-02; allow-listed with a reason: the neutral theme seed, font licence texts, the renderer / installer / guide ids, the demo user names and two invented inputs in the database tests) |
+| Planted violations in temporary copies of `core/` (`~/.cache/ptl-test/c09/`, removed afterwards) | PASS: `DCM` (rule client, exit 1), `Shriram` (client), `#123456` in the css (hex), `http://evil.example/x` in a page (host), `1110` in a package (appid), `RAHUL` (name), `WKSP_TIPLERP` (wksp): all exit 1 with the right rule and file; the unchanged copy exit 0; a colour inside the generated `@layer ptl-default` block is not a hit |
+| DCM client test `clients/dcm/tests/dcm_client_tests.sql` | PASS: 3 of 3 |
+| Database scripts | PASS: 24 + 48 + 26 + 9 (phase 03 has 26: PO-18a and PO-18b moved); counts snapshot `t29` compare: no difference |
+| Rename tool | PASS: self-test 11 files; a bug found while adding the new files (see work log): overlapping allow-list entries left a placeholder in the file text; fixed and covered by a new fixture file (the self-test fails with the old code) |

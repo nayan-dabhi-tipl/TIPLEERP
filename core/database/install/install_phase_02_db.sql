@@ -1,7 +1,7 @@
 -- ====================================================================================================
 -- install_phase_02_db.sql
 -- Phase 02, part 1 - database addendum for the master application (DBA-01 to DBA-08 and the login columns).
--- Run as the workspace schema (WKSP_TIPLERP) from SQLcl, from this folder, after install_phase_01.sql:
+-- Run as the workspace schema (the portal schema) from SQLcl, from this folder, after install_phase_01.sql:
 --    @install_phase_02_db.sql
 -- Re-runnable: the ptl_user change script runs only when the column password_hash does not exist yet.
 -- The script does not use 'whenever sqlerror exit'. Check the output: 'show errors' lists compile errors after

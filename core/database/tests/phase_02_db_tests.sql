@@ -1,7 +1,7 @@
 -- ====================================================================================================
 -- phase_02_db_tests.sql
 -- Automated checks for Phase 02 part 1 (database addendum: login, header html, cache, page visit).
--- Run as WKSP_TIPLERP after install_phase_02_db.sql:
+-- Run as the portal schema after install_phase_02_db.sql:
 --    @phase_02_db_tests.sql
 -- Expected result: every row and every line shows PASS. Test ids match docs/phases/phase-02-master-app/test-plan.md
 -- (MA-23 is split into MA-23.1 to MA-23.8); ids DB2-nn are structure checks.

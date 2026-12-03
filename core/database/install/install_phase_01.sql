@@ -1,7 +1,7 @@
 -- ====================================================================================================
 -- install_phase_01.sql
 -- Phase 01 - Database foundation of the ERP portal (tables, constraints, three packages). Seed data: install_core.sql.
--- Run as the workspace schema (WKSP_TIPLERP) from SQLcl or SQL Developer, from this folder:
+-- Run as the workspace schema (the portal schema) from SQLcl or SQL Developer, from this folder:
 --    @install_phase_01.sql
 -- Order: tables (parents before children), later constraints, packages (log, config, portal).
 -- The script does not stop at the first error and does not use 'whenever sqlerror exit', so it cannot end the

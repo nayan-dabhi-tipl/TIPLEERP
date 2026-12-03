@@ -1,6 +1,6 @@
 -- ====================================================================================================
 -- dev_remove_test_logo.sql  (DEV ONLY, for the browser test MA-17)
--- Removes the header logo again (null content), so the short-name badge shows. Run as WKSP_TIPLERP in SQLcl:
+-- Removes the header logo again (null content), so the short-name badge shows. Run as the portal schema in SQLcl:
 --    @dev_remove_test_logo.sql
 -- ====================================================================================================
 begin

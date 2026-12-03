@@ -153,7 +153,7 @@ create or replace package ptl_portal_pkg is
    -- process (Ajax callback). Raises e_brand_asset_not_found when the asset has no content.
    procedure serve_brand_asset(p_asset_code in ptl_brand_asset.asset_code%type);
 
-   -- All theme tokens as a css rule, for example :root{--ptl-hd:#1c1f24;...}
+   -- All theme tokens as a css rule, for example :root{--ptl-hd:#rrggbb;...}
    function get_theme_css return clob;
 
    -- Writes get_theme_css to the http response as text/css with Cache-Control: no-cache (D-028). Only for an
@@ -170,7 +170,7 @@ create or replace package ptl_portal_pkg is
       p_row_version in ptl_theme_token.row_version%type
    );
 
-   -- Saves many tokens from json: [{"code":"HEADER_BG","value":"#1c1f24","rowVersion":1},...]
+   -- Saves many tokens from json: [{"code":"HEADER_BG","value":"#rrggbb","rowVersion":1},...]
    procedure save_theme_tokens(p_tokens_json in clob);
 
    -- Puts every token back to its default value.
