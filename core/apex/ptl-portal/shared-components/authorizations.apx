@@ -2,7 +2,7 @@ authorization ptl-is-active-user (
     name: PTL Is Active User
     type: plSqlFunctionBody
     settings {
-        plsqlFunctionBody: return ptl_portal_pkg.is_active_user(p_user_name => :APP_USER) = 'Y';
+        plsqlFunctionBody: return ptl_portal_pkg.is_active_user(p_user_name => ptl_session_pkg.get_user_name) = 'Y';
     }
     advanced {
         evaluationType: perSession

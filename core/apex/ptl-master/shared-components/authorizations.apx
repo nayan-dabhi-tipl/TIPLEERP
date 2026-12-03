@@ -2,7 +2,7 @@ authorization ptl-has-app-access (
     name: PTL Has Application Access
     type: plSqlFunctionBody
     settings {
-        plsqlFunctionBody: return ptl_portal_pkg.has_app_access(p_user_name => :APP_USER, p_app_code => apex_app_setting.get_value('APP_CODE')) = 'Y';
+        plsqlFunctionBody: return ptl_portal_pkg.has_app_access(p_user_name => ptl_session_pkg.get_user_name, p_app_code => apex_app_setting.get_value('APP_CODE')) = 'Y';
     }
     advanced {
         evaluationType: perSession
@@ -16,7 +16,7 @@ authorization ptl-is-active-user (
     name: PTL Is Active User
     type: plSqlFunctionBody
     settings {
-        plsqlFunctionBody: return ptl_portal_pkg.is_active_user(p_user_name => :APP_USER) = 'Y';
+        plsqlFunctionBody: return ptl_portal_pkg.is_active_user(p_user_name => ptl_session_pkg.get_user_name) = 'Y';
     }
     advanced {
         evaluationType: perSession
@@ -30,7 +30,7 @@ authorization ptl-is-erp-admin (
     name: PTL Is ERP Administrator
     type: plSqlFunctionBody
     settings {
-        plsqlFunctionBody: return ptl_portal_pkg.is_admin(p_user_name => :APP_USER) = 'Y';
+        plsqlFunctionBody: return ptl_portal_pkg.is_admin(p_user_name => ptl_session_pkg.get_user_name) = 'Y';
     }
     advanced {
         evaluationType: perSession

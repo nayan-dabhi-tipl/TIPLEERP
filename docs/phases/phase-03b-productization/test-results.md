@@ -236,3 +236,13 @@ Observation, not explained: the smoke suite failed twice in a row with "Navigati
 | Regression | database scripts 24 + 48 + 26 + 19 PASS; smoke suite S 55 PASS; `check_identity.js` 4 PASS; C-09 clean |
 
 Notes: (1) the first test run after a direct recompile of the package specification showed DB-02 FAIL (invalid objects: the dependents of the changed specification were not yet recompiled); after `install_core.sql` it passed, which is the documented install path. (2) The view comments claimed "no row returns without a session"; the package has always raised ORA-20201 for a null user, the comments were corrected.
+
+## Run B1p - APP_USER reads removed from the APEX sources (T33), 2026-12-04
+
+| Test | Result |
+|---|---|
+| `grep -rn ":APP_USER" core/apex samples` | PASS: empty. 31 replacements in 17 files: 23 `p_user_name` / `p_username` arguments now `ptl_session_pkg.get_user_name`, 4 error-log contexts `ptl_session_pkg.find_user_name` (an error handler must not raise again), 4 computations `ptl-user-name` now `return ptl_session_pkg.get_user_name` (the item is empty at "after authentication", so the seam returns the identity of the session) |
+| Display-only `&APP_USER.` (kept, listed) | `core/apex/ptl-master/shared-components/lists.apx`, `core/apex/ptl-portal/shared-components/lists.apx`, `samples/demo/apex/demo-fin/shared-components/lists.apx`, `samples/demo/apex/demo-inv/shared-components/lists.apx` (label of the user entry of the navigation bar); welcome text in `core/apex/ptl-master/pages/p00001-home.apx`, `samples/demo/apex/demo-fin/pages/p00001-home.apx`, `samples/demo/apex/demo-inv/pages/p00001-home.apx` |
+| `node tools/test/check_login_error.js` | **9 PASS, 0 FAIL**: on the sign-in pages of PTL-MASTER, PTL-PORTAL, DEMO-FIN and DEMO-INV a wrong password and an unknown user both show "Invalid username or password." and stay on the page; temporary users removed |
+| Imports | four imports successful in the order 1100, 1110, 1112, 1101; 38 subscribed components `No`, 0 `Yes` |
+| Regression | smoke suite S 55 PASS for the four user types; `check_identity.js` 4 PASS; database scripts 24 + 48 + 26 + 19 PASS; C-09 clean; counts snapshot `t33` compare: no difference |

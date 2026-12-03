@@ -49,7 +49,7 @@ appProcess ptl-force-password-change (
     }
     serverSideCondition {
         type: expression
-        plsqlExpression: apex_authentication.is_authenticated and :APP_PAGE_ID not in (9998, 9999) and ptl_auth_pkg.needs_password_change(p_username => :APP_USER) = 'Y'
+        plsqlExpression: apex_authentication.is_authenticated and :APP_PAGE_ID not in (9998, 9999) and ptl_auth_pkg.needs_password_change(p_username => ptl_session_pkg.get_user_name) = 'Y'
     }
 )
 
@@ -83,7 +83,7 @@ appProcess ptl-record-page-visit (
                end;
                -- never raises: a failure is written to ptl_error_log and the page still opens (D-026)
                ptl_portal_pkg.record_page_visit(
-                  p_user_name  => :APP_USER,
+                  p_user_name  => ptl_session_pkg.get_user_name,
                   p_app_code   => apex_app_setting.get_value('APP_CODE'),
                   p_page_alias => l_alias,
                   p_page_title => l_title
@@ -94,7 +94,7 @@ appProcess ptl-record-page-visit (
                      p_module    => 'PTL Page 0 page visit',
                      p_message   => sqlerrm,
                      p_backtrace => dbms_utility.format_error_backtrace,
-                     p_context   => :APP_USER
+                     p_context   => ptl_session_pkg.find_user_name
                   );
             end;
             ```
@@ -133,7 +133,7 @@ appProcess ptl-menu-search (
         plsqlCode:
             ```plsql
             begin
-               ptl_portal_ui_pkg.serve_menu_search_json(p_user_name => :APP_USER);
+               ptl_portal_ui_pkg.serve_menu_search_json(p_user_name => ptl_session_pkg.get_user_name);
             end;
             ```
     }

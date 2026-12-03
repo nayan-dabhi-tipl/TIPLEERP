@@ -432,7 +432,7 @@ Kept from the first plan: PB-01 to PB-10 (rename report and grep, object invento
 
 | Id | Group | Test | Expected |
 |---|---|---|---|
-| PB-19 | A | Identity seam | no direct `APP_USER` read in core code (grep); the four sample users see the same data as before the seam |
+| PB-19 | A | Identity seam | no direct `APP_USER` read in core code (grep); the four sample users see the same data as before the seam | **Result 2026-12-04 (T31 to T33): PASS** - `grep -rniI APP_USER core/database` only the seam; `grep ':APP_USER'` in the APEX sources empty (seven display-only `&APP_USER.` kept: four user-menu list labels, three welcome texts of the master and the two sample applications); the four sample users see the same data (smoke 55 PASS, DB scripts 24 + 48 + 26 + 19); wrong password and unknown user show the one message on all four sign-in pages (`check_login_error.js`).
 | PB-20 | A | Check C-01 | a planted script with `drop table ptl_user` or `insert into dcm_x` is detected; the real scripts pass |
 | PB-21 | A | Check C-02 and C-03 | a planted client package referenced from a core package is detected; a core upgrade leaves a foreign object (a `dcm_` test table) unchanged |
 | PB-22 | A | Check C-05 | a new `ptl_` table without a registry row fails |

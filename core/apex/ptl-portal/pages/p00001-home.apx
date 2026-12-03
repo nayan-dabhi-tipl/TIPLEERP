@@ -43,7 +43,7 @@ page 1 (
                    -- R3 (D-063): header markup built and escaped in ptl_portal_ui_pkg
                    apex_util.prn(
                       p_clob   => ptl_portal_ui_pkg.get_header_html(
-                                     p_user_name  => :APP_USER,
+                                     p_user_name  => ptl_session_pkg.get_user_name,
                                      p_brand_html => :PTL_HEADER_HTML,
                                      p_search_url => apex_page.get_url(
                                                         p_request   => 'APPLICATION_PROCESS=PTL_MENU_SEARCH',
@@ -76,7 +76,7 @@ page 1 (
                 ```plsql
                 begin
                    -- R3 (D-063): markup built and escaped in ptl_portal_ui_pkg
-                   apex_util.prn(p_clob => ptl_portal_ui_pkg.get_greeting_html(p_user_name => :APP_USER), p_escape => false);
+                   apex_util.prn(p_clob => ptl_portal_ui_pkg.get_greeting_html(p_user_name => ptl_session_pkg.get_user_name), p_escape => false);
                 end;
                 ```
         }
@@ -158,7 +158,7 @@ page 1 (
             plsqlCode:
                 ```plsql
                 begin
-                   ptl_portal_pkg.reset_menu_pref(p_user_name => :APP_USER);
+                   ptl_portal_pkg.reset_menu_pref(p_user_name => ptl_session_pkg.get_user_name);
                 end;
                 ```
         }

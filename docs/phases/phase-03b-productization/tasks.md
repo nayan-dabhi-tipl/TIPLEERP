@@ -451,7 +451,7 @@ Database scripts (`phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03
 
 ### T33 - Replace APP_USER reads in the APEX sources
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** Processes, schemes and computations use the seam.
 - **Touches:** `core/apex/*`, `samples/demo/apex/*` (about 25 files).
 - **Do:**
