@@ -42,6 +42,8 @@ prompt ptl_user_pref
 @@_run_if_missing.sql TABLE ptl_user_pref ../ddl/tables/ptl_user_pref.sql
 prompt ptl_activity_log
 @@_run_if_missing.sql TABLE ptl_activity_log ../ddl/tables/ptl_activity_log.sql
+prompt ptl_install_version (class C, insert only)
+@@_run_if_missing.sql TABLE ptl_install_version ../ddl/tables/ptl_install_version.sql
 
 prompt === constraints added after the first table scripts ===
 prompt ptl_ck_app_apex_app_alias
@@ -81,6 +83,7 @@ prompt === audit triggers (they call ptl_session_pkg, so they come after the pac
 @@../ddl/triggers/ptl_app_biu.sql
 @@../ddl/triggers/ptl_brand_asset_biu.sql
 @@../ddl/triggers/ptl_config_param_biu.sql
+@@../ddl/triggers/ptl_install_version_bud.sql
 @@../ddl/triggers/ptl_menu_biu.sql
 @@../ddl/triggers/ptl_menu_category_biu.sql
 @@../ddl/triggers/ptl_menu_display_biu.sql

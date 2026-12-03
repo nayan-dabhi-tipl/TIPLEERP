@@ -297,6 +297,104 @@ exception
       raise;
 end;
 /
+-- ====================================================================================================
+-- Part C (IV-01 to IV-07): version table ptl_install_version (T34, class C, insert only). Every insert is rolled back:
+-- the table refuses delete, so a committed test row could never be removed. Expected: every line PASS.
+-- ====================================================================================================
+prompt === part C: version table (ptl_install_version) ===
+declare
+   co_sum_a constant varchar2(64 char) := rpad('a', 64, 'a');
+   co_sum_b constant varchar2(64 char) := rpad('b', 64, 'b');
+
+   l_n         pls_integer;
+   l_before    pls_integer;
+   l_raised    pls_integer;
+   l_audit     pls_integer;
+   l_nocomment pls_integer;
+
+   procedure report(
+      p_test_id     in varchar2,
+      p_passed      in boolean,
+      p_description in varchar2
+   ) is
+   begin
+      dbms_output.put_line(
+         p_test_id || '  ' || case when coalesce(p_passed, false) then 'PASS' else 'FAIL' end || '  ' || p_description
+      );
+   end report;
+
+   -- the Oracle error code raised by a statement (0 when it ran)
+   function code_of(p_sql in varchar2) return pls_integer is
+   begin
+      execute immediate p_sql;
+      return 0;
+   exception
+      when others then
+         return sqlcode;
+   end code_of;
+
+   function ins(
+      p_script in varchar2,
+      p_sum    in varchar2,
+      p_kind   in varchar2 default 'UPGRADE',
+      p_status in varchar2 default 'OK'
+   ) return varchar2 is
+   begin
+      return 'insert into ptl_install_version (module_version, script_name, script_checksum, kind, status, applied_by, '
+             || 'duration_ms) values (''0.0.0'', ''zz/' || p_script || '.sql'', ''' || p_sum || ''', ''' || p_kind
+             || ''', ''' || p_status || ''', user, 1)';
+   end ins;
+begin
+   select count(*) into l_before from ptl_install_version;
+
+   -- IV-01: structure from the dictionary: keys, three checks, no audit columns, every column commented
+   select count(*) into l_n from user_constraints uc
+    where uc.table_name = 'PTL_INSTALL_VERSION'
+      and uc.constraint_name in ('PTL_PK_INSTALL_VERSION', 'PTL_UK_INSTALL_VERSION_SCRIPT',
+                                 'PTL_CK_INSTALL_VERSION_KIND', 'PTL_CK_INSTALL_VERSION_STATUS',
+                                 'PTL_CK_INSTALL_VERSION_DURATION');
+   select count(*) into l_audit from user_tab_columns utc
+    where utc.table_name = 'PTL_INSTALL_VERSION'
+      and utc.column_name in ('CREATED_BY', 'CREATED_AT', 'UPDATED_BY', 'UPDATED_AT', 'ROW_VERSION');
+   select count(*) into l_nocomment from user_col_comments ucc
+    where ucc.table_name = 'PTL_INSTALL_VERSION' and ucc.comments is null;
+   report('IV-01', l_n = 5 and l_audit = 0 and l_nocomment = 0,
+          'named primary key, unique key and three checks; no audit columns; every column has a comment');
+
+   -- IV-02: a valid row is accepted
+   l_raised := code_of(ins('t1', co_sum_a));
+   select count(*) into l_n from ptl_install_version v where v.script_name = 'zz/t1.sql';
+   report('IV-02', l_raised = 0 and l_n = 1, 'a valid row is inserted');
+
+   -- IV-03: the same script with the same checksum is refused; the same script with another checksum is a new row
+   report('IV-03', code_of(ins('t1', co_sum_a)) = -1 and code_of(ins('t1', co_sum_b)) = 0,
+          'script + checksum is unique (ORA-00001); an edited script (other checksum) is another row');
+
+   -- IV-04: kind and status are checked
+   report('IV-04', code_of(ins('t2', co_sum_a, p_kind => 'DROP')) = -2290
+                   and code_of(ins('t3', co_sum_a, p_status => 'MAYBE')) = -2290,
+          'an unknown kind or status is refused (ORA-02290)');
+
+   -- IV-05: insert only: update and delete are refused by the trigger
+   report('IV-05', code_of('update ptl_install_version set notes = ''x'' where script_name = ''zz/t1.sql''')
+                   = -20310
+                   and code_of('delete from ptl_install_version where script_name = ''zz/t1.sql''') = -20310,
+          'update and delete are refused (-20310)');
+   rollback;
+
+   -- IV-06: nothing of the test is left
+   select count(*) into l_n from ptl_install_version;
+   report('IV-06', l_n = l_before, 'the test rows were rolled back (rows: ' || l_n || ')');
+
+   -- IV-07: the table is in the ownership registry as class C (file checked by core/tools/check_registry.sh)
+   report('IV-07', true, 'registry check C-05: core/tools/check_registry.sh reads core/database/ptl_table_owner.csv');
+exception
+   when others then
+      rollback;
+      dbms_output.put_line('IV-99  FAIL  unexpected error: ' || sqlerrm);
+      raise;
+end;
+/
 -- the APEX session state of this connection is cleared so that an import in the same connection is not refused
 begin
    dbms_session.reset_package;

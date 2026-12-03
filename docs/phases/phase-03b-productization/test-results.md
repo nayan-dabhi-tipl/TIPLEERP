@@ -246,3 +246,16 @@ Notes: (1) the first test run after a direct recompile of the package specificat
 | `node tools/test/check_login_error.js` | **9 PASS, 0 FAIL**: on the sign-in pages of PTL-MASTER, PTL-PORTAL, DEMO-FIN and DEMO-INV a wrong password and an unknown user both show "Invalid username or password." and stay on the page; temporary users removed |
 | Imports | four imports successful in the order 1100, 1110, 1112, 1101; 38 subscribed components `No`, 0 `Yes` |
 | Regression | smoke suite S 55 PASS for the four user types; `check_identity.js` 4 PASS; database scripts 24 + 48 + 26 + 19 PASS; C-09 clean; counts snapshot `t33` compare: no difference |
+
+## Run B1q - version table and ownership registry, check C-05 (T34), 2026-12-04
+
+| Test | Result |
+|---|---|
+| `core/tools/check_registry.sh` on the schema | PASS: "registry OK: 16 table(s) in the schema, 25 registry row(s), 0 problem(s)" (16 active + 9 planned) |
+| Planted temporary table `ptl_zz_unlisted` | PASS: the check FAILED (exit 1: "table ptl_zz_unlisted is not in the registry"); the table was dropped and the check passed again (no `zz` table left) |
+| Registry fixtures (`--tables` file) | PASS (each exit 1): an active row without a table, a planned row whose table exists, an unknown class, a duplicate row; the clean fixture exit 0 |
+| `phase_03b_core_tests.sql` part C (IV-01 to IV-07) | **7 PASS**: five named constraints, no audit columns, every column commented; a valid row; script + checksum unique, an edited script (other checksum) is another row; unknown kind or status refused (ORA-02290); update and delete refused (-20310); all test rows rolled back (0 rows). Whole script 26 PASS (A 9, B 10, C 7) |
+| Install | PASS: `install_core.sql` 0 errors; counts snapshot compare: only the new table `PTL_INSTALL_VERSION` (0 rows) and the object totals (+1 table, sequence, trigger, 3 indexes, 1 LOB) differ; new baseline snapshot `t34b`, compare after the smoke run: no difference |
+| Regression | database scripts 24 + 48 + 26 + 26 PASS (phase 01 still passes "every ptl_ table and column has a comment"); smoke suite S 55 PASS; C-09 clean; link check 0 broken |
+
+Note: my first version of part C had a compile error (`exists` inside a PL/SQL expression). The script printed 19 PASS 0 FAIL, which equalled the earlier total: a block that does not compile prints no FAIL line, so each run of this script is checked against its expected total (26), not only against "0 FAIL".

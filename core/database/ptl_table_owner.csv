@@ -1,2 +1,30 @@
-table_name,class,note
-# filled by Phase 03b task T34 (ownership registry): every ptl_ table with its class K, L, C or R
+table_name,class,status,core_owned_columns,note
+# Registry of every ptl_ table (README 5.2, check C-05, core/tools/check_registry.sh). Lines starting with # are comments.
+# class: R core reference, K client configuration or data, L append-only log, C core control table, T transient (staging)
+# status: active (the table exists) or planned (not built yet; the check ignores it until the table exists)
+# core_owned_columns: columns an upgrade script may correct on existing rows (separated by ;); empty = none
+ptl_menu_position,R,active,position_name;display_seq,core codes TOP LEFT RIGHT
+ptl_menu_display,R,active,display_name;display_seq,core codes ICON_LABEL LABEL ICON
+ptl_install_version,C,active,,one row per applied script; insert only; never edited
+ptl_app,K,active,,the client's applications
+ptl_menu,K,active,,the client's menus
+ptl_menu_category,K,active,,default set seeded when missing; the client edits
+ptl_role,K,active,,ERP_ADMIN is seeded when missing; the others are the client's
+ptl_role_app,K,active,,role access
+ptl_user,K,active,,users, password hashes, lock state
+ptl_user_role,K,active,,user roles
+ptl_user_pref,K,active,,menu layout choices
+ptl_config_param,K,active,description;data_type,the value is never overwritten
+ptl_theme_token,K,active,token_name;token_group;css_variable;default_value;display_seq,token_value is client-owned
+ptl_brand_asset,K,active,,logo and brand files
+ptl_activity_log,L,active,,page visits
+ptl_error_log,L,active,,errors
+ptl_hook_point,R,planned,,Phase 03c: fixed hook points
+ptl_auth_method_type,R,planned,,Phase 03e: supported method types
+ptl_auth_method,K,planned,,Phase 03e: authentication settings without secrets
+ptl_auth_setting,K,planned,,Phase 03e
+ptl_user_identity,K,planned,,Phase 03e: external ids
+ptl_group_role_map,K,planned,,Phase 03e: group to role mapping
+ptl_feature,K,planned,,Phase 03c: feature switches
+ptl_hook,K,planned,,Phase 03c: the client's registered hooks
+ptl_change_log,L,planned,,Phase 03d: who changed what

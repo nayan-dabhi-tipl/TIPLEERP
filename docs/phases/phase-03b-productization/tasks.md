@@ -463,7 +463,7 @@ Database scripts (`phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03
 
 ### T34 - ptl_install_version table and the ownership registry
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** Version history and the class of every table.
 - **Touches:** `core/database/ddl/tables/ptl_install_version.sql`, `core/database/ptl_table_owner.csv`, `core/tools/check_registry.sh` (check C-05).
 - **Do:**
