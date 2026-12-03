@@ -368,7 +368,7 @@ Database scripts (`phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03
 
 ### T26 - Hardcoding H-05: static css fallbacks from the core default theme
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** No DCM colour literal in core css.
 - **Touches:** `core/assets/css/ptl-theme.css`, `portal.css`, `build-assets.sh`.
 - **Do:**

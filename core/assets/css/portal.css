@@ -5,9 +5,12 @@
    (PTL_THEME_CSS); the per-application colour comes from the generated classes .ptl-app-<CODE> (PTL_APP_COLOUR_CSS).
    No colour literal is written here except as fallback. Fonts are self-hosted (OFL), see assets/fonts.
    ================================================================================================== */
+/* BEGIN generated default theme (core/tools/gen_theme_defaults.py from ptl_theme_token_data.sql): do not edit */
+@layer ptl-default{:root{--ptl-hd:#1f2937;--ptl-hdink:#ffffff;--ptl-mark:#1d4ed8;--ptl-markink:#ffffff;--ptl-btn:#1d4ed8;--ptl-btnink:#ffffff;--ptl-btn2:#ffffff;--ptl-btn2ink:#1f2937;--ptl-ink:#1f2937;--ptl-mute:#4b5563;--ptl-acc:#1d4ed8;--ptl-accbg:#e5edff;--ptl-bg:#f3f4f6;--ptl-surf:#ffffff;--ptl-surf2:#f9fafb;--ptl-line:#d1d5db;--ptl-th:#f3f4f6;--ptl-side:#ffffff;--ptl-navink:#1f2937;--ptl-icon:#2563eb;--ptl-bar:#2563eb;--ptl-hero:#1d4ed8;--ptl-heroink:#ffffff;--ptl-ok:#15803d;--ptl-warn:#b45309;--ptl-bad:#b91c1c;}}
+/* END generated default theme */
 @font-face{font-family:Montserrat;src:url(Montserrat-latin-wght.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
 @font-face{font-family:Inter;src:url(Inter-latin-wght.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
-body.ptl-portal{margin:0;background:var(--ptl-bg,#f4f5f6);--ptl-gut:max(2vw,16px)}
+body.ptl-portal{margin:0;background:var(--ptl-bg);--ptl-gut:max(2vw,16px)}
 body.ptl-portal #wwvFlowForm,body.ptl-portal .t-Body-main,body.ptl-portal .t-Body-content{min-width:0;max-width:100%}
 /* page layout: the page is one grid, every region is a direct child (full width, wireframe gutter at the sides) */
 body.ptl-portal main.t-Body-contentInner{display:grid;grid-template-columns:var(--ptl-gut) minmax(0,360px) 16px minmax(0,1fr) var(--ptl-gut);align-items:start;align-content:start;padding:0;max-width:none;min-width:0}
@@ -17,7 +20,7 @@ body.ptl-portal main.t-Body-contentInner>span{position:absolute}
 .ptl-portal .ptl-r-qa{grid-column:2/3;margin:16px 0 40px}
 .ptl-portal .ptl-r-menu{grid-column:4/5;margin:16px 0 40px}
 @media(max-width:960px){body.ptl-portal main.t-Body-contentInner{grid-template-columns:var(--ptl-gut) minmax(0,1fr) var(--ptl-gut)}.ptl-portal .ptl-r-greet,.ptl-portal .ptl-r-strip,.ptl-portal .ptl-r-qa,.ptl-portal .ptl-r-menu{grid-column:2/3}.ptl-portal .ptl-r-menu{margin-top:0}.ptl-portal .ptl-r-qa{margin-bottom:16px}}
-.ptl-portal{--ptl-sh:0 1px 2px rgb(0 0 0/.06),0 4px 14px rgb(0 0 0/.06);--ptl-hot:var(--ptl-bad,#c93a26);box-sizing:border-box;min-height:100vh;background:var(--ptl-bg,#f4f5f6);color:var(--ptl-ink,#383838);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.ptl-portal{--ptl-sh:0 1px 2px rgb(0 0 0/.06),0 4px 14px rgb(0 0 0/.06);--ptl-hot:var(--ptl-bad);box-sizing:border-box;min-height:100vh;background:var(--ptl-bg);color:var(--ptl-ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 .ptl-portal *{box-sizing:border-box;min-width:0}
 .ptl-portal h1,.ptl-portal h2,.ptl-portal h3{font-family:Montserrat,Inter,sans-serif;font-weight:700;letter-spacing:-.02em;margin:0;line-height:1.1}
 /* The page template renders its own skip link; its target does not exist on this page (DEF-03-07). The portal has its own. */
@@ -25,7 +28,7 @@ body.ptl-portal main.t-Body-contentInner>span{position:absolute}
 .ptl-portal button,.ptl-portal input{font:inherit;color:inherit}
 .ptl-portal button{cursor:pointer}
 .ptl-portal a{color:inherit;text-decoration:none}
-.ptl-portal :focus-visible{outline:2px solid var(--ptl-acc,#00749f);outline-offset:2px}
+.ptl-portal :focus-visible{outline:2px solid var(--ptl-acc);outline-offset:2px}
 .ptl-portal [hidden]{display:none!important}
 .ptl-portal .i{display:inline-block;flex:none;width:20px;height:20px;font-size:20px;line-height:20px;text-align:center}
 .ptl-portal .i.s{width:16px;height:16px;font-size:16px;line-height:16px}
@@ -34,7 +37,7 @@ body.ptl-portal main.t-Body-contentInner>span{position:absolute}
 .ptl-portal .tile b,.ptl-portal .tile small{display:block}
 .ptl-portal .ump a.umi{display:flex;gap:10px;align-items:center;width:100%;padding:10px;border-radius:6px}
 .ptl-portal .resume a.btn{text-decoration:none}
-.ptl-portal .sres a.f{background:var(--ptl-accbg,#e3f3fa)}
+.ptl-portal .sres a.f{background:var(--ptl-accbg)}
 .ptl-portal .i{width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none}
 .ptl-portal .i.s{width: 16px; height: 16px}
 .ptl-portal .brand{display: flex; align-items: center; gap: 10px; font: 700 18px Montserrat, sans-serif}
@@ -140,13 +143,13 @@ body.ptl-portal main.t-Body-contentInner>span{position:absolute}
 .ptl-portal .brand .logo img{max-height: 30px; max-width: 164px; object-fit: contain; display: block}
 .ptl-portal .bname{white-space: nowrap}
 @media(max-width:760px){.ptl-portal .srch{display: none}.ptl-portal .srch.open{display: block; position: fixed; top: 58px; left: 0; right: 0; width: auto; padding: 8px 10px; background: var(--ptl-hd); z-index: 45}.ptl-portal .srch.open>.i{left: 20px; top: 19px}.ptl-portal .srch.open .sres{top: 54px; left: 10px; right: 10px}.ptl-portal .sbtn{display: inline-flex}.ptl-portal .hlab{display: none}.ptl-portal .hdr{gap: 6px; padding: 0 10px}.ptl-portal .hbtn{padding: 0 9px}.ptl-portal .brand .logo{max-width: 96px}.ptl-portal .brand .logo img{max-width: 80px}.ptl-portal .ump{position: fixed; top: 58px; right: 8px}.ptl-portal .greet h1{font-size: 24px}.ptl-portal .mp-tools,.ptl-portal .mp-tools .inp{width: 100%}.ptl-portal .mp-tools .inp{flex: 1 1 100%}.ptl-portal .card-h{flex-wrap: wrap}.ptl-portal .strip{padding: 12px}.ptl-portal .arr{display: none}.ptl-portal .stat{display: none}}
-.ptl-portal .resume small{color:var(--ptl-heroink,#fff)}
-.ptl-portal .resume .chip{background:color-mix(in srgb,var(--ptl-hero,#007bb0) 80%,#000);color:var(--ptl-heroink,#fff)}
-.ptl-portal .brand .ptl-brand{display:inline-flex;align-items:center;gap:10px;color:var(--ptl-hdink,#fff)}
-.ptl-portal .brand .ptl-brand-badge{display:grid;place-items:center;width:34px;height:34px;padding:0;border-radius:8px;background:var(--ptl-mark,#007bb0);color:var(--ptl-markink,#fff);font:700 13px Montserrat,sans-serif}
+.ptl-portal .resume small{color:var(--ptl-heroink)}
+.ptl-portal .resume .chip{background:color-mix(in srgb,var(--ptl-hero) 80%,black);color:var(--ptl-heroink)}
+.ptl-portal .brand .ptl-brand{display:inline-flex;align-items:center;gap:10px;color:var(--ptl-hdink)}
+.ptl-portal .brand .ptl-brand-badge{display:grid;place-items:center;width:34px;height:34px;padding:0;border-radius:8px;background:var(--ptl-mark);color:var(--ptl-markink);font:700 13px Montserrat,sans-serif}
 .ptl-portal .brand .ptl-brand-name{font:700 18px Montserrat,sans-serif;white-space:nowrap}
 .ptl-portal .brand .ptl-brand-logo{display:block;max-width:164px;max-height:30px;object-fit:contain}
-.ptl-portal .skip{position:absolute;left:-9999px;top:8px;z-index:60;padding:8px 14px;border-radius:8px;background:var(--ptl-surf,#fff);color:var(--ptl-ink,#383838)}
+.ptl-portal .skip{position:absolute;left:-9999px;top:8px;z-index:60;padding:8px 14px;border-radius:8px;background:var(--ptl-surf);color:var(--ptl-ink)}
 .ptl-portal .skip:focus{left:8px}
 @media(max-width:760px){.ptl-portal .brand .ptl-brand-name{display:none}.ptl-portal .brand .ptl-brand-logo{max-width:80px}}
 @media(prefers-reduced-motion:reduce){.ptl-portal *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

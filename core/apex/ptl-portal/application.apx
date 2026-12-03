@@ -46,12 +46,12 @@ app PTL-PORTAL (
         fileUrls: [
             f?p=&APP_ID.:&APP_PAGE_ID.:&APP_SESSION.:APPLICATION_PROCESS=PTL_THEME_CSS
             f?p=&APP_ID.:&APP_PAGE_ID.:&APP_SESSION.:APPLICATION_PROCESS=PTL_APP_COLOUR_CSS
-            #APP_FILES#ptl-login.1.3.0.min.css
-            #APP_FILES#portal.1.3.0.min.css
+            #APP_FILES#ptl-login.1.3.1.min.css
+            #APP_FILES#portal.1.3.1.min.css
         ]
     }
     javaScript {
-        fileUrls: #APP_FILES#portal.1.3.0.min.js
+        fileUrls: #APP_FILES#portal.1.3.1.min.js
     }
     globalization {
         autoTimeZone: true

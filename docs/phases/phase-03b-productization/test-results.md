@@ -163,3 +163,12 @@ Test note: the first version of the check compared the escaped attribute text wi
 | Regression | database scripts 24 + 48 + 28 PASS, smoke suite S 55 PASS, 0 invalid objects, `grep -rIil dcm core` 0 |
 
 New baseline of `ptl_config_param`: 25 rows.
+
+## Run B1i - hardcoding H-05, css fallbacks from the core default theme (T26), 2026-12-03
+
+| Test | Result |
+|---|---|
+| `grep -E '#[0-9a-fA-F]{6}' core/assets/css/*.css` outside the generated block | PASS: 0 lines (49 fallback literals removed; the generated block, one `@layer ptl-default` line per file, is the only place); `gen_theme_defaults.py --check`: up to date; the minified files keep the layer |
+| `node tools/test/check_css_defaults.js` | **13 PASS, 0 FAIL**: on the sign-in pages of PTL-PORTAL, PTL-MASTER and DEMO-FIN the custom property `--ptl-hd` is the database value (#1c1f24) and the panel is rgb(28, 31, 36); with the request of `PTL_THEME_CSS` blocked it is the generated default (#1f2937) and the panel rgb(31, 41, 55) (each probe in a fresh browser context: a stylesheet in the memory cache of an earlier page bypasses the request block) |
+| Smoke suite S with the live DCM theme | PASS: 55 of 55, axe-core 0 violations, region heights unchanged (58 / 100 / 203 / 301 / 460) |
+| Database scripts | PASS: 24 + 48 + 28; counts snapshot `t25` compare: no difference; four applications imported (static files 1.3.1) |

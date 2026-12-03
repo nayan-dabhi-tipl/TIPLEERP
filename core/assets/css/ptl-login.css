@@ -5,47 +5,50 @@
    a CSS class set by the page attribute "CSS classes". Colours come from the --ptl-* tokens (PTL_THEME_CSS).
    Source of the minified, versioned file ptl-login.<VERSION>.min.css (tools/build-assets.sh).
    ================================================================================================== */
+/* BEGIN generated default theme (core/tools/gen_theme_defaults.py from ptl_theme_token_data.sql): do not edit */
+@layer ptl-default{:root{--ptl-hd:#1f2937;--ptl-hdink:#ffffff;--ptl-mark:#1d4ed8;--ptl-markink:#ffffff;--ptl-btn:#1d4ed8;--ptl-btnink:#ffffff;--ptl-btn2:#ffffff;--ptl-btn2ink:#1f2937;--ptl-ink:#1f2937;--ptl-mute:#4b5563;--ptl-acc:#1d4ed8;--ptl-accbg:#e5edff;--ptl-bg:#f3f4f6;--ptl-surf:#ffffff;--ptl-surf2:#f9fafb;--ptl-line:#d1d5db;--ptl-th:#f3f4f6;--ptl-side:#ffffff;--ptl-navink:#1f2937;--ptl-icon:#2563eb;--ptl-bar:#2563eb;--ptl-hero:#1d4ed8;--ptl-heroink:#ffffff;--ptl-ok:#15803d;--ptl-warn:#b45309;--ptl-bad:#b91c1c;}}
+/* END generated default theme */
 @font-face{font-family:Montserrat;src:url(Montserrat-latin-wght.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
 @font-face{font-family:Inter;src:url(Inter-latin-wght.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
-body.ptl-login{margin:0;background:var(--ptl-bg,#f4f5f6);color:var(--ptl-ink,#383838);font:15px/1.5 Inter,system-ui,sans-serif}
+body.ptl-login{margin:0;background:var(--ptl-bg);color:var(--ptl-ink);font:15px/1.5 Inter,system-ui,sans-serif}
 body.ptl-login *{box-sizing:border-box}
 body.ptl-login #wwvFlowForm,body.ptl-login .t-Body-main,body.ptl-login .t-Body-content{min-width:0;max-width:100%}
 body.ptl-login main.t-Body-contentInner{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);min-height:100vh;padding:0;max-width:none;min-width:0}
 body.ptl-login main.t-Body-contentInner>span{position:absolute}
-body.ptl-login :focus-visible{outline:2px solid var(--ptl-acc,#00749f);outline-offset:2px}
+body.ptl-login :focus-visible{outline:2px solid var(--ptl-acc);outline-offset:2px}
 /* brand panel */
-body.ptl-login .lgb{min-height:100%;background:var(--ptl-hd,#1c1f24);color:var(--ptl-hdink,#fff);padding:48px max(5vw,24px);display:flex;flex-direction:column;justify-content:space-between;gap:32px}
+body.ptl-login .lgb{min-height:100%;background:var(--ptl-hd);color:var(--ptl-hdink);padding:48px max(5vw,24px);display:flex;flex-direction:column;justify-content:space-between;gap:32px}
 body.ptl-login .lgb h1{margin:0;font:700 clamp(32px,4vw,48px)/1.1 Montserrat,Inter,sans-serif;letter-spacing:-.02em;max-width:12em}
-body.ptl-login .lgb p{margin:14px 0 0;max-width:34em;color:color-mix(in srgb,var(--ptl-hdink,#fff) 80%,transparent)}
+body.ptl-login .lgb p{margin:14px 0 0;max-width:34em;color:color-mix(in srgb,var(--ptl-hdink) 80%,transparent)}
 body.ptl-login .lgb .brand{display:flex;align-items:center;gap:10px;font:700 18px Montserrat,sans-serif;flex-wrap:wrap}
-body.ptl-login .lgb .ptl-brand{display:inline-flex;align-items:center;gap:10px;color:var(--ptl-hdink,#fff)}
-body.ptl-login .lgb .ptl-brand-badge{display:grid;place-items:center;width:34px;height:34px;border-radius:8px;background:var(--ptl-mark,#007bb0);color:var(--ptl-markink,#fff);font:700 13px Montserrat,sans-serif}
+body.ptl-login .lgb .ptl-brand{display:inline-flex;align-items:center;gap:10px;color:var(--ptl-hdink)}
+body.ptl-login .lgb .ptl-brand-badge{display:grid;place-items:center;width:34px;height:34px;border-radius:8px;background:var(--ptl-mark);color:var(--ptl-markink);font:700 13px Montserrat,sans-serif}
 body.ptl-login .lgb .ptl-brand-name{white-space:nowrap}
 body.ptl-login .lgb .ptl-brand-logo{display:block;max-width:164px;max-height:30px;object-fit:contain}
-body.ptl-login .lgb .lgsub{font-weight:500;color:color-mix(in srgb,var(--ptl-hdink,#fff) 80%,transparent)}
+body.ptl-login .lgb .lgsub{font-weight:500;color:color-mix(in srgb,var(--ptl-hdink) 80%,transparent)}
 body.ptl-login .lgb .lgsub::before{content:"\00b7\00a0"}
 body.ptl-login .lgpic{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;max-width:420px}
-body.ptl-login .lgpic span{aspect-ratio:1;border-radius:10px;background:color-mix(in srgb,var(--ptl-hdink,#fff) 10%,transparent);display:grid;place-items:center;color:var(--ptl-hdink,#fff)}
-body.ptl-login .lgpic span.k{background:var(--ptl-mark,#007bb0);color:var(--ptl-markink,#fff)}
+body.ptl-login .lgpic span{aspect-ratio:1;border-radius:10px;background:color-mix(in srgb,var(--ptl-hdink) 10%,transparent);display:grid;place-items:center;color:var(--ptl-hdink)}
+body.ptl-login .lgpic span.k{background:var(--ptl-mark);color:var(--ptl-markink)}
 body.ptl-login .lgpic .fa{font-size:20px;line-height:1}
 /* form panel: native region and items, restyled */
 body.ptl-login .ptl-lg-form{background:none;border:0;border-radius:0;box-shadow:none;margin:0;padding:48px max(5vw,24px);display:flex;flex-direction:column;justify-content:center;max-width:640px;width:100%}
 body.ptl-login .ptl-lg-form .t-Region,body.ptl-login .ptl-lg-form .t-Region-wrap,body.ptl-login .ptl-lg-form .t-Region-body,body.ptl-login .ptl-lg-form .t-Region-bodyWrap{background:none;border:0;box-shadow:none;padding:0;margin:0}
 body.ptl-login .ptl-lg-form .t-Region-header{background:none;border:0;padding:0;min-height:0;height:auto;margin:0 0 20px}
 body.ptl-login .ptl-lg-form .t-Region-headerItems{padding:0}
-body.ptl-login .ptl-lg-form .t-Region-title{font:700 28px/1.15 Montserrat,Inter,sans-serif;letter-spacing:-.02em;color:var(--ptl-ink,#383838);margin:0}
+body.ptl-login .ptl-lg-form .t-Region-title{font:700 28px/1.15 Montserrat,Inter,sans-serif;letter-spacing:-.02em;color:var(--ptl-ink);margin:0}
 body.ptl-login .ptl-lg-form .t-Form-fieldContainer{margin:0 0 20px;padding:0;display:grid;gap:6px}
 body.ptl-login .ptl-lg-form .t-Form-labelContainer{padding:0;width:auto;text-align:left}
-body.ptl-login .ptl-lg-form .t-Form-label{font-size:13px;font-weight:500;color:var(--ptl-mute,#676b71)}
+body.ptl-login .ptl-lg-form .t-Form-label{font-size:13px;font-weight:500;color:var(--ptl-mute)}
 body.ptl-login .ptl-lg-form .t-Form-inputContainer{padding:0;width:auto}
-body.ptl-login .ptl-lg-form input.text_field,body.ptl-login .ptl-lg-form input.password{width:100%;height:44px;border:1px solid var(--ptl-line,#dcdfe3);border-radius:8px;background:var(--ptl-surf,#fff);color:var(--ptl-ink,#383838);padding:0 12px;font:16px Inter,system-ui,sans-serif}
+body.ptl-login .ptl-lg-form input.text_field,body.ptl-login .ptl-lg-form input.password{width:100%;height:44px;border:1px solid var(--ptl-line);border-radius:8px;background:var(--ptl-surf);color:var(--ptl-ink);padding:0 12px;font:16px Inter,system-ui,sans-serif}
 body.ptl-login .ptl-lg-form .apex-item-group--password{display:flex;position:relative;width:100%}
-body.ptl-login .ptl-lg-form .t-Button--passwordVisibility{position:absolute;right:4px;top:4px;height:36px;width:36px;border:0;background:none;color:var(--ptl-mute,#676b71)}
+body.ptl-login .ptl-lg-form .t-Button--passwordVisibility{position:absolute;right:4px;top:4px;height:36px;width:36px;border:0;background:none;color:var(--ptl-mute)}
 body.ptl-login .ptl-lg-form .t-Region-buttons{padding:0;margin:8px 0 0;display:block;width:100%}
 body.ptl-login .ptl-lg-form .t-Region-buttons-left,body.ptl-login .ptl-lg-form .t-Region-buttons-right{display:block;width:100%;padding:0}
-body.ptl-login .ptl-lg-form .t-Button--hot{display:flex;align-items:center;justify-content:center;width:100%;height:46px;padding:0 18px;border-radius:8px;border:1px solid var(--ptl-btn,#007bb0);background:var(--ptl-btn,#007bb0);color:var(--ptl-btnink,#fff);font:600 15px Inter,system-ui,sans-serif;box-shadow:none}
-body.ptl-login .ptl-lg-form .t-Button--hot .t-Button-label{color:var(--ptl-btnink,#fff)}
-body.ptl-login .ptl-lg-form .t-Button--hot:hover{background:color-mix(in srgb,var(--ptl-btn,#007bb0) 88%,#000)}
+body.ptl-login .ptl-lg-form .t-Button--hot{display:flex;align-items:center;justify-content:center;width:100%;height:46px;padding:0 18px;border-radius:8px;border:1px solid var(--ptl-btn);background:var(--ptl-btn);color:var(--ptl-btnink);font:600 15px Inter,system-ui,sans-serif;box-shadow:none}
+body.ptl-login .ptl-lg-form .t-Button--hot .t-Button-label{color:var(--ptl-btnink)}
+body.ptl-login .ptl-lg-form .t-Button--hot:hover{background:color-mix(in srgb,var(--ptl-btn) 88%,black)}
 @media(max-width:760px){
 body.ptl-login main.t-Body-contentInner{grid-template-columns:minmax(0,1fr);min-height:0}
 body.ptl-login .lgb{padding:28px 20px;gap:20px}
