@@ -196,7 +196,10 @@ async function smoke() {
 (async () => {
   const args = process.argv.slice(2);
   const outIx = args.indexOf('--out');
-  const outFile = outIx >= 0 ? args[outIx + 1] : path.join(os.homedir(), '.cache', 'ptl-test', 'smoke-result.json');
+  const labIx = args.indexOf('--label');
+  const label = labIx >= 0 ? args[labIx + 1].replace(/[^A-Za-z0-9_-]/g, '') : '';
+  const outFile = outIx >= 0 ? args[outIx + 1]
+    : path.join(os.homedir(), '.cache', 'ptl-test', label ? 'smoke-' + label + '.json' : 'smoke-result.json');
   try {
     if (args.includes('--selfcheck')) { await selfcheck(); } else { await smoke(); }
   } catch (e) {

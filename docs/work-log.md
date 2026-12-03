@@ -519,3 +519,8 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 - Tests: `counts.sh snapshot a` then `compare a` = no difference (PASS); `run_smoke.js --selfcheck` = 3 PASS, Chrome closed (PASS); `test_scratch.sh check` OK; create and removal of 4 temporary users via `lib/users.js` with snapshot `t10` compare = no difference (PASS).
 - Not run yet: the full suite S against the live portal, because the portal base URL is not in the repository (it is read from `PTL_BASE_URL` or `~/.cache/ptl-test/base_url`; the project lead sets it once). Suite S runs at T11 and later.
 - Files: `tools/test/*`, `docs/work-log.md`, `tasks.md`.
+
+## 2026-12-03 - Phase 03b T11: baseline Run B0
+- Suite S on the unchanged build: first run 53 PASS / 2 FAIL (axe `page-has-heading-one` on FIN and INV pages, a gap never tested in Phase 03). Fix D-104: region template option `js-headingLevel-1` on the 32 pages of DCM-FIN and DCM-INV, `tools/generate_placeholder_pages.py` updated, both applications re-imported (`apex_import.sh` 1110 and 1112, with SQLcl 26.x). Final run: 55 PASS, 0 FAIL. Database scripts 24 + 48 + 26 PASS. Counts snapshot `b0` equal after every run.
+- `tools/test/run_smoke.js` gets `--label`; `tools/test/lib/db.js` retries the intermittent ORA-17868 DNS error.
+- Files: `apex/dcm-fin/pages/*.apx`, `apex/dcm-inv/pages/*.apx`, `tools/generate_placeholder_pages.py`, `tools/test/run_smoke.js`, `tools/test/lib/db.js`, `docs/decision-log.md`, `docs/phases/phase-03b-productization/test-results.md`, `tasks.md`.

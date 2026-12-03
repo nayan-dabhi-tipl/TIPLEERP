@@ -31,7 +31,10 @@ page 9999 (
         }
         appearance {
             template: @/blank-with-attributes
-            templateOptions: #DEFAULT#
+            templateOptions: [
+                #DEFAULT#
+                js-headingLevel-1
+            ]
         }
         source {
             plsqlCode:

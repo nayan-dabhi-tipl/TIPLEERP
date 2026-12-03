@@ -23,7 +23,10 @@ page 1 (
         }
         appearance {
             template: @/standard
-            templateOptions: #DEFAULT#
+            templateOptions: [
+                #DEFAULT#
+                js-headingLevel-1
+            ]
         }
         source {
             htmlCode: <p>Welcome, &APP_USER.. You are in Inventory & Stores (&APP_NAME.).</p>

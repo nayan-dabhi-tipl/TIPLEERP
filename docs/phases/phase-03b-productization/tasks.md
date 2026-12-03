@@ -178,7 +178,7 @@ Database scripts (`phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03
 
 ### T11 - Baseline smoke run on the unchanged build (Run B0)
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** The reference result of suite R on the old names.
 - **Touches:** `docs/phases/phase-03b-productization/test-results.md` (new, Run B0).
 - **Do:**

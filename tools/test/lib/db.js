@@ -8,7 +8,7 @@ const path = require('path');
 const SQLCL = process.env.PTL_SQLCL || path.join(os.homedir(), 'oracle', 'dbhome', 'bin', 'sql');
 const CONNECTION = process.env.PTL_CONNECTION || 'TIPLERP';
 
-function run(sql) {
+function runOnce(sql) {
   return new Promise((resolve, reject) => {
     const child = spawn(SQLCL, ['-S', '-name', CONNECTION], { stdio: ['pipe', 'pipe', 'pipe'] });
     let out = '';
@@ -30,6 +30,18 @@ function run(sql) {
       'set sqlblanklines on\nwhenever sqlerror exit failure\n' + sql + '\nexit\n'
     );
   });
+}
+
+// the cloud host name sometimes fails to resolve for a moment (ORA-17868); retry only that error
+async function run(sql) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await runOnce(sql);
+    } catch (e) {
+      if (!/ORA-17868|name resolution/.test(e.message) || attempt >= 6) { throw e; }
+      await new Promise((r) => setTimeout(r, 3000 * attempt));
+    }
+  }
 }
 
 // one value per line; returns array of trimmed non-empty lines

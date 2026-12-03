@@ -52,7 +52,10 @@ PAGE = """page {number} (
         }}
         appearance {{
             template: @/standard
-            templateOptions: #DEFAULT#
+            templateOptions: [
+                #DEFAULT#
+                js-headingLevel-1
+            ]
         }}
         source {{
             htmlCode: This page is a placeholder. It is built in a later phase.
