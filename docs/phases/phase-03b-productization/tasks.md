@@ -230,7 +230,7 @@ Database scripts (`phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03
 
 ### T15 - Install the renamed database objects next to the old ones
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** The `ptl_` objects exist in the same schema while the `dcm_` objects still serve the running applications (no downtime).
 - **Touches:** database objects `ptl_*`; helper `tools/dev/drop_prefix.sql` (new, generates the drop script for one prefix).
 - **Do:**
