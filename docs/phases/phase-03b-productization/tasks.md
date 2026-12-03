@@ -268,7 +268,7 @@ Database scripts (`phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03
 
 ### T18 - Import the renamed applications
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** The four applications run on `ptl_` objects with the new aliases.
 - **Touches:** APEX applications 1100, 1110, 1112, 1101.
 - **Do:**
