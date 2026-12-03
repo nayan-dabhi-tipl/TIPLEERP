@@ -255,7 +255,7 @@ Database scripts (`phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03
 
 ### T17 - Migrate the data from dcm_ to ptl_
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** All client data (users with password hashes, roles, preferences, parameters, theme, brand, logs) now lives in the `ptl_` tables; ids and audit columns are kept.
 - **Touches:** `database/install/migrate_dcm_to_ptl.sql` (one-time, moved to `clients/dcm/migration/` in T22).
 - **Do:**

@@ -55,3 +55,27 @@ Total 98 PASS, 0 FAIL (equals `baseline.md`).
 | `phase_03_db_tests.sql` | 26 | 0 |
 
 Total 98 PASS, 0 FAIL (equals Run B0). Invalid objects in the schema: 0.
+
+## Run B1b - data migration `dcm_` to `ptl_` (T17), 2026-12-03
+
+`database/install/migrate_dcm_to_ptl.sql` then `database/tests/migration_dcm_to_ptl_check.sql`: **21 PASS, 0 FAIL**.
+
+| Table | Rows `dcm_` | Rows `ptl_` | Hash |
+|---|---|---|---|
+| activity_log | 50 | 50 | equal |
+| app | 30 | 30 | equal (alias mapped `DCM-<CODE>` to `DEMO-<CODE>` on the source side) |
+| brand_asset | 1 | 1 | equal |
+| config_param | 22 | 22 | equal (`PORTAL_APP_ALIAS` mapped to `PTL-PORTAL`) |
+| error_log | 2 | 2 | equal |
+| menu | 280 | 280 | equal |
+| menu_category | 5 | 5 | equal |
+| menu_display | 3 | 3 | equal |
+| menu_position | 3 | 3 | equal |
+| role | 4 | 4 | equal |
+| role_app | 65 | 65 | equal |
+| theme_token | 26 | 26 | equal (`css_variable` mapped `--dcm-` to `--ptl-`) |
+| user | 4 | 4 | equal; password hash, salt and rounds equal for 4 of 4 |
+| user_pref | 0 | 0 | equal |
+| user_role | 4 | 4 | equal |
+
+Also PASS: all 15 `ptl_` sequences above the maximum id; 0 invalid objects; 13 audit triggers enabled; no alias starts with `DCM-`. A run without argument is refused (ORA-20910) while `ptl_user` holds password hashes; `FORCE` repeats it with the same result. After the migration the three database scripts give 24 + 48 + 26 PASS, and the counts compare (both prefixes) shows no difference.
