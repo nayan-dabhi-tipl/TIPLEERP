@@ -76,7 +76,7 @@ Risk: **medium** (mechanical and testable, but wide: about 5,700 hits, three lan
 **Recommended: scripted text rename in the repository, then a clean reinstall; no `alter ... rename` on the live objects.** Reasons: (a) the scripts in git are the single truth and must be proven to install from zero anyway (that is what a product needs); (b) renaming 15 tables, 15 sequences, 13 triggers, 40 indexes and 60 constraints in place is as many statements as writing them and leaves the old names in comments and dependent objects; (c) data in DEV is sample data that the seed scripts recreate; passwords are set again with `set_initial_passwords.sql`.
 
 Order:
-1. **Baseline.** Run all test scripts and write the numbers down (24 + 48 + 30 = 102 database checks; Phase 03 group A). Export what must survive (activity and error rows if wanted, the four users' roles) and tag git `before-productization`.
+1. **Baseline.** Run all test scripts and write the numbers down (24 + 48 + 26 = 98 database checks; Phase 03 group A). Export what must survive (activity and error rows if wanted, the four users' roles) and tag git `before-productization`.
 2. **Tool.** `tools/rename_module.py` with an ordered rule list (2.4) and a **dry-run report**: count per rule and per file, and a list of every line it would change that contains `dcm` and is not covered by a rule (must be empty, or each line is in an allow-list: client name, history, wireframe).
 3. **Rename in a branch**, files and folders (`git mv`) and content, in one commit; review the diff by rule.
 4. **Remove the old objects:** `uninstall_phase_01.sql` (renamed run on the old names first), remove the four applications (`apex_application_install.remove_application`), so nothing of the old names stays.
@@ -403,7 +403,7 @@ Order: **03b, CR-01, 03c, 04, 03d, 03e, 05, 06, 07, 08.** Before Phase 04 resume
 | Step | Work | Check |
 |---|---|---|
 | 0 | Answers to Q68 to Q76 recorded as decisions; this plan corrected | decision log |
-| 1 | **Safety point:** working tree clean; **git tag `before-productization`** (and a `git bundle` or zip copy); baseline of all tests (24 + 48 + 30 database checks, Phase 03 group A) with the numbers written down; export of what must survive (users and roles of the four sample users) | tag exists, numbers recorded |
+| 1 | **Safety point:** working tree clean; **git tag `before-productization`** (and a `git bundle` or zip copy); baseline of all tests (24 + 48 + 26 database checks, Phase 03 group A) with the numbers written down; export of what must survive (users and roles of the four sample users) | tag exists, numbers recorded |
 | 2 | **Move the repository out of OneDrive** to `~/projects/<name>` (clone from the tag or `git mv` of the folder; the OneDrive copy is archived read-only and not used), reopen the IDE there; check Git, SQLcl scripts, `tools/build-assets.sh` and the headless test scripts from the new path (no spaces in the path) | `git status` clean, one test script and one build run |
 | 3 | `tools/rename_module.py` with the rule table (2.4) and prefix `ptl`; **dry-run report** (count per rule and file, list of uncovered `dcm` lines, allow-list) | report: 0 uncovered lines; project lead reads it |
 | 4 | Rename in a branch (files and content), one commit per rule group, diff reviewed | PB-01 |
@@ -471,7 +471,7 @@ Answers: Q68 accepted (D-093, D-092 final, CLAUDE.md rules applied); Q69 accepte
 
 ## 18. Exit criteria
 - [x] Questions Q68 to Q76 answered and recorded as decisions (D-093 to D-101)
-- [ ] Safety steps done: tag, backup, repository outside OneDrive, dry-run report accepted
+- [ ] Safety steps done: tag (done T02), backup (done T04 to T07), repository outside OneDrive (T08), dry-run report accepted
 - [ ] Rename done, 0 uncovered `dcm` lines, regression passed (PB-01 to PB-07)
 - [ ] Repository split into `core/`, `samples/`, `clients/`; hardcoding items closed (PB-08, C-09)
 - [ ] Identity seam in place (PB-19)

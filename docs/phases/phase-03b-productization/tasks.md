@@ -116,7 +116,7 @@ Database scripts (`phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03
 
 ### T07 - Backup: repository bundle, checksums, restore rehearsal
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** A verified backup and proof that the data file can be loaded.
 - **Touches:** `~/dcm-backups/<timestamp>/repo.bundle`, `MANIFEST.sha256`, `RESTORE.md`; temporary table `dcm_zz_restore_test` (dropped again).
 - **Do:**

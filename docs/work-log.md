@@ -501,3 +501,10 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 - Result in `~/dcm-backups/20261203-165620/apex/`: four exports, `application.apx` aliases DCM-MASTER (1100), DCM-PORTAL (1101), DCM-FIN (1110), DCM-INV (1112).
 - Information only (repository stays the source): `diff -rq` against `apex/<folder>` shows 13 / 14 / 29 / 25 differing files (master / portal / fin / inv). They are format differences of the export (for example the generated file name `p09998-change-password.apx` versus the repository's `p09998-change_password.apx`, layout of `source` blocks, `deployments/default.json`), not data loss; the exports are the restore fallback.
 - Files: `tools/backup/backup_apex.sh`, `docs/work-log.md`. No database change.
+
+## 2026-12-03 - Phase 03b T07: bundle, checksums, restore rehearsal
+- New `tools/backup/backup_finish.sh <folder>`: `repo.bundle` (git bundle --all), `RESTORE.md` (restore commands, Rollback R2), `MANIFEST.sha256` over every file except logs, `chmod -R go-rwx`.
+- Backup `~/dcm-backups/20261203-165620/`: 238 files, `sha256sum -c MANIFEST.sha256` all OK, mode 700.
+- Rehearsal: `dcm_zz_restore_test` created, the `dcm_config_param.sql` insert file (table name replaced in a scratch copy) loaded: 22 rows = `row_counts.csv` (22); table dropped (0 left). Counts and hashes of all tables before and after identical (`baseline_counts.sql` output compared).
+- README: expected test total corrected from 24 + 48 + 30 = 102 to 24 + 48 + 26 = 98 (see T03); safety checkbox annotated (tag and backup done; repository move is T08).
+- Files: `tools/backup/backup_finish.sh`, `docs/phases/phase-03b-productization/README.md`, `docs/work-log.md`.
