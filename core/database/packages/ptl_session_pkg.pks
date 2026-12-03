@@ -1,0 +1,33 @@
+create or replace package ptl_session_pkg is
+   -- =================================================================================================
+   -- Identity seam (Phase 03b T31, D-088): the ONE place that says which portal user is signed in.
+   -- Business code, views and APEX sources read the user through get_user_name and never directly from
+   -- APP_USER. Login only answers "who is this" (own table today; LDAP, Entra, Google, OpenID Connect, SAML,
+   -- header or database account later); the identity is mapped to a ptl_user row here, and roles and
+   -- application access always come from ptl_ tables.
+   -- Nothing here commits.
+   -- =================================================================================================
+
+   -- application item that holds the portal user of the session (master application, subscribed everywhere)
+   co_item_user_name constant varchar2(30 char) := 'PTL_USER_NAME';
+
+   -- the APEX public user (not signed in)
+   co_public_user constant varchar2(30 char) := 'NOBODY';
+
+   co_err_no_session_user constant pls_integer := -20301;
+
+   e_no_session_user exception;
+   pragma exception_init(e_no_session_user, -20301);
+
+   -- Maps the identity that the authentication scheme delivered (APP_USER) to the portal user name. With the own-table
+   -- login the identity IS the user name, so this returns it in upper case; the mapping of other identities
+   -- (e-mail, external id, group claims) is added here without a change in any caller. Null stays null.
+   function resolve_login_user(p_login in varchar2) return ptl_user.user_name%type;
+
+   -- The signed-in portal user of the APEX session: the value of the item PTL_USER_NAME (set once per session by the
+   -- master computation ptl-user-name); when the item is empty or does not exist in the application, the identity
+   -- of the session (sys_context APEX$SESSION / APP_USER, passed through resolve_login_user). Raises
+   -- e_no_session_user when there is no APEX session or the session is the public user.
+   function get_user_name return ptl_user.user_name%type;
+end ptl_session_pkg;
+/

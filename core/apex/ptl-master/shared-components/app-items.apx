@@ -9,3 +9,9 @@ appItem PTL_COMPANY_NAME (
         sessionStateProtection: restricted
     }
 )
+
+appItem PTL_USER_NAME (
+    security {
+        sessionStateProtection: restricted
+    }
+)

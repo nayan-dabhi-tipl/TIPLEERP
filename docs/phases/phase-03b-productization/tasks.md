@@ -428,7 +428,7 @@ Database scripts (`phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03
 
 ### T31 - Identity seam: ptl_session_pkg
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** One function returns the signed-in portal user.
 - **Touches:** `core/database/packages/ptl_session_pkg.pks/.pkb`, master item `PTL_USER_NAME` and computation (after authentication), registry.
 - **Do:**

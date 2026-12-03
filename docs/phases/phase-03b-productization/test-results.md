@@ -214,3 +214,14 @@ New baseline of `ptl_config_param`: 25 rows.
 | DCM client test `clients/dcm/tests/dcm_client_tests.sql` | PASS: 3 of 3 |
 | Database scripts | PASS: 24 + 48 + 26 + 9 (phase 03 has 26: PO-18a and PO-18b moved); counts snapshot `t29` compare: no difference |
 | Rename tool | PASS: self-test 11 files; a bug found while adding the new files (see work log): overlapping allow-list entries left a placeholder in the file text; fixed and covered by a new fixture file (the self-test fails with the old code) |
+
+## Run B1n - identity seam ptl_session_pkg (T31), 2026-12-04
+
+| Test | Result |
+|---|---|
+| `phase_03b_core_tests.sql` part B (SS-01 to SS-07), with `apex_session.create_session` for temporary copies `ZZT31_<n>` of the four existing users | **7 PASS**: no session raises `e_no_session_user`; `resolve_login_user` trims and upper-cases, null stays null; `get_user_name` equals the user name for all 4 copies (item empty, session identity used); the item value wins when set; the public user `NOBODY` raises; temporary users removed, user count as before. Whole script now 16 PASS (part A 9, part B 7) |
+| `node tools/test/check_identity.js` (real sign-in in the browser) | **4 PASS**: after login the master computation has set `PTL_USER_NAME` in the portal session to the portal user; after following a menu link the shared session shows the same value in the finance sample application (read with `apex_session.attach` and `v()`); temporary users removed |
+| Subscriptions | PASS: 38 subscribed components `No`, 0 `Yes` (new item and computation in 1101, 1110, 1112) |
+| Regression | `install_core.sql` 0 errors, 0 invalid objects; database scripts 24 + 48 + 26 + 16 PASS; smoke suite S 55 PASS; check C-09 clean; counts snapshot `t31` compare: no difference after each step |
+
+Observation, not explained: the smoke suite failed twice in a row with "Navigation timeout of 30000 ms exceeded" at its very first page right after `install_core.sql` had recompiled the packages and the four applications had been imported; a login of each of the four user copies in isolation took about 2 seconds, the sign-in page answered in 2 seconds, and the third run passed 55 of 55 with the same code. The likely cause is a cold cache after the recompilation; it is watched in the next runs (if it recurs after a recompile, the runner should warm the portal once before the suite).

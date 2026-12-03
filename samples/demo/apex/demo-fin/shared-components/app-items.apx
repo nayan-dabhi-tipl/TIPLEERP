@@ -15,3 +15,12 @@ appItem PTL_COMPANY_NAME (
         master: @/1100/PTL_COMPANY_NAME
     }
 )
+
+appItem PTL_USER_NAME (
+    security {
+        sessionStateProtection: restricted
+    }
+    subscription {
+        master: @/1100/PTL_USER_NAME
+    }
+)

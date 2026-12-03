@@ -274,6 +274,8 @@ Not verified yet and therefore spikes: how a non-current scheme is started from 
 - **Admin Console and sign-in page adapt to the active methods:** own-table active = password reset, lock/unlock, password policy visible; only external methods = password screens hidden; external id, JIT mode, pending approvals and group mapping shown. The sign-in page renders only what is enabled (our form, provider buttons or both), from `ptl_auth_method` through `ptl_auth_pkg.get_login_options_json`.
 - **After every successful login (any method)** the post-authentication procedure `ptl_auth_pkg.post_authentication` runs: resolve the identity, JIT or refusal, group roles, `must_change_password` (own-table only), hook `POST_AUTH`, activity record.
 
+**As built (T31): the identity seam.** `ptl_session_pkg.get_user_name` is the one function that returns the signed-in portal user: the value of the application item `PTL_USER_NAME`, which the master computation `ptl-user-name` (point "after authentication", subscribed by every application) sets once per session from `ptl_session_pkg.resolve_login_user(APP_USER)`; when the item is empty or missing, the identity of the session (`sys_context('APEX$SESSION','APP_USER')`); `e_no_session_user` (-20301) when there is no APEX session or the public user `NOBODY`. `resolve_login_user` is where the mapping of other identities (e-mail, external id, group claims) is added in Phase 03e without a change in any caller. From T32 on no business code reads `APP_USER` directly; the one allowed read is the computation that feeds the seam.
+
 ### 7.3 Methods
 | Method | APEX scheme type | Native in 26.1? | Settings (non-secret, in `ptl_auth_setting`) | Secret | Groups | Test ourselves? |
 |---|---|---|---|---|---|---|

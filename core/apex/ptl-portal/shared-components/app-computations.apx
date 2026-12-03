@@ -29,3 +29,19 @@ appComputation ptl-company-name (
         master: @/1100/ptl-company-name
     }
 )
+
+appComputation ptl-user-name (
+    itemName: PTL_USER_NAME
+    execution {
+        point: afterAuthentication
+        sequence: 1
+    }
+    computation {
+        type: functionBody
+        language: plsql
+        plsqlFunctionBody: return ptl_session_pkg.resolve_login_user(p_login => :APP_USER);
+    }
+    subscription {
+        master: @/1100/ptl-user-name
+    }
+)
