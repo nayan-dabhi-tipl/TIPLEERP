@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "permissions": {
+    "defaultMode": "acceptEdits",
+    "additionalDirectories": [
+      "~/dcm-backups"
+    ],
+    "allow": [
+      "Read",
+      "Edit",
+      "Write",
+      "Glob",
+      "Grep",
+      "mcp__sqlcl__connect",
+      "mcp__sqlcl__connections_list",
+      "mcp__sqlcl__disconnect",
+      "mcp__sqlcl__schema_information",
+      "mcp__sqlcl__sql_run",
+      "mcp__sqlcl__sqlcl_run",
+      "mcp__sqlcl__request_status",
+      "mcp__sqlcl__context_retrieve",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git tag:*)",
+      "Bash(git restore:*)",
+      "Bash(git log:*)",
+      "Bash(git show:*)",
+      "Bash(git branch:*)",
+      "Bash(git switch:*)",
+      "Bash(git mv:*)",
+      "Bash(git rm:*)",
+      "Bash(git revert:*)",
+      "Bash(git bundle:*)",
+      "Bash(git rev-parse:*)",
+      "Bash(git describe:*)",
+      "Bash(git remote -v)",
+      "Bash(git grep:*)",
+      "Bash(tools/apex_import.sh:*)",
+      "Bash(bash tools/apex_import.sh:*)",
+      "Bash(bash tools/:*)",
+      "Bash(./tools/:*)",
+      "Bash(bash core/tools/:*)",
+      "Bash(./core/tools/:*)",
+      "Bash(bash core/database/:*)",
+      "Bash(bash database/:*)",
+      "Bash(python3 tools/:*)",
+      "Bash(python3 -I tools/:*)",
+      "Bash(python3 core/tools/:*)",
+      "Bash(python3 -I core/tools/:*)",
+      "Bash(python3 -m py_compile:*)",
+      "Bash(python3 -I -m py_compile:*)",
+      "Bash(node tools/:*)",
+      "Bash(node core/tools/:*)",
+      "Bash(npm install --prefix tools/test:*)",
+      "Bash(npm --prefix tools/test:*)",
+      "Bash(npm install)",
+      "Bash(bash -n:*)",
+      "Bash(ls:*)",
+      "Bash(pwd)",
+      "Bash(cat:*)",
+      "Bash(head:*)",
+      "Bash(tail:*)",
+      "Bash(grep:*)",
+      "Bash(find:*)",
+      "Bash(wc:*)",
+      "Bash(sort:*)",
+      "Bash(diff:*)",
+      "Bash(sha256sum:*)",
+      "Bash(date:*)",
+      "Bash(which:*)",
+      "Bash(stat:*)",
+      "Bash(du:*)",
+      "Bash(mkdir -p:*)",
+      "Bash(chmod:*)",
+      "Bash(shred -u:*)",
+      "Bash(node --version)",
+      "Bash(python3 --version)"
+    ],
+    "ask": [
+      "Bash(git reset --hard:*)",
+      "Bash(git checkout:*)",
+      "Bash(git clean:*)",
+      "Bash(git stash:*)",
+      "Bash(git merge:*)",
+      "Bash(git rebase:*)",
+      "Bash(rm:*)",
+      "Bash(mv:*)",
+      "Bash(cp:*)",
+      "Bash(curl:*)"
+    ],
+    "deny": [
+      "Bash(git push:*)",
+      "Bash(git -C * push:*)",
+      "Bash(*apex import*)",
+      "Bash(rm -rf /:*)",
+      "Bash(rm -rf ~:*)",
+      "Bash(rm -rf $HOME:*)",
+      "Bash(rm -rf /home:*)",
+      "Bash(rm -rf *:*)",
+      "Read(~/.dbtools/connections/**)",
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Read(**/Wallet_*/**)",
+      "Read(**/cwallet.sso)",
+      "Read(**/ewallet.p12)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|mcp__sqlcl__sql_run|mcp__sqlcl__sqlcl_run",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/tools/hooks/guard.py\""
+          }
+        ]
+      }
+    ]
+  }
+}

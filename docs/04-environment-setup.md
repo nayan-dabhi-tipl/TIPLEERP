@@ -103,3 +103,16 @@ Proven in phase 00 (test ENV-06) with a throw-away application. Release 26.1.5, 
 
 Phase 00 result: `apex/dcm-setup-test/` (application 133, alias `DCM-SETUP-TEST`) was validated, imported, run in the
 browser at `/ords/r/tiplerp/dcm-setup-test/home` and then removed.
+
+## SQLcl MCP server (`.mcp.json`)
+
+The file `.mcp.json` in the repository root registers the SQLcl MCP server (`sql -mcp`) for Claude Code. It holds a
+**machine-specific absolute path** to the SQLcl binary, for example
+`/home/<user>/.vscode/extensions/oracle.sql-developer-<version>-linux-x64/dbtools/sqlcl/bin/sql`.
+
+- **Each developer must adjust the `command` path** to the SQLcl binary on their own machine after cloning.
+- **Update the path whenever the SQL Developer extension updates.** The version number is part of the extension folder name,
+  so after an update the old path no longer exists and the `sqlcl` MCP server fails to start. Find the new path with
+  `ls ~/.vscode/extensions | grep oracle.sql-developer`, edit `.mcp.json`, then restart Claude Code (or run `/mcp`).
+- `.claude/settings.local.json` (enabled MCP servers) is personal and not shared. The database connection itself lives in
+  the SQLcl saved connection (`~/.dbtools`), never in `.mcp.json`; no password or wallet path belongs in this file.

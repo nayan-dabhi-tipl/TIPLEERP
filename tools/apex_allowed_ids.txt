@@ -1,0 +1,6 @@
+# Application ids that tools/apex_import.sh may import (one per line, or a range "from-to").
+# Core: master 1100, portal 1101, admin console 1102, starter 1103 (id base + 0..3, D-078).
+# Business and demo applications: 1110 to 1139 (id base + 10 .. + 39).
+# Add a line here (and say why in the work log) before a new id is used. Spike ids (9xxx) are not allowed.
+1100-1103
+1110-1139
