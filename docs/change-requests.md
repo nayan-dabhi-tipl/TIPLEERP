@@ -5,6 +5,7 @@ A change request does not change code until its status is **Confirmed**; the dec
 
 | Id | Date | From | Title | Status | Planned |
 |---|---|---|---|---|---|
+| CR-02 | 2026-12-04 | Project lead | Ready-made themes with Light and Dark mode, chosen by the user | **RECORDED 2026-12-04 (D-113); nothing built.** Open question Q-CR02-1 (the "Original wireframe" colours) | Phase 05 (build); Phase 04 reserves the menu entry; the switch `THEME_SWITCHER` in Phase 03c |
 | CR-01 | 2026-12-03 | Manager (via the project lead) | The portal landing page scrolls too much | **CLOSED 2026-12-04, review PASS (D-112)**: built, tested and checked in real Chrome (`docs/phases/cr-01-one-screen-landing/`, T01 to T12) | One small step after Phase 03b and before Phase 03c (about 1 day) |
 
 ## CR-01 - Landing page scrolls too much
@@ -69,3 +70,31 @@ Risks: nested scrolling is an accessibility cost (WCAG 2.1.1 keyboard, 1.4.10 re
 | 2 | `portal.css` (and `portal.js` only if needed for the scroll regions); static files version bump; rebuild |
 | 3 | Re-measure with the method above for the three users at the six sizes: page height equals the viewport (overflow 0) at 1366x650, 1366x768, 1440x780, 1440x900, 1920x950 and 1920x1080 for RAHUL, PRIYA and AMIT with and without history; the two regions scroll inside; 360, 400, 768, 1024 px unchanged |
 | 4 | axe 0 violations, CSP clean, Lighthouse Accessibility 100 and Best Practices 100, keyboard reach of the two scroll regions, 200% zoom; project lead looks in real Chrome |
+
+## CR-02 - Ready-made themes with Light and Dark mode
+
+### Request (project lead, 2026-12-04; standard approach, decided)
+1. **Eight ready-made themes, each with a Light and a Dark variant (16 variants):** DCM (the current colours of dcmshriram.com and the logo handling), Original wireframe (the colours of the very first wireframe, before the DCM colours and logo were applied), Slate (neutral grey), Ocean (blue), Forest (green), Royal (purple), Sunset (orange), High contrast (accessibility).
+2. **Who chooses (like APEX end-user theme styles):** the administrator sets the **company default theme and default mode** and the **list of themes users may pick**. Each user picks a theme from that list and a mode **Light / Dark / System** (System follows the operating system). The choice is saved per user (`ptl_user_pref`) and applies to the portal and every application.
+3. **Switcher** in the header user menu (portal, and the in-app header from Phase 04). A selection applies immediately without a page reload and is kept at the next sign-in. No flash of the wrong theme on page load. Content-Security-Policy clean: no inline style or script.
+4. **Ownership:** the eight shipped themes are core reference data (a core upgrade may update them). A theme that a client creates or edits in the customizer is client configuration and is never overwritten by an upgrade. The Phase 05 customizer stays: an administrator copies a ready theme and adjusts its 26 tokens, logo and company name.
+5. **Quality:** every theme in both modes passes WCAG AA contrast for text, links, focus ring and buttons (automated check); in Dark mode the logo uses the white plate option automatically when needed; axe 0 and Lighthouse Accessibility 100 in every theme; status colours stay readable.
+6. **Feature switch** `THEME_SWITCHER` in `ptl_feature` (on by default), so a client can lock everyone to the company theme.
+
+### Placement
+| Phase | Work |
+|---|---|
+| 03c (now) | Only the switch: `THEME_SWITCHER` is seeded in `ptl_feature` (T15), default on, and recorded in T20 (enforced when the switcher is built, like `THEME_CUSTOMIZER`). **Nothing else of CR-02 is built in 03c.** |
+| 04 | The in-app header user menu **reserves the entry** "Theme and mode" (hidden or disabled, no logic, no data), so Phase 05 only fills it. |
+| 05 | Built as part of the Admin Console theme module: data model (theme, variant, tokens), shipped theme seed (16 variants), admin settings (default theme, default mode, allowed list), user switcher (portal and in-app header), per-user preference, contrast check, tests, guide. |
+
+### Design notes (for Phase 05; to be confirmed there)
+- **Data:** `ptl_theme` (code, name, origin SHIPPED or CLIENT, active), `ptl_theme_variant` (theme, mode LIGHT or DARK, logo plate option) and the 26 token values per variant (the existing theme token table gains the variant key). Shipped rows are class R (core reference data, upgrade may update); client-created or edited rows are class K and never overwritten. Settings (default theme, default mode, allowed list) are `ptl_config_param` rows; the choice of a user is columns of `ptl_user_pref` (add columns only, upgrade rule 5.2).
+- **No flash, no inline code:** the served theme css (today `PTL_THEME_CSS`) emits one block per variant keyed by `html[data-ptl-theme="<code>"][data-ptl-mode="light|dark"]`; a small external script file loaded in the `<head>` before the first paint sets the two attributes (from a first-party cookie or the saved preference rendered as data attributes; System uses `prefers-color-scheme`). Selecting applies by changing the two attributes and saving by an application process; no reload, no `style` attribute.
+- **Contrast check:** extends check C-09's contrast tool (`check_contrast.py`) to all 16 variants: text on surface, links, focus ring (3:1), primary and secondary buttons, the logo badge, status colours as markers.
+- **Sign-in page** (no user yet): company default theme and default mode (System allowed).
+
+### Original wireframe colours: what was found
+- `docs/reference/wireframe-dcm-erp-landing.html` exists in two versions in git (`06cabbf` Phase 00, `f94fb41` Phase 01). **Both already use the DCM colours** as their defaults (`--hd #1c1f24`, brand blue `#0090c9`, text `#383838`, line `#d9d9d9`; the work log of 2026-12-02 says they were taken from www.dcmshriram.com when the wireframe was built). No earlier version of the wireframe, no other colour document and no decision-log entry with a pre-DCM palette exists in the repository, `docs/reference/` or the working tree.
+- What the wireframe does contain: its theme customizer presets, six palettes (the DCM default; "DCM blue header"; "White header"; "Agri green" header `#1e5631`, accent `#2a7a3f`, background `#f4f6f2`; "Corporate grey" header `#2b2f36`; "Night" (dark) background `#0f1620`, surface `#17212c`, text `#e6edf3`, accent `#4cc3f0`). They are good starting points for Forest, Slate and the dark variants, but they are **not** a pre-DCM palette.
+- **Open question Q-CR02-1:** the project lead supplies the colours of the "Original wireframe" theme (a list of the 26 tokens, or a screenshot or file of the first wireframe), or chooses a definition (for example: the neutral wireframe grey and blue before the DCM colours). Until then Phase 05 cannot seed that theme; the other seven are not blocked.

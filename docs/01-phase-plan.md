@@ -96,8 +96,9 @@ Update this table whenever a phase changes status.
   the application's own menu, breadcrumb, global menu search (the shared process `PTL_MENU_SEARCH` of the master is
   ready for it) and the user menu (name, designation, unit, Reset menu preferences, Sign out). The header is the shared
   component of D-057.
+- **CR-02 (2026-12-04):** the user menu of the in-app header **reserves the entry "Theme and mode"** (hidden or disabled, no logic, no data); Phase 05 fills it.
 - **Exit criteria:** all 3 positions x 3 styles work in both test applications; first-visit dialog appears once; the
-  header items above work inside both test applications.
+  header items above work inside both test applications; the reserved "Theme and mode" entry is present and does nothing.
 
 ### Phase 03d - Client configuration services (draft)
 - **Deliverables:** client data template (Excel saved as CSV, no passwords), staging tables and `ptl_load_pkg` (validate all-or-nothing, then apply by business key); `ptl_config_xfer_pkg` for **export and import of one client's configuration** (CONFIG transfer without secrets and hashes, BACKUP/RESTORE with hashes; dry run; merge, no delete) and wrappers `export_client.sh` / `import_client.sh`; **menu sync from the APEX dictionary** package (preview new / changed / removed, approve, never delete, manual edits locked); `ptl_change_log` (who, when, old and new value, source); `onboard_app.py` and the onboarding guide.
@@ -113,7 +114,8 @@ Update this table whenever a phase changes status.
 - **Goal:** the client changes colours and logo without a developer.
 - **Deliverables:** theme customizer drawer (portal) restricted to `ERP_ADMIN`; presets; contrast check;
   logo upload; company name settings; Copy CSS.
-- **Exit criteria:** a saved theme and logo appear for every user in every application after reload.
+- **CR-02 (2026-12-04):** also builds the ready-made themes with Light and Dark mode and the user switcher (see the Admin Console module 11 below, which replaces this text if approved).
+- **Exit criteria:** a saved theme and logo appear for every user in every application after reload; each of the 16 shipped variants passes the contrast check and axe, and a user's choice of theme and mode applies at once and after the next sign-in.
 
 > **DRAFT PROPOSAL - proposed, not approved (2026-12-03, revised the same day).** The project lead asked for configuration to be manageable from screens (D-071).
 > The proposal below would **replace** the Phase 05 text above; the theme customizer becomes one module of the Admin Console. Placement is decided: its own core
@@ -132,9 +134,9 @@ Update this table whenever a phase changes status.
 >   6. Users: create, profile, roles, activate, lock and unlock, reset password (forced change), CSV import, e-mail and external id, pending approvals. Passwords are never shown or exported.
 >   7. **Authentication settings per method** (own table, LDAP, Entra, Google, generic OpenID Connect, SAML, header, database accounts): enable, order and label; matching rule; **just-in-time user creation** (off, default role, pending approval); **group to role mapping**; **emergency administrator** accounts and the always-visible emergency link; connection settings and Web Credentials (screen if spike AU-S2 allows, else the setup checklist); the console and the sign-in page adapt to the active methods (password screens only when the own table is active).
 >   8. **Hooks registry:** register a client procedure for a hook point, validate name and signature, test call, enable, failure counter and auto-disable, change log.
->   9. **Feature switches:** Quick access, Recent pages, Most used, Global search, Notifications, Theme customizer, Menu customize dialog, hooks; description of what disappears.
+>   9. **Feature switches:** Quick access, Recent pages, Most used, Global search, Notifications, Theme customizer, Theme switcher (CR-02), Menu customize dialog, hooks; description of what disappears.
 >   10. Configuration parameters: grouped, typed validation, description, restore default.
->   11. Theme and brand: 26 tokens with picker, presets, contrast check (FR-26 to FR-31), logo upload, company and short name, Copy CSS, reset to default.
+>   11. Theme and brand: 26 tokens with picker, presets, contrast check (FR-26 to FR-31), logo upload, company and short name, Copy CSS, reset to default. **CR-02 (2026-12-04, D-113): ready-made themes with Light and Dark mode:** 8 shipped themes x 2 variants = 16 (DCM, Original wireframe, Slate, Ocean, Forest, Royal, Sunset, High contrast; core reference data), data model (theme, variant, 26 tokens), administrator settings (company default theme and mode, list of themes users may pick), user switcher in the header user menu of the portal and the in-app header (Light / Dark / System, saved in `ptl_user_pref`, applied without reload, no flash, CSP clean), a theme copied and edited by the client is client configuration and never overwritten by an upgrade, contrast check of all 16 variants (WCAG AA), automatic white logo plate in Dark mode, axe 0 and Lighthouse A11y 100 in every theme, feature switch `THEME_SWITCHER`. Open question Q-CR02-1 (the "Original wireframe" colours).
 >   12. **Configuration export and import** (CONFIG transfer and BACKUP/RESTORE, dry run, merge, no delete) for DEV to TEST to PROD.
 >   13. **Change log and audit:** every change (who, when, table, key, column, old and new value, source), activity log and error log, read only, filters, export.
 > - **Exit criteria (proposed):** each module works from a screen for `ERP_ADMIN` and is refused for every other user; every change appears in the change log; a second client can be configured end to end (brand, authentication, applications, menus, roles, users, switches, hooks) with no SQL; Lighthouse Accessibility 100 and Best Practices 100 on the console pages; Admin Guide written.
