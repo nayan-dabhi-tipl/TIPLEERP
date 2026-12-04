@@ -798,3 +798,6 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 ## 2026-12-04 - CR-02 recorded: ready-made themes with Light and Dark mode
 - New requirement from the project lead, recorded only (nothing built, no 03c task run): `docs/change-requests.md` (CR-02 with request, placement, design notes, what was found about the original wireframe colours), `docs/01-phase-plan.md` (Phase 04 reserves the user-menu entry; Phase 05 theme module and exit criteria; switch list), `docs/phases/phase-03c-extensibility/tasks.md` (`THEME_SWITCHER` in T15 seed and T20 record), decision D-113.
 - Search for the original wireframe colours: the two git versions of the wireframe (`06cabbf`, `f94fb41`) already use the DCM colours; no earlier palette exists. Open question Q-CR02-1.
+
+## 2026-12-04 - CR-02: original wireframe colours received
+- The project lead supplied the ten light/dark tokens of the first wireframe (before the DCM colours). Recorded in `docs/change-requests.md` CR-02 as the source of the "Original wireframe" theme, with the Phase 05 derivation rule (derive the other tokens, check AA, adjust only on failure, record each adjustment), Forest based on the Agri green preset and dark variants on the Night preset. `docs/01-phase-plan.md` and D-113 updated. Nothing built.

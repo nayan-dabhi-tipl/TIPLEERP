@@ -5,7 +5,7 @@ A change request does not change code until its status is **Confirmed**; the dec
 
 | Id | Date | From | Title | Status | Planned |
 |---|---|---|---|---|---|
-| CR-02 | 2026-12-04 | Project lead | Ready-made themes with Light and Dark mode, chosen by the user | **RECORDED 2026-12-04 (D-113); nothing built.** Open question Q-CR02-1 (the "Original wireframe" colours) | Phase 05 (build); Phase 04 reserves the menu entry; the switch `THEME_SWITCHER` in Phase 03c |
+| CR-02 | 2026-12-04 | Project lead | Ready-made themes with Light and Dark mode, chosen by the user | **RECORDED 2026-12-04 (D-113); nothing built.** Q-CR02-1 (the "Original wireframe" colours) answered the same day, see below | Phase 05 (build); Phase 04 reserves the menu entry; the switch `THEME_SWITCHER` in Phase 03c |
 | CR-01 | 2026-12-03 | Manager (via the project lead) | The portal landing page scrolls too much | **CLOSED 2026-12-04, review PASS (D-112)**: built, tested and checked in real Chrome (`docs/phases/cr-01-one-screen-landing/`, T01 to T12) | One small step after Phase 03b and before Phase 03c (about 1 day) |
 
 ## CR-01 - Landing page scrolls too much
@@ -97,4 +97,21 @@ Risks: nested scrolling is an accessibility cost (WCAG 2.1.1 keyboard, 1.4.10 re
 ### Original wireframe colours: what was found
 - `docs/reference/wireframe-dcm-erp-landing.html` exists in two versions in git (`06cabbf` Phase 00, `f94fb41` Phase 01). **Both already use the DCM colours** as their defaults (`--hd #1c1f24`, brand blue `#0090c9`, text `#383838`, line `#d9d9d9`; the work log of 2026-12-02 says they were taken from www.dcmshriram.com when the wireframe was built). No earlier version of the wireframe, no other colour document and no decision-log entry with a pre-DCM palette exists in the repository, `docs/reference/` or the working tree.
 - What the wireframe does contain: its theme customizer presets, six palettes (the DCM default; "DCM blue header"; "White header"; "Agri green" header `#1e5631`, accent `#2a7a3f`, background `#f4f6f2`; "Corporate grey" header `#2b2f36`; "Night" (dark) background `#0f1620`, surface `#17212c`, text `#e6edf3`, accent `#4cc3f0`). They are good starting points for Forest, Slate and the dark variants, but they are **not** a pre-DCM palette.
-- **Open question Q-CR02-1:** the project lead supplies the colours of the "Original wireframe" theme (a list of the 26 tokens, or a screenshot or file of the first wireframe), or chooses a definition (for example: the neutral wireframe grey and blue before the DCM colours). Until then Phase 05 cannot seed that theme; the other seven are not blocked.
+- **Q-CR02-1 answered (project lead, 2026-12-04):** the first wireframe version of the earliest planning chat, before the DCM colours were applied, had **10 tokens with light and dark values** (CSS `light-dark()`). They are the **source of the "Original wireframe" theme**:
+
+| Token | Light | Dark |
+|---|---|---|
+| `--bg` | `#f4f3ef` | `#111614` |
+| `--surf` | `#ffffff` | `#1a201e` |
+| `--surf2` | `#f8f7f4` | `#161b19` |
+| `--ink` | `#1b1f1d` | `#e8ecea` |
+| `--mute` | `#5d6661` | `#9ba6a1` |
+| `--line` | `#e2e0da` | `#2b3431` |
+| `--hd` | `#0f3d36` | `#0b2a25` |
+| `--acc` | `#0f6b5c` | `#5fd0b5` |
+| `--accbg` | `#e3f1ec` | `#183832` |
+| `--hot` | `#e8553d` | `#e8553d` |
+
+- **Phase 05 rule for this theme:** the remaining tokens of the 26 (buttons and their text, secondary button, logo badge and its text, icons, bars, menu bar and its text, table header, Continue card and its text, header text, status colours `ok` / `warn` / `bad`) are **derived from these ten values**; every pair is checked for AA contrast; a value is adjusted **only where the contrast check fails**, and **each adjustment is recorded** (token, derived value, adjusted value, ratio before and after) in the Phase 05 test results.
+- **Forest vs Original wireframe:** the Original wireframe theme is already teal-green, so **Forest is based on the wireframe customizer's "Agri green" preset** (header `#1e5631`, accent `#2a7a3f`, icon and bar `#3c9a52`, background `#f4f6f2`, line `#dde5dc`, accent background `#e6f2e8`, table header `#eef5ef`), a clearly different green. Where useful, the **dark variants are based on the wireframe's "Night" preset** (background `#0f1620`, surface `#17212c`, soft panel `#1c2835`, text `#e6edf3`, secondary text `#93a4b3`, line `#2a3846`, header `#0b121a`, accent `#4cc3f0`, accent background `#123247`, status `#4cc38a` / `#f0b44c` / `#f2836f`); each theme keeps its own hue. Every dark variant is contrast-checked like the rest.
+- No open question remains for CR-02.
