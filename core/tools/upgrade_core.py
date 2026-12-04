@@ -24,10 +24,9 @@ run (exit 2). --skip-lint switches that off for the tests of the checks themselv
 Options: --expect-user NAME (refuse unless the connection is that database user), --connection NAME (default $PTL_SQLCL_CONNECTION or TIPLERP), --sqlcl PATH (default $PTL_SQLCL or
 ~/oracle/dbhome/bin/sql), --root DIR (repository root, for tests with a copy of the sources).
 Exit codes: 0 PASS, 1 FAIL (a script failed, an object is invalid, client data changed), 2 REFUSED or bad usage.
-The interim snapshot (rows and hash of the K and L tables of the registry) is replaced by check C-07 in task T39.
+The client data snapshot is check C-07 (core/database/tests/snapshot_client_data.sql, core/tools/check_c07.sh).
 """
 import argparse
-import csv
 import hashlib
 import os
 import pathlib
@@ -147,47 +146,17 @@ class Runner:
             raise SystemExit('upgrade_core: cannot record %s: %s' % (s.rel, out.strip()[:200]))
         return True
 
-    # ---------------------------------------------------------------- snapshot (interim, see C-07 in T39)
-    def registry_tables(self):
-        tables = []
-        with open(self.db / 'ptl_table_owner.csv', newline='', encoding='utf-8') as fh:
-            for r in csv.DictReader([l for l in fh if l.strip() and not l.lstrip().startswith('#')]):
-                if r['class'] in ('K', 'L') and r['status'] == 'active':
-                    tables.append(r['table_name'].upper())
-        return tables
-
+    # ---------------------------------------------------------------- client data snapshot (check C-07)
     def snapshot(self):
-        names = ", ".join("'%s'" % t for t in self.registry_tables())
-        text = """set serveroutput on size unlimited
-declare
-   l_cols  varchar2(32000);
-   l_count number;
-   l_hash  number;
-begin
-   for t in (select table_name from user_tables where table_name in (%s) order by table_name) loop
-      l_cols := null;
-      for c in (select column_name from user_tab_columns
-                 where table_name = t.table_name
-                   and data_type in ('NUMBER','VARCHAR2','CHAR','DATE','TIMESTAMP(6)','TIMESTAMP(6) WITH LOCAL TIME ZONE')
-                 order by column_id) loop
-         l_cols := l_cols || case when l_cols is not null then q'[ || '|' || ]' end || 'to_char("' || c.column_name || '")';
-      end loop;
-      execute immediate 'select count(*) from ' || t.table_name into l_count;
-      if l_cols is null or l_count = 0 then
-         l_hash := 0;
-      else
-         execute immediate 'select coalesce(sum(ora_hash(' || l_cols || ')), 0) from ' || t.table_name into l_hash;
-      end if;
-      dbms_output.put_line('SNAP|' || t.table_name || '|' || l_count || '|' || l_hash);
-   end loop;
-end;
-/""" % names
-        rc, out = self.sql_checked(text)
+        """Rows and hash of every K and L table: the output of core/database/tests/snapshot_client_data.sql (check C-07)."""
+        rc, out = self.sql_checked('@%s' % (self.db / 'tests' / 'snapshot_client_data.sql'))
         snap = {}
         for l in out.splitlines():
-            if l.startswith('SNAP|'):
+            if l.startswith('CLIENT|'):
                 _, t, n, h = l.strip().split('|')
                 snap[t] = (int(n), int(h))
+        if not snap:
+            raise SystemExit('upgrade_core: the client data snapshot is empty: ' + out.strip()[:200])
         return snap
 
     # ---------------------------------------------------------------- run one script

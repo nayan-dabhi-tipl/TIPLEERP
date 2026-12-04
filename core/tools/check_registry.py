@@ -6,7 +6,8 @@ Rules: every table of the schema whose name starts with ptl_ must have a row; ev
 have a table; a row with status planned must not have a table yet (mark it active when the table is built); a class
 must be one of R, K, L, C, T; the table name must be lower case ptl_ and listed once.
 The core tables named in core/database/install/uninstall_core.sql (constant co_core_tables) must be exactly the active
-tables of class R and C of the registry: the uninstall guard treats every other ptl_ table as client data.
+tables of class R and C of the registry: the uninstall guard treats every other ptl_ table as client data. The tables
+listed by core/database/tests/snapshot_client_data.sql (check C-07) must be exactly the active tables of class K and L.
 
 Usage: python3 core/tools/check_registry.py [--registry FILE] [--tables FILE] [--uninstall FILE]
    --tables FILE   read the table names (one per line) from FILE instead of the database (for tests)
@@ -24,6 +25,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 DEFAULT_REGISTRY = ROOT / 'core' / 'database' / 'ptl_table_owner.csv'
 DEFAULT_UNINSTALL = ROOT / 'core' / 'database' / 'install' / 'uninstall_core.sql'
+DEFAULT_SNAPSHOT = ROOT / 'core' / 'database' / 'tests' / 'snapshot_client_data.sql'
 CLASSES = {'R', 'K', 'L', 'C', 'T'}
 STATUSES = {'active', 'planned'}
 
@@ -55,6 +57,7 @@ def main():
     ap.add_argument('--registry', default=str(DEFAULT_REGISTRY))
     ap.add_argument('--tables')
     ap.add_argument('--uninstall', default=str(DEFAULT_UNINSTALL))
+    ap.add_argument('--snapshot', default=str(DEFAULT_SNAPSHOT))
     a = ap.parse_args()
     rows = read_registry(a.registry)
     tables = [ln.strip().lower() for ln in open(a.tables, encoding='utf-8') if ln.strip()] if a.tables else db_tables()
@@ -95,6 +98,14 @@ def main():
         elif listed != core:
             problems.append('uninstall_core.sql core tables %s differ from the registry classes R and C %s' %
                             (sorted(listed), sorted(core)))
+    snap = pathlib.Path(a.snapshot)
+    if snap.exists():
+        listed = {m.lower() for m in re.findall(r"add_table\('([A-Z0-9_]+)'", snap.read_text(encoding='utf-8'))}
+        client = {n for n, r in seen.items()
+                  if (r.get('class') or '').strip() in ('K', 'L') and (r.get('status') or '').strip() == 'active'}
+        if listed != client:
+            problems.append('snapshot_client_data.sql tables %s differ from the registry classes K and L %s' %
+                            (sorted(listed), sorted(client)))
     for p in problems:
         print('C-05 ' + p)
     print('C-05 registry %s: %d table(s) in the schema, %d registry row(s), %d problem(s)' %

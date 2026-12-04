@@ -527,7 +527,7 @@ Database scripts (`phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03
 
 ### T39 - Check C-07: client data snapshot and compare
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** The proof that an upgrade leaves client configuration and data untouched.
 - **Touches:** `core/database/tests/snapshot_client_data.sql`, `core/tools/check_c07.sh`.
 - **Do:**

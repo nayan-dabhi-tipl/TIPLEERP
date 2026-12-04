@@ -318,3 +318,14 @@ Notes: the fixture's foreign name is `acme_x`, not `dcm_x` as named in the task,
 | Cleanup | all probes and the planted view dropped; C-03 snapshot "0 foreign object(s)"; counts snapshot `t38` compare: no difference; `dcm_%` tables 0 |
 
 Defect found and fixed during this task (my own): the first version of `check_c03.sh compare` printed the differences but returned PASS, because with `set -o pipefail` the pipeline `diff | grep` has the exit status of `diff` (1) when `grep` finds lines, so the `if` took the wrong branch. The differences are now collected in a variable and tested for being non-empty; the sequence above was repeated with fresh probes.
+
+## Run B1v - check C-07, client data snapshot (T39), 2026-12-04
+
+| Test | Result |
+|---|---|
+| Snapshot of the 13 K and L tables (counts and hashes), 0 `UNCOVERED` columns | PASS: for example `ptl_activity_log` 50, `ptl_app` 30, `ptl_menu` 280, `ptl_config_param` 26, `ptl_brand_asset` 1 |
+| Two snapshots in a row | **PASS: identical** (`compare` PASS, the two snapshot files equal) |
+| A script that updates one `ptl_config_param` row, takes the snapshot in the same session and rolls back | **PASS: reported**: "C-07 CHANGED PTL_CONFIG_PARAM: rows 26 -> 26, hash ... -> ..." and FAIL exit 1; after the rollback `compare` PASS and counts snapshot `t39`: no difference |
+| BLOB path (`ptl_brand_asset.content`) | PASS: a 1 KB logo set in a session changes the hash of `PTL_BRAND_ASSET` and the snapshot runs without error; with the audit trigger disabled for the test only, a 4,500-byte logo and the same logo with one different byte in the last chunk give different hashes (158216906 vs 1342366231) and identical content gives identical hashes; the logo was set back to null, the trigger enabled, `compare` PASS (exact restore) |
+| Runner integration | PASS: `upgrade_core.py` takes the C-07 snapshot before and after: a changed code script (temporary copy) applied with "client data of 13 K/L table(s): no row changed or removed"; cleaned up (package restored from the repository, the one test row deleted, version rows 60, counts equal); `check_upgrade_core.sh` 8 PASS |
+| Regression | database scripts 24 + 48 + 26 + 26 PASS, smoke suite S 55 PASS, C-05 (now also comparing the snapshot table list with the registry), C-09, C-01 and the rename dry run clean |
