@@ -76,3 +76,20 @@ functions in a loop should use the LOW service (or `alter session disable parall
 application access takes effect at the next page; keep `ptl-is-active-user` and `ptl-is-erp-admin` once per session with the reset
 at sign-in (D-109). The change itself is one attribute in the master and its subscribed copies; it is made only after the project
 lead confirms D-119 in T08.
+
+## Spikes
+
+### AU-S1 - start a non-current scheme from the sign-in page (T05, Run P4; decision D-120 PROPOSED)
+Probe (removed): scheme `PTL ZZ Switch Probe` in `PTL-MASTER` (custom, workspace session sharing, `switchInSession: true`,
+authentication function and post-authentication procedure in a `zz` package that accepts only temporary `ZZS1_*` users with their
+real password and writes a log row), subscribed in `PTL-PORTAL`, and a button on the portal sign-in page.
+
+| Point | Result |
+|---|---|
+| The button starts the non-current scheme | **PASS**: the probe's authentication function and post-authentication procedure ran in the session; a normal sign-in (control) left no log row. Working form: a button with "Redirect to Page in this Application", page `LOGIN`, request `APEX_AUTHENTICATION=<scheme name>`. Not working: a `f?p=` URL (HTTP 404 under friendly URLs) and a relative URL (resolved to `/ords/login`) |
+| After the sign-in the user lands on the requested deep link | **same as the current scheme**: the application's home; deep linking is disabled in every application (CR-03, Phase 04) |
+| FIN and INV open without a second sign-in (session sharing) | **PASS** |
+| Logout ends the session | browser: **PASS** (sign-in page). Server: **FAIL for every scheme, also the current one**: after the portal's sign-out (`apex_authentication.logout`) the session row stays with the user, and the old cookie with the old session id still opens the portal (DEF-03c-02). Not a property of the switch |
+| No CSP event | **PASS** |
+
+**Result:** design D1 holds: one current scheme `ptl-user-login`; every other sign-in method is a scheme in `PTL-MASTER` with `switchInSession`, subscribed by the applications and started from a sign-in button by a redirect to `LOGIN` with the request `APEX_AUTHENTICATION=<scheme name>`. The external provider part follows in T09. The logout defect is fixed independently of the scheme (DEF-03c-02, decision of the project lead in T08).

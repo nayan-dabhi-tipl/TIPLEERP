@@ -98,3 +98,20 @@ changed since then is the order of the control, which is not one of the checks t
 
 First timing run counted 150 / 100 rows: the activity log also holds the CSS application processes each page calls; the tool was
 corrected to page renders only (`page_view_type = 'Rendering'` and no request) and both modes were measured with that filter.
+
+## Run P4 - spike AU-S1, switch in session (T05, 2026-12-04 and 2026-12-05)
+Probe script in the scratch folder (not kept), temporary users `ZZS1_*`, probe objects `zz_s1_probe`, `zz_s1_log`; counts snapshot before
+every run, no difference after any.
+
+| Id | Point | Result |
+|---|---|---|
+| AU-01 | control: a normal sign-in is done by the current scheme | PASS (no probe log row) |
+| AU-01 | the button starts the non-current scheme | PASS with "Redirect to Page in this Application" (page `LOGIN`, request `APEX_AUTHENTICATION=PTL ZZ Switch Probe`): log rows `AUTH CALLED` and `POST_AUTH` for the session. Earlier forms: `f?p=` URL HTTP 404; relative URL `/ords/login` |
+| AU-01 | deep link | lands on home, as with the current scheme (deep linking disabled, CR-03) |
+| AU-01 | FIN and INV without a second sign-in | PASS 2 of 2 |
+| AU-01 | logout ends the session | browser PASS; server FAIL (session row stays, old cookie and id still open the portal) for the probe AND the current scheme: DEF-03c-02 |
+| AU-01 | no CSP event | PASS |
+| - | probe removed | sources restored, four applications imported; dictionary: only `PTL User Login`; 0 probe buttons, 0 `zz` objects, 0 invalid, 0 `ZZ` users; check_core with snapshots and apps PASS (C-03, C-04) |
+
+Script errors corrected during the spike (not product results): the button selector (APEX gives a generated id; the button name is
+in `data-otel-label`), and the log check after the probe package also logged the authentication call (count the `POST_AUTH` row).

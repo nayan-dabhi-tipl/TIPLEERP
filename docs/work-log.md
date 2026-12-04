@@ -843,3 +843,10 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 - Results (Run P3): per session portal 592.8 / FIN 27.54 ms median, per page view 595.8 / 27.58 ms; one evaluation 0.042 ms; revocation: per session allowed until the next sign-in, per page view refused at once. Recommendation D-119 PROPOSED (has-app-access per page view). Side finding: the SQLcl HIGH service runs the access query in parallel (13 ms per call); APEX does not.
 - Probe removed: dictionary per session again, check_core with snapshots and apps PASS, counts equal (except `ptl_install_version`, runner rows of T03 and DEF-03c-01).
 - Files: `tools/test/measure_authz.js`, `tools/test/README.md`, phase README, `test-results.md`, `docs/decision-log.md`, work log, `tasks.md`.
+
+## 2026-12-05 - Phase 03c T05: spike AU-S1, switch in session
+- Probe (all removed): scheme `PTL ZZ Switch Probe` in the master (switch in session, `zz` authentication function and post-authentication procedure that log), subscribed in the portal, a button on the portal sign-in page; probe script in the scratch folder.
+- Results (Run P4): the button starts the non-current scheme (with a redirect to `LOGIN` and the request `APEX_AUTHENTICATION=<scheme name>`; a `f?p` URL gives 404, a relative URL goes to `/ords/login`), session sharing to FIN and INV PASS, no CSP event, deep link as the current scheme (CR-03). Decision D-120 PROPOSED (D1 holds).
+- Found: **DEF-03c-02 (security)**: after sign-out the session stays valid on the server; the old cookie with the old id still opens the portal, also with the current scheme. Logged with a proposed fix; placement decided by the project lead in T08.
+- Probe removed: sources restored, four applications imported, `zz` objects dropped; dictionary only `PTL User Login`, 0 probe buttons, 0 `zz`, 0 invalid, 0 `ZZ` users, check_core with snapshots and apps PASS, counts equal around every run.
+- Files: phase README "Spikes", `test-results.md` Run P4, `defects.md`, `docs/decision-log.md`, work log, `tasks.md`.

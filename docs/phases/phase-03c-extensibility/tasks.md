@@ -110,7 +110,7 @@ Database scripts `phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03_
 
 ### T05 - Spike AU-S1: start a non-current scheme from the sign-in page (switch in session)
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** Prove or reject design D1 (one current scheme `ptl-user-login`; every other method a scheme in `PTL-MASTER` with `switchInSession`, started from a sign-in button) without an external provider.
 - **Touches:** probes in `PTL-MASTER` and `PTL-PORTAL` (a second custom scheme `ptl-zz-switch-probe` that signs in a temporary user by a fixed rule), a sign-in button for it (no inline code), README section "Spikes".
 - **Do:**
