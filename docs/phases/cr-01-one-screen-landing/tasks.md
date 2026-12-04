@@ -132,7 +132,7 @@ Database scripts `phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03_
 
 ### T08 - Quality: axe, CSP, console, Lighthouse
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** No quality regression.
 - **Touches:** `test-results.md` (Run C2).
 - **Do:**

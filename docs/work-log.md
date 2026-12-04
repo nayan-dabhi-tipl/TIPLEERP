@@ -770,3 +770,6 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 ## 2026-12-04 - CR-01 T07: re-measure the matrix
 - `tools/test/check_landing_fit.js --check <label>` (rules and behaviour checks; `--only-behaviour` for a quick run). Run C1 in `test-results.md`: 60 of 60 fit-mode cells (3 users x with and without history x 10 windows including 1366x620, 1536x730, 1280x600, 1440x780, 1024x768) have overflow 0, header 58, band at most 190 px, both scroll areas at least 240 px visible, focusable and named; 18 of 18 stacked comparisons equal the baseline; keyboard, 200% zoom, panel switch reset, live refresh and Most used checks PASS. No css change was needed after T06 (no fix attempt).
 - Counts equal, 0 temporary users. Files: `tools/test/check_landing_fit.js`, `test-results.md`, README exit criteria, `tasks.md`.
+
+## 2026-12-04 - CR-01 T08: quality
+- New `tools/test/check_landing_axe.js`. Run C2: axe 0 in 7 states (incl. focused scroll areas, 200% zoom, phone), CSP 0, console 0, Lighthouse A11y 100 / BP 100 / SEO 63 (only is-crawlable) unchanged, smoke 54 of 55 (the one expected failure is the old region-height expectation, updated in T09), counts equal.

@@ -160,3 +160,16 @@ Smallest scroll area over all cells: Quick access 338 px, Menus list 256 px (bot
 | Counts `cr07` before and after, temporary users left | no difference, 0 |
 
 Incidents (mine): the first full check had one FAIL, a test premise: the first application's menu list does not overflow at 1366x650, so the panel-switch test could not scroll it (`scrollTop` stayed 0); the test now uses 1280x600 and the first application whose list overflows, and also checks the PageDown scroll of that list. A "Most used click" check first passed without a row (RAHUL's history has one application and the test looked at the second row); it now uses the first row and prints an explicit INFO when no row exists.
+
+## Run C2 - quality after the change (T08, 2026-12-04)
+New tool `tools/test/check_landing_axe.js` (axe-core with all rules, console and Content-Security-Policy listener, temporary user `ZZCR2_RAHUL` with 8 pages of history, removed afterwards).
+
+| Test | Result |
+|---|---|
+| axe on the landing page: 1366x650 as loaded, with Quick access scrolled, with Quick access focused, 1280x600 with the Menus list focused (rule `scrollable-region-focusable` included), 1920x1080, 683x325 (200% zoom), 360x800 phone | 0 violations in all 7 states |
+| Content-Security-Policy events and console errors on the landing page in all states | 0 and 0 |
+| Smoke suite S (`run_smoke.js`, 4 temporary users: axe on landing, FIN and INV pages, CSP, console, server HTML without inline code) | 54 PASS, 1 FAIL: the known old expectation "region heights at 1366 wide" (58 / 100 / 203 / 301 / 460) now measures greeting 56, strip 126, Quick access 508, Menus 508 (header 58 passes). Fixed in T09 by design; everything else, including the three users' axe and CSP checks, PASS |
+| Lighthouse (`check_lighthouse.js`, Lighthouse 13.7.0, headless): sign-in and landing page, desktop and mobile | Accessibility 100, Best Practices 100, SEO 63 with only `is-crawlable` failing (D-058): identical to Run B2. Performance: sign-in 100 / 100, landing 94 (desktop, same as B2) and 99 (mobile, B2: 100); FCP 0.4 to 0.6 s, CLS 0 |
+| Counts `cr08` before and after | no difference |
+
+Difference from Run B2 of Phase 03b: the only differences are the intended layout numbers (smoke region heights) and a landing mobile performance score of 99 instead of 100 (headless performance varies by a point between runs; CLS is 0 and FCP unchanged); nothing else differs.
