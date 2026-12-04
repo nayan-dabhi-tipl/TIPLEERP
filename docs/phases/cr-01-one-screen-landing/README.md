@@ -9,7 +9,7 @@
 | Not changed | database tables, client data, business applications, sign-in pages, the data and text of any region, parameters (`RECENT_PAGE_COUNT` stays 7) |
 
 ## Objectives
-1. No page scroll in fit mode (`min-width: 961px` and `min-height: 600px`) for every user type, with and without history (matrix of six viewports, three users).
+1. No page scroll in fit mode (`min-width: 961px` and `min-height: 600px`) for every user type, with and without history (matrix of nine viewports including the real-laptop sizes 1366x620, 1536x730 and 1280x600, three users).
 2. The two areas that can be longer than the screen scroll by themselves, with the keyboard and with the mouse wheel.
 3. No quality regression: axe 0 violations, CSP clean, no console error, Lighthouse Accessibility 100, Best Practices 100, SEO 63 (only `is-crawlable`).
 4. The layout falls back to the normal scrolling page at 200% zoom, narrow windows and phones (reflow, WCAG 1.4.10).
@@ -21,7 +21,7 @@ Written in task T02 (budget, grid, media query, scroll areas, markup attributes)
 Written in task T10 with the measured numbers of Run C1.
 
 ## Exit criteria
-- [ ] Overflow 0 at 1366x650, 1366x768, 1440x780, 1440x900, 1920x950, 1920x1080 for RAHUL, PRIYA, AMIT with and without history (T07)
+- [ ] Overflow 0 at 1366x650, 1366x768, 1366x620, 1440x780, 1440x900, 1536x730, 1280x600 (or the rule decided in T02), 1920x950, 1920x1080 for RAHUL, PRIYA, AMIT with and without history (T07)
 - [ ] 360, 400 and 768 px wide: numbers equal the baseline of Run C0; 1024x768: no page scroll (T07)
 - [ ] axe 0, CSP clean, Lighthouse Accessibility 100 and Best Practices 100 (T08)
 - [ ] Regression suite R PASS, counts equal (T09, T11)
