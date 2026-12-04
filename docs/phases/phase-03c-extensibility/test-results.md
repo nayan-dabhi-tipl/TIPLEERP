@@ -47,3 +47,16 @@ Tool: `tools/test/probe_session.js` (portal; scenarios back, direct, stale; temp
 | SF-02 (b2) + guard | Before Header and submit | back and direct: new id, marker 0, one sign-in; stale: new id, marker 0, sign-in page again; A's id gives the sign-in page in all three |
 | Side effects of (b2) + guard | probe build | `check_identity` 4, `check_login` 9, `check_login_error` 9, smoke 56 of 56: PASS |
 | Removal | restored from git and re-imported, `zz_sf_probe` dropped | probe again shows the original behaviour (marker 1, id unchanged); 0 `zz` objects, 0 invalid objects, no `ZZ` process on the portal; `check_core --with-snapshots --with-apps` PASS (C-03, C-04, C-07); counts equal after every run and equal to `p03c` |
+
+## Run P2 - session fixation fix (T03, 2026-12-04) - FAILED (2 fix attempts), undone, DEF-03c-01
+Outputs kept in `~/.cache/ptl-test/` (`acc-old.out`, `acc-new2.out`, `acc-t03-attempt2.out`). Imports with `install_apex.sh --base 1100 --samples` and SQLcl 26.3.2.
+
+| Run | Build | Result |
+|---|---|---|
+| check_access, old build | before the fix (`676c767`) | 60 PASS, 40 FAIL: the new session checks FAIL as required (new id 10, no state of the earlier user 10, earlier session deleted 10, old id shows the sign-in page 6, stale form 2); the 2 deep link FAIL were a wrong expectation (deep linking is disabled, APEX default) and the check was corrected to the unchanged behaviour |
+| check_access, fix | procedure deletes the session and redirects | 89 PASS, 11 FAIL: the earlier session still existed (the redirect rolled back the deletion) |
+| probe and check_access, fix attempt 1 | function + commit in the page process before the redirect | probe: new id, marker 0 and the first user's session deleted in all three scenarios; check_access 96 PASS, 4 FAIL ("earlier session deleted" at the third and later sign-in: Back goes to `login?session=0`, APEX starts a new session before the guard runs) |
+| check_access, fix attempt 2 | same build; check changed to "every earlier id shows the sign-in page" plus a control | 94 PASS, 6 FAIL: only the new control check (it runs after the visits to the earlier ids, which replace the browser cookie): a defect of the test order. 6 earlier sessions deleted, 4 left without cookie |
+| Undo | `git stash`, re-import of the four applications, T02 package compiled directly (the runner reported nothing pending) | probe shows the original behaviour (id unchanged, marker 1); 0 guard processes, 0 invalid, 0 `zz` objects, 0 `ZZ` users; counts against `p03c`: only `ptl_install_version` 62 to 66 (runner records of the T03 package, insert-only) |
+
+Sign-in on DEV was broken for about 3 minutes during attempt 1 (package changed to a function before the pages were re-imported); restored by the import.
