@@ -79,7 +79,7 @@ Database scripts `phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03_
 
 ### T04 - Page fits the viewport and the two areas scroll inside
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** In fit mode the page does not scroll; Quick access and Menus scroll inside their own areas and can be reached with the keyboard.
 - **Touches:** `core/assets/css/portal.css`, `core/assets/js/portal.js` (only if needed), `core/database/packages/ptl_portal_ui_pkg.pkb` (and `.pks` only if a signature changes) for the attributes `tabindex="0"`, `role="region"` and `aria-label` of the two scroll areas.
 - **Do:**

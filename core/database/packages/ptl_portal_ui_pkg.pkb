@@ -295,7 +295,8 @@ create or replace package body ptl_portal_ui_pkg is
       l_any        boolean := false;
    begin
       dbms_lob.createtemporary(l_html, true);
-      put(l_html, '<aside class="card qa" aria-label="Quick access"><div class="card-h">' || icon('fa-history'));
+      put(l_html, '<aside class="card qa" aria-label="Quick access" tabindex="0"><div class="card-h">');
+      put(l_html, icon('fa-history'));
       put(l_html, '<h2>Quick access</h2></div>');
       for r in (
          select r.app_name, r.app_alias, r.icon_class, r.page_alias, r.page_title, r.category_name, r.visited_at
@@ -380,7 +381,9 @@ create or replace package body ptl_portal_ui_pkg is
          put(l_html, ' categories</p></div><div class="mp-tools"><input class="inp" type="search" data-filter="');
          put(l_html, attr(a.app_code) || '" placeholder="Filter menus in this app" aria-label="Filter menus"');
          put(l_html, ' autocomplete="off"><a class="btn p sm" href="' || app_url(a.app_alias, a.home_page_alias));
-         put(l_html, '">Open app ' || icon('fa-arrow-right', ' s') || '</a></div></div><div class="mgrid">');
+         put(l_html, '">Open app ' || icon('fa-arrow-right', ' s') || '</a></div></div>');
+         -- the list is the scroll area of the fit-mode layout (CR-01): focusable and named for keyboard users
+         put(l_html, '<div class="mgrid" tabindex="0" role="region" aria-label="Menus of ' || esc(a.app_name) || '">');
          for c in (
             select m.category_seq,
                    m.category_name,

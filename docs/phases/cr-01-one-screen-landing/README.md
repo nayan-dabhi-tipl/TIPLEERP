@@ -49,6 +49,8 @@ The smallest usable heights (Quick access body 296 px: the Continue card of abou
 ## As built
 Written in task T10 with the measured numbers of Run C1.
 
+Progress notes: T03 added the compact top band (rules R3) and T04 the fit-mode grid, the two scroll areas, their focus ring, the compact Menus header and the hidden footer hint below 680 px (rules R2, R4 to R7), all in `core/assets/css/portal.css` inside the fit-mode media queries, and the three attributes of R8 in `ptl_portal_ui_pkg` (applied by the runner, recorded as a new `ptl_install_version` row). The build, import and measurement follow in T06 and T07.
+
 ## Exit criteria
 - [ ] Overflow 0 at 1366x650, 1366x768, 1366x620, 1440x780, 1440x900, 1536x730, 1280x600 (or the rule decided in T02), 1920x950, 1920x1080 for RAHUL, PRIYA, AMIT with and without history (T07)
 - [ ] 360, 400 and 768 px wide: numbers equal the baseline of Run C0; 1024x768: no page scroll (T07)
