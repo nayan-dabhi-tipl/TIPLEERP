@@ -128,3 +128,14 @@ in `data-otel-label`), and the log check after the probe package also logged the
 | - | probe credential removed | 0 credentials with static id `ZZ%`, 0 credentials in the workspace |
 
 The fake secret was an obviously fake test string; no real secret was used, written or printed.
+
+## Run P4c - spike AU-S3, login name mapped to the portal user (T07, 2026-12-05)
+Probe script in the scratch folder (not kept), temporary users `ZZS3_*`, probe objects `zz_s3_probe`, `zz_s3_conf`; counts equal.
+
+| Id | Case | Result |
+|---|---|---|
+| AU-03 | user name (control) | PASS 8 of 8 (APP_USER and PTL_USER_NAME the user name, 30 tiles, greeting, FIN page, INV, visit written, no error row) |
+| AU-03 | e-mail with `apex_custom_auth.set_user` in the post-authentication step | PASS 8 of 8 (same as the control) |
+| AU-03 | e-mail, seam only | refused at sign-in (APP_USER and PTL_USER_NAME the e-mail; no error row): the seam does not map e-mails today |
+| - | probe removed | four authentication sources restored and imported; post-authentication procedure empty in every application; 0 `zz` objects, 0 invalid, 0 `ZZ` users |
+| AU-03 | `check_identity.js` extended (e-mail as login refused cleanly until 03e) | 7 PASS, 0 FAIL; counts equal; check_core with snapshots and apps PASS |

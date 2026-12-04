@@ -137,7 +137,7 @@ Database scripts `phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03_
 
 ### T07 - Spike AU-S3: the login name mapped to the portal user
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** Decide whether the post-authentication step sets `APP_USER` to `ptl_user.user_name` or whether the `PTL_USER_NAME` seam (03b) carries the identity.
 - **Touches:** a probe of the post-authentication procedure, `tools/test/check_identity.js`, README section "Spikes".
 - **Do:**

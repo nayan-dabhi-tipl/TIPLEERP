@@ -2,7 +2,8 @@
 // check_identity.js - the identity seam works in a real sign-in (Phase 03b T31): after login the master computation
 // ptl-user-name has set the item PTL_USER_NAME of the session to the portal user. Signs in as a temporary copy of the
 // administrator, reads the item from the APEX session state in the portal and, after following a menu link, in the finance
-// sample application (shared session). Usage: node tools/test/check_identity.js
+// sample application (shared session). Phase 03c T07: the e-mail as login is refused cleanly until Phase 03e builds
+// e-mail matching (D-122). Usage: node tools/test/check_identity.js
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -67,6 +68,27 @@ async function main() {
     } else {
       check('finance menu link present', false, 'no FIN panel for the administrator');
     }
+    // e-mail as login (Phase 03c T07, spike AU-S3, D-122): the own-table sign-in matches the user NAME only today; matching by
+    // e-mail (post-authentication step with apex_custom_auth.set_user to ptl_user.user_name) is built in Phase 03e. Until then
+    // a sign-in with the e-mail is refused with the one general message, opens no session and writes no error row.
+    // Phase 03e turns this case around: then the e-mail signs in AS the matched user (APP_USER = PTL_USER_NAME = user name).
+    const email = 'zz' + runId + '.admin@zz-probe.invalid';
+    await db.run(`update ${await db.prefix()}_user set email = '${email}' where user_name = '${admin}';\ncommit;`);
+    const errorsBefore = Number(await db.scalar(`select count(*) from ${await db.prefix()}_error_log;`));
+    const ctx2 = await browser.createBrowserContext();
+    const p2 = await ctx2.newPage();
+    await p2.goto(base + al.portal + '/login', { waitUntil: 'networkidle2' });
+    await p2.type('input[name="P9999_USERNAME"]', email);
+    await p2.type('input[name="P9999_PASSWORD"]', password);
+    await Promise.all([p2.waitForNavigation({ waitUntil: 'networkidle2' }), p2.click('button.t-Button--hot, button[type=submit]')]);
+    const stillLogin = (await p2.$('input[name="P9999_PASSWORD"]')) !== null;
+    const message = await p2.evaluate(() => document.body.innerText).then((t) => /Invalid username or password/i.test(t));
+    check('e-mail as login (not offered until Phase 03e): refused with the general message', stillLogin && message, 'sign-in page ' + stillLogin + ', message ' + message);
+    const asEmail = Number(await db.scalar(`select count(*) from apex_workspace_sessions where user_name = upper('${email}');`));
+    check('e-mail as login: no session carries the e-mail as its identity', asEmail === 0, 'sessions ' + asEmail);
+    const errorsAfter = Number(await db.scalar(`select count(*) from ${await db.prefix()}_error_log;`));
+    check('e-mail as login: no new row in the error log', errorsAfter === errorsBefore, errorsBefore + ' -> ' + errorsAfter);
+    await ctx2.close();
   } catch (e) {
     check('check_identity ran without an exception', false, String(e.message).replace(/Tp\d{6}[A-Za-z]+/g, '***').slice(0, 200));
   } finally {

@@ -855,3 +855,10 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 - API search with `describe` (APEX 26.1.5): no call changes scheme attributes; `APEX_APPLICATION_ADMIN.SET_AUTHENTICATION_SCHEME` makes another scheme current. Substitution in attributes needs a provider (T09).
 - Probe credential `ZZ_PROBE_CRED` (fake secret): not readable through `APEX_WORKSPACE_CREDENTIALS` (no such column) nor `GET_CREDENTIAL_DETAILS` (ORA-20987, also with an allowed URL); `SET_ALLOWED_URLS` accepts any secret value (it replaces, not checks). Credential dropped; 0 credentials left.
 - Decision D-121 PROPOSED (secrets write-only PASS; provider settings fallback F2 until T09). README "Spikes" AU-S2, `test-results.md` Run P4b, `tasks.md`.
+
+## 2026-12-05 - Phase 03c T07: spike AU-S3, login name mapped to the portal user
+- Probe (removed): current scheme of the master and its three copies pointed at a `zz` authentication function (user name or unique e-mail) and a post-authentication procedure with `apex_custom_auth.set_user`. With `set_user` an e-mail login works exactly like the user-name control (APP_USER and PTL_USER_NAME the user name, 30 tiles, FIN and INV, visits, no error row); without it the seam alone refuses (it does not map e-mails).
+- `tools/test/check_identity.js`: e-mail as login is refused cleanly until Phase 03e (general message, no session with the e-mail, no error row): 7 PASS.
+- Decision D-122 PROPOSED (post-authentication `set_user`; seam as second line; unique e-mail key in 03e). Found: `ptl_user.email` has no unique key.
+- Probe removed: sources restored, four applications imported, post-authentication empty everywhere, `zz` objects dropped, check_core with snapshots and apps PASS, counts equal.
+- Files: `tools/test/check_identity.js`, phase README "Spikes", `test-results.md` Run P4c, `docs/decision-log.md`, work log, `tasks.md`.

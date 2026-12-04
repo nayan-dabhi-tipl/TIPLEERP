@@ -116,3 +116,22 @@ real password and writes a log row), subscribed in `PTL-PORTAL`, and a button on
 (FAIL unless T09 shows that `&ITEM.` substitution works). Proposed: fallback F2 (D-095) for the provider settings (a setup
 script run once by the developer), revisited after T09; secrets only in Web Credentials entered by the project lead; the setup
 guide warns that changing allowed URLs replaces the secret.
+
+### AU-S3 - the login name mapped to the portal user (T07, Run P4c; decision D-122 PROPOSED)
+Probe (removed): the current scheme `ptl-user-login` of the master and its three subscribed copies pointed to a `zz` package:
+the authentication function matched the login to a `ptl_user` row (user name first, otherwise the e-mail of exactly one user)
+and checked the password with `ptl_auth_pkg.authenticate`; the post-authentication procedure called
+`apex_custom_auth.set_user(p_user => <matched user name>)` when a switch row said so. Temporary user with a test e-mail.
+
+| Case | APP_USER / PTL_USER_NAME | Tiles (30 expected) | Greeting | FIN page, INV | Page visit under the user | Error log |
+|---|---|---|---|---|---|---|
+| user name (control) | user name / user name | 30 | the user's name | open, open | yes | no new row |
+| **e-mail, post-authentication with `set_user`** | **user name / user name** | **30** | **the user's name** | **open, open** | **yes** | **no new row** |
+| e-mail, seam only (no `set_user`) | the e-mail / the e-mail | - | - | refused at sign-in | - | no new row |
+
+**Result: PASS.** The post-authentication step sets `APP_USER` to `ptl_user.user_name` with `apex_custom_auth.set_user`; after it,
+every part of the portal and the business applications (tiles, menus, authorization, page visits, logs, shared session) works on
+the matched user. The seam alone does not map an e-mail today (`resolve_login_user` only changes the case). Notes for Phase 03e:
+`ptl_user.email` has no unique key (a case-insensitive unique key is needed before e-mail matching), and `resolve_login_user` gets
+the same mapping as a second line. Today the e-mail as login is refused cleanly; `check_identity.js` proves it and is turned
+around in 03e.
