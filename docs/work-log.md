@@ -785,3 +785,8 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 - Run C4 in `test-results.md`: database 124, check_core with snapshots, smoke 56, check_access, check_landing_fit (60 fit cells, 18 stacked), check_landing_axe (7 states), check_meta 13, login 9 / 9, identity 4, css defaults 13, upgrade_core 8, docs links, rename dry run, Lighthouse A11y 100 / BP 100 / SEO 63, performance 94 / 100 (landing): all PASS. Repeated once after transient errors: three database scripts and one query (`ORA-17868`), the first Lighthouse run (FCP 18 s).
 - Counts `cr11` and `cr11b` equal; against T01 only `ptl_install_version` +1 (T04 package re-apply). 0 invalid objects, 0 `ZZ` users, 0 secret hits.
 - New `review-checklist.md` (13 items, 6 doubts); README status and exit criteria. Tag `cr-01-ready`.
+
+## 2026-12-04 - CR-01 T12: browser check, review PASS, CR-01 closed
+- The project lead's browser check in real Chrome (Run C5): all eight answers Y. `review-checklist.md` signed (Nayan Dabhi, 2026-12-04, PASS, CLOSED).
+- Closed in the CR-01 README, `docs/change-requests.md`, `docs/01-phase-plan.md` (03c marked next, with condition C2 and doubt D8), decision D-112.
+- Not merged and not pushed by Claude Code; the project lead merges `cr-01` into `main`.

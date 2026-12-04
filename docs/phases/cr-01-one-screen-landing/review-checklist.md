@@ -1,6 +1,6 @@
 # CR-01 - Review checklist (landing page fits one screen)
 
-For the project lead (T12). Prepared by Claude Code (author of the code) on 2026-12-04 from Runs C0 to C4 in `test-results.md`. **Status of the review: OPEN, waiting for the browser check of T12.**
+For the project lead (T12). Prepared by Claude Code (author of the code) on 2026-12-04 from Runs C0 to C4 in `test-results.md`. **Status of the review: CLOSED on 2026-12-04, PASS** (browser check of T12 in real Chrome, Run C5).
 Legend: **OK** = evidence found; **DOUBTFUL** = evidence found but you should decide (section 2).
 
 ## 1. Checklist
@@ -18,9 +18,9 @@ Legend: **OK** = evidence found; **DOUBTFUL** = evidence found but you should de
 | 10 | Regression suite R and counts | OK | Run C4: database 124, smoke 56, check_core, access 30, meta, login, identity, css defaults, upgrade 8, docs; counts equal; 0 invalid, 0 `ZZ` users |
 | 11 | Documents: change request "as built", functional spec layout note, Phase 03 README section 17, developer guide section 9, decision D-111, work log | OK | T10; `check_docs_links.py` PASS, rename dry run 0 |
 | 12 | No secrets in git | OK | Run C4: 0 hits, no wallet, `.env` or key file tracked |
-| 13 | Browser check on a real laptop and a 1920x1080 screen | pending | T12 (the project lead) |
+| 13 | Browser check on a real laptop and a 1920x1080 screen | OK | T12 (the project lead), Run C5: all eight answers Y |
 
-Reviewer: ____________  Date: ____________  Decision: PASS / PASS WITH CONDITIONS / RETURN
+Reviewer: Nayan Dabhi  Date: 2026-12-04  Decision: PASS
 
 ## 2. Doubts for the project lead
 | # | Doubt | Proposal |
@@ -31,3 +31,5 @@ Reviewer: ____________  Date: ____________  Decision: PASS / PASS WITH CONDITION
 | D4 | The Menus footer hint is hidden in windows lower than 680 px to give the list more room. | Accept; the hint text is still in the HTML and the same help is in the panel heading |
 | D5 | Lighthouse performance of the landing page is 94 on desktop (APEX page weight); the first run of T11 measured 55 because of network slowness of the test machine. | Accept; same score as before CR-01 (Run B2) |
 | D6 | Carried conditions of Phase 03b are not touched by CR-01: C2 (D9 session fixation) in Phase 03c, C1 (D2 restore tool guard) in Phase 03d. | Keep them in the 03c and 03d scope |
+
+Doubts D1 to D6 were accepted as proposed (D-112).

@@ -181,7 +181,7 @@ Database scripts `phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03_
 
 ### T12 - Browser check in real Chrome, review signature and merge (the project lead)
 - **Type:** STOP-USER
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** The only manual test: look at it on a real laptop screen, then decide and push.
 - **Touches:** Nothing is changed by Claude Code.
 - **Do:**

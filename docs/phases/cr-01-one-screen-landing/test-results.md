@@ -211,3 +211,19 @@ From a clean working tree at commit `1bdeed3` (T10), static files 1.4.0 imported
 | `git grep` for secret-like assignments outside `docs/` and tracked wallet, `.env`, key files | 0 hits, 0 files |
 
 Transient errors in this run, recorded and not counted as passes: the SQLcl connection of three database scripts and one invalid-object query (`ORA-17868` name resolution, the known DNS flake of the test machine), and the slow first Lighthouse run. Each was repeated once and passed.
+
+## Run C5 - browser check in real Chrome (T12, 2026-12-04, tester: Nayan Dabhi)
+Chrome Incognito, no extensions.
+
+| Check | Result |
+|---|---|
+| RAHUL on the 1366x768 laptop: no page scroll | Y |
+| Quick access and Menus scroll inside their own areas | Y |
+| AMIT (20 tiles) and DCM_ADMIN (30 tiles) | Y |
+| 1920x1080: no page scroll | Y |
+| Keyboard reaches both scroll areas | Y |
+| 200% zoom and 360 px: normal scrolling page, layout as before | Y |
+| Console clean | Y |
+| Looks acceptable to the manager | Y |
+
+Review decision: **PASS** (`review-checklist.md`). No defect.

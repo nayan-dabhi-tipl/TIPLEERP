@@ -5,7 +5,7 @@ A change request does not change code until its status is **Confirmed**; the dec
 
 | Id | Date | From | Title | Status | Planned |
 |---|---|---|---|---|---|
-| CR-01 | 2026-12-03 | Manager (via the project lead) | The portal landing page scrolls too much | **BUILT AND TESTED 2026-12-04 (T01 to T09 of `docs/phases/cr-01-one-screen-landing/`); waiting for the project lead's browser check (T12)** | One small step after Phase 03b and before Phase 03c (about 1 day) |
+| CR-01 | 2026-12-03 | Manager (via the project lead) | The portal landing page scrolls too much | **CLOSED 2026-12-04, review PASS (D-112)**: built, tested and checked in real Chrome (`docs/phases/cr-01-one-screen-landing/`, T01 to T12) | One small step after Phase 03b and before Phase 03c (about 1 day) |
 
 ## CR-01 - Landing page scrolls too much
 
@@ -60,6 +60,7 @@ Risks: nested scrolling is an accessibility cost (WCAG 2.1.1 keyboard, 1.4.10 re
 - Stacked layout at 360, 400 and 768 px wide equals the baseline (18 of 18 comparisons within 4 px). A 1024 px wide window is in fit mode (no page scroll at 1024x768).
 - Quality unchanged: axe 0 violations in 7 states, CSP 0, console 0, Lighthouse Accessibility 100, Best Practices 100, SEO 63 (only `is-crawlable`).
 - Files: `core/assets/css/portal.css`, `core/assets/js/portal.js`, `core/database/packages/ptl_portal_ui_pkg.pkb` (three attributes), static files version 1.4.0 in the four applications.
+- Closed 2026-12-04: the project lead checked it in real Chrome on a 1366x768 laptop and at 1920x1080 (RAHUL, AMIT, DCM_ADMIN, keyboard, 200% zoom, 360 px, console clean, acceptable to the manager); review PASS (D-112).
 
 ### Planned step (after 03b, before 03c and Phase 04; about 1 day)
 | Step | Work |

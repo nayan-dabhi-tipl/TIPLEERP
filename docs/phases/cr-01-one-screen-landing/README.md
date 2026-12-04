@@ -2,7 +2,7 @@
 
 | Item | Value |
 |---|---|
-| Status | **BUILT AND TESTED 2026-12-04 (T01 to T11 done, final regression Run C4 all PASS, tag `cr-01-ready`), waiting for the project lead's browser check (T12)**; before: planned, task list written 2026-12-04 (decision D-100 of 2026-12-03; starts after Phase 03b, before Phase 03c). Run by `/next-step` from the task list `tasks.md`; branch `cr-01` |
+| Status | **CLOSED 2026-12-04, review PASS (D-112)**: T01 to T12 done, final regression Run C4 all PASS, browser check Run C5 all Y, tag `cr-01-ready`; merged by the project lead; before: planned, task list written 2026-12-04 (decision D-100 of 2026-12-03; starts after Phase 03b, before Phase 03c). Run by `/next-step` from the task list `tasks.md`; branch `cr-01` |
 | Request | `docs/change-requests.md` CR-01: the manager finds that the portal landing page scrolls too much |
 | Requirements touched | FR-09 (greeting and counts), FR-10 (applications strip), FR-12 (Menus panel), FR-13 and FR-14 (Quick access): layout only, no function changes |
 | Decision | D-100: 1366x768 laptop (viewport about 650 px high) and 1920x1080 show the landing page with **no page scroll**; compact top band; Quick access and Menus scroll inside their own areas; phone and stacked layout (below 961 px wide) unchanged |
@@ -63,7 +63,7 @@ Measured numbers: `test-results.md` Run C1 (matrix), C2 (quality), C3 (regressio
 - [x] Regression suite R PASS, counts equal (T09, T11)
 - [x] Documents updated (T10)
 - [x] Review checklist ready (T11, `review-checklist.md`)
-- [ ] The project lead's browser check in real Chrome and the review (T12)
+- [x] The project lead's browser check in real Chrome and the review (T12, Run C5, PASS)
 
 ## Files
 `tasks.md` (the runner reads it), `defects.md`, `test-results.md` (runs C0 to C5), `review-checklist.md` (written in T11).
