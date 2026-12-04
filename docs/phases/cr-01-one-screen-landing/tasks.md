@@ -92,7 +92,7 @@ Database scripts `phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03_
 
 ### T05 - Behaviour check of the scroll areas in the source (no build yet)
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** Find JS problems before the build: switching the panel resets the Menus scroll to the top, hover and search still work inside a scrolled area, the Quick access list keeps 7 recent rows.
 - **Touches:** `core/assets/js/portal.js` (only if a problem is found), `docs/phases/cr-01-one-screen-landing/test-results.md`.
 - **Do:**
@@ -123,6 +123,7 @@ Database scripts `phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03_
 - **Do:**
   1. Add `--check <label>`: runs the measurement of T01 and applies the pass rules. For every viewport of the matrix that is inside fit mode (1366x650, 1366x768, 1366x620, 1440x780, 1440x900, 1536x730, 1280x600 unless T02 changed the rule for it, 1920x950, 1920x1080), for RAHUL, PRIYA and AMIT, with and without history: **overflow 0** (page height equals the viewport), no horizontal overflow, header 58 px, the top band (greeting + strip) at most 190 px, `.ptl-r-qa` and `.ptl-r-menu` fully inside the viewport, each at least 240 px high (usable) and scrolling inside (`scrollHeight > clientHeight`) where the content is longer (with history Quick access scrolls inside; Menus scrolls inside for an application with many menus). At 1024x768 overflow 0. At 360, 400 and 768 px wide the numbers equal the baseline `landing-before.json` (region order, heights within 4 px, horizontal overflow 0).
   2. Keyboard and zoom: the two scroll areas are reachable with Tab, show a focus ring (outline width at least 2 px) and scroll with PageDown / ArrowDown when focused; at a 683 px wide viewport (200% zoom on 1366) the layout is the normal scrolling page (the document scrolls, the areas do not).
+  2b. Behaviour found in T05 (see Run C0b in `test-results.md`): scroll the Menus list of one application down, hover another tile and back: the list starts at the top; scroll Quick access down, trigger the live refresh (dispatch `visibilitychange` / `pageshow` after the 5 s minimum age), the scroll position of Quick access is kept; a click on a "Most used" row does not move the page (document `scrollTop` stays 0).
   3. Run it; write Run C1 with the full table; compare with Run C0.
   4. If a size fails, fix the css (a new build is T06 again: bump to `1.4.1`, rebuild, import), at most 2 fix attempts.
 - **Test / pass rule:** every rule above PASS; 0 temporary users left; counts equal.

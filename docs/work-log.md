@@ -756,3 +756,7 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 - `core/database/packages/ptl_portal_ui_pkg.pkb`: `tabindex="0"` on the Quick access aside; `tabindex="0" role="region" aria-label="Menus of <application>"` on each `.mgrid` (name through `esc`). Applied with `python3 core/tools/upgrade_core.py`: 1 script, 0 invalid, C-07 unchanged.
 - Tests: `phase_03_db_tests.sql` 26 PASS (no test named the old markup), `check_core.sh --with-snapshots` PASS, counts compare: only `ptl_install_version` 61 to 62 rows (the applied package script), all other tables equal; css parses. The browser effect is measured in T07 after the build.
 - Files: `portal.css`, `ptl_portal_ui_pkg.pkb`, README, `tasks.md`, work log.
+
+## 2026-12-04 - CR-01 T05: behaviour of the scroll areas (source)
+- `core/assets/js/portal.js`: three changes (panel switch resets the menu list scroll, the "Most used" click scrolls the strip instead of calling `scrollIntoView`, the live refresh keeps the scroll position and focus of Quick access). List of places in `test-results.md` Run C0b; T07 gets the matching browser checks (step 2b of `tasks.md`).
+- Tests: esbuild and `node --check` PASS, `check_core.sh` PASS.

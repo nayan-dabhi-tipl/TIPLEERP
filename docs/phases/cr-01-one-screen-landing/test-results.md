@@ -76,3 +76,16 @@ Result: the page scrolls in **every** fit-mode window for every user that has hi
 | Temporary users left | 0 |
 
 Incidents (mine, fixed): the first run took the first 8 menu links of the user, which for PRIYA and AMIT belong to applications that are not built (`f?p=DEMO-PUR`, "Not Found"), so no history was created; the tool now uses only pages of imported applications. A second run stopped on a browser name-resolution error (`ERR_NAME_NOT_RESOLVED`); the tool now retries a navigation up to 4 times.
+
+
+## Run C0b - places in `portal.js` that depend on page height or scroll (T05, 2026-12-04)
+| # | Place | Finding | Action |
+|---|---|---|---|
+| 1 | `initStrip` / `select()` (panel switch) | the menu list of an application keeps its own scroll position when the panel is hidden and shown again; with the list as a scroll area the new panel must start at the top | the list (`.mgrid`) of the application that becomes visible is set to `scrollTop = 0` |
+| 2 | `initStrip`, click on a "Most used" row: `tile.scrollIntoView({ block: 'nearest', inline: 'center' })` | scrollIntoView moves every scrollable ancestor, also `main` (overflow hidden, but still scrollable by script) and the page | replaced by `track.scrollTo({ left: ... })`: only the strip scrolls |
+| 3 | `initLive` / `swap()` (live refresh of the greeting and the Quick access regions by `pageshow`, `visibilitychange`, `focus`) | the Quick access aside is replaced as a whole; its scroll position and keyboard focus would be lost at every refresh | the scroll position and the focus of the `.qa` area are read before and restored after the swap |
+| 4 | `initStrip`: `track.scrollBy`, `arrows()` on `scroll` and `resize` | horizontal scrolling of the strip only | no change needed |
+| 5 | `initFilter`, `initUserMenu`, `initSearch` (positions come from CSS: `.ump` and the search box are absolute inside the header) | no use of `window.scroll*`, `scrollTop`, `getBoundingClientRect` or `offsetTop` | no change needed |
+| 6 | grep for `scrollTo`, `scrollY`, `pageYOffset`, `getBoundingClientRect`, `offsetTop`, `innerHTML`, `eval` | only the two `scroll*` uses above; no `innerHTML`, no `eval` | none |
+
+Tests: esbuild parses the file (`--minify --target=es2018`), `node --check` PASS, `check_core.sh` PASS. The behaviour (1) and (3) is proven in the browser in T07 (step 2b); (2) is covered by the document scroll check.
