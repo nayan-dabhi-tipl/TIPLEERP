@@ -760,3 +760,9 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 ## 2026-12-04 - CR-01 T05: behaviour of the scroll areas (source)
 - `core/assets/js/portal.js`: three changes (panel switch resets the menu list scroll, the "Most used" click scrolls the strip instead of calling `scrollIntoView`, the live refresh keeps the scroll position and focus of Quick access). List of places in `test-results.md` Run C0b; T07 gets the matching browser checks (step 2b of `tasks.md`).
 - Tests: esbuild and `node --check` PASS, `check_core.sh` PASS.
+
+## 2026-12-04 - CR-01 T06: build, version 1.4.0, import
+- `core/assets/VERSION` 1.3.1 to 1.4.0; `core/tools/build-assets.sh`; new `portal.1.4.0.min.css/js` and `ptl-login.1.4.0.min.css` in `core/assets/dist/` and in the static files of the four applications; the 1.3.1 files were removed (git rm) and every reference in `application.apx` and `static-files.apx` of master, portal, demo-fin and demo-inv now names 1.4.0.
+- `core/tools/install_apex.sh --base 1100 --samples`: 4 validations and 4 imports OK (`tools/logs/apex_import.log`: 1100, 1110, 1112, 1101).
+- Tests: `check_core.sh` PASS; dictionary: 4 applications, 0 components with `subscription_needs_refresh` = Yes, 0 invalid objects; counts `cr06` no difference; the served `portal.1.4.0.min.css` (status 200 without a cookie) contains the fit-mode query and `100dvh`; the landing page and the sign-in page list the 1.4.0 files and no 1.3.1 file.
+- Files: `core/assets/VERSION`, `core/assets/dist/*`, the static files and references of the four applications.

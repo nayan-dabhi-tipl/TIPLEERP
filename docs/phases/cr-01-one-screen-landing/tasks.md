@@ -104,7 +104,7 @@ Database scripts `phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03_
 
 ### T06 - Build, new static file version, import
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** The four applications serve the new css and js.
 - **Touches:** `core/assets/VERSION` (1.3.1 to 1.4.0), `core/assets/dist/`, the static files and the file references of `core/apex/ptl-master`, `core/apex/ptl-portal`, `samples/demo/apex/demo-fin`, `samples/demo/apex/demo-inv` (as `core/tools/build-assets.sh` copies them and as their `application.apx` and `static-files.apx` name the versioned files).
 - **Do:**
