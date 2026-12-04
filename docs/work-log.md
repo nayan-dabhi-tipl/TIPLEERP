@@ -700,3 +700,9 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 - Incident (mine, recovered): the proof's first run failed in the setup (parallel DML) and, without saved state, left `RECENT_PAGE_COUNT` at the forced test value 8. I read the exact original row from the verified backup of T36, restored it with the trigger disabled for that statement only, and proved the restore with the snapshot compares; the proof was then hardened (stop before any change when the setup fails, restore only from saved state) and run again until green.
 - Correction: the T37 record overstated the fixtures (the passing C-06 fixture had never been created); created and verified now, correction written into test-results.md.
 - Files: the files above, `core/tools/upgrade_core.py`, `check_c06_lint.py`, `check_c07.sh`, `snapshot_client_data.sql`, 12 fixtures, README 5.5 area and PB-25, `docs/decision-log.md`, `test-results.md`, `docs/work-log.md`, `tasks.md`.
+
+## 2026-12-04 - Phase 03b T42: install-from-zero rehearsal and restore
+- Uninstalled all `ptl_` objects, installed core (60 scripts), demo and DCM client data, restored the 13 client tables from backup `20261204-075948` with the new `core/tools/restore_client_data.py` (`--replace` for a fresh install because seed ids differ). Business snapshot, row counts, C-02, C-03, C-05, C-09, smoke suite (55) all pass.
+- Fixes: `upgrade_core.py` applies `c06_allowlist.txt` in the lint; `snapshot_client_data.sql` and `check_c07.sh` get the `BUSINESS` mode; `backup_finish.sh` RESTORE.md no longer names a fixed tag only and mentions the restore tool.
+- Incident (mine): two overlapping background installs; stopped, uninstalled, reran once.
+- Files: `core/tools/restore_client_data.py`, `core/tools/upgrade_core.py`, `core/tools/check_c07.sh`, `core/database/tests/snapshot_client_data.sql`, `tools/backup/backup_finish.sh`, `test-results.md`, README, `tasks.md`.

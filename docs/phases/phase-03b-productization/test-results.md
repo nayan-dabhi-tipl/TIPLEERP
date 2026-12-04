@@ -360,3 +360,23 @@ Defects of the proof found and fixed during this task:
 1. **First run, setup failed (ORA-12838, parallel DML on the new save table) and the cleanup then could not restore `RECENT_PAGE_COUNT`**: the forced test had changed the value to 8 and the saved state did not exist. Recovery: the original row (value 7, `row_version` 1, update time 02-DEC-26 03.45.51.889628 PM) was read from the verified backup `~/dcm-backups/20261204-041915/data/ptl_config_param.sql` and restored with the audit trigger disabled for that statement only; counts snapshot `t41` compare and C-07 compare then showed no difference. Fixes: the setup disables parallel DML; the proof stops before any change when the setup check fails; the cleanup restores a row only when its saved state exists.
 2. Two assertions of mine were wrong: the number of foreign objects (the save table is one too) and the baseline of the final C-07 compare (a snapshot taken before the setup is now used).
 3. The probe client table was first called `dcm_zz_client_probe`, which tripped check C-09 and the rename tool in `core/`; renamed to `acme_zz_client_probe` and the proof run again (the green run above).
+
+## T42 - Install-from-zero rehearsal and restore (2026-12-04)
+Backup before: `~/dcm-backups/20261204-075948` (244 of 244 files OK), snapshots `t42` (counts and objects), `t42full` and `t42biz` (C-07 full and business), foreign-object snapshot `t42`.
+
+| Step | Result |
+|---|---|
+| `uninstall_core.sql YES YES` | PASS: every `ptl_` object dropped; `DBTOOLS$MCP_LOG` untouched |
+| First install attempt | REFUSED by the runner lint (the released script `0001` is on `c06_allowlist.txt`, the runner ignored the list); runner fixed (nothing had run) |
+| Second and third attempt | Incident (mine): a first background install was still running when I started the second, so two installs overlapped and the second stopped in the snapshot step. Both were stopped, the schema was uninstalled again (0 objects) and **one** install ran alone |
+| `install_core.sql WKSP_TIPLERP TIPLERP - - DCM_ADMIN TIPLERP` | PASS: 60 of 60 scripts, 0 invalid, 60 `OK` rows in `ptl_install_version`, administrator created |
+| `install_demo.sql`, `install_client.sql` | PASS, no error |
+| `restore_client_data.py` (backup folder, default mode) | STOPPED by design, nothing changed: 52 rows (config_param 8, role 4, user 4, role_app 36) carry other surrogate ids than the backup (sequence order of the seeds differs) |
+| Fix 1: option `--replace` (fresh install only: delete the seeded client rows, children first, load every backup row with its own ids) | PASS: 13 tables restored (menu_category 5, config_param 26, theme_token 26, brand_asset 1, app 30, role 4, user 8, menu 280, role_app 65, user_role 8, user_pref 0, activity_log 50, error_log 2) |
+| C-07 business compare `t42biz` | PASS: 13 tables, rows and hashes equal (this includes the password hash columns) |
+| C-07 full compare `t42full`, `counts.sh compare t42` | Row counts equal in every table; hashes differ only in the audit columns of restored rows (the audit trigger writes new created/updated values), as the task allows |
+| C-03 compare `t42`, C-02, C-05, C-09 | PASS (0 foreign objects changed; 161 dependencies; 16 tables / 25 registry rows; core clean) |
+| Invalid objects, `zz` tables, `ZZ` users | 0, 0, 0 (temporary users `ZZT42_*` removed with `users.removeAll('T42')`, then 0 left; password file shredded) |
+| Smoke suite S | 55 PASS, 0 FAIL (DCM_ADMIN signs in with the restored hash); `check_login.js` 9 PASS |
+
+Not tested separately: a sign-in of the four `ZZT42_*` users themselves (they were removed in the same step; their hash columns were proven equal by the business compare, and the administrator sign-in in the smoke suite uses a restored hash).

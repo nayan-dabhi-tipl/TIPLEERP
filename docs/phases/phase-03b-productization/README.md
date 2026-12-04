@@ -511,3 +511,6 @@ Answers: Q68 accepted (D-093, D-092 final, CLAUDE.md rules applied); Q69 accepte
 - One client per schema (one schema in total, WKSP_TIPLERP); separation is by prefix and enforced by checks, not by database privileges.
 - Applications in other workspaces are onboarded by CSV, not by dictionary sync.
 - Some authentication methods can only be fully verified at the client (7.8).
+
+### 5.x Install-from-zero rehearsal (T42, PB-03, PB-15)
+Uninstall, install core + demo + client and restore of the client data from a backup were rehearsed on the real schema: `python3 core/tools/restore_client_data.py <backup folder> --replace` (see test-results.md T42). Business data equal, 0 invalid, smoke suite 55 PASS.

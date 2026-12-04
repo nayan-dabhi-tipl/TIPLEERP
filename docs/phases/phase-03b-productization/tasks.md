@@ -565,7 +565,7 @@ Database scripts (`phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03
 
 ### T42 - Install-from-zero rehearsal and restore
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** Prove that the product installs from nothing and that client data can be restored from the backup.
 - **Touches:** all `ptl_` objects of the schema (dropped and rebuilt); backup folder `~/dcm-backups/<timestamp2>/`.
 - **Do:**

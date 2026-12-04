@@ -15,10 +15,11 @@ This folder holds password hashes. Keep it private (mode 700); never copy it to 
 3. Objects: `sql -S -name TIPLERP @ddl/00_run_all.sql` (sequences, tables, foreign keys, indexes, views, packages, triggers).
 4. Data: `sql -S -name TIPLERP @data/99_load_all.sql` (foreign-key order, ends with commit). Compare the counts with `data/row_counts.csv`.
 5. Recompile: `exec dbms_utility.compile_schema(user, false)`; expect 0 invalid objects.
-6. Applications: use the repository sources (`git clone repo.bundle <folder>`, then `git switch --detach before-productization`), and
+6. Applications: use the repository sources (`git clone repo.bundle <folder>`, then `git switch --detach <tag or commit of the release you restore>`; the tag `before-productization` is the state before Phase 03b), and
    import only with `tools/apex_import.sh <id> <folder>` in the order 1100, 1110, 1112, 1101. The exports in `apex/<id>/<name>/` can be
    copied to `build/apex/<name>/` of the repository and imported the same way.
-7. Check with `docs/phases/phase-03b-productization/baseline.md`: counts, database test scripts, smoke suite.
+7. Alternative to steps 2 to 4 on a freshly installed core (install_core.sql, install_demo.sql, install_client.sql): `python3 core/tools/restore_client_data.py <this folder> --replace` loads the client tables from `data/` with their ids (tested in Phase 03b T42).
+8. Check with `docs/phases/phase-03b-productization/baseline.md`: counts, database test scripts, smoke suite.
 MD
 ( cd "$dest" && find . -type f ! -name MANIFEST.sha256 ! -name '*.log' -print0 | sort -z | xargs -0 sha256sum > MANIFEST.sha256 )
 chmod -R go-rwx "$dest"

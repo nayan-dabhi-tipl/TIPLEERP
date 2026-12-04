@@ -14,16 +14,24 @@
 -- that the table
 -- list below equals the K and L tables of the registry. Read only; no exit at the end, so a test can roll back
 -- afterwards.
--- Run as the portal schema in SQLcl, stdin closed:  sql -S -name <connection> @snapshot_client_data.sql < /dev/null
+-- Run as the portal schema in SQLcl, stdin closed:  sql -S -name <connection> @snapshot_client_data.sql
+-- [BUSINESS] < /dev/null
+-- With the argument BUSINESS the audit columns (created_*, updated_*, row_version) are left out of the hash (task T42).
 -- Output: "CLIENT|<table>|<rows>|<hash>" per table, "ROW|<table>|<id>|<row hash>" per row of a class K table,
 -- "UNCOVERED|<table>|<column>",
 -- "END|client tables listed".
 -- ====================================================================================================
 set serveroutput on size unlimited
 set feedback off
-set define off
+set verify off
+set define on
+column 1 new_value 1 noprint
+select '' as "1" from dual where 1 = 0;
+define p_mode = '&1'
 declare
-   co_chunk constant pls_integer := 2000;
+   co_chunk    constant pls_integer := 2000;
+   -- BUSINESS: the audit columns are left out (a re-created row gets new audit values; the business data must be equal)
+   co_business constant boolean := coalesce(upper('&p_mode'), '-') = 'BUSINESS';
 
    type t_cols is table of varchar2(4000 char) index by varchar2(128 char);
    l_manifest t_cols;
@@ -90,7 +98,11 @@ declare
          begin
             select utc.data_type into l_type from user_tab_cols utc
              where utc.table_name = p_table and utc.column_name = trim(c.column_name);
-            if l_type = 'BLOB' then
+            if co_business
+               and trim(c.column_name) in ('CREATED_BY', 'CREATED_AT', 'UPDATED_BY', 'UPDATED_AT', 'ROW_VERSION')
+            then
+               null;
+            elsif l_type = 'BLOB' then
                if l_blob_col is not null then
                   raise_application_error(-20980, 'snapshot: more than one BLOB column in ' || p_table);
                end if;

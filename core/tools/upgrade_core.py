@@ -29,6 +29,7 @@ Exit codes: 0 PASS, 1 FAIL (a script failed, an object is invalid, client data c
 The client data snapshot is check C-07 (core/database/tests/snapshot_client_data.sql, core/tools/check_c07.sh).
 """
 import argparse
+import fnmatch
 import hashlib
 import os
 import pathlib
@@ -222,10 +223,12 @@ class Runner:
         import sqlscan
         reg = sqlscan.registry(self.db / 'ptl_table_owner.csv')
         allow = check_c01_static.load_allow(HERE / 'c01_allowlist.txt')
+        c06_allow = check_c01_static.load_allow(HERE / 'c06_allowlist.txt')   # scripts applied before a rule existed
         hits = []
         for s in pending:
             if s.rel.startswith(('upgrade/', 'zz_probe/')):
-                hits += check_c06_lint.lint(s.rel, s.path.read_text(encoding='utf-8'), reg, allow)
+                hits += [h for h in check_c06_lint.lint(s.rel, s.path.read_text(encoding='utf-8'), reg, allow)
+                         if not any(fnmatch.fnmatch(s.rel, g) and r in (h[2], '*') and rx.search(h[3]) for g, r, rx in c06_allow)]
         for rel, line, rule, what in hits:
             print('REFUSED C-06 %-22s %s:%d: %s' % (rule, rel, line, what))
         if hits:
