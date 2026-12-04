@@ -20,7 +20,7 @@ feature (changes to it are recorded in `docs/change-requests.md`). `docs/05-func
 | Database | Oracle Autonomous Database, region ap-mumbai-1, connected with a cloud wallet |
 | Workspace | TIPLERP |
 | Schema | WKSP_TIPLERP (**one schema** for core and client objects, D-086) |
-| Module key | core: `ptl` (D-072); client business objects: the client's own prefix (DCM: `dcm_`). Until Phase 03b tasks T14 to T20 are DONE the existing core objects still carry the old prefix `dcm_` (`docs/phases/phase-03b-productization/tasks.md` says which state is current) |
+| Module key | core: `ptl` (D-072); client business objects: the client's own prefix (DCM: `dcm_`). The core objects carry `ptl_` since Phase 03b (the old prefix was `dcm_`; mapping notes in the living documents) |
 | Oracle database version | 19c Enterprise Edition 19.33.0.1.0 (D-013). No 21c/23ai syntax. |
 | Git | remote https://github.com/nayan-dabhi-tipl/TIPLEERP (private). **Claude Code makes local commits** (one per task, message `phase-03b Txx: <title>` or the phase of the task) and **never pushes**; the project lead pushes (D-103). |
 | Working location | `~/projects/ptl-erp-portal` after task T08 (D-101); never inside OneDrive, no space in the path |
@@ -77,9 +77,8 @@ and re-raised; never `when others then null`; no `dbms_output` in production cod
 | `ptl_activity_log` | business unique key, audit columns | append-only log, written once, never edited |
 | `ptl_error_log` | business unique key, audit columns | append-only log written by `ptl_log_pkg` |
 | `ptl_change_log` (planned, Phase 03d) | business unique key, audit columns | append-only log |
-| `ptl_install_version` (planned, Phase 03b) | audit columns | insert-only control table |
+| `ptl_install_version` | audit columns | insert-only control table |
 
-(While the old prefix is still in use read `dcm_` for `ptl_` in this table.)
 
 ### 5.1 Core versus client ownership (D-087)
 1. **Every core object starts with `ptl_`** (tables, sequences, triggers, constraints, indexes, views, packages, jobs; applications `PTL-...`; application items and processes `PTL_...`; static files and css classes `ptl-`). Client business objects use the **client's own prefix**.
@@ -97,7 +96,7 @@ and re-raised; never `when others then null`; no `dbms_output` in production cod
 
 ## 6. Repository layout
 
-Target layout (reached by Phase 03b task T22; before that the folders `database/`, `apex/`, `assets/` and `tools/` are at the root):
+Layout (reached by Phase 03b task T22):
 
 ```
 core/
@@ -122,7 +121,7 @@ File names are lowercase and equal to the object name.
 - Application alias: upper case. Core applications `PTL-MASTER`, `PTL-PORTAL`, `PTL-ADMIN`, `PTL-STARTER`; the alias of a client's business application is the client's choice and is stored in `ptl_app` (demo applications `DEMO-FIN`, `DEMO-INV`; DCM's own `DCM-<CODE>`, D-077). The source folder is lower case. Page aliases are upper case too, for example `HOME` (D-018). Links use aliases and page aliases, never application ids or page numbers.
 - **No hard-coded application ids.** Ids come from the install parameter (default base 1100: master = base, portal = base + 1, admin console = base + 2, starter = base + 3, business range from base + 10, D-078); sources are rendered for another base by `core/tools/render_apex.py`.
 - Every business application is a **copy of `PTL-STARTER`** made with `core/tools/new_app.py` and kept in sync with core upgrades by `core/tools/sync_apps.py` (core-owned parts only; client pages are never touched). It subscribes to the master application for authentication, authorization, Page 0, theme style and shared files.
-- Page processes, validations and Ajax callbacks call `ptl_portal_pkg` or another package. No business SQL in pages. The signed-in portal user is read only through `ptl_session_pkg.get_user_name` (Phase 03b task T31 on), never directly from `APP_USER`.
+- Page processes, validations and Ajax callbacks call `ptl_portal_pkg` or another package. No business SQL in pages. The signed-in portal user is read only through `ptl_session_pkg.get_user_name` (since Phase 03b task T31), never directly from `APP_USER`.
 - Icons use Font APEX classes (`fa-...`) stored in the data, not hardcoded in pages.
 - **Page build rules (D-046, all phases):**
   - No HTML copied into Static Content regions. Use native APEX components first (Cards, Template Components, Lists,
@@ -159,7 +158,7 @@ File names are lowercase and equal to the object name.
 
 ## 11. Before you finish any task
 
-1. Code compiles and follows section 5; `core/` follows 5.1 and 5.2 (checks C-01 to C-09 once they exist).
+1. Code compiles and follows section 5; `core/` follows 5.1 and 5.2 (checks C-01 to C-09; C-08 hooks follows with Phase 03d).
 2. Tests for the change exist and pass, or the test plan says how to test it manually; the row-count rule was applied.
 3. `docs/work-log.md` has a new entry; the phase README, `tasks.md` and test results are updated; guides are updated when a step is not a screen.
 4. Any decision you made is in `docs/decision-log.md`; any change to the wireframe or a closed phase is in `docs/change-requests.md`.

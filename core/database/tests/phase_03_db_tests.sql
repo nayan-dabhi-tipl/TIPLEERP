@@ -1,6 +1,6 @@
 -- ====================================================================================================
 -- phase_03_db_tests.sql
--- Automated checks for Phase 03 (landing page data and markup). Run as the portal schema after install_phase_03_db.sql:
+-- Automated checks for Phase 03 (landing page data and markup). Run as the portal schema after install_core.sql:
 --    @phase_03_db_tests.sql
 -- Expected: every line PASS. Ids match docs/phases/phase-03-portal/test-plan.md (PO-01 to PO-06).
 -- The views read the APEX user, so each check runs inside an APEX session (apex_session.create_session of

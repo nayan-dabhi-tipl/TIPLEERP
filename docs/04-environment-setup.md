@@ -1,6 +1,8 @@
 # 04 - Environment setup
 
-How a developer connects to the DCM ERP database and builds APEX applications from VS Code.
+How a developer connects to the ERP Portal database and builds APEX applications from VS Code.
+
+> **Mapping note (Phase 03b, D-072):** the module key was `dcm` and is now `ptl` (objects `dcm_*` became `ptl_*`, applications `DCM-MASTER` and `DCM-PORTAL` became `PTL-MASTER` and `PTL-PORTAL`, the demo applications became `DEMO-<CODE>`). The client's own objects keep the client prefix (`dcm_`). The applications live under `core/apex/` and `samples/demo/apex/` and are imported only with `tools/apex_import.sh`; in section 7 read `apex/<alias>/` as the folder of that application. Older documents and the decision log keep the old names as history.
 
 ## 1. Prerequisites
 
@@ -65,11 +67,13 @@ select sys_context('USERENV', 'CURRENT_SCHEMA') from dual;   -- expected WKSP_TI
 From SQLcl connected as `WKSP_TIPLERP`, in the repository folder:
 
 ```sql
-cd database/install
-@install_phase_01.sql
+cd core/database/install
+@install_core.sql WKSP_TIPLERP TIPLERP - - <admin user> TIPLERP
 cd ../tests
 @phase_01_tests.sql
 ```
+
+The full installation steps and their parameters are in the [Install Guide](guides/install-guide.md). `install_core.sql` runs the upgrade runner; the old `install_phase_0x.sql` scripts are superseded.
 
 ## 7. APEX application workflow (from phase 02)
 

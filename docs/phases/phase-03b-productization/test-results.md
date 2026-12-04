@@ -388,3 +388,12 @@ Not tested separately: a sign-in of the four `ZZT42_*` users themselves (they we
 | Reader check: each command of the install chapter exists as a script (17 scripts listed in the guides) | PASS: none missing |
 | C-09 core clean | PASS (guides are outside `core/`) |
 Commands in the guides are the ones run in tasks T36 to T42; chapters for hooks, starter, onboarding, authentication and the client parameter file are marked planned with their phase.
+
+## T44 - Living documents, CLAUDE.md and mapping note (2026-12-04)
+| Test | Result |
+|---|---|
+| `grep -rIil dcm docs README.md` outside `docs/reference`, history phases and logs | remaining hits are the client name "DCM Shriram" (first client), the client prefix `dcm_` in the mapping notes, and the wireframe file name: PASS by the rule |
+| Mapping note (old name -> new name) added to `docs/00` to `05`, `docs/04`, and `README.md` (rewritten for the product); `docs/03` module key line and path corrected | PASS |
+| CLAUDE.md re-read against the built state: removed "until T14 to T20" and "while the old prefix is in use", `ptl_install_version` no longer planned, layout is no longer "target", C-08 noted for 03d | PASS |
+| Superseded `install_phase_01/02_db/03_db.sql` and their helpers `_run_if_missing.sql`, `_skip.sql`, `skip_change.sql` removed (no remaining reference; header comments of the three test scripts now name `install_core.sql`) | PASS |
+| Regression: database scripts 24 + 48 + 26 + 26 PASS, C-01, C-02, C-05, C-09, manifest check, docs link check PASS | PASS |

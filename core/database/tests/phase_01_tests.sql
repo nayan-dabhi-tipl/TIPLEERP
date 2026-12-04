@@ -1,7 +1,7 @@
 -- ====================================================================================================
 -- phase_01_tests.sql
 -- Automated checks for Phase 01 (database foundation). Read-only for real data: every change made by a
--- test is rolled back at the end. Run as the portal schema after install_phase_01.sql:
+-- test is rolled back at the end. Run as the portal schema after install_core.sql:
 --    @phase_01_tests.sql
 -- Expected result: every row shows PASS. Copy the output into docs/phases/phase-01-database/test-results.md.
 -- Test ids match docs/phases/phase-01-database/test-plan.md.

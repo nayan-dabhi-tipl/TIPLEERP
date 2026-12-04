@@ -2,7 +2,9 @@
 
 The binding document is [standards/oracle-plsql-apex-coding-standards.pdf](standards/oracle-plsql-apex-coding-standards.pdf)
 (builds on the Trivadis PL/SQL & SQL Coding Guidelines v4.4). This page summarises it for daily use.
-Where this page and the PDF differ, the PDF wins. Module key for this project: `dcm`.
+Where this page and the PDF differ, the PDF wins. Module key of the core: `ptl` (a client's own objects use the client's prefix, D-072, D-087).
+
+> **Mapping note (Phase 03b, D-072):** the module key was `dcm` and is now `ptl` (objects `dcm_*` became `ptl_*`, applications `DCM-MASTER` and `DCM-PORTAL` became `PTL-MASTER` and `PTL-PORTAL`, the demo applications became `DEMO-<CODE>`). The client's own objects keep the client prefix (`dcm_`). Older documents and the decision log keep the old names as history.
 
 ## Four core rules (review fails immediately)
 
@@ -37,7 +39,7 @@ PL/SQL prefixes: `p_` parameter, `l_` local, `g_` package global (body only), `c
   filled by the `<table>_biu` compound trigger.
 - A comment on every table and column. An index map comment at the top of each table script.
 - Foreign key columns are `<parent>_id`; lookups referenced by code use the code column.
-- One table bundle per file in `database/ddl/tables/`; later additions in `ddl/indexes/`, `sequences/`, `triggers/`.
+- One table bundle per file in `core/database/ddl/tables/`; later additions in `ddl/indexes/`, `sequences/`, `triggers/`.
 
 ## SQL and PL/SQL
 

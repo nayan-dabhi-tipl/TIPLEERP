@@ -710,3 +710,7 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 ## 2026-12-04 - Phase 03b T43: Developer Guide and Install Guide skeletons
 - New: `docs/guides/README.md`, `install-guide.md`, `developer-guide.md`, `tools/check_docs_links.py`. Only commands run in this phase are written; unbuilt chapters are marked planned.
 - Test: `check_docs_links.py` PASS; all 17 referenced scripts exist. Files: the four above, `test-results.md`, `tasks.md`, `docs/work-log.md`.
+
+## 2026-12-04 - Phase 03b T44: living documents, CLAUDE.md, mapping notes
+- README.md rewritten for the product; mapping notes in docs/00 to 05; docs/03 and 04 corrected; CLAUDE.md aligned with the built state; removed superseded `install_phase_0x` scripts and three helper scripts nothing uses any more.
+- Tests: database scripts 24 + 48 + 26 + 26, C-01, C-02, C-05, C-09, manifest, docs links: all PASS. Files: the documents above, `core/database/install/` (6 files removed), three test script headers, `test-results.md`, `tasks.md`.

@@ -2,6 +2,9 @@
 
 ## Purpose
 
+> **Mapping note (Phase 03b, D-072):** the module key was `dcm` and is now `ptl` (objects `dcm_*` became `ptl_*`, applications `DCM-MASTER` and `DCM-PORTAL` became `PTL-MASTER` and `PTL-PORTAL`, the demo applications became `DEMO-<CODE>`). The client's own objects keep the client prefix (`dcm_`). Older documents and the decision log keep the old names as history.
+
+
 DCM Shriram runs about 30 Oracle APEX business applications (finance, purchase, stores, sugar, chlor-vinyl,
 logistics and others). Users hold access to different sets of applications: 5, 10, 20 or all 30.
 If every menu of every application were shown together, a user with 10 applications of 10 menus each would see

@@ -593,7 +593,7 @@ Database scripts (`phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03
 
 ### T44 - Living documents, CLAUDE.md and mapping note
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** The documents describe the new state; history stays as it was (D-083).
 - **Touches:** `docs/02-architecture.md`, `docs/03-coding-standards.md` (module key line), `docs/04-environment-setup.md`, `docs/05-functional-spec.md` (no change expected), root `README.md`, `CLAUDE.md` (check against the built state), phase READMEs (mapping note only).
 - **Do:**
