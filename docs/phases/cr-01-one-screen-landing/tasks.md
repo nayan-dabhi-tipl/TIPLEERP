@@ -117,7 +117,7 @@ Database scripts `phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03_
 
 ### T07 - Re-measure the matrix
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** Prove that the page fits at every size and that the stacked layout is unchanged.
 - **Touches:** `tools/test/check_landing_fit.js` (`--check` mode), `test-results.md` (Run C1).
 - **Do:**

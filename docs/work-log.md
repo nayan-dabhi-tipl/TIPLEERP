@@ -766,3 +766,7 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 - `core/tools/install_apex.sh --base 1100 --samples`: 4 validations and 4 imports OK (`tools/logs/apex_import.log`: 1100, 1110, 1112, 1101).
 - Tests: `check_core.sh` PASS; dictionary: 4 applications, 0 components with `subscription_needs_refresh` = Yes, 0 invalid objects; counts `cr06` no difference; the served `portal.1.4.0.min.css` (status 200 without a cookie) contains the fit-mode query and `100dvh`; the landing page and the sign-in page list the 1.4.0 files and no 1.3.1 file.
 - Files: `core/assets/VERSION`, `core/assets/dist/*`, the static files and references of the four applications.
+
+## 2026-12-04 - CR-01 T07: re-measure the matrix
+- `tools/test/check_landing_fit.js --check <label>` (rules and behaviour checks; `--only-behaviour` for a quick run). Run C1 in `test-results.md`: 60 of 60 fit-mode cells (3 users x with and without history x 10 windows including 1366x620, 1536x730, 1280x600, 1440x780, 1024x768) have overflow 0, header 58, band at most 190 px, both scroll areas at least 240 px visible, focusable and named; 18 of 18 stacked comparisons equal the baseline; keyboard, 200% zoom, panel switch reset, live refresh and Most used checks PASS. No css change was needed after T06 (no fix attempt).
+- Counts equal, 0 temporary users. Files: `tools/test/check_landing_fit.js`, `test-results.md`, README exit criteria, `tasks.md`.

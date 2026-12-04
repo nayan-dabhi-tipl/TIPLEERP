@@ -89,3 +89,74 @@ Incidents (mine, fixed): the first run took the first 8 menu links of the user, 
 | 6 | grep for `scrollTo`, `scrollY`, `pageYOffset`, `getBoundingClientRect`, `offsetTop`, `innerHTML`, `eval` | only the two `scroll*` uses above; no `innerHTML`, no `eval` | none |
 
 Tests: esbuild parses the file (`--minify --target=es2018`), `node --check` PASS, `check_core.sh` PASS. The behaviour (1) and (3) is proven in the browser in T07 (step 2b); (2) is covered by the document scroll check.
+
+
+## Run C1 - the matrix after the change (T07, 2026-12-04)
+Tool: `node tools/test/check_landing_fit.js --check after` (the `--check` mode was added in this task). Build: static files 1.4.0, package `ptl_portal_ui_pkg` with the three attributes, imported in T06. Same users, same history and same windows as Run C0; the stacked layout is compared with the baseline `before`. Result: **60 fit-mode cells PASS, 18 stacked comparisons PASS, 12 behaviour checks PASS, 0 FAIL.**
+
+**Overflow (px; 0 = the page fits) after the change**
+
+| User | History | 1366x650 | 1366x768 | 1366x620 | 1440x780 | 1440x900 | 1536x730 | 1280x600 | 1920x950 | 1920x1080 | 1024x768 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| RAHUL | none | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| RAHUL | 8 pages | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| PRIYA | none | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| PRIYA | 8 pages | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| AMIT | none | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| AMIT | 8 pages | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+**Top band: greeting + strip (px, limit 190)**
+
+| User | History | 1366x650 | 1366x768 | 1366x620 | 1440x780 | 1440x900 | 1536x730 | 1280x600 | 1920x950 | 1920x1080 | 1024x768 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| RAHUL | none | 182 | 182 | 182 | 182 | 182 | 182 | 182 | 182 | 182 | 182 |
+| RAHUL | 8 pages | 182 | 182 | 182 | 182 | 182 | 182 | 182 | 182 | 182 | 182 |
+| PRIYA | none | 182 | 182 | 182 | 182 | 182 | 182 | 182 | 182 | 182 | 182 |
+| PRIYA | 8 pages | 182 | 182 | 182 | 182 | 182 | 182 | 182 | 182 | 182 | 182 |
+| AMIT | none | 182 | 182 | 182 | 182 | 182 | 182 | 182 | 182 | 182 | 182 |
+| AMIT | 8 pages | 182 | 182 | 182 | 182 | 182 | 182 | 182 | 182 | 182 | 182 |
+
+**Quick access scroll area: visible / content height (px; visible at least 240)**
+
+| User | History | 1366x650 | 1366x768 | 1366x620 | 1440x780 | 1440x900 | 1536x730 | 1280x600 | 1920x950 | 1920x1080 | 1024x768 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| RAHUL | none | 388/388 | 506/506 | 358/358 | 518/518 | 638/638 | 468/468 | 338/338 | 688/688 | 818/818 | 506/506 |
+| RAHUL | 8 pages | 388/747 | 506/747 | 358/747 | 518/747 | 638/747 | 468/747 | 338/747 | 688/747 | 818/818 | 506/747 |
+| PRIYA | none | 388/388 | 506/506 | 358/358 | 518/518 | 638/638 | 468/468 | 338/338 | 688/688 | 818/818 | 506/506 |
+| PRIYA | 8 pages | 388/717 | 506/717 | 358/717 | 518/717 | 638/717 | 468/717 | 338/717 | 688/717 | 818/818 | 506/717 |
+| AMIT | none | 388/388 | 506/506 | 358/358 | 518/518 | 638/638 | 468/468 | 338/338 | 688/688 | 818/818 | 506/506 |
+| AMIT | 8 pages | 388/717 | 506/717 | 358/717 | 518/717 | 638/717 | 468/717 | 338/717 | 688/717 | 818/818 | 506/717 |
+
+**Menus list scroll area: visible / content height (px; visible at least 240)**
+
+| User | History | 1366x650 | 1366x768 | 1366x620 | 1440x780 | 1440x900 | 1536x730 | 1280x600 | 1920x950 | 1920x1080 | 1024x768 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| RAHUL | none | 326/326 | 403/403 | 296/296 | 415/415 | 535/535 | 365/365 | 256/371 | 585/585 | 715/715 | 345/445 |
+| RAHUL | 8 pages | 326/326 | 403/403 | 296/296 | 415/415 | 535/535 | 365/365 | 256/371 | 585/585 | 715/715 | 345/445 |
+| PRIYA | none | 326/326 | 403/403 | 296/296 | 415/415 | 535/535 | 365/365 | 276/371 | 585/585 | 715/715 | 364/371 |
+| PRIYA | 8 pages | 326/326 | 403/403 | 296/296 | 415/415 | 535/535 | 365/365 | 276/276 | 585/585 | 715/715 | 345/408 |
+| AMIT | none | 326/326 | 403/403 | 296/296 | 415/415 | 535/535 | 365/365 | 276/371 | 585/585 | 715/715 | 364/371 |
+| AMIT | 8 pages | 326/326 | 403/403 | 296/296 | 415/415 | 535/535 | 365/365 | 276/276 | 585/585 | 715/715 | 345/408 |
+
+**Region heights (px) at 1366x768, history**
+
+| User | header | greeting | strip | Quick access | Menus |
+|---|---|---|---|---|---|
+| RAHUL | 58 (was 58) | 56 (was 100) | 126 (was 203) | 508 (was 749) | 508 (was 460) |
+| PRIYA | 58 (was 58) | 56 (was 100) | 126 (was 203) | 508 (was 719) | 508 (was 460) |
+| AMIT | 58 (was 58) | 56 (was 100) | 126 (was 203) | 508 (was 719) | 508 (was 460) |
+
+Smallest scroll area over all cells: Quick access 338 px, Menus list 256 px (both above the 240 px of the rule); 1280x600 therefore fits with the design of D-111 and no proposal was needed. Top band at most 182 px.
+
+| Check | Result |
+|---|---|
+| Fit: overflow 0, no horizontal overflow, nothing hidden in `main`, header 58 px, band at most 190 px, both areas inside the window, at least 240 px visible, `overflow-y: auto`, `tabindex="0"`, the Menus area named "Menus of ..." (3 users x 2 states x 10 windows incl. 1366x620, 1536x730, 1280x600, 1440x780, 1024x768) | PASS 60 of 60 |
+| Stacked layout at 360, 400, 768 px wide equals Run C0 (region tops and heights within 4 px, page height within 4 px, no horizontal overflow; 3 users x 2 states x 3 widths) | PASS 18 of 18 |
+| Keyboard: Tab reaches the Quick access area (17 presses) and the Menus list (28 presses), focus ring solid 2 px, PageDown scrolls Quick access (0 to 339 px) and a Menus list that overflows (0 to 115 px at 1280x600) | PASS |
+| 200% zoom (683x325 viewport): the page itself scrolls, `body` and `main` are not hidden, Quick access does not scroll inside | PASS |
+| Panel switch: the menu list scrolled 115 px starts at the top again after hovering another tile and back | PASS |
+| Live refresh: Quick access is replaced by the refresh and keeps its scroll position (150 px) | PASS |
+| "Most used" click does not move the page | PASS |
+| Counts `cr07` before and after, temporary users left | no difference, 0 |
+
+Incidents (mine): the first full check had one FAIL, a test premise: the first application's menu list does not overflow at 1366x650, so the panel-switch test could not scroll it (`scrollTop` stayed 0); the test now uses 1280x600 and the first application whose list overflows, and also checks the PageDown scroll of that list. A "Most used click" check first passed without a row (RAHUL's history has one application and the test looked at the second row); it now uses the first row and prints an explicit INFO when no row exists.
