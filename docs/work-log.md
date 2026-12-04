@@ -790,3 +790,7 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 - The project lead's browser check in real Chrome (Run C5): all eight answers Y. `review-checklist.md` signed (Nayan Dabhi, 2026-12-04, PASS, CLOSED).
 - Closed in the CR-01 README, `docs/change-requests.md`, `docs/01-phase-plan.md` (03c marked next, with condition C2 and doubt D8), decision D-112.
 - Not merged and not pushed by Claude Code; the project lead merges `cr-01` into `main`.
+
+## 2026-12-04 - Phase 03c: task list written
+- Branch `phase-03c` from `main` after the CR-01 merge. `docs/phases/phase-03c-extensibility/tasks.md` (T01 to T23): safe point and backup (T01); session fixation spike and fix with tests that fail on the old build (C2 / D9, T02 and T03); D8 measurement (T04); spikes AU-S1 to AU-S3 without an external provider (T05 to T07); one batched stop T08 (test identities for 03c and 03e, browser check of the session fix, D8 and spike decisions); spikes with the real OIDC provider and the starter shape (T09); starter manifest and spikes ST-S1 to ST-S3, `PTL-STARTER`, `new_app.py`, `sync_apps.py`, DEMO apps as copies (T10 to T14); feature switch table, hooks tables, `ptl_hook_pkg`, hook points, C-08 (T15 to T19); switches enforced (T20); documents, regression, final stop (T21 to T23). The old stub task T01 (test identities) is now part of T08.
+- `docs/phases/CURRENT` points to `phase-03c-extensibility`; phase README status IN PROGRESS.
