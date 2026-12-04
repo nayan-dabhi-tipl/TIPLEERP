@@ -173,3 +173,20 @@ New tool `tools/test/check_landing_axe.js` (axe-core with all rules, console and
 | Counts `cr08` before and after | no difference |
 
 Difference from Run B2 of Phase 03b: the only differences are the intended layout numbers (smoke region heights) and a landing mobile performance score of 99 instead of 100 (headless performance varies by a point between runs; CLS is 0 and FCP unchanged); nothing else differs.
+
+## Run C3 - tests updated, regression after the change (T09, 2026-12-04)
+Changes to the standing tests (recorded with their reason): `tools/test/run_smoke.js` expected the region heights of the old layout (58 / 100 / 203 / 301 / 460 at 1366 wide); the CR-01 layout is measured at 1366x768 without history as header 58, greeting 56, strip 126, Quick access 508, Menus 508 (tolerance 4 px, unchanged), and a new check "the landing page does not scroll at 1366x768" was added. Nothing was skipped or weakened; one check was added. `tools/test/README.md` lists the CR-01 tools and the new heights.
+
+| Test | Result |
+|---|---|
+| Database scripts `phase_01` 24, `phase_02_db` 48, `phase_03_db` 26, `phase_03b_core` 26 | 124 PASS, 0 FAIL |
+| `core/tools/check_core.sh --with-snapshots` (C-01, C-02, C-05, C-06, manifest, C-09, self-test, runner, C-03, C-07; C-08 skipped) | all PASS |
+| Smoke suite S | 56 PASS, 0 FAIL (55 before + the new no-scroll check). The first run of this regression failed with "Navigation timeout of 30000 ms exceeded"; repeated once as agreed: 56 PASS |
+| `check_access.js` | 30 PASS |
+| `check_landing_fit.js --check regress` (60 fit cells, 18 stacked comparisons, behaviour checks) | all PASS |
+| `check_landing_axe.js` | all PASS (7 states, CSP 0, console 0) |
+| `check_meta.js` | 13 PASS (first run: navigation timeout; repeated once: 13 PASS) |
+| `check_login` 9, `check_login_error` 9, `check_identity` 4, `check_css_defaults` 13, `check_upgrade_core.sh` 8 | PASS |
+| `check_docs_links.py`, `rename_module.py --dry-run` | PASS, 0 files / 0 uncovered |
+| Counts `cr09` before and after | no difference |
+The two navigation timeouts are the known transient network errors of the test machine (the portal answered; the repeat passed); they are recorded, not counted as passes.

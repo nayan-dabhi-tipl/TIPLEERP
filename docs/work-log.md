@@ -773,3 +773,6 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 
 ## 2026-12-04 - CR-01 T08: quality
 - New `tools/test/check_landing_axe.js`. Run C2: axe 0 in 7 states (incl. focused scroll areas, 200% zoom, phone), CSP 0, console 0, Lighthouse A11y 100 / BP 100 / SEO 63 (only is-crawlable) unchanged, smoke 54 of 55 (the one expected failure is the old region-height expectation, updated in T09), counts equal.
+
+## 2026-12-04 - CR-01 T09: tests updated, regression
+- `tools/test/run_smoke.js`: region-height expectation for the fit-mode layout (58 / 56 / 126 / 508 / 508) and a new no-scroll check; `tools/test/README.md` updated. Run C3: database 124, smoke 56, check_access 30, landing fit and axe, check_meta 13, login 9 / 9, identity 4, css defaults 13, upgrade_core 8, docs links, rename dry run, check_core: all PASS; two transient navigation timeouts (smoke, check_meta) repeated once and passed. Counts equal.

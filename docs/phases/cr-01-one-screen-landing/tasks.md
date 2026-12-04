@@ -145,7 +145,7 @@ Database scripts `phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03_
 
 ### T09 - Update the tests and the regression
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** The standing tests describe the new layout and the whole regression passes.
 - **Touches:** `tools/test/run_smoke.js` (region-height expectation), `tools/test/README.md`, `docs/phases/cr-01-one-screen-landing/test-results.md` (Run C3).
 - **Do:**
