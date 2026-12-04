@@ -631,7 +631,7 @@ Database scripts (`phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03
 
 ### T47 - Browser pass, guide read-through, review signature and merge (the project lead)
 - **Type:** STOP-USER
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** The only manual test of the phase, then the project lead decides and pushes.
 - **Touches:** Nothing is changed by Claude Code.
 - **Do:**

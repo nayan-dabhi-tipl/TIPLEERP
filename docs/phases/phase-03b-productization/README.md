@@ -2,7 +2,7 @@
 
 | Item | Value |
 |---|---|
-| Status | **APPROVED, not started** (all questions answered 2026-12-03; the project lead's decision is final, D-093 and D-103). The build is the task list `tasks.md`, run by `/next-step`. Phase 04 is **on hold**; its draft stays as it is and is revised after 03c. |
+| Status | **CLOSED 2026-12-04, PASS WITH CONDITIONS** (T01 to T47 done; conditions C1 and C2 in `review-checklist.md`, carried into Phases 03c and 03d). The task list is `tasks.md`; the next step is CR-01 on a new branch from the merged `main`. |
 | Started | not started |
 | Closed | - |
 | Requirement | D-071 (reusable product) and D-072 to D-092 (decisions of 2026-12-03); product of Tavish Infotech (TIPL), DCM Shriram is the first client; one schema (WKSP_TIPLERP) |
@@ -502,7 +502,7 @@ Answers: Q68 accepted (D-093, D-092 final, CLAUDE.md rules applied); Q69 accepte
 - [x] Identity seam in place (PB-19)
 - [x] `ptl_install_version`, runner, `install_core`, `upgrade_core`, `uninstall_core` work (PB-03, PB-15, PB-23, PB-24)
 - [x] Checks C-01 to C-07 and C-09 implemented and passing; the **upgrade regression test passes and fails when it should** (PB-20 to PB-25)
-- [ ] Developer Guide skeleton followed successfully by the project lead (PB-16); CLAUDE.md updated as approved; review checklist PASS (PB-18)
+- [x] Developer Guide skeleton followed successfully by the project lead (PB-16); CLAUDE.md updated as approved; review checklist PASS WITH CONDITIONS (PB-18)
 (Hooks, starter, feature switches (03c), client configuration services (03d) and authentication (03e) have their own exit criteria in their phase READMEs, written from sections 6 to 11 when each phase starts.)
 
 **As built (T46, 2026-12-04):** exit criteria above are met by machine tests (Run B3); open for the project lead: the Developer Guide read-through (PB-16), `review-checklist.md` (PB-18) and the browser pass (T47). `core/tools/check_core.sh` runs the checks C-01 to C-09 (C-08 follows with 03d).

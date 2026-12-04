@@ -25,11 +25,11 @@ flowchart LR
 | 01 | Database foundation | data and API for FR-02 to FR-31 | Closed | 2026-12-02 |
 | 02 | Master application | FR-01, FR-03, FR-04, FR-25 | Closed | 2026-12-03 |
 | 03 | Portal landing page | FR-05, FR-07 to FR-17 | Closed | 2026-12-03 |
-| 03b | Productization foundation (prefix `ptl`, core / client split, ownership and upgrade rules, versioning) | D-071 to D-092 | **Built and tested 2026-12-04 (T01 to T46 done); waiting for the project lead's browser pass and review (T47)** (task list `tasks.md`, T01 to T47, run by `/next-step`) | |
+| 03b | Productization foundation (prefix `ptl`, core / client split, ownership and upgrade rules, versioning) | D-071 to D-092 | **CLOSED 2026-12-04, PASS WITH CONDITIONS** (T01 to T47 done; conditions C1 and C2 below) (task list `tasks.md`, T01 to T47, run by `/next-step`) | |
 | CR-01 | Landing page fits one 1366x768 laptop screen (change request, `docs/change-requests.md`) | CR-01, D-100 | **Decided 2026-12-03**, not started (after 03b) | |
-| 03c | Extensibility: starter application, hooks, feature switches | D-089 to D-091 | Planned; STOP-USER task T01 (free test identities, `docs/phases/phase-03c-extensibility/`) can be done any time | |
+| 03c | Extensibility: starter application, hooks, feature switches | D-089 to D-091 | Planned; **carries condition C2 of 03b: fix or mitigate the session fixation risk (a new sign-in keeps the APEX session id, DEF-03b-01 / D9); evaluate APEX 26.1 options**; STOP-USER task T01 (free test identities, `docs/phases/phase-03c-extensibility/`) can be done any time | |
 | 04 | Application menu shell | FR-17 to FR-23 | **On hold** until 03b, CR-01 and 03c are done (draft plan exists) | |
-| 03d | Client configuration services: load, export/import, menu sync, change log | D-081, D-079 | Planned (after 04) | |
+| 03d | Client configuration services: load, export/import, menu sync, change log | D-081, D-079 | Planned (after 04); **carries condition C1 of 03b: a guard in `core/tools/restore_client_data.py` (refuse when a client table holds a non-seed row) before it may run on TEST or PROD**; also hook allow-list check C-08 | |
 | 03e | Pluggable authentication (own table, LDAP, Entra, Google, OIDC, SAML, header, database accounts) | D-088 | Planned (after 03d) | |
 | 05 | Admin Console (replaces "Theme and branding administration", proposed) | FR-04, FR-06, FR-26 to FR-31 and the console modules | Not started, proposal not approved | |
 | 06 | Responsive layout and report cards | FR-32 to FR-36 | Not started | |
@@ -102,6 +102,7 @@ Update this table whenever a phase changes status.
 ### Phase 03d - Client configuration services (draft)
 - **Deliverables:** client data template (Excel saved as CSV, no passwords), staging tables and `ptl_load_pkg` (validate all-or-nothing, then apply by business key); `ptl_config_xfer_pkg` for **export and import of one client's configuration** (CONFIG transfer without secrets and hashes, BACKUP/RESTORE with hashes; dry run; merge, no delete) and wrappers `export_client.sh` / `import_client.sh`; **menu sync from the APEX dictionary** package (preview new / changed / removed, approve, never delete, manual edits locked); `ptl_change_log` (who, when, old and new value, source); `onboard_app.py` and the onboarding guide.
 - **Exit criteria:** a second sample client loads from files only; export from one set and import into a clean set reproduces counts and hashes; menu sync tests pass.
+- **Condition C1 from Phase 03b (review 2026-12-04):** add a guard to `core/tools/restore_client_data.py` (refuse `--replace` when any client table holds a row that is not a seed row, or the schema is not freshly installed); until then the tool must not be run on TEST or PROD. Test: planted non-seed row makes the tool refuse and change nothing.
 
 ### Phase 03e - Pluggable authentication (draft)
 - **Goal:** whatever login the client uses, an `ERP_ADMIN` selects it from a setting and it works without code changes. Methods: own user table (today), LDAP / Active Directory, Microsoft Entra ID, Google, generic OpenID Connect / OAuth2, SAML, HTTP header variable, database accounts.
