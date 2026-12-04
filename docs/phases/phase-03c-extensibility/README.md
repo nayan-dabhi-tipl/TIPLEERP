@@ -41,3 +41,15 @@ APEX 26.1 keeps the session id at every sign-in and only issues a new session co
 Side effects of (b2) + guard, measured on the probe build: `check_identity` 4 (shared session portal to FIN), `check_login` 9, `check_login_error` 9, smoke 56 of 56 (sign-in, FIN and INV pages in the shared session, sign out ends the session, no CSP event); counts equal. A deep link is unchanged: the guard acts only when the session is already signed in, never at the first sign-in. No inline code (page processes call a package; CSP clean).
 
 **Chosen (D-115):** (b2) + submit guard on the sign-in page of every application (master, portal, starter and business applications), implemented once in a core package and built in T03. The first sign-in keeps APEX's behaviour (same id, new cookie value); this is recorded as an accepted residual for the security phase (Phase 08).
+
+**As built (T03, 2026-12-04; Run P2b):** `ptl_session_pkg.end_signed_in_session` (function: deletes a signed-in session and returns
+the URL of a fresh sign-in page; null in a public session) and on the sign-in page of master, portal, DEMO-FIN and DEMO-INV the
+processes `End Signed-in Session` (Before Header, 5) and `End Signed-in Session at Submit` (before the login process, 10), which
+commit and redirect. The commit is needed: `apex_session.delete_session` is transactional and the redirect rolls back what is not
+committed (found in the first attempt, DEF-03c-01). Residual D-116: a session reached only through `login?session=0` is left
+without its cookie until the idle timeout. Deep linking stays disabled (CR-03, Phase 04).
+
+## Review items (for the review checklist of T22)
+- **C2 / D9 session fixation:** closed by D-115 (T03); residual D-116 accepted by the project lead; browser check by the project
+  lead in T08 (sign in as one user, Back, sign in as another: the second user sees only their own data and a new session id).
+

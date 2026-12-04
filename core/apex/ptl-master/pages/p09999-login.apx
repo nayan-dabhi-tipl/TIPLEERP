@@ -150,6 +150,54 @@ page 9999 (
         }
     )
 
+    process end-signed-in-session (
+        name: End Signed-in Session
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                declare
+                   l_url varchar2(4000);
+                begin
+                   -- session fixation guard (D-115): a signed-in session never continues on the sign-in page; the deletion
+                   -- of the session is committed before the redirect (a redirect rolls back what is not committed)
+                   l_url := ptl_session_pkg.end_signed_in_session;
+                   if l_url is not null then
+                      commit;
+                      apex_util.redirect_url(p_url => l_url);
+                   end if;
+                end;
+                ```
+        }
+        execution {
+            sequence: 5
+            point: beforeHeader
+        }
+    )
+
+    process end-signed-in-session-at-submit (
+        name: End Signed-in Session at Submit
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                declare
+                   l_url varchar2(4000);
+                begin
+                   -- session fixation guard (D-115): also for a sign-in form that was opened before another user signed in
+                   l_url := ptl_session_pkg.end_signed_in_session;
+                   if l_url is not null then
+                      commit;
+                      apex_util.redirect_url(p_url => l_url);
+                   end if;
+                end;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+    )
+
     process login (
         name: Login
         type: invokeApi

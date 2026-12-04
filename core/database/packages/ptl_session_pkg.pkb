@@ -2,6 +2,10 @@ create or replace package body ptl_session_pkg is
 
    co_module_name constant varchar2(30 char) := 'ptl_session_pkg';
 
+   -- page alias of the sign-in page of every application (D-018) and the session id that asks APEX for a new session
+   co_login_page_alias constant varchar2(30 char) := 'LOGIN';
+   co_no_session       constant pls_integer := 0;
+
    function resolve_login_user(p_login in varchar2) return ptl_user.user_name%type is
    begin
       return upper(trim(p_login));
@@ -54,6 +58,31 @@ create or replace package body ptl_session_pkg is
                 else l_name
              end;
    end get_audit_user;
+
+   function end_signed_in_session return varchar2 is
+      l_session_id number;
+      l_url        varchar2(4000 char);
+   begin
+      if apex_authentication.is_authenticated then
+         l_session_id := to_number(sys_context('APEX$SESSION', 'APP_SESSION'));
+         l_url := apex_page.get_url(
+                     p_page      => co_login_page_alias,
+                     p_session   => co_no_session,
+                     p_plain_url => true
+                  );
+         apex_session.delete_session(p_session_id => l_session_id);
+      end if;
+      return l_url;
+   exception
+      when others then
+         ptl_log_pkg.log_error(
+            p_module    => co_module_name,
+            p_message   => sqlerrm,
+            p_backtrace => dbms_utility.format_error_backtrace,
+            p_context   => 'end_signed_in_session'
+         );
+         raise;
+   end end_signed_in_session;
 
 end ptl_session_pkg;
 /

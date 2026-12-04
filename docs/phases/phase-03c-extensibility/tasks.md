@@ -82,7 +82,7 @@ Database scripts `phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03_
 
 ### T03 - Session fixation fix and tests
 - **Type:** AUTO
-- **Status:** FAILED
+- **Status:** DONE
 - **Goal:** Close condition C2 with the option chosen in T02, proven by tests that fail on the old build.
 - **Touches:** the master sign-in page or its process / `ptl_auth_pkg` (only what T02 chose), `tools/test/check_access.js`, the applications (re-import).
 - **Do:**

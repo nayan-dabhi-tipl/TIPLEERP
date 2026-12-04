@@ -46,3 +46,18 @@ Planned; each chapter is written by the phase that builds it (03c starter and on
 
 ## 9. Landing page: fit mode (CR-01)
 On windows of at least 961 px wide and 600 px high the landing page of `PTL-PORTAL` does not scroll; Quick access and the Menus list scroll inside their own areas. All rules sit in the media queries at the end of [portal.css](../../core/assets/css/portal.css); the three attributes of the scroll areas are written by `ptl_portal_ui_pkg`; the design is in [the CR-01 README](../phases/cr-01-one-screen-landing/README.md). To change the layout: edit the css, raise the version in `core/assets/VERSION`, run `bash core/tools/build-assets.sh`, update the file names in the four applications, import with `bash core/tools/install_apex.sh --base 1100 --samples`, then run `node tools/test/check_landing_fit.js --check <label>` (the baseline `before` of the old layout is needed for the stacked comparison) and `node tools/test/check_landing_axe.js`. Never add a rule outside the fit-mode media queries unless the stacked layout is meant to change too.
+
+## 10. Sign-in and sessions (Phase 03c T03, D-115, D-116)
+- APEX 26.1 keeps the session id at sign-in and only issues a new cookie value. So that a second user in the same browser never
+  continues the first user's session, the sign-in page of **every** application (master, portal, starter, business applications)
+  has two processes that call `ptl_session_pkg.end_signed_in_session`: `End Signed-in Session` (Before Header, sequence 5) and
+  `End Signed-in Session at Submit` (before the login process, sequence 10). When the session is already signed in, the function
+  deletes it and returns the URL of a fresh sign-in page; the process **commits** (a redirect rolls back what is not committed)
+  and redirects. In a public session it returns null and nothing happens. A new business application gets them from the starter.
+- Known residual (D-116): after a Back to `login?session=0` APEX starts the new session before the guard runs; the earlier
+  session is left without its cookie (unreachable) until its idle timeout.
+- Deep linking is disabled (APEX default): after sign-in the user lands on the application's home. CR-03 changes this in Phase 04.
+- Tests: `tools/test/check_access.js` (switch after Back in every application and the portal, stale sign-in form, deep link),
+  `tools/test/probe_session.js` (records what happens to the session; `--app <alias>`), helper `tools/test/lib/session.js`.
+- Order when a release changes the guard: database first, applications second; keep the function's signature (D-117).
+

@@ -38,5 +38,13 @@ create or replace package ptl_session_pkg is
    -- get_user_name; when there is no APEX session (SQLcl, a job, an install script) or the session is the public user, the
    -- database user. Never raises and never logs, so it is safe in triggers and in the error log itself.
    function get_audit_user return varchar2;
+
+   -- Session fixation guard (Phase 03c T03, D-115), called on the sign-in page of every application: at Before Header and
+   -- again before the login process. When the current APEX session is already signed in (someone opens the sign-in page
+   -- again, goes Back to it, or submits a form that was opened earlier), the session is deleted and the function returns
+   -- the URL of the sign-in page of the same application without a session; the CALLER then commits (the deletion is
+   -- transactional and a redirect rolls back what is not committed) and redirects, so the next sign-in always starts in a
+   -- new public session with a new session id and none of the earlier user's state. Returns null in a public session.
+   function end_signed_in_session return varchar2;
 end ptl_session_pkg;
 /

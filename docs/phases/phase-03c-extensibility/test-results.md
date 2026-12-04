@@ -60,3 +60,27 @@ Outputs kept in `~/.cache/ptl-test/` (`acc-old.out`, `acc-new2.out`, `acc-t03-at
 | Undo | `git stash`, re-import of the four applications, T02 package compiled directly (the runner reported nothing pending) | probe shows the original behaviour (id unchanged, marker 1); 0 guard processes, 0 invalid, 0 `zz` objects, 0 `ZZ` users; counts against `p03c`: only `ptl_install_version` 62 to 66 (runner records of the T03 package, insert-only) |
 
 Sign-in on DEV was broken for about 3 minutes during attempt 1 (package changed to a function before the pages were re-imported); restored by the import.
+
+## Run P2b - session fixation fix, redo after DEF-03c-01 (T03, 2026-12-04)
+Build: the T03 work restored from the stash, the control check moved before the visits to the earlier ids; package applied by the
+fixed runner (`ptl_session_pkg` pending again because its last OK row was the T02 text; 2 rows recorded), then the four
+applications imported (`install_apex.sh --base 1100 --samples`, SQLcl 26.3.2): database first, applications second (D-117). Each
+test with its own counts snapshot: no difference in any.
+
+| Id | Test | Result |
+|---|---|---|
+| SF-03 | `check_access.js`: new session id after the sign-in (URL), new cookie, every application and the portal, both orders | PASS (10 switches). Old build (Run P2): the same id checks FAIL 10 of 10 |
+| SF-04 | no state of the earlier user (marker collection), APP_USER and PTL_USER_NAME of the new user; outcome follows the new user's roles | PASS. Old build: marker check FAIL 10 of 10 |
+| SF-05 | control: the last user's own session still opens the application; every earlier id shows the sign-in page | PASS (control 6, earlier ids 10). Old build: the old id gave the other user's page (FAIL 6 of 6) |
+| SF-05 | stale sign-in form (second tab) does not continue the other user's session; that session is ended | PASS 2 of 2. Old build: FAIL 2 of 2 |
+| - | earlier sessions after a switch | 6 deleted by the guard, 4 left without cookie (Back to `login?session=0`, D-116) |
+| SF-06 | deep link through the sign-in page (FIN, INV): sign-in, then the application's home (deep linking disabled, CR-03) | PASS 2 of 2 |
+| SF-06 | first sign-in, matrix of every application x user, Recent pages | PASS (part of the 100) |
+| - | `check_access.js` total | **100 PASS, 0 FAIL** (642 s) |
+| - | `probe_session.js` (portal, back, direct, stale) | new id at the second sign-in, marker 0 in all three |
+| SF-06 | smoke 56, `check_login` 9, `check_login_error` 9, `check_identity` 4 (shared session portal to FIN), `check_meta` 13 | all PASS |
+| - | `check_core.sh --with-snapshots --with-apps` | PASS (C-04 unchanged for 1110 and 1112) |
+| - | invalid objects, `zz` objects, `ZZ` users, password file | 0, 0, 0, removed |
+
+The old-build evidence is Run P2 (same session-id, state and old-id checks against the build before the fix); the only check
+changed since then is the order of the control, which is not one of the checks that must fail.
