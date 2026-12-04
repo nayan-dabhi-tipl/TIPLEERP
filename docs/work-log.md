@@ -776,3 +776,7 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 
 ## 2026-12-04 - CR-01 T09: tests updated, regression
 - `tools/test/run_smoke.js`: region-height expectation for the fit-mode layout (58 / 56 / 126 / 508 / 508) and a new no-scroll check; `tools/test/README.md` updated. Run C3: database 124, smoke 56, check_access 30, landing fit and axe, check_meta 13, login 9 / 9, identity 4, css defaults 13, upgrade_core 8, docs links, rename dry run, check_core: all PASS; two transient navigation timeouts (smoke, check_meta) repeated once and passed. Counts equal.
+
+## 2026-12-04 - CR-01 T10: documents
+- `docs/change-requests.md` (CR-01 status and "As built"), `docs/05-functional-spec.md` (layout note CR-01 and a pointer in FR-09, FR-10, FR-12, FR-13, FR-14), `docs/phases/phase-03-portal/README.md` (section 17, later change), `docs/guides/developer-guide.md` (section 9, fit mode and how to change and test it), the CR-01 README ("As built" with the measured numbers), `docs/01-phase-plan.md` (status board).
+- Tests: `check_docs_links.py` PASS, `rename_module.py --dry-run` 0 files / 0 uncovered, `check_core.sh` PASS.

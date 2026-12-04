@@ -2,7 +2,7 @@
 
 | Item | Value |
 |---|---|
-| Status | **PLANNED, task list written 2026-12-04** (decision D-100 of 2026-12-03; starts after Phase 03b, before Phase 03c). Run by `/next-step` from the task list `tasks.md`; branch `cr-01` |
+| Status | **BUILT AND TESTED 2026-12-04 (T01 to T09 done), waiting for the project lead's browser check (T12)**; before: planned, task list written 2026-12-04 (decision D-100 of 2026-12-03; starts after Phase 03b, before Phase 03c). Run by `/next-step` from the task list `tasks.md`; branch `cr-01` |
 | Request | `docs/change-requests.md` CR-01: the manager finds that the portal landing page scrolls too much |
 | Requirements touched | FR-09 (greeting and counts), FR-10 (applications strip), FR-12 (Menus panel), FR-13 and FR-14 (Quick access): layout only, no function changes |
 | Decision | D-100: 1366x768 laptop (viewport about 650 px high) and 1920x1080 show the landing page with **no page scroll**; compact top band; Quick access and Menus scroll inside their own areas; phone and stacked layout (below 961 px wide) unchanged |
@@ -47,16 +47,22 @@ The smallest usable heights (Quick access body 296 px: the Continue card of abou
 **What does not change.** Data, texts, the order of the regions, the hover and filter behaviour, parameters, the sign-in page, the business applications.
 
 ## As built
-Written in task T10 with the measured numbers of Run C1.
-
-Progress notes: T03 added the compact top band (rules R3) and T04 the fit-mode grid, the two scroll areas, their focus ring, the compact Menus header and the hidden footer hint below 680 px (rules R2, R4 to R7), all in `core/assets/css/portal.css` inside the fit-mode media queries, and the three attributes of R8 in `ptl_portal_ui_pkg` (applied by the runner, recorded as a new `ptl_install_version` row). The build, import and measurement follow in T06 and T07.
+Measured numbers: `test-results.md` Run C1 (matrix), C2 (quality), C3 (regression). Summary (T10, 2026-12-04):
+- Fit mode: one media query (`min-width: 961px` and `min-height: 600px`) plus a second one (`max-height: 679px`) that hides the Menus footer hint. Version 1.4.0 of the static files.
+- Page overflow 0 in all 60 cells (3 users x with and without history x 10 windows including the real laptop sizes 1366x620, 1536x730, 1280x600, 1440x780 and 1024x768).
+- Top band: greeting 56 px + strip 126 px = at most 182 px. At 1366x768 Quick access and Menus are 508 px each; the smallest scroll areas over all windows are 338 px (Quick access) and 256 px (Menus list). 1280x600 fits; no proposal was needed.
+- Keyboard: Tab reaches both areas, 2 px focus ring, PageDown scrolls; 200% zoom (683x325) is the normal scrolling page; the menu list starts at the top after a panel switch; the live refresh keeps the Quick access scroll position.
+- Stacked layout (360, 400, 768 px) equals the baseline of Run C0 within 4 px.
+- Quality: axe 0 in 7 states, CSP 0, console 0, Lighthouse A11y 100, BP 100, SEO 63 (only `is-crawlable`).
+- Changed files: `core/assets/css/portal.css`, `core/assets/js/portal.js`, `core/database/packages/ptl_portal_ui_pkg.pkb`, `core/assets/VERSION`, `core/assets/dist/`, the static files and references of the four applications; tests `tools/test/check_landing_fit.js`, `check_landing_axe.js`, `run_smoke.js`.
 
 ## Exit criteria
 - [x] Overflow 0 at 1366x650, 1366x768, 1366x620, 1440x780, 1440x900, 1536x730, 1280x600 (or the rule decided in T02), 1920x950, 1920x1080 for RAHUL, PRIYA, AMIT with and without history (T07)
 - [x] 360, 400 and 768 px wide: numbers equal the baseline of Run C0; 1024x768: no page scroll (T07)
-- [ ] axe 0, CSP clean, Lighthouse Accessibility 100 and Best Practices 100 (T08)
-- [ ] Regression suite R PASS, counts equal (T09, T11)
-- [ ] Documents updated (T10); review checklist ready (T11)
+- [x] axe 0, CSP clean, Lighthouse Accessibility 100 and Best Practices 100 (T08)
+- [x] Regression suite R PASS, counts equal (T09, T11)
+- [x] Documents updated (T10)
+- [ ] Review checklist ready (T11)
 - [ ] The project lead's browser check in real Chrome and the review (T12)
 
 ## Files

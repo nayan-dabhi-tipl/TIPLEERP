@@ -43,3 +43,6 @@ Planned; each chapter is written by the phase that builds it (03c starter and on
 | ORA-12838 in a test script | parallel DML on a new table; run `alter session disable parallel dml;` first |
 | ORA-17868 (unknown host) | a short network error on Autonomous Database; run the command again |
 | SQLcl rejects an empty argument | write `-` for a parameter that is not given |
+
+## 9. Landing page: fit mode (CR-01)
+On windows of at least 961 px wide and 600 px high the landing page of `PTL-PORTAL` does not scroll; Quick access and the Menus list scroll inside their own areas. All rules sit in the media queries at the end of [portal.css](../../core/assets/css/portal.css); the three attributes of the scroll areas are written by `ptl_portal_ui_pkg`; the design is in [the CR-01 README](../phases/cr-01-one-screen-landing/README.md). To change the layout: edit the css, raise the version in `core/assets/VERSION`, run `bash core/tools/build-assets.sh`, update the file names in the four applications, import with `bash core/tools/install_apex.sh --base 1100 --samples`, then run `node tools/test/check_landing_fit.js --check <label>` (the baseline `before` of the old layout is needed for the stacked comparison) and `node tools/test/check_landing_axe.js`. Never add a rule outside the fit-mode media queries unless the stacked layout is meant to change too.

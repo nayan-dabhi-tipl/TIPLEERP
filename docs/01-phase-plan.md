@@ -26,7 +26,7 @@ flowchart LR
 | 02 | Master application | FR-01, FR-03, FR-04, FR-25 | Closed | 2026-12-03 |
 | 03 | Portal landing page | FR-05, FR-07 to FR-17 | Closed | 2026-12-03 |
 | 03b | Productization foundation (prefix `ptl`, core / client split, ownership and upgrade rules, versioning) | D-071 to D-092 | **CLOSED 2026-12-04, PASS WITH CONDITIONS** (T01 to T47 done; conditions C1 and C2 below) (task list `tasks.md`, T01 to T47, run by `/next-step`) | |
-| CR-01 | Landing page fits one 1366x768 laptop screen (change request, `docs/change-requests.md`) | CR-01, D-100 | **Decided 2026-12-03**; task list written 2026-12-04 (`docs/phases/cr-01-one-screen-landing/tasks.md`, T01 to T12), not started | |
+| CR-01 | Landing page fits one 1366x768 laptop screen (change request, `docs/change-requests.md`) | CR-01, D-100 | **Built and tested 2026-12-04** (`docs/phases/cr-01-one-screen-landing/`, T01 to T10 done); waiting for the project lead's browser check (T12) | |
 | 03c | Extensibility: starter application, hooks, feature switches | D-089 to D-091 | Planned; **carries condition C2 of 03b: fix or mitigate the session fixation risk (a new sign-in keeps the APEX session id, DEF-03b-01 / D9); evaluate APEX 26.1 options**; STOP-USER task T01 (free test identities, `docs/phases/phase-03c-extensibility/`) can be done any time | |
 | 04 | Application menu shell | FR-17 to FR-23 | **On hold** until 03b, CR-01 and 03c are done (draft plan exists) | |
 | 03d | Client configuration services: load, export/import, menu sync, change log | D-081, D-079 | Planned (after 04); **carries condition C1 of 03b: a guard in `core/tools/restore_client_data.py` (refuse when a client table holds a non-seed row) before it may run on TEST or PROD**; also hook allow-list check C-08 | |

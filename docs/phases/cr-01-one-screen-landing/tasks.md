@@ -158,7 +158,7 @@ Database scripts `phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03_
 
 ### T10 - Documents
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** The change request, the specification and the phase documents describe what was built.
 - **Touches:** `docs/change-requests.md` (CR-01 status and "as built"), `docs/05-functional-spec.md` (FR-09, FR-10, FR-12 layout notes), `docs/phases/phase-03-portal/README.md` (a "later change" note), `docs/guides/developer-guide.md` (one short section: fit mode and where its rules live), `docs/phases/cr-01-one-screen-landing/README.md` (as built), `docs/01-phase-plan.md` (status board), `docs/decision-log.md`.
 - **Do:** write the as-built text with the real numbers of Run C1; mark the wireframe landing layout as superseded by CR-01 for the fit mode only; keep every link valid.
