@@ -66,7 +66,7 @@ Database scripts `phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03_
 
 ### T03 - Compact top band
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** Greeting and strip use at most about 190 px together (fit mode); nothing changes below 961 px.
 - **Touches:** `core/assets/css/portal.css`, `core/assets/js/portal.js` only if needed (source files only; the version bump and the build are T06).
 - **Do:**

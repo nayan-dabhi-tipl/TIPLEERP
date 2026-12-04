@@ -746,3 +746,7 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 ## 2026-12-04 - CR-01 T02: layout design and decision
 - README section "Design" (rules R1 to R11, budget table for the nine windows including 1366x620, 1536x730 and 1280x600), decision D-111. Result for the project lead's question: 1280x600 fits by the budget (Quick access body 296 px, Menus list 282 px with the footer hint hidden below 680 px high), so no proposal; T07 measures it and the threshold is the first thing to change if a region falls below 240 px.
 - Files: `docs/phases/cr-01-one-screen-landing/README.md`, `docs/decision-log.md`, `docs/work-log.md`, `tasks.md`.
+
+## 2026-12-04 - CR-01 T03: compact top band
+- `core/assets/css/portal.css`: 16 lines appended (no existing rule changed), all inside `@media (min-width: 961px) and (min-height: 600px)`. Rules added: `.greet` (one row, no wrap, 8px padding, min-height 56), `.greet > div:first-child` (heading and designation on one line), `.greet h1` (24px, ellipsis), `.greet p` (no margin, ellipsis), `.stat` (gap 18), `.stat div` (label beside the number), `.stat b` (inline, 18px), `.strip` (padding 8px 52px), `.strip-h` (visually hidden, still in the HTML for assistive technology), `.tile` (height 104px, padding 10px, gap 4px), `.tile .aic` (30px), `.tile b` (two lines, clamp). No colour literal; the generated default-theme block is untouched.
+- Tests: esbuild parses the css, `check_core.sh` PASS (C-09 0 hits). The measurement follows in T07 after the build (T06).
