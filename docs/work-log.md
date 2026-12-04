@@ -714,3 +714,7 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 ## 2026-12-04 - Phase 03b T44: living documents, CLAUDE.md, mapping notes
 - README.md rewritten for the product; mapping notes in docs/00 to 05; docs/03 and 04 corrected; CLAUDE.md aligned with the built state; removed superseded `install_phase_0x` scripts and three helper scripts nothing uses any more.
 - Tests: database scripts 24 + 48 + 26 + 26, C-01, C-02, C-05, C-09, manifest, docs links: all PASS. Files: the documents above, `core/database/install/` (6 files removed), three test script headers, `test-results.md`, `tasks.md`.
+
+## 2026-12-04 - Phase 03b T45: quality check (axe, CSP, Lighthouse, layout)
+- New `tools/test/check_lighthouse.js`. Results in test-results.md Run B2: suite S 55 PASS, layout 58/100/203/301/460, Lighthouse A11y 100, BP 100, SEO 63 (only is-crawlable) on sign-in and landing, desktop and mobile; counts equal.
+- Files: `tools/test/check_lighthouse.js`, `test-results.md`, `tasks.md`, `docs/work-log.md`.

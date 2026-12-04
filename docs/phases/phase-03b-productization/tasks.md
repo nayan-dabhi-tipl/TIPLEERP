@@ -605,7 +605,7 @@ Database scripts (`phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03
 
 ### T45 - Quality check: axe, CSP, Lighthouse, layout metrics
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** No quality regression from the rename and the split.
 - **Touches:** test-results.md (Run B2).
 - **Do:**

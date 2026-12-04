@@ -397,3 +397,13 @@ Commands in the guides are the ones run in tasks T36 to T42; chapters for hooks,
 | CLAUDE.md re-read against the built state: removed "until T14 to T20" and "while the old prefix is in use", `ptl_install_version` no longer planned, layout is no longer "target", C-08 noted for 03d | PASS |
 | Superseded `install_phase_01/02_db/03_db.sql` and their helpers `_run_if_missing.sql`, `_skip.sql`, `skip_change.sql` removed (no remaining reference; header comments of the three test scripts now name `install_core.sql`) | PASS |
 | Regression: database scripts 24 + 48 + 26 + 26 PASS, C-01, C-02, C-05, C-09, manifest check, docs link check PASS | PASS |
+
+## Run B2 - T45 quality check (2026-12-04, after the T42 rebuild)
+| Test | Result |
+|---|---|
+| Suite S (live DCM theme), 4 temporary users | 55 PASS, 0 FAIL, identical to Run B0: axe 0 violations on landing, FIN, INV and admin pages; 0 CSP events; no console error; server HTML without inline code |
+| Layout metrics at 1366 wide (admin, no history) | header 58, greeting 100, strip 203, Quick access 301, menus 460: unchanged from the CR-01 baseline |
+| Lighthouse (new `tools/test/check_lighthouse.js`, Lighthouse 13.7.0, headless, `throttlingMethod provided`) | sign-in desktop and mobile, landing desktop and mobile: Accessibility 100, Best Practices 100, SEO 63 with only `is-crawlable` failing (the noindex decision, D-058), Performance 99 / 100 / 94 / 100 (LCP was measurable this time) |
+| Counts `t45` before and after | no difference (temporary user removed) |
+
+Notes: the first Lighthouse versions of the script failed for reasons of the script, not of the portal: my SEO filter listed unrelated insight audits, the signed-in run attached to an open browser hung (now the session cookie is passed with `--extra-headers` from a private temp file that is deleted), and one run reported "page did not paint" once (transient; a retry is built in, up to 3 attempts). No difference from Run B0 remains unexplained.
