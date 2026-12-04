@@ -380,3 +380,11 @@ Backup before: `~/dcm-backups/20261204-075948` (244 of 244 files OK), snapshots 
 | Smoke suite S | 55 PASS, 0 FAIL (DCM_ADMIN signs in with the restored hash); `check_login.js` 9 PASS |
 
 Not tested separately: a sign-in of the four `ZZT42_*` users themselves (they were removed in the same step; their hash columns were proven equal by the business compare, and the administrator sign-in in the smoke suite uses a restored hash).
+
+## T43 - Developer Guide and Install Guide skeletons (2026-12-04)
+| Test | Result |
+|---|---|
+| `python3 tools/check_docs_links.py` (new; relative links and repository paths in backticks of `docs/guides/*.md`) | PASS: 3 files, 0 problems; the first run found one wrong path (`data/`), reworded, then PASS |
+| Reader check: each command of the install chapter exists as a script (17 scripts listed in the guides) | PASS: none missing |
+| C-09 core clean | PASS (guides are outside `core/`) |
+Commands in the guides are the ones run in tasks T36 to T42; chapters for hooks, starter, onboarding, authentication and the client parameter file are marked planned with their phase.

@@ -706,3 +706,7 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 - Fixes: `upgrade_core.py` applies `c06_allowlist.txt` in the lint; `snapshot_client_data.sql` and `check_c07.sh` get the `BUSINESS` mode; `backup_finish.sh` RESTORE.md no longer names a fixed tag only and mentions the restore tool.
 - Incident (mine): two overlapping background installs; stopped, uninstalled, reran once.
 - Files: `core/tools/restore_client_data.py`, `core/tools/upgrade_core.py`, `core/tools/check_c07.sh`, `core/database/tests/snapshot_client_data.sql`, `tools/backup/backup_finish.sh`, `test-results.md`, README, `tasks.md`.
+
+## 2026-12-04 - Phase 03b T43: Developer Guide and Install Guide skeletons
+- New: `docs/guides/README.md`, `install-guide.md`, `developer-guide.md`, `tools/check_docs_links.py`. Only commands run in this phase are written; unbuilt chapters are marked planned.
+- Test: `check_docs_links.py` PASS; all 17 referenced scripts exist. Files: the four above, `test-results.md`, `tasks.md`, `docs/work-log.md`.

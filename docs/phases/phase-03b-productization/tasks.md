@@ -580,7 +580,7 @@ Database scripts (`phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03
 
 ### T43 - Developer Guide and Install Guide skeletons
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** The first guides exist and tell the truth about what is built.
 - **Touches:** `docs/guides/developer-guide.md`, `docs/guides/install-guide.md`, `docs/guides/README.md`, `tools/check_docs_links.py`.
 - **Do:**
