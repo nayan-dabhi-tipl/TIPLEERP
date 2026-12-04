@@ -637,13 +637,13 @@ Database scripts (`phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03
 - **Do:**
   - **Print these instructions and STOP.** In Chrome (Incognito, no extensions), base `https://<host>/ords/r/tiplerp/`:
   - 1. `ptl-portal/login`: sign in as RAHUL (your own password; hashes were migrated, so the old passwords work). Check: 10 application tiles, greeting, Quick access, Menus panel as before (compare with the wireframe in a second tab). Open **Finance and Accounts > Chart of Accounts**; the application alias is now `demo-fin`.
-  - 2. Press Back: counts and Quick access update. Type `demo-inv/home` in the address bar: access is refused for PRIYA (sign in as PRIYA to check) and allowed for RAHUL. Sign out.
+  - 2. Press Back: counts and Quick access update. Type `demo-inv/home` in the address bar (the application shows its own sign-in page; sign in there): **RAHUL is refused** (his roles hold only Finance), **PRIYA is allowed** (Inventory). Type `demo-fin/home`: RAHUL is allowed, PRIYA is refused. Also try Back to a sign-in page and sign in as another user: the answer must follow the new user (DEF-03b-01). Sign out.
   - 3. Sign in as AMIT: 20 tiles. Sign in as DCM_ADMIN: 30 tiles. Sign out each time.
   - 4. F12 Console: no red error on any page; Network: no blocked request.
   - 5. Open `docs/guides/install-guide.md` and read the install chapter: can you follow it? (do not run it) Note unclear steps.
   - 6. Open `docs/phases/phase-03b-productization/review-checklist.md`, read the items and doubts, fill in reviewer name and date, decide the doubts, set the decision.
   - 7. If the decision is PASS, in the terminal: `git switch main && git merge --no-ff phase-03b -m "Phase 03b closed" && git push origin main --tags` (only you push). Then type `/next-step` for the next phase (CR-01).
-  - Result template: `RAHUL ok (Y/N)=` ; `PRIYA refused for demo-fin (Y/N)=` ; `AMIT 20 tiles (Y/N)=` ; `ADMIN 30 tiles (Y/N)=` ; `console clean (Y/N)=` ; `install guide understandable (Y/N, notes)=` ; `review decision (PASS/RETURN)=` ; `merged and pushed (Y/N)=`
+  - Result template: `RAHUL ok (Y/N)=` ; `PRIYA refused for demo-fin and allowed for demo-inv (Y/N)=` ; `AMIT 20 tiles (Y/N)=` ; `ADMIN 30 tiles (Y/N)=` ; `console clean (Y/N)=` ; `install guide understandable (Y/N, notes)=` ; `review decision (PASS/RETURN)=` ; `merged and pushed (Y/N)=`
 - **Test / pass rule:** Checked by the results the project lead enters.
 - **Undo:** Nothing to undo; RETURN reopens tasks.
 - **Docs:** test-results.md Run B4, review-checklist.md, decision log entry for the closure.

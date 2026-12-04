@@ -33,6 +33,6 @@ appComputation ptl-user-name (
     computation {
         type: functionBody
         language: plsql
-        plsqlFunctionBody: return ptl_session_pkg.get_user_name;
+        plsqlFunctionBody: return ptl_session_pkg.resolve_login_user(p_login => :APP_USER);
     }
 )

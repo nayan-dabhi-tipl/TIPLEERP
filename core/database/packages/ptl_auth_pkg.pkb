@@ -1,5 +1,7 @@
 create or replace package body ptl_auth_pkg is
 
+   co_apex_session_ctx constant varchar2(30 char) := 'APEX$SESSION';
+   co_apex_app_id_attr constant varchar2(30 char) := 'APP_ID';
    co_module_name constant varchar2(30 char) := 'ptl_auth_pkg';
 
    co_yes constant varchar2(1 char) := 'Y';
@@ -221,6 +223,11 @@ create or replace package body ptl_auth_pkg is
       if l_eligible and p_password is not null and l_calculated = l_row.password_hash then
          if l_row.failed_count > 0 or l_row.is_locked = co_yes then
             reset_counter(p_user_name => l_user_name);
+         end if;
+         -- a sign-in in an APEX session that already exists (Back button to a sign-in page) keeps the session id: the
+         -- cached authorization results of the earlier user must not carry over to this user (DEF-03b-01)
+         if sys_context(co_apex_session_ctx, co_apex_app_id_attr) is not null then
+            apex_util.reset_authorizations;
          end if;
          return true;
       end if;

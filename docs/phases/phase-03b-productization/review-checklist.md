@@ -1,6 +1,6 @@
 # Phase 03b - Review checklist (productization foundation)
 
-For the project lead (T47). Prepared by Claude Code (author of the code) on 2026-12-04 from Run B3 in `test-results.md`. **Status of the review: OPEN** (reviewer name and date below).
+For the project lead (T47). Prepared by Claude Code (author of the code) on 2026-12-04 from Run B3 in `test-results.md`. **Status of the review: OPEN, refreshed after the RETURN of 2026-12-04** (defects DEF-03b-01 fixed, DEF-03b-02 closed as by design; Run B4). Reviewer name and date below.
 Legend: **OK** = evidence found; **DOUBTFUL** = evidence found but you should decide (section 2).
 
 ## 1. Checklist
@@ -18,6 +18,7 @@ Legend: **OK** = evidence found; **DOUBTFUL** = evidence found but you should de
 | 10 | Guides: install guide and developer guide skeletons; every command was run in this phase; every link and path exists | OK | `check_docs_links.py` PASS; T43 |
 | 11 | CLAUDE.md and living documents match the built state; old names only in history, mapping notes in place | OK | T44; rename dry run 0 files, 0 uncovered lines |
 | 12 | No secrets in git: `git grep -i -E 'password\|secret'` reviewed | OK | hits are code (parameter and column names, prompts); no literal secret value, no wallet, `.env` or key file tracked (T46 review) |
+| 14 | Access control in a real browser: every imported application x every sample user equals `ptl_role_app`; a second sign-in in one APEX session cannot inherit the earlier user's identity or authorization results | OK | `check_access.js` 30 PASS; fails 8 when the old computation is planted; DEF-03b-01, D-109 |
 | 13 | Database and browser regression equal to the baseline | OK | scripts 24 + 48 + 26 + 26 PASS, smoke 55 PASS, counts equal baseline except `ptl_config_param` 22 to 26 (four parameters added in this phase: PORTAL_TITLE, LOGIN_HEADLINE, LOGIN_TEXT, PORTAL_BASE_URL) |
 
 Reviewer: ______________  Date: ____________  Decision: PASS / PASS WITH CONDITIONS / REJECT
@@ -31,4 +32,5 @@ Reviewer: ______________  Date: ____________  Decision: PASS / PASS WITH CONDITI
 | D4 | The test environment shows short network errors (ORA-17868 name resolution, browser navigation timeouts) about once per full run; a repeat run passes. Seen again in T46 (proof, C-07 snapshot, check_login). The tools now retry where it was safe. | Accept; none of them was a portal fault (the portal answered in under 0.3 s) |
 | D5 | The sign-in of the four temporary `ZZT42_*` users was not tested one by one after the restore (their password hash columns are proven equal; the administrator sign-in works with the restored hash). | Accept |
 | D6 | SQLcl 26.x is needed for APEX validate, import and export (C-04, install_apex); 25.4 is enough for the database scripts. | Accept; stated in the Install Guide |
+| D8 | Authorization results are cached per session (`perSession`) and are reset at every sign-in; a role change takes effect at the next sign-in, not in the middle of a session. Evaluating on every request is possible (one more database call per request). | Accept for now; decide in 03c |
 | D7 | `uninstall_core.sql` is a development tool and must never be run on a client system without a backup. | Accept; it refuses without `YES` and, with client rows, without `force` |

@@ -423,3 +423,18 @@ Notes: the first Lighthouse versions of the script failed for reasons of the scr
 | Invalid objects, `zz` objects, `ZZ` users | 0, 0, 0 |
 | `git grep` for secrets | reviewed, no literal secret, wallet or key tracked |
 | Phase test IDs in scope: PB-01 to PB-10, PB-15, PB-17 to PB-26 | PASS as recorded in the results column of the README test table and in the runs above; PB-16, PB-18 and the browser pass are for the project lead (T47) |
+
+## Run B4 - RETURN of T47: defects DEF-03b-01 and DEF-03b-02 (2026-12-04)
+The project lead's browser pass returned the phase: `demo-inv/home` refused for four users (DEF-03b-01) and a question about Recent pages (DEF-03b-02). Details and causes are in `defects.md` and decision D-109.
+
+**Why the earlier suites did not see DEF-03b-01:** suite S signs in at the portal and follows the menu links of a fresh session for each user, and its "open a page" check only tests that the URL is not a sign-in page (an "access denied" page passes it). None of them signed in twice in one APEX session. In a fresh session every answer was correct (verified with temporary users: RAHUL FIN allowed, INV refused; PRIYA and AMIT INV allowed, FIN refused; DCM_ADMIN both allowed), so the data, aliases (`DEMO-FIN` 1110, `DEMO-INV` 1112) and the `APP_CODE` settings were never wrong.
+
+| Test | Result |
+|---|---|
+| Reproduction (temporary users, one browser context): refused user signs in on the application's sign-in page, Back, other user signs in | reproduced: the session id stays and PRIYA, AMIT, DCM_ADMIN are refused for INV; the workspace activity log of the project lead's run shows one session id for four users |
+| After the fix (computation from the login, authorization reset at sign-in; master and three apps re-imported with `core/tools/install_apex.sh --base 1100 --samples`, 4 imports OK) | PASS: all four users get the right answer in the same session |
+| New `tools/test/check_access.js` (28 checks, then 30 with the mapping checks): matrix of every imported application x four sample users against `ptl_role_app`, user switching in one session in both orders for both applications, Recent pages after two visits, alias to `APP_CODE` mapping, temporary users removed | 30 PASS, 0 FAIL |
+| The same test with the old computation planted (sources reverted, re-imported) | 8 FAIL, including users allowed into an application their roles do not grant (PRIYA into FIN, RAHUL into INV); the fix was then restored and re-imported |
+| DEF-03b-02 Recent pages | not a defect: wireframe `renderQA` and FR-14 show the newest visit in Continue and the earlier pages in the list. With two visits: Continue "Cost Centres", first list entry "Chart of Accounts" shown "just now", list changed (3 checks of `check_access.js`) |
+| Full regression after the fix: database scripts 24 + 48 + 26 + 26, suite S 55, `check_core.sh --with-snapshots` (C-01, C-02, C-05, C-06, manifest, C-09, self-test, runner, C-03, C-07; C-08 skipped), `check_meta` 13, `check_login` 9, `check_login_error` 9, `check_identity` 4, `check_css_defaults` 13, `check_upgrade_core` 8, upgrade proof 16, docs links, rename dry run 0, counts `a1` equal | all PASS. The upgrade proof failed once in the regression run (6 checks, 3 failed, a transient connection error at its setup; counts were equal afterwards) and passed 16 of 16 on the repeat |
+| Not repeated | C-04 (the four applications were changed on purpose: one core-owned computation); Lighthouse (no page markup changed) |
