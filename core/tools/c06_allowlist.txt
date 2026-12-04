@@ -1,0 +1,5 @@
+# c06_allowlist.txt - exceptions of check C-06 (core/tools/check_c06_lint.py). Format: script glob, TAB, rule, TAB, regex on the
+# message. Every entry has its reason above it. An applied script cannot be edited (its checksum is recorded), so a rule that is
+# added later is granted to the scripts that were applied before it existed.
+# 0001 was applied in task T36, before the rule "declare added rows with -- adds-rows:" (T41); it adds the default parameter.
+upgrade/0001_add_portal_base_url.sql	undeclared-row-addition	ptl_config_param

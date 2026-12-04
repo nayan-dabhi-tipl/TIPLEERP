@@ -14,10 +14,12 @@ Not allowed: drop, truncate, delete, rename, grant, revoke, alter table ... modi
 Two reviewed exceptions, written by the author on a comment line directly above the statement:
    -- c06-allow: widen <reason>    an alter table ... modify that only widens a column
    -- c06-allow: block <reason>    an anonymous PL/SQL block (for example a data migration), reviewed by a person
-Every script needs the line "-- module_version: x.y.z".
+Every script needs the line "-- module_version: x.y.z". Rows added to a client table (insert, merge insert) must be declared in a header
+line "-- adds-rows: <table>" (check C-07 then allows extra rows in that table).
 Usage: python3 core/tools/check_c06_lint.py [--root DIR] [--registry FILE] [FILE ...]      Exit 1 with file:line and the rule.
 """
 import argparse
+import fnmatch
 import pathlib
 import re
 import sys
@@ -62,6 +64,13 @@ def check_columns(reg, table, cols, add, line, what):
                 add(line, 'update-client-column', '%s of %s is not a core-owned column (%s)' % (c, table, what))
 
 
+def check_declared(reg, table, declared, add, line):
+    """An insert into a client table (class K or L) must be declared with "-- adds-rows: <table>" in the header."""
+    table = table.split('.')[-1]
+    if reg.get(table, (None,))[0] in ('K', 'L') and table not in declared:
+        add(line, 'undeclared-row-addition', 'rows are added to %s: declare it with "-- adds-rows: %s"' % (table, table))
+
+
 def lint(rel, text, reg, allow):
     hits = []
     raw_lines = text.split('\n')
@@ -71,6 +80,7 @@ def lint(rel, text, reg, allow):
 
     if not re.search(r'^--\s*module_version:\s*\S+', text, re.M):
         add(1, 'header', 'missing "-- module_version: x.y.z"')
+    declared = {t.lower() for m in re.finditer(r'^--\s*adds-rows:\s*(.+)$', text, re.M) for t in re.split(r'[,\s]+', m.group(1)) if t}
     for h in check_c01_static.scan_file(rel, text, reg, allow, True):
         add(h[1], 'c01-' + h[2], h[3])
     for st in sqlscan.statements(text):
@@ -103,6 +113,9 @@ def lint(rel, text, reg, allow):
         elif re.match(r'create (table|sequence|(unique |bitmap )?index|(or replace )?view|or replace view)\b', t):
             continue
         elif re.match(r'(comment on|insert into)\b', t):
+            m = re.match(r'insert into ' + NAME, t)
+            if m:
+                check_declared(reg, m.group(1), declared, add, st.line)
             continue
         elif re.match(r'update\b', t):
             m = re.match(r'update ' + NAME + r'(?: [a-z_]\w*)? set (.*?)(?: where |$)', t)
@@ -112,6 +125,8 @@ def lint(rel, text, reg, allow):
                 check_columns(reg, m.group(1), set_columns(m.group(2)), add, st.line, 'update')
         elif re.match(r'merge into\b', t):
             m = re.match(r'merge into ' + NAME, t)
+            if m and re.search(r'when not matched then insert', t):
+                check_declared(reg, m.group(1), declared, add, st.line)
             if re.search(r'when matched then delete|\bdelete where\b', t):
                 add(st.line, 'merge-delete', 'merge with a delete branch')
             u = re.search(r'when matched then update set (.*?)(?: where | delete | when not matched |$)', t)
@@ -129,12 +144,14 @@ def main():
     ap.add_argument('--root', default=str(ROOT))
     ap.add_argument('--registry')
     ap.add_argument('--allowlist', default=str(HERE / 'c01_allowlist.txt'))
+    ap.add_argument('--c06-allowlist', default=str(HERE / 'c06_allowlist.txt'))
     ap.add_argument('files', nargs='*')
     a = ap.parse_args()
     root = pathlib.Path(a.root).resolve()
     db = root / 'core' / 'database'
     reg = sqlscan.registry(a.registry or db / 'ptl_table_owner.csv')
     allow = check_c01_static.load_allow(a.allowlist)
+    c06_allow = check_c01_static.load_allow(a.c06_allowlist)
     files = [pathlib.Path(f) for f in a.files] if a.files else sorted((db / 'upgrade').glob('[0-9][0-9][0-9][0-9]_*.sql'))
     hits = []
     for f in files:
@@ -143,7 +160,8 @@ def main():
             rel = f.relative_to(db).as_posix()
         except ValueError:
             rel = f.name
-        hits += lint(rel, f.read_text(encoding='utf-8'), reg, allow)
+        hits += [h for h in lint(rel, f.read_text(encoding='utf-8'), reg, allow)
+                 if not any(fnmatch.fnmatch(rel, g) and r in (h[2], '*') and rx.search(h[3]) for g, r, rx in c06_allow)]
     for rel, line, rule, what in hits:
         print('C-06 %-24s %s:%d: %s' % (rule, rel, line, what))
     print('C-06 upgrade lint %s: %d script(s), %d violation(s)' % ('OK' if not hits else 'FAILED', len(files), len(hits)))

@@ -19,6 +19,8 @@ Modes:
    --dry-run          like the default but run nothing
    --adopt-baseline   one time, on an install that was made without the runner: record the baseline scripts as applied
                       (no script runs); refuses when ptl_install_version already holds rows or a baseline object is missing
+An upgrade script that inserts default rows into a client table declares it with "-- adds-rows: <table>"; check C-07 then
+requires every old row of that table to be unchanged and allows extra rows, and every other client table to be strictly equal.
 Before it runs anything it lints the pending numbered scripts with check C-06 (check_c06_lint.py); a violation refuses the whole
 run (exit 2). --skip-lint switches that off for the tests of the checks themselves.
 Options: --expect-user NAME (refuse unless the connection is that database user), --connection NAME (default $PTL_SQLCL_CONNECTION or TIPLERP), --sqlcl PATH (default $PTL_SQLCL or
@@ -36,6 +38,7 @@ import sys
 import time
 
 HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
 DEFAULT_ROOT = HERE.parent.parent
 
 
@@ -44,8 +47,17 @@ class Script:
         self.kind, self.cls, self.rel = kind, cls, rel
         self.path = db / rel
         self.version = version
+        self.adds_rows = []
         self.checksum = hashlib.sha256(self.path.read_bytes()).hexdigest() if self.path.exists() else None
         self.name = pathlib.PurePosixPath(rel).stem
+
+
+def declared_additions(text):
+    """Tables named in "-- adds-rows: ptl_a, ptl_b": the client tables that an upgrade script inserts default rows into."""
+    out = []
+    for m in re.finditer(r'^--\s*adds-rows:\s*(.+)$', text, re.M):
+        out += [t.strip().upper() for t in re.split(r'[,\s]+', m.group(1)) if t.strip()]
+    return out
 
 
 def q(text):
@@ -84,6 +96,13 @@ class Runner:
             raise SystemExit('upgrade_core: database error: ' + next(l for l in out.splitlines() if re.search(r'ORA-|SP2-', l)).strip())
         return [l.strip() for l in out.splitlines() if l.strip()]
 
+    @staticmethod
+    def version_of(path):
+        m = re.search(r'^--\s*module_version:\s*(\S+)', pathlib.Path(path).read_text(encoding='utf-8'), re.M)
+        if not m:
+            raise SystemExit('upgrade_core: %s has no "-- module_version: x.y.z" line' % pathlib.Path(path).name)
+        return m.group(1)
+
     # ---------------------------------------------------------------- scripts
     def scripts(self):
         out = []
@@ -104,7 +123,16 @@ class Runner:
             if not m:
                 raise SystemExit('upgrade_core: %s has no "-- module_version: x.y.z" line' % f.name)
             s.version = m.group(1)
+            s.adds_rows = declared_additions(f.read_text(encoding='utf-8'))
             out.append(s)
+        if self.args.extra_upgrade:
+            for f in sorted(pathlib.Path(self.args.extra_upgrade).glob('[0-9][0-9][0-9][0-9]_*.sql')):
+                s = Script('UPGRADE', 'once', 'zz_probe/' + f.name, f.parent, self.version_of(f))
+                s.path = f
+                s.checksum = hashlib.sha256(f.read_bytes()).hexdigest()
+                s.version = self.version_of(f)
+                s.adds_rows = declared_additions(f.read_text(encoding='utf-8'))
+                out.append(s)
         missing = [s.rel for s in out if s.checksum is None]
         if missing:
             raise SystemExit('upgrade_core: script file missing: ' + ', '.join(missing))
@@ -148,16 +176,18 @@ class Runner:
 
     # ---------------------------------------------------------------- client data snapshot (check C-07)
     def snapshot(self):
-        """Rows and hash of every K and L table: the output of core/database/tests/snapshot_client_data.sql (check C-07)."""
+        """(tables, rows) of every K and L table: the output of core/database/tests/snapshot_client_data.sql (check C-07)."""
         rc, out = self.sql_checked('@%s' % (self.db / 'tests' / 'snapshot_client_data.sql'))
-        snap = {}
+        tables, rows = {}, {}
         for l in out.splitlines():
-            if l.startswith('CLIENT|'):
-                _, t, n, h = l.strip().split('|')
-                snap[t] = (int(n), int(h))
-        if not snap:
+            parts = l.strip().split('|')
+            if parts[0] == 'CLIENT' and len(parts) == 4:
+                tables[parts[1]] = (int(parts[2]), int(parts[3]))
+            elif parts[0] == 'ROW' and len(parts) == 4:
+                rows.setdefault(parts[1], {})[parts[2]] = parts[3]
+        if not tables:
             raise SystemExit('upgrade_core: the client data snapshot is empty: ' + out.strip()[:200])
-        return snap
+        return tables, rows
 
     # ---------------------------------------------------------------- run one script
     def run_script(self, s):
@@ -183,7 +213,7 @@ class Runner:
     def lint_pending(self, pending):
         """Lints the pending numbered scripts before anything runs; False (and a message) when one breaks the rules."""
         if self.args.skip_lint:
-            if any(s.rel.startswith('upgrade/') for s in pending):
+            if any(s.rel.startswith(('upgrade/', 'zz_probe/')) for s in pending):
                 print('WARNING upgrade_core: --skip-lint: the upgrade scripts were NOT checked by C-06 (tests only)')
             return True
         sys.path.insert(0, str(HERE))
@@ -194,7 +224,7 @@ class Runner:
         allow = check_c01_static.load_allow(HERE / 'c01_allowlist.txt')
         hits = []
         for s in pending:
-            if s.rel.startswith('upgrade/'):
+            if s.rel.startswith(('upgrade/', 'zz_probe/')):
                 hits += check_c06_lint.lint(s.rel, s.path.read_text(encoding='utf-8'), reg, allow)
         for rel, line, rule, what in hits:
             print('REFUSED C-06 %-22s %s:%d: %s' % (rule, rel, line, what))
@@ -294,16 +324,18 @@ class Runner:
             print('FAIL upgrade_core: invalid object(s) after the run: ' + ', '.join(invalid))
             return 1
         if pre is not None:
-            post = self.snapshot()
-            changed = [t for t in sorted(pre) if t in post and (post[t][0] < pre[t][0] or
-                                                               (post[t][0] == pre[t][0] and post[t][1] != pre[t][1]))]
-            added = [t for t in sorted(pre) if t in post and post[t][0] > pre[t][0]]
-            for t in added:
-                print('  NOTE   %s: %d row(s) added (default rows)' % (t, post[t][0] - pre[t][0]))
-            if changed:
-                print('FAIL upgrade_core: client data changed in: ' + ', '.join(changed))
+            import c07
+            declared = sorted({t for sc in pending for t in sc.adds_rows})
+            problems, notes = c07.compare(pre, self.snapshot(), declared)
+            for n in notes:
+                print('  NOTE   ' + n)
+            if problems:
+                for pr in problems:
+                    print('  CHANGED ' + pr)
+                print('FAIL upgrade_core: client data changed (check C-07): ' + '; '.join(pr.split(':')[0] for pr in problems))
                 return 1
-            print('  client data of %d K/L table(s): no row changed or removed' % len(pre))
+            print('  client data of %d K/L table(s): unchanged%s' %
+                  (len(pre[0]), (' (declared additions: ' + ', '.join(declared) + ')') if declared else ''))
         print('PASS upgrade_core: %d script(s) applied, 0 invalid objects' % len(pending))
         return 0
 
@@ -313,6 +345,7 @@ def main():
     ap.add_argument('--status', action='store_true')
     ap.add_argument('--dry-run', action='store_true')
     ap.add_argument('--adopt-baseline', action='store_true')
+    ap.add_argument('--extra-upgrade', help='tests only: a folder of numbered scripts that run after the real ones (recorded as zz_probe/...)')
     ap.add_argument('--skip-lint', action='store_true', help='tests only: do not lint the pending upgrade scripts (C-06)')
     ap.add_argument('--connection')
     ap.add_argument('--expect-user', help='refuse to run when the connection is not this database user')

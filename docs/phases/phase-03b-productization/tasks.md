@@ -552,7 +552,7 @@ Database scripts (`phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03
 
 ### T41 - Upgrade proof with client data present
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** A real dummy upgrade, run with data in every client table, changes nothing of the client.
 - **Touches:** `core/database/tests/upgrade_probe/0001_zz_probe.sql` (test only, never shipped), `core/tools/upgrade_proof.sh`.
 - **Do:**
