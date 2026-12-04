@@ -862,3 +862,8 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 - Decision D-122 PROPOSED (post-authentication `set_user`; seam as second line; unique e-mail key in 03e). Found: `ptl_user.email` has no unique key.
 - Probe removed: sources restored, four applications imported, post-authentication empty everywhere, `zz` objects dropped, check_core with snapshots and apps PASS, counts equal.
 - Files: `tools/test/check_identity.js`, phase README "Spikes", `test-results.md` Run P4c, `docs/decision-log.md`, work log, `tasks.md`.
+
+## 2026-12-05 - Phase 03c T08: batched stop, answers of the project lead
+- Identities LATER: OIDC (sections 3 and 7) BLOCKED for 03c, the external part of the spikes moves to 03e (`test-identities-result.md`). Browser check of the session fix deferred to T23 (step 2 of T23 extended). D8 every page view for `ptl-has-app-access` and AU-S1 to AU-S3 accepted (D-123). DEF-03c-02 is fixed in 03c: new task T08a (placement D-124, PROPOSED overnight).
+- Overnight mode started 03:47 IST: decisions marked "PROPOSED (overnight)", browser steps collected in `morning-checklist.md`.
+- Files: `docs/phases/phase-03c-extensibility/{tasks,test-results,test-identities-result,morning-checklist}.md`, `docs/decision-log.md`, `docs/work-log.md`.

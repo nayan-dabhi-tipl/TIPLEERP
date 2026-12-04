@@ -150,7 +150,7 @@ Database scripts `phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03_
 
 ### T08 - Batch stop: test identities, browser check of the session fix, D8 and spike decisions (the project lead)
 - **Type:** STOP-USER
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** Everything that needs the project lead before the starter is built, in one stop.
 - **Touches:** nothing is changed by Claude Code during the stop; afterwards `test-identities-result.md` (non-secret values only).
 - **Do:**
@@ -162,6 +162,21 @@ Database scripts `phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03_
 - **Test / pass rule:** the filled template is returned; Claude Code records it (non-secret values only) and marks missing identities BLOCKED.
 - **Undo:** nothing to undo.
 - **Docs:** `test-identities-result.md`, `test-results.md` Run P5, decision log (D8 final, session fix accepted), work log.
+- **Result (2026-12-05):** identities LATER (OIDC BLOCKED for 03c, external spike part to 03e); browser check B **deferred to T23**; D8 every page view and AU-S1 to AU-S3 accepted (D-123); DEF-03c-02 fixed in 03c by T08a (D-124).
+
+### T08a - DEF-03c-02: sign-out ends the session on the server
+- **Type:** AUTO
+- **Status:** PENDING
+- **Goal:** After sign-out the session no longer exists on the server; the old cookie with the old session id shows the sign-in page in every application (D-123, defect DEF-03c-02).
+- **Touches:** `ptl_session_pkg` (or `ptl_auth_pkg`), the sign-out entry of the master and its subscribers (portal, DEMO-FIN, DEMO-INV; the starter inherits it), `tools/test/check_access.js` (section "sign-out"), `tools/test/lib/session.js`, the smoke check "sign out ends the session".
+- **Do:**
+  1. Find why `apex_authentication.logout` leaves the session row (logout URL of the scheme, session sharing cookie, the call used by the user menu) and record it.
+  2. Write the tests first: for the portal and every business application, sign in, note the session id and cookie, sign out; then (a) the session row is gone from `apex_workspace_sessions`; (b) a fresh browser with the old cookie and the old session id in the URL shows the sign-in page and nothing of the user; (c) the other applications of the shared session are also signed out. Prove they FAIL on the current build.
+  3. Fix in core (package call, no inline code, D-087): the sign-out ends the session with `apex_session.delete_session` (or the APEX setting found in step 1), commits and redirects to the sign-in page; used by every sign-out entry.
+  4. Run: the new checks PASS; `check_access.js`, smoke, `check_login`, `check_login_error`, `check_identity`, `check_meta`; `check_core.sh --with-snapshots --with-apps`; counts equal; 0 `ZZ` users.
+- **Test / pass rule:** the new sign-out checks FAIL on the old build and PASS with the fix; the listed suites PASS; counts equal.
+- **Undo:** `git restore` / `git revert`, re-apply the previous package with the runner (`--mark-rolled-back`), re-import.
+- **Docs:** defect DEF-03c-02 FIXED, README "Session fixation" (sign-out), `docs/guides/developer-guide.md` section 10, `test-results.md` Run P5b, work log, morning checklist (browser step for T23).
 
 ### T09 - Spikes with the real OIDC provider, D8 applied, starter shape fixed
 - **Type:** AUTO
@@ -342,7 +357,7 @@ Database scripts `phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03_
 - **Do:**
   - **Print these instructions and STOP.** In Chrome (Incognito, no extensions):
   - 1. Sign in as RAHUL, PRIYA, AMIT and DCM_ADMIN: tiles, Quick access and Menus as before; DEMO-FIN and DEMO-INV open as their access allows (the starter copies).
-  - 2. Session: Back to the sign-in page, sign in as another user: new session number, no data of the earlier user.
+  - 2. Session (also the browser check B of T08, deferred here by D-123): sign in as RAHUL, open a FIN page; Back to the sign-in page, sign in as PRIYA: new session number, PRIYA's tiles and history only; paste the old address (RAHUL's session number): the sign-in page appears; FIN opens or is refused as PRIYA's roles allow. Sign out (T08a): paste the address of before the sign-out: the sign-in page appears.
   - 3. Feature switches: Claude Code prints, in this stop, the SQL calls to switch `QUICK_ACCESS` and `GLOBAL_SEARCH` off and on again (through `ptl_feature_pkg.set_enabled`); run them in SQLcl, reload: the region disappears and the layout is correct; switch back on.
   - 4. F12 Console: no red error.
   - 5. Read `review-checklist.md`, fill in reviewer, date and decision.

@@ -139,3 +139,13 @@ Probe script in the scratch folder (not kept), temporary users `ZZS3_*`, probe o
 | AU-03 | e-mail, seam only | refused at sign-in (APP_USER and PTL_USER_NAME the e-mail; no error row): the seam does not map e-mails today |
 | - | probe removed | four authentication sources restored and imported; post-authentication procedure empty in every application; 0 `zz` objects, 0 invalid, 0 `ZZ` users |
 | AU-03 | `check_identity.js` extended (e-mail as login refused cleanly until 03e) | 7 PASS, 0 FAIL; counts equal; check_core with snapshots and apps PASS |
+
+## Run P5 - batched stop T08, answers of the project lead (2026-12-05)
+| Item | Answer |
+|---|---|
+| OIDC provider and Web Credential ready | LATER: BLOCKED for 03c, external part of the spikes moved to 03e (`test-identities-result.md`) |
+| Other identities (sections 1, 2, 4, 5, 6) | LATER |
+| Browser check of the session fix (T03): new session id, no data of the earlier user, old address shows sign-in, console clean | **DEFERRED** to T23 (the project lead does it together with the final browser check); the automated checks of Run P2b stand until then |
+| D8 decision | every page view for `ptl-has-app-access` (D-119 accepted, D-123) |
+| AU-S1 to AU-S3 outcomes | accepted: D-120, D-121 with the setup-script fallback F2, D-122 (D-123) |
+| DEF-03c-02 (sign-out keeps the server session) | fix in 03c, new task before T22 (placed as T08a, D-124) |
