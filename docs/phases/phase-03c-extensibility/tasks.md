@@ -69,7 +69,7 @@ Database scripts `phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03_
 
 ### T02 - Spike SF: session fixation in APEX 26.1 (condition C2, doubt D9)
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** Know exactly what happens to the session at a second sign-in and which APEX 26.1 option fixes it.
 - **Touches:** `docs/phases/phase-03c-extensibility/README.md` (section "Session fixation"), `test-results.md`, probes only (rule 5).
 - **Do:**

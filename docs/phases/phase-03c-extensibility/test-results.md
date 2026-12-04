@@ -33,3 +33,17 @@ Re-run of the two failed checks only (19:15 to 19:25), after the fixes decided b
 Change to `tools/test/check_landing_fit.js`: the uncommitted change of the other (closed) session (greeting heading recorded, `--baseline <label>`) was reviewed line by line and kept. Added: the number of rendered lines of the heading; the shift is taken out only when text **and** line count differ and the height difference equals whole lines of the baseline (2 px) (`greetingShift`); the comparison moved to `stackedDiff` so that `--selftest` tests the same code; the guard against `--check <baseline>`; usage text.
 
 All parts of suite R now PASS; Run P0 is the baseline of Phase 03c.
+
+## Run P1 - session fixation spike (T02, 2026-12-04)
+Tool: `tools/test/probe_session.js` (portal; scenarios back, direct, stale; temporary users `ZZSF_*`; result files `~/.cache/ptl-test/sf-portal-*.json`). Imports with `tools/apex_import.sh 1101 build/apex/ptl-portal` after `render_apex.py`, SQLcl 26.3.2 (`PTL_SQLCL`; the default SQLcl 25.4 has no APEXlang import, two such attempts are logged UNCONFIRMED and changed nothing).
+
+| Id | Build | Result |
+|---|---|---|
+| SF-01 | unchanged (`ec53db8`) | reproduced in all three scenarios: id unchanged at first and second sign-in, cookie value changes, A's marker collection in B's session, A's old id gives B's page in the same browser, sign-in page in a new browser |
+| SF-02 (a) | - | no built-in attribute in APEX 26.1 |
+| SF-02 (b1) | logout in Before Header | HTTP 404 on the sign-in page |
+| SF-02 (c) | new session at submit | new id, no state of A, but B ends on the sign-in page (second sign-in needed) |
+| SF-02 (b2) | delete session and redirect in Before Header | back and direct: new id, marker 0, A's id gives the sign-in page; stale: id unchanged, marker 1 (not covered) |
+| SF-02 (b2) + guard | Before Header and submit | back and direct: new id, marker 0, one sign-in; stale: new id, marker 0, sign-in page again; A's id gives the sign-in page in all three |
+| Side effects of (b2) + guard | probe build | `check_identity` 4, `check_login` 9, `check_login_error` 9, smoke 56 of 56: PASS |
+| Removal | restored from git and re-imported, `zz_sf_probe` dropped | probe again shows the original behaviour (marker 1, id unchanged); 0 `zz` objects, 0 invalid objects, no `ZZ` process on the portal; `check_core --with-snapshots --with-apps` PASS (C-03, C-04, C-07); counts equal after every run and equal to `p03c` |
