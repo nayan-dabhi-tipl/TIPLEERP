@@ -718,3 +718,8 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 ## 2026-12-04 - Phase 03b T45: quality check (axe, CSP, Lighthouse, layout)
 - New `tools/test/check_lighthouse.js`. Results in test-results.md Run B2: suite S 55 PASS, layout 58/100/203/301/460, Lighthouse A11y 100, BP 100, SEO 63 (only is-crawlable) on sign-in and landing, desktop and mobile; counts equal.
 - Files: `tools/test/check_lighthouse.js`, `test-results.md`, `tasks.md`, `docs/work-log.md`.
+
+## 2026-12-04 - Phase 03b T46: full regression, review checklist, phase documents
+- New `core/tools/check_core.sh` (C-01 to C-09 in one run), `review-checklist.md`, Run B3 in `test-results.md`, decision D-108, README exit criteria and "as built", phase plan status. Allow-list of the rename tool now protects mapping notes. `upgrade_proof.py` made robust against empty tool output and network errors (retry in `scalar`).
+- Results: scripts 24 + 48 + 26 + 26, smoke 55, check_core all PASS (C-08 skipped), C-04 84 files unchanged, proof 16 of 16, subscriptions 38 / 0 refresh, counts equal baseline except config_param +4 (new parameters). Network flakes recorded as doubt D4.
+- Files: the above plus `tools/rename_allowlist.txt`, `tasks.md`, `docs/01-phase-plan.md`, `docs/decision-log.md`.

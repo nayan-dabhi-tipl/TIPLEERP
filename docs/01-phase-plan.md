@@ -25,7 +25,7 @@ flowchart LR
 | 01 | Database foundation | data and API for FR-02 to FR-31 | Closed | 2026-12-02 |
 | 02 | Master application | FR-01, FR-03, FR-04, FR-25 | Closed | 2026-12-03 |
 | 03 | Portal landing page | FR-05, FR-07 to FR-17 | Closed | 2026-12-03 |
-| 03b | Productization foundation (prefix `ptl`, core / client split, ownership and upgrade rules, versioning) | D-071 to D-092 | **Approved 2026-12-03, not started** (task list `tasks.md`, T01 to T47, run by `/next-step`) | |
+| 03b | Productization foundation (prefix `ptl`, core / client split, ownership and upgrade rules, versioning) | D-071 to D-092 | **Built and tested 2026-12-04 (T01 to T46 done); waiting for the project lead's browser pass and review (T47)** (task list `tasks.md`, T01 to T47, run by `/next-step`) | |
 | CR-01 | Landing page fits one 1366x768 laptop screen (change request, `docs/change-requests.md`) | CR-01, D-100 | **Decided 2026-12-03**, not started (after 03b) | |
 | 03c | Extensibility: starter application, hooks, feature switches | D-089 to D-091 | Planned; STOP-USER task T01 (free test identities, `docs/phases/phase-03c-extensibility/`) can be done any time | |
 | 04 | Application menu shell | FR-17 to FR-23 | **On hold** until 03b, CR-01 and 03c are done (draft plan exists) | |

@@ -34,3 +34,8 @@ tools/dev/drop_prefix.sql	\bdcm\b|dcm_
 # The core-clean check names the client words it looks for (its own text must not be rewritten).
 core/tools/check_core_clean.py	(?s).*
 core/tools/core_clean_allowlist.txt	(?s).*
+
+# The mapping notes of the living documents name the old and the new module key on purpose (Phase 03b T46).
+*.md	> \*\*Mapping note \(Phase 03b.*
+*.md	clients/dcm/
+*.md	~/dcm-backups

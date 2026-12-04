@@ -496,14 +496,16 @@ Answers: Q68 accepted (D-093, D-092 final, CLAUDE.md rules applied); Q69 accepte
 
 ## 18. Exit criteria
 - [x] Questions Q68 to Q76 answered and recorded as decisions (D-093 to D-101)
-- [ ] Safety steps done: tag (done T02), backup (done T04 to T07), repository outside OneDrive (T08), dry-run report accepted
-- [ ] Rename done, 0 uncovered `dcm` lines, regression passed (PB-01 to PB-07)
-- [ ] Repository split into `core/`, `samples/`, `clients/`; hardcoding items closed (PB-08, C-09)
-- [ ] Identity seam in place (PB-19)
-- [ ] `ptl_install_version`, runner, `install_core`, `upgrade_core`, `uninstall_core` work (PB-03, PB-15, PB-23, PB-24)
-- [ ] Checks C-01 to C-07 and C-09 implemented and passing; the **upgrade regression test passes and fails when it should** (PB-20 to PB-25)
+- [x] Safety steps done: tag (done T02), backup (done T04 to T07), repository outside OneDrive (T08), dry-run report accepted
+- [x] Rename done, 0 uncovered `dcm` lines, regression passed (PB-01 to PB-07)
+- [x] Repository split into `core/`, `samples/`, `clients/`; hardcoding items closed (PB-08, C-09)
+- [x] Identity seam in place (PB-19)
+- [x] `ptl_install_version`, runner, `install_core`, `upgrade_core`, `uninstall_core` work (PB-03, PB-15, PB-23, PB-24)
+- [x] Checks C-01 to C-07 and C-09 implemented and passing; the **upgrade regression test passes and fails when it should** (PB-20 to PB-25)
 - [ ] Developer Guide skeleton followed successfully by the project lead (PB-16); CLAUDE.md updated as approved; review checklist PASS (PB-18)
 (Hooks, starter, feature switches (03c), client configuration services (03d) and authentication (03e) have their own exit criteria in their phase READMEs, written from sections 6 to 11 when each phase starts.)
+
+**As built (T46, 2026-12-04):** exit criteria above are met by machine tests (Run B3); open for the project lead: the Developer Guide read-through (PB-16), `review-checklist.md` (PB-18) and the browser pass (T47). `core/tools/check_core.sh` runs the checks C-01 to C-09 (C-08 follows with 03d).
 
 ## 19. Known limits (planned)
 - The screens (Admin Console) are Phase 05; 03b to 03e deliver packages, scripts, templates, tools and guides.

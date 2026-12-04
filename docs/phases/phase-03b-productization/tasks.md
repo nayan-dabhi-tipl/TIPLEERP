@@ -618,7 +618,7 @@ Database scripts (`phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03
 
 ### T46 - Full regression, results, review checklist and phase documents
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** Everything that can be proven by machine is proven; the project lead gets a short list.
 - **Touches:** `test-results.md` (Run B3), `review-checklist.md` (new), README of 03b (as built), `docs/01-phase-plan.md` status board, `docs/decision-log.md`, `docs/work-log.md`; git tag `phase-03b-ready`.
 - **Do:**

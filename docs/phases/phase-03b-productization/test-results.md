@@ -407,3 +407,19 @@ Commands in the guides are the ones run in tasks T36 to T42; chapters for hooks,
 | Counts `t45` before and after | no difference (temporary user removed) |
 
 Notes: the first Lighthouse versions of the script failed for reasons of the script, not of the portal: my SEO filter listed unrelated insight audits, the signed-in run attached to an open browser hung (now the session cookie is passed with `--extra-headers` from a private temp file that is deleted), and one run reported "page did not paint" once (transient; a retry is built in, up to 3 attempts). No difference from Run B0 remains unexplained.
+
+## Run B3 - full regression at the end of the phase (T46, 2026-12-04)
+| Test | Result |
+|---|---|
+| Database scripts `phase_01_tests`, `phase_02_db_tests`, `phase_03_db_tests`, `phase_03b_core_tests` | 24 + 48 + 26 + 26 = 124 PASS, 0 FAIL (baseline 98 plus 26 new) |
+| Suite S (smoke), 4 temporary users | 55 PASS, 0 FAIL |
+| Other browser checks: `check_meta` 13, `check_login` 9, `check_login_error` 9, `check_identity` 4, `check_css_defaults` 13 | all PASS (check_login failed twice with a navigation timeout while the portal answered in 0.3 s, then passed 9 of 9 on a repeat; parameters verified equal) |
+| `core/tools/check_core.sh --with-snapshots` (new): C-01, C-02, C-05, C-06, manifest, C-09, self-test, runner "nothing pending", C-03, C-07 | all PASS; C-08 SKIPPED (no hook registry until 03d). One run printed "C-07 candidate snapshot incomplete" (network error), the repeat passed |
+| C-04 with `--with-apps` | PASS: 84 files of applications 1110 and 1112 unchanged |
+| Upgrade proof (`core/tools/upgrade_proof.sh`) | 16 of 16 PASS on the third run. Run 1 crashed in my report line (`IndexError` on an empty output after a network error; the cleanup had run and counts equalled the start), run 2 failed one check because a `scalar` read returned a network error text. Fixed in the tool (safe output lines, retry of `scalar`); the database was checked equal to the T45 counts after each run |
+| Grep for old names: `rename_module.py --dry-run` | 0 files with replacements, 0 uncovered lines (allow-list now protects the mapping notes, `clients/dcm/` and `~/dcm-backups`) |
+| Dictionary check of subscriptions | 4 applications (1100, 1101, 1110, 1112); 38 subscribed components (3 authentication, 3 authorization, 9 items, 14 processes, 9 computations), 0 with `subscription_needs_refresh` = Yes; 0 processes named `DCM%` |
+| Counts compared with `baseline.md` | every table equal except `ptl_config_param` 22 to 26 (PORTAL_TITLE, LOGIN_HEADLINE, LOGIN_TEXT, PORTAL_BASE_URL added by T25 and T36, absent in the baseline); `ptl_install_version` is new (60 rows). Counts snapshot `t45` equal after all runs |
+| Invalid objects, `zz` objects, `ZZ` users | 0, 0, 0 |
+| `git grep` for secrets | reviewed, no literal secret, wallet or key tracked |
+| Phase test IDs in scope: PB-01 to PB-10, PB-15, PB-17 to PB-26 | PASS as recorded in the results column of the README test table and in the runs above; PB-16, PB-18 and the browser pass are for the project lead (T47) |

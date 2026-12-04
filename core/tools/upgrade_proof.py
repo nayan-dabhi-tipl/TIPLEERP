@@ -19,6 +19,7 @@ import os
 import pathlib
 import re
 import subprocess
+import time
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
@@ -27,6 +28,12 @@ TESTS = ROOT / 'core' / 'database' / 'tests'
 SQLCL = os.environ.get('PTL_SQLCL', os.path.expanduser('~/oracle/dbhome/bin/sql'))
 CONN = os.environ.get('PTL_SQLCL_CONNECTION', 'TIPLERP')
 results = []
+
+
+def pick(out, i):
+    """One line of a tool output; a text instead of an IndexError when the tool printed nothing (for example a network error)."""
+    lines = out.strip().splitlines()
+    return lines[i] if lines else '(no output)'
 
 
 def check(name, ok, detail=''):
@@ -46,7 +53,11 @@ def sql_text(text):
 
 
 def scalar(query):
-    out = sql_text('set heading off\nset feedback off\nset pagesize 0\n' + query)
+    for attempt in range(5):   # the autonomous database sometimes drops the connection (ORA-17868, name resolution): ask again
+        out = sql_text('set heading off\nset feedback off\nset pagesize 0\n' + query)
+        if 'Connection failed' not in out and 'ORA-17868' not in out:
+            break
+        time.sleep(5)
     lines = [l.strip() for l in out.splitlines() if l.strip()]
     return lines[0] if lines else ''
 
@@ -73,7 +84,7 @@ def main():
         rc, out = run(['bash', str(ROOT / 'tools' / 'test' / 'counts.sh'), 'snapshot', label + 'start'])
         check('counts snapshot of the start state', rc == 0, out.strip())
         rc, out = run(['bash', str(TOOLS / 'check_c07.sh'), 'snapshot', label + 'start'])
-        check('C-07 snapshot of the start state (before any test data)', rc == 0, out.strip().splitlines()[0])
+        check('C-07 snapshot of the start state (before any test data)', rc == 0, pick(out, 0))
         out = sql_file(TESTS / 'upgrade_probe' / 'proof_setup.sql')
         if not check('setup: temporary user with preference row, 1 KB logo, client probe table',
                      'SETUP rows: 1 preference row(s), logo bytes 1000' in out, out.strip()[-300:]):
@@ -95,11 +106,11 @@ def main():
               scalar("select count(*) from user_tables where table_name = 'PTL_ZZ_UPG_PROBE';") == '1'
               and scalar("select count(*) from ptl_config_param where param_code = 'ZZ_PROBE';") == '1')
         rc, out = run(['bash', str(TOOLS / 'check_c07.sh'), 'compare', label, '--allow-added', 'PTL_CONFIG_PARAM'])
-        check('C-07 with the declared table: no difference (old rows unchanged, one row added)', rc == 0, out.strip().splitlines()[-1])
+        check('C-07 with the declared table: no difference (old rows unchanged, one row added)', rc == 0, pick(out, -1))
         rc, out = run(['bash', str(TOOLS / 'check_c07.sh'), 'compare', label])
-        check('C-07 strict (nothing declared): FAILS and names ptl_config_param', rc == 1 and 'PTL_CONFIG_PARAM' in out, out.strip().splitlines()[0])
+        check('C-07 strict (nothing declared): FAILS and names ptl_config_param', rc == 1 and 'PTL_CONFIG_PARAM' in out, pick(out, 0))
         rc, out = run(['bash', str(TOOLS / 'check_c03.sh'), 'compare', label])
-        check('C-03: no foreign object changed', rc == 0, out.strip().splitlines()[-1])
+        check('C-03: no foreign object changed', rc == 0, pick(out, -1))
         # ---- 3 the planted upgrade
         before_rows = scalar("select count(*) from ptl_install_version;")
         before_val = scalar("select param_value from ptl_config_param where param_code = 'RECENT_PAGE_COUNT';")
@@ -114,7 +125,7 @@ def main():
         check('forced (--skip-lint): the runner itself reports the changed client data', rc == 1 and 'PTL_CONFIG_PARAM' in out, 'exit %d' % rc)
         rc, out = run(['bash', str(TOOLS / 'check_c07.sh'), 'compare', label, '--allow-added', 'PTL_CONFIG_PARAM'])
         check('forced run: C-07 FAILS naming ptl_config_param (an existing row changed)',
-              rc == 1 and 'PTL_CONFIG_PARAM' in out and 'existing row(s) changed' in out, out.strip().splitlines()[0])
+              rc == 1 and 'PTL_CONFIG_PARAM' in out and 'existing row(s) changed' in out, pick(out, 0))
     except SystemExit as e:
         print('STOP ' + str(e))
     finally:
@@ -122,10 +133,10 @@ def main():
         ok, out = cleanup()
         check('cleanup: probe objects, temporary user, logo and the audit columns restored', ok, '' if ok else out.strip()[-200:])
         rc, out = run(['bash', str(ROOT / 'tools' / 'test' / 'counts.sh'), 'compare', label + 'start'])
-        check('after the cleanup every count and hash equals the start (counts rule)', rc == 0, out.strip().splitlines()[-1])
+        check('after the cleanup every count and hash equals the start (counts rule)', rc == 0, pick(out, -1))
         rc, out = run(['bash', str(TOOLS / 'check_c07.sh'), 'compare', label + 'start'])
         check('after the cleanup C-07 strict equals the start (rows and hashes of all client tables, the logo bytes included)',
-              rc == 0, out.strip().splitlines()[-1])
+              rc == 0, pick(out, -1))
         rc, out = run(['bash', str(TOOLS / 'check_c03.sh'), 'snapshot', label + 'end'])
         for f in pathlib.Path(scratch).glob('*%s*' % label):
             f.unlink()
