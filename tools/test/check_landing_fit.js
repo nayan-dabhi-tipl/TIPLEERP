@@ -3,8 +3,12 @@
 //
 // Usage:
 //   node tools/test/check_landing_fit.js --measure <label>    measure and write ~/.cache/ptl-test/landing-<label>.json (T01)
-//   node tools/test/check_landing_fit.js --check <label>      measure, compare with the baseline `before`, apply the pass rules and
-//                                                            the behaviour checks of the two scroll areas (T07)
+//   node tools/test/check_landing_fit.js --check <label> [--baseline <b>]   measure, compare with the baseline `before` (or <b>), apply
+//                                                            the pass rules and the behaviour checks of the two scroll areas (T07)
+//   node tools/test/check_landing_fit.js --selftest           the comparison rules on made-up numbers (no browser, no database)
+// The greeting heading depends on the time of day; the stacked comparison takes out only the height difference of that heading when
+// its text AND its number of lines differ from the baseline's, by whole lines (see greetingShift; baselines measured from Phase 03c
+// T01 on record the heading, the refreshed `before` included). Everything else is compared strictly (4 px).
 //
 // Temporary users ZZCR1_RAHUL, ZZCR1_PRIYA, ZZCR1_AMIT (the helper also creates a fourth, unused): roles copied from the sample users, one random
 // password in ~/.cache/ptl-test/pw (never printed). For every user the page is measured twice: without history (a new user) and
@@ -76,6 +80,17 @@ function measureInPage(regions) {
     if (!el) { return null; }
     return { overflowY: getComputedStyle(el).overflowY, clientHeight: el.clientHeight, scrollHeight: el.scrollHeight, tabindex: el.getAttribute('tabindex'), label: el.getAttribute('aria-label') };
   };
+  // the greeting heading depends on the time of day ("Good morning / afternoon / evening, <name>"); its text, height and number of
+  // rendered lines are recorded so that the stacked comparison can tell a wrapped heading from a layout change (Phase 03c T01)
+  const h1 = document.querySelector('.greet h1');
+  if (h1) {
+    const range = document.createRange();
+    range.selectNodeContents(h1);
+    const tops = new Set(Array.from(range.getClientRects()).filter((r) => r.width > 0).map((r) => Math.round(r.top)));
+    out.greetH1 = { text: h1.textContent.trim(), height: Math.round(h1.getBoundingClientRect().height), lines: tops.size };
+  } else {
+    out.greetH1 = null;
+  }
   out.areas.qa = area('.ptl-r-qa .qa');
   out.areas.menu = area('.ptl-r-menu .mpb:not([hidden]) .mgrid');
   for (const [key, sel] of Object.entries(regions)) {
@@ -113,6 +128,7 @@ async function measureAll(page, home, list, tag) {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let fails = 0;
+let baselineLabel = 'before';
 function check(name, ok, detail) { if (!ok) { fails++; } console.log((ok ? 'PASS ' : 'FAIL ') + name + (detail ? ' - ' + detail : '')); }
 
 // Tab until the focus is on an element that matches sel (at most 120 presses); returns the focused element's facts
@@ -228,6 +244,69 @@ async function behaviour(page, home) {
   else { check('Most used click: the page does not scroll', mu === 0, 'page scroll ' + mu); }
 }
 
+// The height (px) of the greeting heading that the stacked comparison takes out (Phase 03c T01). It is not 0 only when
+//   - both runs recorded the heading (an old baseline without it gives 0: compared strictly),
+//   - its TEXT differs (another time of day; the same text gives 0: compared strictly),
+//   - its number of rendered LINES differs (the other text wraps differently), and
+//   - the height difference equals the line difference times the line height of the baseline (within 2 px), so that a heading that
+//     grew for another reason (font size, padding, a layout change) is still a FAIL.
+function greetingShift(a, b) {
+  if (!a || !b || a.text === b.text || !a.lines || !b.lines || a.lines === b.lines) { return 0; }
+  const diff = a.height - b.height;
+  const expected = (a.lines - b.lines) * (b.height / b.lines);
+  return Math.abs(diff - expected) <= 2 ? diff : 0;
+}
+
+// one stacked viewport against the baseline: every region top and height and the page height within 4 px, no horizontal overflow;
+// only the greeting heading shift of greetingShift() is taken out (from the greeting height, every later top and the page height)
+function stackedDiff(a, b) {
+  const bad = [];
+  if (a.hOverflow !== 0) { bad.push('horizontal overflow ' + a.hOverflow); }
+  const shift = greetingShift(a.greetH1, b.greetH1);
+  const note = shift !== 0 ? ' (greeting heading "' + a.greetH1.text + '" ' + a.greetH1.lines + ' line(s) ' + a.greetH1.height +
+    ' px vs "' + b.greetH1.text + '" ' + b.greetH1.lines + ' line(s) ' + b.greetH1.height + ' px taken out)' : '';
+  const after = { hdr: 0, greet: 0, strip: shift, qa: shift, menu: shift };
+  for (const key of ['hdr', 'greet', 'strip', 'qa', 'menu']) {
+    const top = a.regions[key].top - after[key];
+    const height = a.regions[key].height - (key === 'greet' ? shift : 0);
+    if (Math.abs(top - b.regions[key].top) > 4) { bad.push(key + ' top ' + top + ' (was ' + b.regions[key].top + ')'); }
+    if (Math.abs(height - b.regions[key].height) > 4) { bad.push(key + ' height ' + height + ' (was ' + b.regions[key].height + ')'); }
+  }
+  if (Math.abs(a.pageHeight - shift - b.pageHeight) > 4) { bad.push('page height ' + (a.pageHeight - shift) + ' (was ' + b.pageHeight + ')'); }
+  return { bad, shift, note };
+}
+
+// --selftest: the comparison rules on made-up numbers (no browser, no database)
+function selftest() {
+  const vp = (h1, greetH, extra) => {
+    const g = greetH; const e = extra || 0;
+    return {
+      hOverflow: 0, pageHeight: 1700 + g + e, greetH1: h1,
+      regions: { hdr: { top: 0, height: 58 }, greet: { top: 58, height: g }, strip: { top: 58 + g, height: 237 + e },
+        qa: { top: 295 + g + e, height: 300 }, menu: { top: 595 + g + e, height: 900 } }
+    };
+  };
+  const aft2 = { text: 'Good afternoon, Rahul Sharma', height: 58, lines: 2 };
+  const eve1 = { text: 'Good evening, Rahul Sharma', height: 29, lines: 1 };
+  const eve1big = { text: 'Good evening, Rahul Sharma', height: 40, lines: 1 };
+  const eve2big = { text: 'Good evening, Rahul Sharma', height: 80, lines: 2 };
+  const cases = [
+    ['same text, same layout: PASS', vp(aft2, 138), vp(aft2, 138), true, 0],
+    ['other time of day, heading wraps to one line less: PASS, 29 px taken out', vp(eve1, 109), vp(aft2, 138), true, -29],
+    ['same text but heading 29 px lower: FAIL', vp({ ...aft2, height: 29, lines: 1 }, 109), vp(aft2, 138), false, 0],
+    ['old baseline without heading record: strict, FAIL', vp(eve1, 109), vp(null, 138), false, 0],
+    ['other text, same line count, heading grew 11 px: FAIL', vp(eve1big, 120), vp({ ...eve1, text: 'Good morning, Rahul Sharma' }, 109), false, 0],
+    ['other text, line count differs but height not whole lines: FAIL', vp(eve2big, 160), vp({ ...eve1, text: 'Good morning, Rahul Sharma' }, 109), false, 0],
+    ['other time of day but strip 10 px taller: FAIL', vp(eve1, 109, 10), vp(aft2, 138), false, -29]
+  ];
+  for (const [name, a, b, pass, shift] of cases) {
+    const r = stackedDiff(a, b);
+    check('selftest: ' + name, (r.bad.length === 0) === pass && r.shift === shift, 'shift ' + r.shift + ', ' + (r.bad.join('; ') || 'no difference'));
+  }
+  console.log('SUMMARY ' + (fails ? fails + ' FAIL' : 'all PASS'));
+  process.exit(fails ? 1 : 0);
+}
+
 function rules(result, baseline) {
   const fitKeys = FIT.concat(EXTRA).map(([w, h]) => w + 'x' + h);
   for (const src of SOURCES) {
@@ -261,16 +340,8 @@ function rules(result, baseline) {
     for (const state of ['noHistory', 'history']) {
       for (const [w, h] of NARROW) {
         const k = w + 'x' + h;
-        const a = result.users[src][state][k];
-        const b = baseline.users[src][state][k];
-        const bad = [];
-        if (a.hOverflow !== 0) { bad.push('horizontal overflow ' + a.hOverflow); }
-        for (const key of ['hdr', 'greet', 'strip', 'qa', 'menu']) {
-          if (Math.abs(a.regions[key].top - b.regions[key].top) > 4) { bad.push(key + ' top ' + a.regions[key].top + ' (was ' + b.regions[key].top + ')'); }
-          if (Math.abs(a.regions[key].height - b.regions[key].height) > 4) { bad.push(key + ' height ' + a.regions[key].height + ' (was ' + b.regions[key].height + ')'); }
-        }
-        if (Math.abs(a.pageHeight - b.pageHeight) > 4) { bad.push('page height ' + a.pageHeight + ' (was ' + b.pageHeight + ')'); }
-        check('stacked equals baseline: ' + src + ' ' + state + ' ' + k, bad.length === 0, bad.join('; '));
+        const r = stackedDiff(result.users[src][state][k], baseline.users[src][state][k]);
+        check('stacked equals baseline ' + baselineLabel + ': ' + src + ' ' + state + ' ' + k + r.note, r.bad.length === 0, r.bad.join('; '));
       }
     }
   }
@@ -279,10 +350,13 @@ function rules(result, baseline) {
 async function main() {
   const mode = process.argv.includes('--check') ? 'check' : 'measure';
   const label = arg('--measure') || arg('--check');
-  if (!label) { console.log('usage: node tools/test/check_landing_fit.js --measure <label> | --check <label>'); process.exit(2); }
+  if (!label) { console.log('usage: node tools/test/check_landing_fit.js --measure <label> | --check <label> [--baseline <b>] | --selftest'); process.exit(2); }
   let baseline = null;
   if (mode === 'check') {
-    const bf = path.join(CACHE, 'landing-before.json');
+    baselineLabel = arg('--baseline') || 'before';
+    // a check writes landing-<label>.json: it must never overwrite its own baseline
+    if (label === baselineLabel) { console.log('FAIL --check ' + label + ' would overwrite its baseline; use another label'); process.exit(2); }
+    const bf = path.join(CACHE, 'landing-' + baselineLabel + '.json');
     if (!fs.existsSync(bf)) { console.log('FAIL no baseline file ' + bf + ' (run --measure before on the unchanged build)'); process.exit(2); }
     baseline = JSON.parse(fs.readFileSync(bf, 'utf8'));
   }
@@ -364,4 +438,5 @@ async function main() {
   }
 }
 
+if (process.argv.includes('--selftest')) { selftest(); }
 main().catch((e) => { console.log('FAIL check_landing_fit: ' + String(e.message).slice(0, 200)); process.exit(1); });

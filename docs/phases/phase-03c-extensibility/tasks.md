@@ -55,7 +55,7 @@ Database scripts `phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03_
 
 ### T01 - Safe point, backup and baseline
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** A safe point before the first database change, and the numbers of today.
 - **Touches:** git tag `before-03c`, `~/dcm-backups/<timestamp>/`, `docs/phases/phase-03c-extensibility/test-plan.md` and `test-results.md` (new, from `docs/phases/_template/`), `defects.md` (new, empty).
 - **Do:**

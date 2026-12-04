@@ -39,3 +39,16 @@ core/tools/core_clean_allowlist.txt	(?s).*
 *.md	> \*\*Mapping note \(Phase 03b.*
 *.md	clients/dcm/
 *.md	~/dcm-backups
+
+# CR-02 (themes, 2026-12-04) names the client DCM on purpose: the "DCM" theme preset, its source www.dcmshriram.com and the
+# history of the wireframe colours. Client name in a project document, not the module key (Phase 03c T01). One phrase per entry.
+docs/01-phase-plan.md	\(DCM, Original wireframe, 
+docs/change-requests.md	\bDCM \(the current colours of dcmshriram\.com
+docs/change-requests.md	before the DCM colours
+docs/change-requests.md	www\.dcmshriram\.com
+docs/change-requests.md	\*\*Both already use the DCM colours\*\*
+docs/change-requests.md	the DCM default; "DCM blue header"
+docs/change-requests.md	pre-DCM palette
+
+# CR-01 Run C4 (a past run, never edited) names the client prefix dcm_ in the invalid-object check of CLAUDE.md section 10 (Phase 03c T01).
+docs/phases/cr-01-one-screen-landing/test-results.md	Invalid `ptl_` / `dcm_` objects

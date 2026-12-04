@@ -1,0 +1,35 @@
+# Phase 03c - Test results
+
+One section per run. Never edit a past run; add a new one.
+
+## Run P0 - baseline before the first change (T01, 2026-12-04) - COMPLETE
+Commit `ec53db8`, tag `before-03c` on it. Counts snapshot `p03c` (17:36) and **the T01 backup `~/dcm-backups/20261204-173629`** (manifest 244 lines OK, 252 files, mode 700, 0 `ZZ` rows) taken with no other session running. Earlier attempts (16:41 to 17:30) ran while a second runner session was active and are not counted; the partial backup `20261204-171414` was renamed `.incomplete`; `20261204-171812` passes its manifest and has 0 `ZZ` rows but was taken while the other session was still open, so it is not the T01 backup. Both other folders are kept as they are (project lead's decision).
+
+Suite R, 17:38 to 18:52 (74 minutes; earlier runs took about 20):
+
+| Test | Result |
+|---|---|
+| Database scripts `phase_01` 24, `phase_02_db` 48, `phase_03_db` 26, `phase_03b_core` 26 | 124 PASS, 0 FAIL |
+| `check_core.sh --with-snapshots --with-apps` | all PASS (C-01 to C-07, C-09, manifest, self-test, runner); C-08 SKIPPED (built in T19) |
+| Smoke suite S | 56 PASS, 0 FAIL |
+| `check_access.js` | all PASS |
+| `check_landing_fit.js --check p03c` | **6 FAIL**: stacked layout 360x800 only (RAHUL, PRIYA, AMIT, with and without history); greeting 26 to 27 px lower than the baseline `before`, every later top and the page height shifted by the same amount. All fit-mode cells and behaviour checks PASS. Cause (analysis, not yet fixed): the baseline `landing-before.json` (14:16) has no greeting heading record, so the time-of-day correction of the script does not apply; at 360 px "Good afternoon, <name>" wraps to two lines and "Good evening, <name>" does not. The run started 17:49 (evening); CR-01 Run C4 ran in the afternoon |
+| `check_landing_axe.js` | all PASS |
+| `check_meta` 13, `check_login` 9, `check_login_error` 9, `check_identity` 4, `check_css_defaults` 13, `check_upgrade_core.sh` 8 | all PASS |
+| `check_docs_links.py` | PASS |
+| `rename_module.py --dry-run` | **FAIL**: 1 file with a replacement (`docs/phases/cr-01-one-screen-landing/test-results.md`, rule R3a `dcm_`) and 5 uncovered lines (`docs/01-phase-plan.md:139`, `docs/change-requests.md:77, 98, 99, 100`: the CR-02 text that names the DCM theme and wireframe, written after the last clean dry run of CR-01 T11) |
+| Counts compare `p03c` | no difference |
+
+Re-run of the two failed checks only (19:15 to 19:25), after the fixes decided by the project lead:
+
+| Test | Reason for the re-run and fix | Result |
+|---|---|---|
+| `check_landing_fit.js --selftest` (new) | the comparison rules on made-up numbers: same text strict; other time of day with one line less taken out (29 px); same text but lower heading, old baseline without heading record, other text with the same line count but taller heading, a line difference that is not whole lines, and a taller strip with a taken-out heading all FAIL as they must | 7 of 7 PASS |
+| `check_landing_fit.js --check before` | must refuse to overwrite its own baseline (new guard) | refused, exit 2 |
+| `check_landing_fit.js --measure before` (baseline refreshed) | the old `before` (CR-01, 14:16, kept as `~/.cache/ptl-test/landing-before-cr01.json`) had no greeting record. New baseline 19:15 records text, height and lines. Against the old file every stacked cell is equal (0 px) except the greeting heading at 360x800: one line of 26 to 27 px less, with the same shift of every later top and the page height; no other difference, so the refresh hides no layout change | written; counts `t01lf` no difference |
+| `check_landing_fit.js --check p03c` | the 6 FAIL of the first run (greeting wraps differently in the evening) | 90 PASS, 0 FAIL: 60 fit cells, 18 stacked comparisons (strict, same greeting text), behaviour checks; counts `t01lf2` no difference; 253 s |
+| `rename_module.py --dry-run` | CR-02 text names the client DCM (theme preset, its source site, wireframe history) and CR-01 Run C4 names the client prefix `dcm_`; 8 narrow entries (file and phrase, with reason) added to `tools/rename_allowlist.txt`; the CR-01 past run is not edited | 0 files with replacements, 0 renames, 0 uncovered lines; `--selftest` PASSED |
+
+Change to `tools/test/check_landing_fit.js`: the uncommitted change of the other (closed) session (greeting heading recorded, `--baseline <label>`) was reviewed line by line and kept. Added: the number of rendered lines of the heading; the shift is taken out only when text **and** line count differ and the height difference equals whole lines of the baseline (2 px) (`greetingShift`); the comparison moved to `stackedDiff` so that `--selftest` tests the same code; the guard against `--check <baseline>`; usage text.
+
+All parts of suite R now PASS; Run P0 is the baseline of Phase 03c.
