@@ -43,7 +43,13 @@
         if (on) { tile.setAttribute('aria-current', 'true'); } else { tile.removeAttribute('aria-current'); }
       });
       qa('.mpb', panel).forEach(function (block) {
+        var wasHidden = block.hidden;
         block.hidden = block.getAttribute('data-app') !== code;
+        /* the menu list of the application that is shown now starts at the top (it is a scroll area, CR-01) */
+        if (wasHidden && !block.hidden) {
+          var list = q('.mgrid', block);
+          if (list) { list.scrollTop = 0; }
+        }
       });
       if (animate) {
         panel.classList.remove('fade');
@@ -94,7 +100,8 @@
       var code = link.getAttribute('data-prev');
       select(code, true);
       var tile = q('.tile[data-app="' + code + '"]', track);
-      if (tile) { tile.scrollIntoView({ block: 'nearest', inline: 'center' }); }
+      /* scroll the strip only: scrollIntoView would also move the page, which does not scroll in the fit-mode layout (CR-01) */
+      if (tile) { track.scrollTo({ left: tile.offsetLeft - (track.clientWidth - tile.offsetWidth) / 2 }); }
     });
     arrows();
   }
@@ -292,8 +299,17 @@
       var complete = pairs.every(function (pair) { return pair[0] && pair[1]; });
       if (!complete) { return false; }
       pairs.forEach(function (pair) {
+        /* Quick access is a scroll area in the fit-mode layout (CR-01): keep its scroll position and keyboard focus */
+        var area = q('.qa', pair[0]);
+        var top = area ? area.scrollTop : 0;
+        var hadFocus = !!area && document.activeElement === area;
         var fresh = document.importNode(pair[1], true);
         pair[0].replaceChildren.apply(pair[0], Array.prototype.slice.call(fresh.childNodes));
+        var again = q('.qa', pair[0]);
+        if (again) {
+          again.scrollTop = top;
+          if (hadFocus) { again.focus({ preventScroll: true }); }
+        }
       });
       return true;
     }

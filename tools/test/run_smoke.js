@@ -14,7 +14,9 @@ const users = require('./lib/users');
 const apps = require('./lib/apps');
 
 const CHROME = process.env.PTL_CHROME || '/usr/bin/google-chrome';
-const HEIGHTS = [['.ptl-r-hdr', 58], ['.ptl-r-greet', 100], ['.ptl-r-strip', 203], ['.ptl-r-qa', 301], ['.ptl-r-menu', 460]];
+// the fit-mode layout of CR-01 (D-111) at 1366x768, no history: header 58, greeting 56, strip 126, Quick access and Menus 508 each.
+// (Before CR-01: 58 / 100 / 203 / 301 / 460.) The measured values are in docs/phases/cr-01-one-screen-landing/test-results.md.
+const HEIGHTS = [['.ptl-r-hdr', 58], ['.ptl-r-greet', 56], ['.ptl-r-strip', 126], ['.ptl-r-qa', 508], ['.ptl-r-menu', 508]];
 const HEIGHT_TOLERANCE = 4;
 const results = [];
 
@@ -126,7 +128,9 @@ async function runUser(browser, base, portal, u, password, p) {
   }
   if (label === 'DCM_ADMIN') {
     const bad = HEIGHTS.filter(([sel, want]) => Math.abs(h[sel] - want) > HEIGHT_TOLERANCE).map(([sel]) => sel + '=' + h[sel]);
-    check(label + ': region heights at 1366 wide, no history', bad.length === 0, bad.length ? bad.join(' ') : JSON.stringify(h));
+    check(label + ': region heights at 1366x768, no history (fit-mode layout)', bad.length === 0, bad.length ? bad.join(' ') : JSON.stringify(h));
+    const overflow = await page.evaluate(() => Math.max(document.documentElement.scrollHeight, document.body.scrollHeight) - window.innerHeight);
+    check(label + ': the landing page does not scroll at 1366x768 (CR-01)', overflow === 0, 'overflow ' + overflow);
   }
   if (tiles > 1) {
     const all = await page.$$('#ptl-track .tile');

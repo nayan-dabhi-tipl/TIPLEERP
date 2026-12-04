@@ -29,12 +29,12 @@ The **Phase** column says where it is built; the **Data / API** column names the
 
 | Id | Requirement | Phase | Data / API |
 |---|---|---|---|
-| FR-09 | Greeting by time of day with the user's first name, designation and unit; counts of applications, menus available and recent pages. | 03 | `get_user_profile_json`, `get_user_apps_json`, `get_recent_pages_json` |
-| FR-10 | "My applications" strip under the header: one tile per granted application (icon, name, menu count), horizontal scroll with snap, previous/next arrow buttons that disable at the ends, arrow keys work, "N of 30 applications assigned to you". | 03 | `get_user_apps_json` |
+| FR-09 | Greeting by time of day with the user's first name, designation and unit; counts of applications, menus available and recent pages. *Layout in the fit mode: see "Layout note CR-01".* | 03 | `get_user_profile_json`, `get_user_apps_json`, `get_recent_pages_json` |
+| FR-10 | "My applications" strip under the header: one tile per granted application (icon, name, menu count), horizontal scroll with snap, previous/next arrow buttons that disable at the ends, arrow keys work, "N of 30 applications assigned to you". *Layout in the fit mode: see "Layout note CR-01".* | 03 | `get_user_apps_json` |
 | FR-11 | Hovering (desktop), focusing (keyboard) or tapping (touch) a tile shows that application's menus in the menu panel without leaving the page. The selected tile is highlighted. | 03 | client side, from the same json |
-| FR-12 | Menu panel: application icon, name, description, number of menus and categories, a filter box for this application's menus, an "Open app" button, and the menus grouped by category with an icon each. Clicking a menu opens that page in the application. | 03 | `ptl_menu`, `ptl_menu_category` |
-| FR-13 | Quick access, "Continue where you left off": the last page opened, its application and category, how long ago, and a Resume button. | 03 | `get_recent_pages_json` |
-| FR-14 | Quick access, "Recent pages": the next recent pages with application and relative time; click to open. | 03 | `get_recent_pages_json`, `RECENT_PAGE_COUNT` |
+| FR-12 | Menu panel: application icon, name, description, number of menus and categories, a filter box for this application's menus, an "Open app" button, and the menus grouped by category with an icon each. Clicking a menu opens that page in the application. *Layout in the fit mode: see "Layout note CR-01".* | 03 | `ptl_menu`, `ptl_menu_category` |
+| FR-13 | Quick access, "Continue where you left off": the last page opened, its application and category, how long ago, and a Resume button. *Layout in the fit mode: see "Layout note CR-01".* | 03 | `get_recent_pages_json` |
+| FR-14 | Quick access, "Recent pages": the next recent pages with application and relative time; click to open. *Layout in the fit mode: see "Layout note CR-01".* | 03 | `get_recent_pages_json`, `RECENT_PAGE_COUNT` |
 | FR-15 | Quick access, "Most used applications": top applications with visit count and a bar; click selects it in the strip. | 03 | `get_most_used_apps_json`, `MOST_USED_APP_COUNT`, `MOST_USED_DAYS` |
 | FR-16 | On first load the menu panel shows the application of the last page opened, or the first application. | 03 | - |
 
@@ -72,3 +72,6 @@ The **Phase** column says where it is built; the **Data / API** column names the
 | FR-34 | Phone menus: the top bar is a swipeable strip whose dropdowns open full width; left/right menus become a collapsible "Menu" block; icon-only shows a wrapping row of icons. | 06 | - |
 | FR-35 | Below 640 px every report turns into cards: first column as the card title, then label and value pairs; action buttons inside the card. | 06 | `report-cards.css` |
 | FR-36 | KPI tiles show two per row on phones; filters take the full width. | 06 | - |
+
+## Layout note CR-01 (2026-12-04)
+Change request CR-01 (decision D-100, design D-111) changes the **layout** of the landing page for windows that are at least 961 px wide and 600 px high ("fit mode"); no function of FR-09 to FR-15 changes. The page does not scroll: the greeting with its counts is one row (FR-09), the applications strip is lower (FR-10), and Quick access (FR-13, FR-14) and the Menus panel (FR-12) scroll inside their own areas, which can be reached with the keyboard. Below 961 px wide or 600 px high the layout is the one of the approved wireframe (`reference/wireframe-dcm-erp-landing.html`), which stays the visual reference there. Details: `phases/cr-01-one-screen-landing/README.md`.

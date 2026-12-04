@@ -5,7 +5,7 @@ A change request does not change code until its status is **Confirmed**; the dec
 
 | Id | Date | From | Title | Status | Planned |
 |---|---|---|---|---|---|
-| CR-01 | 2026-12-03 | Manager (via the project lead) | The portal landing page scrolls too much | **DECIDED 2026-12-03 (D-100), not started** | One small step after Phase 03b and before Phase 03c (about 1 day) |
+| CR-01 | 2026-12-03 | Manager (via the project lead) | The portal landing page scrolls too much | **CLOSED 2026-12-04, review PASS (D-112)**: built, tested and checked in real Chrome (`docs/phases/cr-01-one-screen-landing/`, T01 to T12) | One small step after Phase 03b and before Phase 03c (about 1 day) |
 
 ## CR-01 - Landing page scrolls too much
 
@@ -52,10 +52,20 @@ Design budget (viewport about 650 px): header 58 + a compact top band of at most
 5. Wireframe and spec: the wireframe stays the approved visual reference; the change is recorded as a decision after confirmation and noted in `docs/05-functional-spec.md` (FR-10, FR-12) and in the Phase 03 README as a later change.
 Risks: nested scrolling is an accessibility cost (WCAG 2.1.1 keyboard, 1.4.10 reflow, 1.4.4 resize): at 200% zoom or on narrow windows the layout falls back to a normal scrolling page (the media query above); Lighthouse and axe must stay 100.
 
+### As built (2026-12-04, D-111; measured numbers in `docs/phases/cr-01-one-screen-landing/test-results.md`, Run C1)
+- **Fit mode** is one media query, `min-width: 961px` and `min-height: 600px`; below it the page is the page it was before (phones, the stacked layout below 961 px, 200% zoom on a laptop, low windows).
+- In fit mode the page does not scroll: **overflow 0 in all 60 measured cells** (3 users, with and without history, 10 windows: 1366x650, 1366x768, 1366x620, 1440x780, 1440x900, 1536x730, 1280x600, 1920x950, 1920x1080, 1024x768). Before: 56 to 566 px of overflow with history.
+- Top band: greeting 56 px, strip 126 px (tile 104 px), together at most 182 px (was 303 px). Quick access and Menus fill the rest (508 px each at 1366x768) and scroll inside themselves: the smallest scroll areas over all cells are 338 px (Quick access) and 256 px (Menus list); the 460 px minimum height is gone in fit mode.
+- Both scroll areas are focusable and named (`tabindex="0"`, "Menus of <application>"), have a 2 px focus ring and scroll with PageDown; `RECENT_PAGE_COUNT` stays 7.
+- Stacked layout at 360, 400 and 768 px wide equals the baseline (18 of 18 comparisons within 4 px). A 1024 px wide window is in fit mode (no page scroll at 1024x768).
+- Quality unchanged: axe 0 violations in 7 states, CSP 0, console 0, Lighthouse Accessibility 100, Best Practices 100, SEO 63 (only `is-crawlable`).
+- Files: `core/assets/css/portal.css`, `core/assets/js/portal.js`, `core/database/packages/ptl_portal_ui_pkg.pkb` (three attributes), static files version 1.4.0 in the four applications.
+- Closed 2026-12-04: the project lead checked it in real Chrome on a 1366x768 laptop and at 1920x1080 (RAHUL, AMIT, DCM_ADMIN, keyboard, 200% zoom, 360 px, console clean, acceptable to the manager); review PASS (D-112).
+
 ### Planned step (after 03b, before 03c and Phase 04; about 1 day)
 | Step | Work |
 |---|---|
-| 1 | Decision is made (D-100); write the CR-01 task list (`docs/phases/cr-01-landing-height/tasks.md`) when Phase 03b closes |
+| 1 | Decision is made (D-100); write the CR-01 task list (`docs/phases/cr-01-one-screen-landing/tasks.md`) when Phase 03b closes |
 | 2 | `portal.css` (and `portal.js` only if needed for the scroll regions); static files version bump; rebuild |
 | 3 | Re-measure with the method above for the three users at the six sizes: page height equals the viewport (overflow 0) at 1366x650, 1366x768, 1440x780, 1440x900, 1920x950 and 1920x1080 for RAHUL, PRIYA and AMIT with and without history; the two regions scroll inside; 360, 400, 768, 1024 px unchanged |
 | 4 | axe 0 violations, CSP clean, Lighthouse Accessibility 100 and Best Practices 100, keyboard reach of the two scroll regions, 200% zoom; project lead looks in real Chrome |

@@ -409,3 +409,5 @@ sign out) and on the sign-in pages. Server HTML of the landing page: 0 `style=`,
 - Phase 07: the 28 missing applications and the removal of the placeholder pages (build option `DCM_PLACEHOLDER`); before a client demo only FIN and INV are granted (D-054).
 - Phase 08: application debugging off for TEST and PROD (DEF-03-09); the `dbms_crypto` password hash (D-045); notifications behaviour (FR-07, D-055) if wanted.
 
+## 17. Later change: CR-01 (2026-12-04)
+The landing page layout was changed by change request CR-01 (D-100, D-111): in windows of at least 961 px by 600 px the page does not scroll, the top band is compact and Quick access and Menus scroll inside their own areas; the data, texts and functions of this phase are unchanged. The measured sizes quoted in this README (for example the region heights of the Phase 03 build) describe the build before CR-01. See `docs/phases/cr-01-one-screen-landing/README.md`.

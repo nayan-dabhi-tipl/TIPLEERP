@@ -733,3 +733,60 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 - Project lead's browser pass: all checks Y (RAHUL ok and refused for demo-inv, PRIYA allowed for demo-inv and refused for demo-fin, AMIT 20 tiles, DCM_ADMIN 30 tiles, user switch follows the new user, console clean, install guide understandable). Review: PASS WITH CONDITIONS (C1 restore guard in 03d, C2 session fixation in 03c).
 - `review-checklist.md` closed (items and doubts in number order, D9 added, decisions section); T47 DONE; phase README, phase plan, decision D-110; conditions added to the scope of 03c (README) and 03d (phase plan). Not merged, not pushed.
 - Files: `docs/phases/phase-03b-productization/{review-checklist.md,README.md,tasks.md}`, `docs/01-phase-plan.md`, `docs/phases/phase-03c-extensibility/README.md`, `docs/decision-log.md`, `docs/work-log.md`.
+
+## 2026-12-04 - CR-01: task list written
+- Branch `cr-01` (from the merged `main`). New folder `docs/phases/cr-01-one-screen-landing/` with `tasks.md` (T01 to T12: safe point and measurement tool, design and decision, compact top band, fit-to-viewport and internal scroll areas, JS check, build and import of version 1.4.0, matrix measurement, quality, test update and regression, documents, final regression, STOP-USER browser check), `README.md`, `defects.md`, `test-results.md`. `docs/phases/CURRENT` now names it. The change request and the phase plan point to the new folder (the change request first named `cr-01-landing-height`).
+- No code, css or database change yet.
+
+## 2026-12-04 - CR-01 T01: safe point, measurement tool, baseline
+- Tag `before-cr-01`. New `tools/test/check_landing_fit.js` (`--measure <label>`; `--check` follows in T07): 9 fit-mode windows including the real laptop sizes 1366x620, 1536x730, 1280x600 and 1440x780, plus 1024x768 and the widths 360, 400, 768, for three temporary users with and without history. Run C0 recorded in `docs/phases/cr-01-one-screen-landing/test-results.md`: the page scrolls in every window with history (56 to 566 px) and below 900 px height without history.
+- RAHUL with history is 59 px higher than in the CR-01 measurement (1166 against 1107); all other cells equal; recorded, not investigated further.
+- Counts equal, 0 temporary users. Files: `tools/test/check_landing_fit.js`, `test-results.md`, `tasks.md`.
+
+## 2026-12-04 - CR-01 T02: layout design and decision
+- README section "Design" (rules R1 to R11, budget table for the nine windows including 1366x620, 1536x730 and 1280x600), decision D-111. Result for the project lead's question: 1280x600 fits by the budget (Quick access body 296 px, Menus list 282 px with the footer hint hidden below 680 px high), so no proposal; T07 measures it and the threshold is the first thing to change if a region falls below 240 px.
+- Files: `docs/phases/cr-01-one-screen-landing/README.md`, `docs/decision-log.md`, `docs/work-log.md`, `tasks.md`.
+
+## 2026-12-04 - CR-01 T03: compact top band
+- `core/assets/css/portal.css`: 16 lines appended (no existing rule changed), all inside `@media (min-width: 961px) and (min-height: 600px)`. Rules added: `.greet` (one row, no wrap, 8px padding, min-height 56), `.greet > div:first-child` (heading and designation on one line), `.greet h1` (24px, ellipsis), `.greet p` (no margin, ellipsis), `.stat` (gap 18), `.stat div` (label beside the number), `.stat b` (inline, 18px), `.strip` (padding 8px 52px), `.strip-h` (visually hidden, still in the HTML for assistive technology), `.tile` (height 104px, padding 10px, gap 4px), `.tile .aic` (30px), `.tile b` (two lines, clamp). No colour literal; the generated default-theme block is untouched.
+- Tests: esbuild parses the css, `check_core.sh` PASS (C-09 0 hits). The measurement follows in T07 after the build (T06).
+
+## 2026-12-04 - CR-01 T04: page fits the viewport, two scroll areas
+- `core/assets/css/portal.css`: second fit-mode block (page and form 100dvh, grid rows 58px / auto / auto / 1fr, columns as flex containers with `min-height: 0`, Quick access aside scrolls with a sticky title, Menus panel as flex column with the list `.mgrid` as the scroll area, compact panel header, focus ring offset inside the areas) and a third query (`max-height: 679px`) that hides the footer hint. No existing rule changed.
+- `core/database/packages/ptl_portal_ui_pkg.pkb`: `tabindex="0"` on the Quick access aside; `tabindex="0" role="region" aria-label="Menus of <application>"` on each `.mgrid` (name through `esc`). Applied with `python3 core/tools/upgrade_core.py`: 1 script, 0 invalid, C-07 unchanged.
+- Tests: `phase_03_db_tests.sql` 26 PASS (no test named the old markup), `check_core.sh --with-snapshots` PASS, counts compare: only `ptl_install_version` 61 to 62 rows (the applied package script), all other tables equal; css parses. The browser effect is measured in T07 after the build.
+- Files: `portal.css`, `ptl_portal_ui_pkg.pkb`, README, `tasks.md`, work log.
+
+## 2026-12-04 - CR-01 T05: behaviour of the scroll areas (source)
+- `core/assets/js/portal.js`: three changes (panel switch resets the menu list scroll, the "Most used" click scrolls the strip instead of calling `scrollIntoView`, the live refresh keeps the scroll position and focus of Quick access). List of places in `test-results.md` Run C0b; T07 gets the matching browser checks (step 2b of `tasks.md`).
+- Tests: esbuild and `node --check` PASS, `check_core.sh` PASS.
+
+## 2026-12-04 - CR-01 T06: build, version 1.4.0, import
+- `core/assets/VERSION` 1.3.1 to 1.4.0; `core/tools/build-assets.sh`; new `portal.1.4.0.min.css/js` and `ptl-login.1.4.0.min.css` in `core/assets/dist/` and in the static files of the four applications; the 1.3.1 files were removed (git rm) and every reference in `application.apx` and `static-files.apx` of master, portal, demo-fin and demo-inv now names 1.4.0.
+- `core/tools/install_apex.sh --base 1100 --samples`: 4 validations and 4 imports OK (`tools/logs/apex_import.log`: 1100, 1110, 1112, 1101).
+- Tests: `check_core.sh` PASS; dictionary: 4 applications, 0 components with `subscription_needs_refresh` = Yes, 0 invalid objects; counts `cr06` no difference; the served `portal.1.4.0.min.css` (status 200 without a cookie) contains the fit-mode query and `100dvh`; the landing page and the sign-in page list the 1.4.0 files and no 1.3.1 file.
+- Files: `core/assets/VERSION`, `core/assets/dist/*`, the static files and references of the four applications.
+
+## 2026-12-04 - CR-01 T07: re-measure the matrix
+- `tools/test/check_landing_fit.js --check <label>` (rules and behaviour checks; `--only-behaviour` for a quick run). Run C1 in `test-results.md`: 60 of 60 fit-mode cells (3 users x with and without history x 10 windows including 1366x620, 1536x730, 1280x600, 1440x780, 1024x768) have overflow 0, header 58, band at most 190 px, both scroll areas at least 240 px visible, focusable and named; 18 of 18 stacked comparisons equal the baseline; keyboard, 200% zoom, panel switch reset, live refresh and Most used checks PASS. No css change was needed after T06 (no fix attempt).
+- Counts equal, 0 temporary users. Files: `tools/test/check_landing_fit.js`, `test-results.md`, README exit criteria, `tasks.md`.
+
+## 2026-12-04 - CR-01 T08: quality
+- New `tools/test/check_landing_axe.js`. Run C2: axe 0 in 7 states (incl. focused scroll areas, 200% zoom, phone), CSP 0, console 0, Lighthouse A11y 100 / BP 100 / SEO 63 (only is-crawlable) unchanged, smoke 54 of 55 (the one expected failure is the old region-height expectation, updated in T09), counts equal.
+
+## 2026-12-04 - CR-01 T09: tests updated, regression
+- `tools/test/run_smoke.js`: region-height expectation for the fit-mode layout (58 / 56 / 126 / 508 / 508) and a new no-scroll check; `tools/test/README.md` updated. Run C3: database 124, smoke 56, check_access 30, landing fit and axe, check_meta 13, login 9 / 9, identity 4, css defaults 13, upgrade_core 8, docs links, rename dry run, check_core: all PASS; two transient navigation timeouts (smoke, check_meta) repeated once and passed. Counts equal.
+
+## 2026-12-04 - CR-01 T10: documents
+- `docs/change-requests.md` (CR-01 status and "As built"), `docs/05-functional-spec.md` (layout note CR-01 and a pointer in FR-09, FR-10, FR-12, FR-13, FR-14), `docs/phases/phase-03-portal/README.md` (section 17, later change), `docs/guides/developer-guide.md` (section 9, fit mode and how to change and test it), the CR-01 README ("As built" with the measured numbers), `docs/01-phase-plan.md` (status board).
+- Tests: `check_docs_links.py` PASS, `rename_module.py --dry-run` 0 files / 0 uncovered, `check_core.sh` PASS.
+
+## 2026-12-04 - CR-01 T11: final regression and review checklist
+- Run C4 in `test-results.md`: database 124, check_core with snapshots, smoke 56, check_access, check_landing_fit (60 fit cells, 18 stacked), check_landing_axe (7 states), check_meta 13, login 9 / 9, identity 4, css defaults 13, upgrade_core 8, docs links, rename dry run, Lighthouse A11y 100 / BP 100 / SEO 63, performance 94 / 100 (landing): all PASS. Repeated once after transient errors: three database scripts and one query (`ORA-17868`), the first Lighthouse run (FCP 18 s).
+- Counts `cr11` and `cr11b` equal; against T01 only `ptl_install_version` +1 (T04 package re-apply). 0 invalid objects, 0 `ZZ` users, 0 secret hits.
+- New `review-checklist.md` (13 items, 6 doubts); README status and exit criteria. Tag `cr-01-ready`.
+
+## 2026-12-04 - CR-01 T12: browser check, review PASS, CR-01 closed
+- The project lead's browser check in real Chrome (Run C5): all eight answers Y. `review-checklist.md` signed (Nayan Dabhi, 2026-12-04, PASS, CLOSED).
+- Closed in the CR-01 README, `docs/change-requests.md`, `docs/01-phase-plan.md` (03c marked next, with condition C2 and doubt D8), decision D-112.
+- Not merged and not pushed by Claude Code; the project lead merges `cr-01` into `main`.

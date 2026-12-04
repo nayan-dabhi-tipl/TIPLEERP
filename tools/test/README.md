@@ -4,6 +4,10 @@
 |---|---|
 | `counts.sh` | Row-count rule (D-102). `bash tools/test/counts.sh snapshot <label>` stores rows and a data hash per `ptl_`/`ptl_` table, object counts by type, invalid objects and the APEX application count in `~/.cache/ptl-test/<label>.counts` (mode 600). `compare <label>` prints every difference and exits 1 on any. Read-only (uses `tools/backup/baseline_counts.sql`). |
 | `run_smoke.js` | Suite S, headless Chrome. `--selfcheck` starts Chrome and axe-core without any database or portal access. Without it: creates temporary users, signs in as each, checks tiles, greeting, Quick access, hover, FIN and INV menu pages, CSP events, server HTML rules, axe-core, region heights, sign out; removes the users (also after a failure). Writes `~/.cache/ptl-test/smoke-result.json`; exit 1 on any FAIL. |
+| `check_landing_fit.js` | CR-01. `--measure <label>` writes the layout numbers of the landing page (9 fit-mode windows incl. real laptop sizes, 1024x768, widths 360 / 400 / 768; 3 temporary users, with and without history) to `~/.cache/ptl-test/landing-<label>.json`; `--check <label>` measures, compares the stacked layout with the baseline `before` and applies the fit-mode rules and the behaviour checks (keyboard, zoom, panel switch, live refresh). Add `--only-behaviour` for a quick run. |
+| `check_landing_axe.js` | CR-01. axe-core, console and CSP on the landing page in the fit-mode states (scrolled, focused scroll areas, 1280x600, 1920x1080, 200% zoom, phone). |
+| `check_access.js` | Phase 03b. Every imported application x every sample user against `ptl_role_app`, user switching in one APEX session, Recent pages. |
+| `check_lighthouse.js` | Phase 03b T45. Lighthouse on the sign-in and landing page, desktop and mobile. |
 | `lib/db.js` | Runs SQL through SQLcl (saved connection `TIPLERP`, override `PTL_CONNECTION`, `PTL_SQLCL`). SQL goes on stdin, output is never logged. Detects the object prefix (`dcm` or `ptl`) so the tools survive the rename. |
 | `lib/users.js` | Temporary users `ZZ<run>_<RAHUL|PRIYA|AMIT|DCM_ADMIN>`: profile and roles copied, one random password written only to `~/.cache/ptl-test/pw` (folder 700, file 600), removed with `shred -u` at the end. |
 
@@ -17,4 +21,4 @@ bash tools/test/counts.sh snapshot before
 node tools/test/run_smoke.js
 bash tools/test/counts.sh compare before
 ```
-Region heights are compared with the measured values of the landing page at 1366 px wide with no history (58 / 100 / 203 / 301 / 460, tolerance 4 px). Never print or store a password.
+Region heights are compared with the measured values of the landing page in the fit-mode layout of CR-01 at 1366x768 with no history (58 / 56 / 126 / 508 / 508, tolerance 4 px; before CR-01: 58 / 100 / 203 / 301 / 460), and the page must not scroll. Never print or store a password.
