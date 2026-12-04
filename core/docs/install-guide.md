@@ -14,5 +14,11 @@ The full guide is accepted in Phase 08. This skeleton records what is already de
 ## 2. Database
 - `core/database/install/install_core.sql` (structure and neutral seed), then `samples/demo/install_demo.sql` (optional demo data), then the client's `install_client.sql`. Run with stdin closed.
 
+## 2a. Upgrade order
+Database first (`core/tools/upgrade_core.py`), applications second (`core/tools/install_apex.sh`); rollback in the reverse order.
+The database code of a release stays compatible with the applications of the release before it: add, never change or remove
+a subprogram, view or column that the previous applications use (a change gets a new name; the old one goes in a later release).
+Details: the project's install guide (section 3a) and the header of `core/tools/upgrade_core.py`.
+
 ## 3. To be written
 Parameters of `install_core` (workspace, schema, id base, base URL, administrator), Autonomous Database prerequisites (network ACL, wallet), go-live checks per authentication method, troubleshooting.

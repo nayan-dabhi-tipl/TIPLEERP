@@ -5,6 +5,7 @@ A change request does not change code until its status is **Confirmed**; the dec
 
 | Id | Date | From | Title | Status | Planned |
 |---|---|---|---|---|---|
+| CR-03 | 2026-12-04 | Project lead | After sign-in, open the page the user asked for (deep linking), safely | **CONFIRMED 2026-12-04 (D-118); nothing built.** Phase 03c keeps today's behaviour (landing on the application's home) and its tests expect it | Phase 04 |
 | CR-02 | 2026-12-04 | Project lead | Ready-made themes with Light and Dark mode, chosen by the user | **RECORDED 2026-12-04 (D-113); nothing built.** Q-CR02-1 (the "Original wireframe" colours) answered the same day, see below | Phase 05 (build); Phase 04 reserves the menu entry; the switch `THEME_SWITCHER` in Phase 03c |
 | CR-01 | 2026-12-03 | Manager (via the project lead) | The portal landing page scrolls too much | **CLOSED 2026-12-04, review PASS (D-112)**: built, tested and checked in real Chrome (`docs/phases/cr-01-one-screen-landing/`, T01 to T12) | One small step after Phase 03b and before Phase 03c (about 1 day) |
 
@@ -70,6 +71,26 @@ Risks: nested scrolling is an accessibility cost (WCAG 2.1.1 keyboard, 1.4.10 re
 | 2 | `portal.css` (and `portal.js` only if needed for the scroll regions); static files version bump; rebuild |
 | 3 | Re-measure with the method above for the three users at the six sizes: page height equals the viewport (overflow 0) at 1366x650, 1366x768, 1440x780, 1440x900, 1920x950 and 1920x1080 for RAHUL, PRIYA and AMIT with and without history; the two regions scroll inside; 360, 400, 768, 1024 px unchanged |
 | 4 | axe 0 violations, CSP clean, Lighthouse Accessibility 100 and Best Practices 100, keyboard reach of the two scroll regions, 200% zoom; project lead looks in real Chrome |
+
+## CR-03 - Deep linking after sign-in
+
+### Request (project lead, 2026-12-04)
+After sign-in, open the page the user asked for (a bookmark, a link in a mail), **safely**: only a page inside the same
+application, and only when the signed-in user is authorized for that application and page; otherwise the application's home.
+
+### What was found (Phase 03c T03, 2026-12-04)
+Deep linking is **disabled** in every application (`deepLinking`, the APEX default; no source sets it). Today a menu page opened
+without a session asks for sign-in and then shows the application's **home** page, not the page that was asked for. Nothing in the
+functional spec requires more; the Phase 03c tests (`tools/test/check_access.js` part 4) expect this behaviour.
+
+### Placement and notes for the design (Phase 04)
+- Built in Phase 04 (application menu shell), in the master and therefore in the starter and every business application.
+- Enable deep linking per application, or keep the target page in the session at the redirect to sign-in and send the user there
+  after sign-in; the target is an application page alias of the **same** application, never a URL from the request (no open
+  redirect), checked against the page's authorization and the user's access from `ptl_` tables; a refused or unknown target
+  falls back to home without saying why.
+- Works together with the session fixation guard of D-115 (a deep link never continues a signed-in session of another user).
+- Tests: allowed page opens, refused page goes home, a page of another application or an external URL is ignored, CSP clean.
 
 ## CR-02 - Ready-made themes with Light and Dark mode
 

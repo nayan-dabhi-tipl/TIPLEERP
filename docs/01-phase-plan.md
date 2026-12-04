@@ -97,8 +97,9 @@ Update this table whenever a phase changes status.
   ready for it) and the user menu (name, designation, unit, Reset menu preferences, Sign out). The header is the shared
   component of D-057.
 - **CR-02 (2026-12-04):** the user menu of the in-app header **reserves the entry "Theme and mode"** (hidden or disabled, no logic, no data); Phase 05 fills it.
+- **CR-03 (2026-12-04, D-118):** deep linking after sign-in, safely (a page of the same application only, only when the user is authorized for it; otherwise home). Phase 03c keeps landing on home.
 - **Exit criteria:** all 3 positions x 3 styles work in both test applications; first-visit dialog appears once; the
-  header items above work inside both test applications; the reserved "Theme and mode" entry is present and does nothing.
+  header items above work inside both test applications; the reserved "Theme and mode" entry is present and does nothing; a deep link opens the asked page only when it is allowed (CR-03).
 
 ### Phase 03d - Client configuration services (draft)
 - **Deliverables:** client data template (Excel saved as CSV, no passwords), staging tables and `ptl_load_pkg` (validate all-or-nothing, then apply by business key); `ptl_config_xfer_pkg` for **export and import of one client's configuration** (CONFIG transfer without secrets and hashes, BACKUP/RESTORE with hashes; dry run; merge, no delete) and wrappers `export_client.sh` / `import_client.sh`; **menu sync from the APEX dictionary** package (preview new / changed / removed, approve, never delete, manual edits locked); `ptl_change_log` (who, when, old and new value, source); `onboard_app.py` and the onboarding guide.

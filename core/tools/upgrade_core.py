@@ -6,17 +6,30 @@ core/database/upgrade/NNNN_<what>.sql (kind UPGRADE). A fresh install and an upg
 every script that is not recorded yet, so the two paths cannot drift.
 
 For every script it computes the SHA-256 of the file and looks at table ptl_install_version:
-   recorded OK with the same checksum        -> skipped
-   class once, recorded OK, checksum changed -> REFUSED (an applied script must not be edited; add an upgrade script)
-   anything else                             -> pending: run, then record one row (OK, or FAILED with the first error)
-Class code (create or replace of a package, view or trigger) is applied again when its checksum is new.
-Known limit: going back to the text of an older checksum counts as applied (the same checksum is recorded); change code
-forward, never by reverting a file after a newer version was applied.
+   class once, recorded OK with the same checksum          -> skipped
+   class once, recorded OK, checksum changed               -> REFUSED (an applied script must not be edited; add an upgrade script)
+   class code, the LAST OK row has the same checksum       -> skipped
+   class code, the last OK row has another checksum        -> pending (also when the file went back to an older text: a rollback)
+   anything else                                           -> pending: run, then record one row (OK, or FAILED with the first error)
+Class code = create or replace of a package, view or trigger. Every application is one row (business key: script and time,
+upgrade 0002); FAILED and ROLLED_BACK rows never count as applied. After a rollback, record which version was taken back
+with --mark-rolled-back SCRIPT:CHECKSUM [--reason TEXT]: one added ROLLED_BACK row; the table stays insert only and the
+OK rows of that version are kept as history (Phase 03c DEF-03c-01).
+
+Deployment order (Phase 03c, DEF-03c-01; also in docs/guides/install-guide.md):
+   upgrade:  1. this runner (database), 2. the applications (core/tools/install_apex.sh).
+   rollback: 1. the applications of the older release, 2. this runner with the older sources (then --mark-rolled-back).
+   Rule that makes this order safe: database code of a release stays compatible with the applications of the release
+   before it. Add new subprograms, parameters with defaults or new views; never change or remove the signature or the
+   meaning of a subprogram that a page, process or another package of the previous release calls. Such a change is made
+   under a NEW name, and the old one is removed only in a later release, after the applications no longer call it.
 
 Modes:
    (default)          run what is pending; with a previous install: client data snapshot before and after
    --status           print every script with its state, change nothing
    --dry-run          like the default but run nothing
+   --mark-rolled-back SCRIPT:CHECKSUM (repeatable) [--reason TEXT]   record that an older version of a class code script
+                      was taken back (adds a ROLLED_BACK row; only after the file went back to another text)
    --adopt-baseline   one time, on an install that was made without the runner: record the baseline scripts as applied
                       (no script runs); refuses when ptl_install_version already holds rows or a baseline object is missing
 An upgrade script that inserts default rows into a client table declares it with "-- adds-rows: <table>"; check C-07 then
@@ -30,6 +43,7 @@ The client data snapshot is check C-07 (core/database/tests/snapshot_client_data
 """
 import argparse
 import fnmatch
+import getpass
 import hashlib
 import os
 import pathlib
@@ -148,17 +162,71 @@ class Runner:
         return [tuple(r.split('|')) for r in rows]
 
     def classify(self, scripts, applied):
+        """applied rows come in id order. Class once: applied when an OK row has the file's checksum, REFUSED when an OK row
+        has another checksum. Class code: applied only when the LAST OK row of the script has the file's checksum, so a file
+        that goes back to an older text (a rollback) is applied again (Phase 03c, DEF-03c-01). FAILED and ROLLED_BACK rows
+        never count as applied."""
         state = {}
         ok = {(n, c) for n, c, st in (applied or []) if st == 'OK'}
         ok_names = {n for n, c in ok}
+        last_ok = {}
+        for n, c, st in (applied or []):
+            if st == 'OK':
+                last_ok[n] = c
         for s in scripts:
-            if (s.rel, s.checksum) in ok:
+            if s.cls == 'code':
+                state[s.rel] = 'applied' if last_ok.get(s.rel) == s.checksum else 'pending'
+            elif (s.rel, s.checksum) in ok:
                 state[s.rel] = 'applied'
-            elif s.cls == 'once' and s.rel in ok_names:
+            elif s.rel in ok_names:
                 state[s.rel] = 'REFUSED'
             else:
                 state[s.rel] = 'pending'
         return state
+
+    def mark_rolled_back(self, items, reason):
+        """Records that an older version of a class code script was taken back: one INSERTED row with status ROLLED_BACK,
+        the checksum of that version, the time, the user and the reason. ptl_install_version is insert only (trigger
+        ptl_install_version_bud), so the OK rows of that version stay as they are and the history is complete. Only a
+        version that has an OK row and is not the file's text now; nothing is added when its latest row is already
+        ROLLED_BACK. Needs upgrade 0002 (status ROLLED_BACK, key script and time)."""
+        scripts = {s.rel: s for s in self.scripts()}
+        rc = 0
+        for item in items:
+            rel, _, checksum = item.partition(':')
+            s = scripts.get(rel)
+            if s is None or s.cls != 'code':
+                print('upgrade_core: REFUSED %s: not a class code script of the manifest' % rel)
+                rc = 2
+                continue
+            if not re.fullmatch(r'[0-9a-f]{64}', checksum):
+                print('upgrade_core: REFUSED %s: give the full SHA-256 checksum' % item)
+                rc = 2
+                continue
+            if checksum == s.checksum:
+                print('upgrade_core: REFUSED %s: this is the text of the file now; only an older version can be rolled back' % rel)
+                rc = 2
+                continue
+            last = self.lines("select coalesce(max(status) keep (dense_rank last order by id), 'NONE') from ptl_install_version "
+                              "where script_name = '%s' and script_checksum = '%s';" % (q(rel), checksum))[0]
+            if last == 'NONE':
+                print('upgrade_core: REFUSED %s %s...: this version was never applied' % (rel, checksum[:12]))
+                rc = 2
+                continue
+            if last == 'ROLLED_BACK':
+                print('upgrade_core: %s %s...: already recorded as ROLLED_BACK, nothing added' % (rel, checksum[:12]))
+                continue
+            note = 'taken back by %s: %s' % (getpass.getuser(), reason)
+            _, out = self.sql_checked(
+                "insert into ptl_install_version (module_version, script_name, script_checksum, kind, status, applied_by, "
+                "duration_ms, notes) values ('%s', '%s', '%s', '%s', 'ROLLED_BACK', user, 0, '%s');\ncommit;"
+                % (q(self.version), q(rel), checksum, s.kind, q(note[:3900])))
+            if re.search(r'ORA-\d+', out):
+                print('upgrade_core: FAIL %s: %s' % (rel, ' '.join(l for l in out.split('\n') if 'ORA-' in l)[:200]))
+                rc = 1
+                continue
+            print('upgrade_core: %s %s...: recorded as ROLLED_BACK' % (rel, checksum[:12]))
+        return rc
 
     # ---------------------------------------------------------------- recording
     def record(self, s, status, ms, notes=None):
@@ -170,7 +238,10 @@ class Runner:
         if re.search(r'ORA-00942', out):
             return False  # the version table does not exist yet
         if re.search(r'ORA-00001', out):
-            return True   # the same failure is already recorded
+            # before upgrade 0002 the key is (script, checksum, status): the same row exists already (a repeated failure,
+            # or code applied again with an older text); nothing new can be recorded until 0002 is applied
+            print('  NOTE   %s: a row with this checksum and status exists; not recorded again (key before upgrade 0002)' % s.rel)
+            return True
         if re.search(r'ORA-\d+', out):
             raise SystemExit('upgrade_core: cannot record %s: %s' % (s.rel, out.strip()[:200]))
         return True
@@ -348,6 +419,9 @@ def main():
     ap.add_argument('--status', action='store_true')
     ap.add_argument('--dry-run', action='store_true')
     ap.add_argument('--adopt-baseline', action='store_true')
+    ap.add_argument('--mark-rolled-back', action='append', metavar='SCRIPT:CHECKSUM',
+                    help='record that an older version of a class code script was taken back: adds a ROLLED_BACK row (repeatable)')
+    ap.add_argument('--reason', default='taken back to an older version', help='note for --mark-rolled-back')
     ap.add_argument('--extra-upgrade', help='tests only: a folder of numbered scripts that run after the real ones (recorded as zz_probe/...)')
     ap.add_argument('--skip-lint', action='store_true', help='tests only: do not lint the pending upgrade scripts (C-06)')
     ap.add_argument('--connection')
@@ -365,6 +439,8 @@ def main():
         return r.status()
     if a.adopt_baseline:
         return r.adopt()
+    if a.mark_rolled_back:
+        return r.mark_rolled_back(a.mark_rolled_back, a.reason)
     return r.run()
 
 

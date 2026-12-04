@@ -34,6 +34,28 @@ A parameter that is not given is written `-`. A new application id base must fir
 5. Optional demo data: `cd samples/demo && sql -S -name <connection> @install_demo.sql < /dev/null`.
 6. A client's own data (brand, colours): `cd clients/<code> && sql -S -name <connection> @install_client.sql < /dev/null`.
 
+## 3a. Upgrade of an existing install (TEST, PROD): order and compatibility rule
+An upgrade must never break sign-in or a page while it runs (Phase 03c, DEF-03c-01: on DEV the sign-in was broken for about three
+minutes because a package changed before the pages that call it were imported).
+1. Backup (section 6).
+2. **Database first:** `python3 core/tools/upgrade_core.py` (or `install_core.sql`, section 3 step 2). The new database code
+   still serves the applications of the previous release.
+3. **Applications second:** `bash core/tools/install_apex.sh --base <app_id_base>` (master, business applications, portal).
+4. Checks of section 4.
+
+**Compatibility rule (what makes this order safe):** the database code of a release stays compatible with the applications of
+the release before it. A release may add packages, subprograms, parameters with a default value, views and columns; it never
+changes or removes the signature or the meaning of a subprogram, view or column that a page, process or another package of the
+previous release uses. Such a change is made under a **new name**; the old name is removed only in a **later** release, after
+no application calls it any more. A reviewer checks every changed package specification against this rule.
+
+**Rollback** (the reverse order): first import the applications of the older release, then run the runner with the sources of
+the older release; it applies again every package, view and trigger whose file differs from the last applied version, also an
+older text, and records a new row. Then record which versions were taken back:
+`python3 core/tools/upgrade_core.py --mark-rolled-back <script>:<checksum> --reason "<why>"` (one added `ROLLED_BACK` row per
+version; `ptl_install_version` stays insert only). A numbered upgrade script (class `once`) is never rolled back by the runner:
+restore from the backup (section 6).
+
 ## 4. Checks after the install
 | Check | Command | Expected |
 |---|---|---|
