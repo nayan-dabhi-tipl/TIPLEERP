@@ -53,3 +53,26 @@ without its cookie until the idle timeout. Deep linking stays disabled (CR-03, P
 - **C2 / D9 session fixation:** closed by D-115 (T03); residual D-116 accepted by the project lead; browser check by the project
   lead in T08 (sign in as one user, Back, sign in as another: the second user sees only their own data and a new session id).
 
+
+## Authorization caching (T04 measurement, doubt D8; decision D-119 PROPOSED, confirmed by the project lead in T08)
+Tool: `tools/test/measure_authz.js` (temporary copy of DCM_ADMIN; 5 warm-up views, then 50 views each of the portal home and the
+FIN page `chart-of-accounts`; server time of the page renders of that session from `apex_workspace_activity_log.elapsed_time`).
+The probe set "Once per Page View" on `ptl-has-app-access` and `ptl-is-active-user` in the master and in the subscribed copies
+(portal, DEMO-FIN, DEMO-INV: each source holds its own copy of a subscribed scheme), was imported, measured and removed.
+
+| Mode | Portal home median / p95 | FIN page median / p95 | Role taken away during the session, next FIN page |
+|---|---|---|---|
+| Once per session (today, reset at sign-in D-109) | 592.8 / 602.8 ms | 27.54 / 29.67 ms | **allowed** (until the next sign-in) |
+| Once per page view (probe) | 595.8 / 615.8 ms | 27.58 / 29.74 ms | **refused** at once |
+| Difference | +3.0 ms (within the spread of a 590 ms page) | +0.04 ms | - |
+
+Cost of one evaluation inside the database (5000 calls, no parallel query, as under APEX): `has_app_access` 0.042 ms,
+`is_active_user` 0.010 ms; each evaluation is one SQL query (plus the `APP_CODE` setting read for `has_app_access`).
+Side finding: under the SQLcl connection (service HIGH of the Autonomous Database) the same query runs in parallel and costs about
+13 ms per call; APEX runs through ORDS without parallel query, which the page times confirm. Scripts and jobs that call these
+functions in a loop should use the LOW service (or `alter session disable parallel query`).
+
+**Recommendation (rule of T04: below 5 ms per view):** evaluate `ptl-has-app-access` **once per page view**, so that a revoked
+application access takes effect at the next page; keep `ptl-is-active-user` and `ptl-is-erp-admin` once per session with the reset
+at sign-in (D-109). The change itself is one attribute in the master and its subscribed copies; it is made only after the project
+lead confirms D-119 in T08.

@@ -84,3 +84,17 @@ test with its own counts snapshot: no difference in any.
 
 The old-build evidence is Run P2 (same session-id, state and old-id checks against the build before the fix); the only check
 changed since then is the order of the control, which is not one of the checks that must fail.
+
+## Run P3 - D8 measurement (T04, 2026-12-04)
+`tools/test/measure_authz.js --label <mode> --revoke`; counts snapshot before each run, no difference after.
+
+| Id | Mode | Result |
+|---|---|---|
+| D8-01 | once per session | portal home 50 views median 592.81 / p95 602.77 ms; FIN `chart-of-accounts` 50 views median 27.54 / p95 29.67 ms |
+| D8-01 | once per page view (probe on `ptl-has-app-access` and `ptl-is-active-user`) | portal home median 595.81 / p95 615.78 ms; FIN median 27.58 / p95 29.74 ms |
+| D8-01 | one evaluation in the database (5000 calls, no parallel query) | `has_app_access` 0.042 ms, `is_active_user` 0.010 ms (with the HIGH service and parallel query: 13.33 ms) |
+| D8-02 | revocation during a session | once per session: next FIN page **allowed**; once per page view: next FIN page **refused** |
+| - | probe removed | four authorization sources restored and imported; dictionary: every scheme "Once per session"; `check_core --with-snapshots --with-apps` PASS (C-04 unchanged); counts equal to `p03c` except `ptl_install_version` (runner rows of T03 and DEF-03c-01) |
+
+First timing run counted 150 / 100 rows: the activity log also holds the CSS application processes each page calls; the tool was
+corrected to page renders only (`page_view_type = 'Rendering'` and no request) and both modes were measured with that filter.

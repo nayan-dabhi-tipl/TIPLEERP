@@ -96,7 +96,7 @@ Database scripts `phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03_
 
 ### T04 - D8 measurement: authorization reset at sign-in or checked on every request
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** Numbers for the decision of doubt D8 (Phase 03b review).
 - **Touches:** a probe copy of the authorization scheme setting only (rule 5), `tools/test/measure_authz.js` (new), README section "Authorization caching".
 - **Do:**
