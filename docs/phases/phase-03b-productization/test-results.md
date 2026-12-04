@@ -329,3 +329,14 @@ Defect found and fixed during this task (my own): the first version of `check_c0
 | BLOB path (`ptl_brand_asset.content`) | PASS: a 1 KB logo set in a session changes the hash of `PTL_BRAND_ASSET` and the snapshot runs without error; with the audit trigger disabled for the test only, a 4,500-byte logo and the same logo with one different byte in the last chunk give different hashes (158216906 vs 1342366231) and identical content gives identical hashes; the logo was set back to null, the trigger enabled, `compare` PASS (exact restore) |
 | Runner integration | PASS: `upgrade_core.py` takes the C-07 snapshot before and after: a changed code script (temporary copy) applied with "client data of 13 K/L table(s): no row changed or removed"; cleaned up (package restored from the repository, the one test row deleted, version rows 60, counts equal); `check_upgrade_core.sh` 8 PASS |
 | Regression | database scripts 24 + 48 + 26 + 26 PASS, smoke suite S 55 PASS, C-05 (now also comparing the snapshot table list with the registry), C-09, C-01 and the rename dry run clean |
+
+## Run B1w - check C-04, client applications untouched (T40), 2026-12-04
+
+| Test | Result |
+|---|---|
+| Snapshot of the client applications | PASS: DEMO-FIN (44 files) and DEMO-INV (40 files) found automatically (alias not `PTL-%`): 84 files, 34 pages, 42 shared components and static files; a compare right after it passes; two exports of an unchanged application are byte-identical |
+| Re-import of the master (`tools/apex_import.sh 1100 core/apex/ptl-master`), then compare | **PASS: every file unchanged** (the subscribers' "needs refresh" flag is not part of the export) |
+| Planted change: a temporary copy of DEMO-FIN with the title of page 101 changed, imported with `apex_import.sh 1110` from `build/apex/` | **FAIL as required**: "C-04 CHANGED page demo-fin/pages/p00101-journal-voucher.apx", exit 1 |
+| Restore: the real DEMO-FIN imported again from the repository | PASS: compare passes; the temporary copy was removed |
+| Cleanup and state | DEMO-INV and the portal re-imported to clear the "needs refresh" flags: 38 subscribed components `No`, 0 `Yes`; counts snapshot `t40` compare: no difference |
+| Regression | database scripts 24 + 48 + 26 + 26 PASS, smoke suite S 55 PASS, C-09 clean |

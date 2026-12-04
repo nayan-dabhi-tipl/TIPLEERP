@@ -540,7 +540,7 @@ Database scripts (`phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03
 
 ### T40 - Check C-04: client applications untouched by a core change
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** A core import does not change a client application.
 - **Touches:** `core/tools/check_c04_apps.sh`.
 - **Do:**
