@@ -93,3 +93,26 @@ real password and writes a log row), subscribed in `PTL-PORTAL`, and a button on
 | No CSP event | **PASS** |
 
 **Result:** design D1 holds: one current scheme `ptl-user-login`; every other sign-in method is a scheme in `PTL-MASTER` with `switchInSession`, subscribed by the applications and started from a sign-in button by a redirect to `LOGIN` with the request `APEX_AUTHENTICATION=<scheme name>`. The external provider part follows in T09. The logout defect is fixed independently of the scheme (DEF-03c-02, decision of the project lead in T08).
+
+### AU-S2 - scheme settings at runtime and write-only Web Credentials (T06, Run P4b; decision D-121 PROPOSED)
+**API search (APEX 26.1.5, `describe` of the packages the schema can execute):**
+- No supported call changes the **attributes** of an authentication scheme (discovery URL, client id, scope, issuer, SSO URL,
+  certificate). `APEX_APPLICATION_ADMIN` has `SET_AUTHENTICATION_SCHEME(p_application_id, p_name)` and
+  `GET_AUTHENTICATION_SCHEME`: it makes another existing scheme the **current** one of an application (useful for fallback F1 of
+  AU-S1), but does not change attributes. `APEX_APP_SETTING.SET_VALUE` changes application settings, not scheme attributes.
+- Substitutions in scheme attributes: the APEX 26.1 inventory says nothing about `&ITEM.` in the Social Sign-In or SAML
+  attributes; whether a discovery URL or client id given as `&ITEM.` is resolved can only be shown by starting such a scheme
+  against a provider, which is the "used at the next sign-in" part of T09.
+
+**Write-only Web Credential (probe `ZZ_PROBE_CRED`, OAuth2 client credentials, client id and a fake secret, removed):**
+
+| Way to read | Result |
+|---|---|
+| `APEX_WORKSPACE_CREDENTIALS` (all 22 columns) | neither the secret nor the client id appears; the view has no column for them |
+| `APEX_CREDENTIAL.GET_CREDENTIAL_DETAILS` (its record type has `client_id` and `client_secret` fields) | refused: ORA-20987 "Credential is not allowed to be used for this URL endpoint", also after an allowed URL was set |
+| `APEX_CREDENTIAL.SET_ALLOWED_URLS` | needs `p_client_secret`; a **wrong** value was accepted, so the call does not check the secret but takes it again: a schema user can **overwrite** a secret (availability), not read it |
+
+**Result:** secrets are write-only (PASS). Runtime change of provider settings without an import: not available through an API
+(FAIL unless T09 shows that `&ITEM.` substitution works). Proposed: fallback F2 (D-095) for the provider settings (a setup
+script run once by the developer), revisited after T09; secrets only in Web Credentials entered by the project lead; the setup
+guide warns that changing allowed URLs replaces the secret.

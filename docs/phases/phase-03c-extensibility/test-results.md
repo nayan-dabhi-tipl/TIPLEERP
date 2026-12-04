@@ -115,3 +115,16 @@ every run, no difference after any.
 
 Script errors corrected during the spike (not product results): the button selector (APEX gives a generated id; the button name is
 in `data-otel-label`), and the log check after the probe package also logged the authentication call (count the `POST_AUTH` row).
+
+## Run P4b - spike AU-S2, settings at runtime and write-only credentials (T06, 2026-12-05)
+
+| Id | Check | Result |
+|---|---|---|
+| AU-02 | API search: a call that changes authentication scheme attributes | none; found `APEX_APPLICATION_ADMIN.SET_AUTHENTICATION_SCHEME` (changes the current scheme only) |
+| AU-02 | substitutions in scheme attributes | not determinable without a provider; T09 |
+| AU-02 | secret in `APEX_WORKSPACE_CREDENTIALS` | not present (22 columns read; client id not present either) |
+| AU-02 | secret through `GET_CREDENTIAL_DETAILS` | refused, ORA-20987, before and after an allowed URL was set |
+| AU-02 | `SET_ALLOWED_URLS` with a wrong secret | accepted (the secret is taken again, not checked) |
+| - | probe credential removed | 0 credentials with static id `ZZ%`, 0 credentials in the workspace |
+
+The fake secret was an obviously fake test string; no real secret was used, written or printed.

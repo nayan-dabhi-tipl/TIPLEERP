@@ -124,7 +124,7 @@ Database scripts `phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03_
 
 ### T06 - Spike AU-S2: scheme settings at runtime and write-only Web Credentials
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** Know whether the provider settings can be data (changed without an import) and whether secrets can be written but never read.
 - **Touches:** dictionary queries, a `zz` Web Credential probe, README section "Spikes".
 - **Do:**
