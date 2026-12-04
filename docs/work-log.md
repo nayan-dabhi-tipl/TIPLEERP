@@ -737,3 +737,8 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 ## 2026-12-04 - CR-01: task list written
 - Branch `cr-01` (from the merged `main`). New folder `docs/phases/cr-01-one-screen-landing/` with `tasks.md` (T01 to T12: safe point and measurement tool, design and decision, compact top band, fit-to-viewport and internal scroll areas, JS check, build and import of version 1.4.0, matrix measurement, quality, test update and regression, documents, final regression, STOP-USER browser check), `README.md`, `defects.md`, `test-results.md`. `docs/phases/CURRENT` now names it. The change request and the phase plan point to the new folder (the change request first named `cr-01-landing-height`).
 - No code, css or database change yet.
+
+## 2026-12-04 - CR-01 T01: safe point, measurement tool, baseline
+- Tag `before-cr-01`. New `tools/test/check_landing_fit.js` (`--measure <label>`; `--check` follows in T07): 9 fit-mode windows including the real laptop sizes 1366x620, 1536x730, 1280x600 and 1440x780, plus 1024x768 and the widths 360, 400, 768, for three temporary users with and without history. Run C0 recorded in `docs/phases/cr-01-one-screen-landing/test-results.md`: the page scrolls in every window with history (56 to 566 px) and below 900 px height without history.
+- RAHUL with history is 59 px higher than in the CR-01 measurement (1166 against 1107); all other cells equal; recorded, not investigated further.
+- Counts equal, 0 temporary users. Files: `tools/test/check_landing_fit.js`, `test-results.md`, `tasks.md`.

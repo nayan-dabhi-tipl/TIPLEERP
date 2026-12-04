@@ -39,7 +39,7 @@ Database scripts `phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03_
 
 ### T01 - Safe point, measurement tool and baseline
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** Measure the landing page the same way before and after the change, and keep the numbers of today.
 - **Touches:** `tools/test/check_landing_fit.js` (new), `docs/phases/cr-01-one-screen-landing/test-results.md`, git tag `before-cr-01`.
 - **Do:**
