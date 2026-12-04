@@ -1,0 +1,372 @@
+#!/usr/bin/env python3
+"""upgrade_core.py - the one runner for a fresh install and for an upgrade of the core database (Phase 03b T35, README 5.3).
+
+Scripts, in order: core/database/baseline/manifest.txt (baseline 1.0.0, kind INSTALL or SEED) and then the numbered scripts
+core/database/upgrade/NNNN_<what>.sql (kind UPGRADE). A fresh install and an upgrade are the same run: the runner applies
+every script that is not recorded yet, so the two paths cannot drift.
+
+For every script it computes the SHA-256 of the file and looks at table ptl_install_version:
+   recorded OK with the same checksum        -> skipped
+   class once, recorded OK, checksum changed -> REFUSED (an applied script must not be edited; add an upgrade script)
+   anything else                             -> pending: run, then record one row (OK, or FAILED with the first error)
+Class code (create or replace of a package, view or trigger) is applied again when its checksum is new.
+Known limit: going back to the text of an older checksum counts as applied (the same checksum is recorded); change code
+forward, never by reverting a file after a newer version was applied.
+
+Modes:
+   (default)          run what is pending; with a previous install: client data snapshot before and after
+   --status           print every script with its state, change nothing
+   --dry-run          like the default but run nothing
+   --adopt-baseline   one time, on an install that was made without the runner: record the baseline scripts as applied
+                      (no script runs); refuses when ptl_install_version already holds rows or a baseline object is missing
+An upgrade script that inserts default rows into a client table declares it with "-- adds-rows: <table>"; check C-07 then
+requires every old row of that table to be unchanged and allows extra rows, and every other client table to be strictly equal.
+Before it runs anything it lints the pending numbered scripts with check C-06 (check_c06_lint.py); a violation refuses the whole
+run (exit 2). --skip-lint switches that off for the tests of the checks themselves.
+Options: --expect-user NAME (refuse unless the connection is that database user), --connection NAME (default $PTL_SQLCL_CONNECTION or TIPLERP), --sqlcl PATH (default $PTL_SQLCL or
+~/oracle/dbhome/bin/sql), --root DIR (repository root, for tests with a copy of the sources).
+Exit codes: 0 PASS, 1 FAIL (a script failed, an object is invalid, client data changed), 2 REFUSED or bad usage.
+The client data snapshot is check C-07 (core/database/tests/snapshot_client_data.sql, core/tools/check_c07.sh).
+"""
+import argparse
+import fnmatch
+import hashlib
+import os
+import pathlib
+import re
+import subprocess
+import sys
+import time
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+DEFAULT_ROOT = HERE.parent.parent
+
+
+class Script:
+    def __init__(self, kind, cls, rel, db, version):
+        self.kind, self.cls, self.rel = kind, cls, rel
+        self.path = db / rel
+        self.version = version
+        self.adds_rows = []
+        self.checksum = hashlib.sha256(self.path.read_bytes()).hexdigest() if self.path.exists() else None
+        self.name = pathlib.PurePosixPath(rel).stem
+
+
+def declared_additions(text):
+    """Tables named in "-- adds-rows: ptl_a, ptl_b": the client tables that an upgrade script inserts default rows into."""
+    out = []
+    for m in re.finditer(r'^--\s*adds-rows:\s*(.+)$', text, re.M):
+        out += [t.strip().upper() for t in re.split(r'[,\s]+', m.group(1)) if t.strip()]
+    return out
+
+
+def q(text):
+    return str(text).replace("'", "''")
+
+
+class Runner:
+    def __init__(self, args):
+        self.root = pathlib.Path(args.root).resolve()
+        self.db = self.root / 'core' / 'database'
+        self.conn = args.connection or os.environ.get('PTL_SQLCL_CONNECTION', 'TIPLERP')
+        self.sqlcl = args.sqlcl or os.environ.get('PTL_SQLCL', os.path.expanduser('~/oracle/dbhome/bin/sql'))
+        self.args = args
+        self.version = None  # the current release: the version of the last script (set in scripts())
+
+    # ---------------------------------------------------------------- database access
+    def sql(self, text, timeout=600):
+        script = ('set define off\nset sqlblanklines on\nset verify off\nset feedback off\nset heading off\n'
+                  'set pagesize 0\nset linesize 1000\nset trimout on\n' + text + '\nexit\n')
+        r = subprocess.run([self.sqlcl, '-S', '-name', self.conn], input=script, capture_output=True, text=True,
+                           timeout=timeout)
+        return r.returncode, r.stdout
+
+    def sql_checked(self, text, timeout=600):
+        for attempt in range(1, 6):
+            rc, out = self.sql(text, timeout)
+            if re.search(r'ORA-17868|name resolution', out) and attempt < 5:
+                time.sleep(3 * attempt)
+                continue
+            return rc, out
+        return rc, out
+
+    def lines(self, text):
+        rc, out = self.sql_checked(text)
+        if re.search(r'ORA-\d+|SP2-\d+', out):
+            raise SystemExit('upgrade_core: database error: ' + next(l for l in out.splitlines() if re.search(r'ORA-|SP2-', l)).strip())
+        return [l.strip() for l in out.splitlines() if l.strip()]
+
+    @staticmethod
+    def version_of(path):
+        m = re.search(r'^--\s*module_version:\s*(\S+)', pathlib.Path(path).read_text(encoding='utf-8'), re.M)
+        if not m:
+            raise SystemExit('upgrade_core: %s has no "-- module_version: x.y.z" line' % pathlib.Path(path).name)
+        return m.group(1)
+
+    # ---------------------------------------------------------------- scripts
+    def scripts(self):
+        out = []
+        manifest = self.db / 'baseline' / 'manifest.txt'
+        text = manifest.read_text(encoding='utf-8')
+        m = re.search(r'^#\s*baseline_version:\s*(\S+)', text, re.M)
+        if not m:
+            raise SystemExit('upgrade_core: manifest.txt has no "# baseline_version: x.y.z" line')
+        baseline_version = m.group(1)
+        for raw in text.splitlines():
+            if not raw.strip() or raw.lstrip().startswith('#'):
+                continue
+            kind, cls, rel = raw.split('\t')
+            out.append(Script(kind, cls, rel, self.db, baseline_version))
+        for f in sorted((self.db / 'upgrade').glob('[0-9][0-9][0-9][0-9]_*.sql')):
+            s = Script('UPGRADE', 'once', 'upgrade/' + f.name, self.db, self.version)
+            m = re.search(r'^--\s*module_version:\s*(\S+)', f.read_text(encoding='utf-8'), re.M)
+            if not m:
+                raise SystemExit('upgrade_core: %s has no "-- module_version: x.y.z" line' % f.name)
+            s.version = m.group(1)
+            s.adds_rows = declared_additions(f.read_text(encoding='utf-8'))
+            out.append(s)
+        if self.args.extra_upgrade:
+            for f in sorted(pathlib.Path(self.args.extra_upgrade).glob('[0-9][0-9][0-9][0-9]_*.sql')):
+                s = Script('UPGRADE', 'once', 'zz_probe/' + f.name, f.parent, self.version_of(f))
+                s.path = f
+                s.checksum = hashlib.sha256(f.read_bytes()).hexdigest()
+                s.version = self.version_of(f)
+                s.adds_rows = declared_additions(f.read_text(encoding='utf-8'))
+                out.append(s)
+        missing = [s.rel for s in out if s.checksum is None]
+        if missing:
+            raise SystemExit('upgrade_core: script file missing: ' + ', '.join(missing))
+        self.version = out[-1].version
+        return out
+
+    def applied(self):
+        """None when the version table does not exist, else a list of (name, checksum, status)."""
+        if self.lines("select count(*) from user_tables where table_name = 'PTL_INSTALL_VERSION';")[0] == '0':
+            return None
+        rows = self.lines("select script_name || '|' || script_checksum || '|' || status from ptl_install_version order by id;")
+        return [tuple(r.split('|')) for r in rows]
+
+    def classify(self, scripts, applied):
+        state = {}
+        ok = {(n, c) for n, c, st in (applied or []) if st == 'OK'}
+        ok_names = {n for n, c in ok}
+        for s in scripts:
+            if (s.rel, s.checksum) in ok:
+                state[s.rel] = 'applied'
+            elif s.cls == 'once' and s.rel in ok_names:
+                state[s.rel] = 'REFUSED'
+            else:
+                state[s.rel] = 'pending'
+        return state
+
+    # ---------------------------------------------------------------- recording
+    def record(self, s, status, ms, notes=None):
+        notes_sql = "'" + q(notes[:3900]) + "'" if notes else 'null'
+        rc, out = self.sql_checked(
+            "insert into ptl_install_version (module_version, script_name, script_checksum, kind, status, applied_by, "
+            "duration_ms, notes) values ('%s', '%s', '%s', '%s', '%s', user, %d, %s);\ncommit;"
+            % (q(s.version), q(s.rel), s.checksum, s.kind, status, ms, notes_sql))
+        if re.search(r'ORA-00942', out):
+            return False  # the version table does not exist yet
+        if re.search(r'ORA-00001', out):
+            return True   # the same failure is already recorded
+        if re.search(r'ORA-\d+', out):
+            raise SystemExit('upgrade_core: cannot record %s: %s' % (s.rel, out.strip()[:200]))
+        return True
+
+    # ---------------------------------------------------------------- client data snapshot (check C-07)
+    def snapshot(self):
+        """(tables, rows) of every K and L table: the output of core/database/tests/snapshot_client_data.sql (check C-07)."""
+        rc, out = self.sql_checked('@%s' % (self.db / 'tests' / 'snapshot_client_data.sql'))
+        tables, rows = {}, {}
+        for l in out.splitlines():
+            parts = l.strip().split('|')
+            if parts[0] == 'CLIENT' and len(parts) == 4:
+                tables[parts[1]] = (int(parts[2]), int(parts[3]))
+            elif parts[0] == 'ROW' and len(parts) == 4:
+                rows.setdefault(parts[1], {})[parts[2]] = parts[3]
+        if not tables:
+            raise SystemExit('upgrade_core: the client data snapshot is empty: ' + out.strip()[:200])
+        return tables, rows
+
+    # ---------------------------------------------------------------- run one script
+    def run_script(self, s):
+        started = time.time()
+        rc, out = self.sql_checked('whenever sqlerror exit failure\n@%s\ncommit;' % s.path, timeout=1800)
+        ms = int((time.time() - started) * 1000)
+        err = next((l.strip() for l in out.splitlines() if re.search(r'ORA-\d+|SP2-\d+|PLS-\d+', l)), None)
+        if rc != 0 or err:
+            return False, ms, err or 'sqlcl exit code %d' % rc
+        if s.cls == 'code':
+            lines = self.lines("select text from user_errors where name = upper('%s') and attribute = 'ERROR' "
+                               "order by sequence fetch first 1 rows only;" % s.name)
+            if lines:
+                return False, ms, 'compiled with errors: ' + lines[0]
+        return True, ms, None
+
+    def invalid_objects(self):
+        self.sql_checked('@%s' % (self.db / 'install' / '_compile_invalid.sql'))
+        return self.lines("select object_type || ' ' || object_name from user_objects where status <> 'VALID' "
+                          "and object_name like 'PTL\\_%' escape '\\';")
+
+    # ---------------------------------------------------------------- lint (check C-06)
+    def lint_pending(self, pending):
+        """Lints the pending numbered scripts before anything runs; False (and a message) when one breaks the rules."""
+        if self.args.skip_lint:
+            if any(s.rel.startswith(('upgrade/', 'zz_probe/')) for s in pending):
+                print('WARNING upgrade_core: --skip-lint: the upgrade scripts were NOT checked by C-06 (tests only)')
+            return True
+        sys.path.insert(0, str(HERE))
+        import check_c01_static
+        import check_c06_lint
+        import sqlscan
+        reg = sqlscan.registry(self.db / 'ptl_table_owner.csv')
+        allow = check_c01_static.load_allow(HERE / 'c01_allowlist.txt')
+        c06_allow = check_c01_static.load_allow(HERE / 'c06_allowlist.txt')   # scripts applied before a rule existed
+        hits = []
+        for s in pending:
+            if s.rel.startswith(('upgrade/', 'zz_probe/')):
+                hits += [h for h in check_c06_lint.lint(s.rel, s.path.read_text(encoding='utf-8'), reg, allow)
+                         if not any(fnmatch.fnmatch(s.rel, g) and r in (h[2], '*') and rx.search(h[3]) for g, r, rx in c06_allow)]
+        for rel, line, rule, what in hits:
+            print('REFUSED C-06 %-22s %s:%d: %s' % (rule, rel, line, what))
+        if hits:
+            print('FAIL upgrade_core: %d lint violation(s) in the pending upgrade script(s); nothing was run' % len(hits))
+        return not hits
+
+    # ---------------------------------------------------------------- modes
+    def status(self):
+        scripts = self.scripts()
+        applied = self.applied()
+        state = self.classify(scripts, applied)
+        for s in scripts:
+            print('%-8s %-7s %-7s %s' % (state[s.rel], s.kind, s.cls, s.rel))
+        n = {k: sum(1 for v in state.values() if v == k) for k in ('applied', 'pending', 'REFUSED')}
+        print('upgrade_core: version %s, %d script(s): %d applied, %d pending, %d refused%s' %
+              (self.version, len(scripts), n['applied'], n['pending'], n['REFUSED'],
+               '' if applied is not None else ' (ptl_install_version does not exist: fresh install)'))
+        return 2 if n['REFUSED'] else 0
+
+    def adopt(self):
+        scripts = [s for s in self.scripts() if not s.rel.startswith('upgrade/')]
+        applied = self.applied()
+        if applied is None:
+            print('upgrade_core: REFUSED: ptl_install_version does not exist; nothing to adopt (run the installer)')
+            return 2
+        if applied:
+            print('upgrade_core: REFUSED: ptl_install_version already holds %d row(s); adopting is a one-time step' % len(applied))
+            return 2
+        tables = [s.name.upper() for s in scripts if s.rel.startswith('ddl/tables/')]
+        found = set(self.lines("select table_name from user_tables where table_name like 'PTL\\_%' escape '\\';"))
+        absent = [t for t in tables if t not in found]
+        code_objects = [s.name.upper() for s in scripts if s.cls == 'code']
+        have = set(self.lines("select object_name from user_objects where object_name like 'PTL\\_%' escape '\\' "
+                              "and object_type in ('PACKAGE', 'VIEW', 'TRIGGER');"))
+        absent += [c for c in code_objects if c not in have]
+        if absent:
+            print('upgrade_core: REFUSED: baseline objects missing in the database: ' + ', '.join(sorted(set(absent))))
+            return 2
+        if self.args.dry_run:
+            print('upgrade_core: dry run: would record %d baseline script(s) as applied' % len(scripts))
+            return 0
+        notes = q('adopted: baseline %s recorded from the existing install (T35), script not run' % self.version)
+        inserts = ''.join(
+            "insert into ptl_install_version (module_version, script_name, script_checksum, kind, status, applied_by, "
+            "duration_ms, notes) values ('%s', '%s', '%s', '%s', 'OK', user, 0, '%s');\n"
+            % (q(s.version), q(s.rel), s.checksum, s.kind, notes) for s in scripts)
+        rc, out = self.sql_checked('whenever sqlerror exit failure rollback\n' + inserts + 'commit;')
+        if rc != 0 or re.search(r'ORA-\d+', out):
+            print('FAIL upgrade_core: adopting failed and was rolled back: ' + out.strip()[:200])
+            return 1
+        print('PASS upgrade_core: %d baseline script(s) recorded as applied (version %s)' % (len(scripts), self.version))
+        return 0
+
+    def run(self):
+        scripts = self.scripts()
+        applied = self.applied()
+        state = self.classify(scripts, applied)
+        refused = [s.rel for s in scripts if state[s.rel] == 'REFUSED']
+        if refused:
+            for r in refused:
+                print('REFUSED %s was edited after it was applied: do not change an applied script, add an upgrade script' % r)
+            print('FAIL upgrade_core: %d applied script(s) changed; nothing was run' % len(refused))
+            return 2
+        pending = [s for s in scripts if state[s.rel] == 'pending']
+        n_applied = len(scripts) - len(pending)
+        if not self.lint_pending(pending):
+            return 2
+        if not pending:
+            print('PASS upgrade_core: nothing pending (%d script(s) applied, version %s)' % (n_applied, self.version))
+            return 0
+        print('upgrade_core: %d pending script(s) of %d%s' % (len(pending), len(scripts),
+                                                              ' (fresh install)' if applied is None else ''))
+        if self.args.dry_run:
+            for s in pending:
+                print('  would run %-7s %s' % (s.kind, s.rel))
+            print('PASS upgrade_core: dry run, nothing was run')
+            return 0
+        upgrade_of_existing = bool(applied)
+        pre = self.snapshot() if upgrade_of_existing else None
+        failed = None
+        for s in pending:
+            ok, ms, err = self.run_script(s)
+            if not ok:
+                failed = (s, ms, err)
+                break
+            self.record(s, 'OK', ms)
+            print('  OK     %-7s %5d ms  %s' % (s.kind, ms, s.rel))
+        if failed:
+            s, ms, err = failed
+            self.record(s, 'FAILED', ms, err)
+            print('  FAILED %-7s %s: %s' % (s.kind, s.rel, err))
+            print('FAIL upgrade_core: stopped at %s (recorded as FAILED); fix it and run again' % s.rel)
+            return 1
+        invalid = self.invalid_objects()
+        if invalid:
+            print('FAIL upgrade_core: invalid object(s) after the run: ' + ', '.join(invalid))
+            return 1
+        if pre is not None:
+            import c07
+            declared = sorted({t for sc in pending for t in sc.adds_rows})
+            problems, notes = c07.compare(pre, self.snapshot(), declared)
+            for n in notes:
+                print('  NOTE   ' + n)
+            if problems:
+                for pr in problems:
+                    print('  CHANGED ' + pr)
+                print('FAIL upgrade_core: client data changed (check C-07): ' + '; '.join(pr.split(':')[0] for pr in problems))
+                return 1
+            print('  client data of %d K/L table(s): unchanged%s' %
+                  (len(pre[0]), (' (declared additions: ' + ', '.join(declared) + ')') if declared else ''))
+        print('PASS upgrade_core: %d script(s) applied, 0 invalid objects' % len(pending))
+        return 0
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--status', action='store_true')
+    ap.add_argument('--dry-run', action='store_true')
+    ap.add_argument('--adopt-baseline', action='store_true')
+    ap.add_argument('--extra-upgrade', help='tests only: a folder of numbered scripts that run after the real ones (recorded as zz_probe/...)')
+    ap.add_argument('--skip-lint', action='store_true', help='tests only: do not lint the pending upgrade scripts (C-06)')
+    ap.add_argument('--connection')
+    ap.add_argument('--expect-user', help='refuse to run when the connection is not this database user')
+    ap.add_argument('--sqlcl')
+    ap.add_argument('--root', default=str(DEFAULT_ROOT))
+    a = ap.parse_args()
+    r = Runner(a)
+    if a.expect_user:
+        user = r.lines('select user from dual;')[0]
+        if user.upper() != a.expect_user.upper():
+            print('upgrade_core: REFUSED: connected as %s, expected %s' % (user, a.expect_user))
+            return 2
+    if a.status:
+        return r.status()
+    if a.adopt_baseline:
+        return r.adopt()
+    return r.run()
+
+
+if __name__ == '__main__':
+    sys.exit(main())

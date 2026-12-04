@@ -1,8 +1,0 @@
-appItem DCM_HEADER_HTML (
-    security {
-        sessionStateProtection: restricted
-    }
-    subscription {
-        master: @/1100/DCM_HEADER_HTML
-    }
-)

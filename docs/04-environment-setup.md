@@ -1,6 +1,8 @@
 # 04 - Environment setup
 
-How a developer connects to the DCM ERP database and builds APEX applications from VS Code.
+How a developer connects to the ERP Portal database and builds APEX applications from VS Code.
+
+> **Mapping note (Phase 03b, D-072):** the module key was `dcm` and is now `ptl` (objects `dcm_*` became `ptl_*`, applications `DCM-MASTER` and `DCM-PORTAL` became `PTL-MASTER` and `PTL-PORTAL`, the demo applications became `DEMO-<CODE>`). The client's own objects keep the client prefix (`dcm_`). The applications live under `core/apex/` and `samples/demo/apex/` and are imported only with `tools/apex_import.sh`; in section 7 read `apex/<alias>/` as the folder of that application. Older documents and the decision log keep the old names as history.
 
 ## 1. Prerequisites
 
@@ -65,24 +67,26 @@ select sys_context('USERENV', 'CURRENT_SCHEMA') from dual;   -- expected WKSP_TI
 From SQLcl connected as `WKSP_TIPLERP`, in the repository folder:
 
 ```sql
-cd database/install
-@install_phase_01.sql
+cd core/database/install
+@install_core.sql WKSP_TIPLERP TIPLERP - - <admin user> TIPLERP
 cd ../tests
 @phase_01_tests.sql
 ```
+
+The full installation steps and their parameters are in the [Install Guide](guides/install-guide.md). `install_core.sql` runs the upgrade runner; the old `install_phase_0x.sql` scripts are superseded.
 
 ## 7. APEX application workflow (from phase 02)
 
 Proven in phase 00 (test ENV-06) with a throw-away application. Release 26.1.5, so the `apexlang-26-1-*` skills apply.
 
-1. Applications live as APEXlang source in `apex/<alias in lower case>/`, for example `apex/dcm-fin/`. The folder name
+1. Applications live as APEXlang source in `apex/<alias in lower case>/`, for example `apex/demo-fin/`. The folder name
    is lower case (file naming rule); the application alias inside is upper case (D-017).
 2. **Generate.** Load the `apex` skill (the router picks `apexlang-26-1-inventory`). Start from the `example-0`
    template in `~/.claude/skills/apex/apexlang-26-1-example-applications/assets/example-0` (copy it to
    `apex/<alias>/`) and change the name, titles, region names and the app identifier. Look up every component in the
    inventory before writing it. Always generate a new random `checksumSalt` for a new application.
    - The application alias is the application identifier on the first line, and it must be upper case:
-     `app DCM-FIN (`. There is no `alias:` property on `app`.
+     `app DEMO-FIN (`. There is no `alias:` property on `app`.
    - Keep a login page (page 9999) while the application uses Oracle APEX Accounts authentication. In phase 02 the
      application authenticates through the master application instead.
 3. **Validate.** In SQLcl (no database connection needed):
@@ -101,5 +105,18 @@ Proven in phase 00 (test ENV-06) with a throw-away application. Release 26.1.5, 
 7. Edit in VS Code; the extension validates `.apx` files and shows errors in the Problems panel. If something was changed
    in App Builder, export it back to `apex/` the same day.
 
-Phase 00 result: `apex/dcm-setup-test/` (application 133, alias `DCM-SETUP-TEST`) was validated, imported, run in the
-browser at `/ords/r/tiplerp/dcm-setup-test/home` and then removed.
+Phase 00 result: `apex/ptl-setup-test/` (application 133, alias `DEMO-SETUP-TEST`) was validated, imported, run in the
+browser at `/ords/r/tiplerp/ptl-setup-test/home` and then removed.
+
+## SQLcl MCP server (`.mcp.json`)
+
+The file `.mcp.json` in the repository root registers the SQLcl MCP server (`sql -mcp`) for Claude Code. It holds a
+**machine-specific absolute path** to the SQLcl binary, for example
+`/home/<user>/.vscode/extensions/oracle.sql-developer-<version>-linux-x64/dbtools/sqlcl/bin/sql`.
+
+- **Each developer must adjust the `command` path** to the SQLcl binary on their own machine after cloning.
+- **Update the path whenever the SQL Developer extension updates.** The version number is part of the extension folder name,
+  so after an update the old path no longer exists and the `sqlcl` MCP server fails to start. Find the new path with
+  `ls ~/.vscode/extensions | grep oracle.sql-developer`, edit `.mcp.json`, then restart Claude Code (or run `/mcp`).
+- `.claude/settings.local.json` (enabled MCP servers) is personal and not shared. The database connection itself lives in
+  the SQLcl saved connection (`~/.dbtools`), never in `.mcp.json`; no password or wallet path belongs in this file.

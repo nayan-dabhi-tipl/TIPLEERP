@@ -1,0 +1,18 @@
+# Install Guide (skeleton, Phase 03b)
+
+The full guide is accepted in Phase 08. This skeleton records what is already decided and built.
+
+## 1. Application ids
+- The sources hold no application id. The id of an application is given at import (`tools/apex_import.sh <id> <folder>`).
+- Id plan (D-078), for an **id base** N (default 1100): master N, portal N+1, admin console N+2, starter N+3, business and demo applications from N+10.
+- The only ids written in the sources are the subscription references to the master (`@/1100/<component>`).
+  `core/tools/render_apex.py --base N --out build/apex [--samples]` replaces them for another base (with 1100 the output equals the sources byte for byte).
+- `core/tools/install_apex.sh --base N [--samples] [--validate-only]` renders, validates and imports in the order master, demo applications, portal.
+  `tools/apex_import.sh` refuses an id that is not in `tools/apex_allowed_ids.txt`: add the range of the new base there first.
+- Tests and tools never contain an application id: they read the aliases from the parameter `PORTAL_APP_ALIAS` and from `ptl_app`.
+
+## 2. Database
+- `core/database/install/install_core.sql` (structure and neutral seed), then `samples/demo/install_demo.sql` (optional demo data), then the client's `install_client.sql`. Run with stdin closed.
+
+## 3. To be written
+Parameters of `install_core` (workspace, schema, id base, base URL, administrator), Autonomous Database prerequisites (network ACL, wallet), go-live checks per authentication method, troubleshooting.

@@ -1,0 +1,66 @@
+# manifest.txt - baseline 1.0.0 of the core database (Phase 03b T35).
+# baseline_version: 1.0.0 One script per line, in run order:
+#   kind <TAB> class <TAB> path relative to core/database
+# kind : INSTALL (structure and code) or SEED (default rows, insert only)
+# class: once = applied once; an edit after it was applied is refused (add an upgrade script instead)
+#        code = create or replace of a package, view or trigger; a new checksum is applied again and recorded
+# A fresh install runs this list and then the numbered scripts of core/database/upgrade/ through core/tools/upgrade_core.sh.
+INSTALL	once	ddl/tables/ptl_install_version.sql
+INSTALL	once	ddl/tables/ptl_config_param.sql
+INSTALL	once	ddl/tables/ptl_error_log.sql
+INSTALL	once	ddl/tables/ptl_brand_asset.sql
+INSTALL	once	ddl/tables/ptl_theme_token.sql
+INSTALL	once	ddl/tables/ptl_menu_category.sql
+INSTALL	once	ddl/tables/ptl_menu_position.sql
+INSTALL	once	ddl/tables/ptl_menu_display.sql
+INSTALL	once	ddl/tables/ptl_app.sql
+INSTALL	once	ddl/tables/ptl_menu.sql
+INSTALL	once	ddl/tables/ptl_role.sql
+INSTALL	once	ddl/tables/ptl_role_app.sql
+INSTALL	once	ddl/tables/ptl_user.sql
+INSTALL	once	ddl/tables/ptl_user_role.sql
+INSTALL	once	ddl/tables/ptl_user_pref.sql
+INSTALL	once	ddl/tables/ptl_activity_log.sql
+INSTALL	once	ddl/constraints/ptl_ck_app_apex_app_alias.sql
+INSTALL	once	ddl/constraints/ptl_ck_app_home_page_alias.sql
+INSTALL	once	ddl/constraints/ptl_ck_menu_apex_page_alias.sql
+INSTALL	once	ddl/changes/phase_02_ptl_user_login.sql
+INSTALL	code	packages/ptl_log_pkg.pks
+INSTALL	code	packages/ptl_session_pkg.pks
+INSTALL	code	packages/ptl_config_pkg.pks
+INSTALL	code	packages/ptl_portal_pkg.pks
+INSTALL	code	packages/ptl_auth_pkg.pks
+INSTALL	code	packages/ptl_log_pkg.pkb
+INSTALL	code	packages/ptl_session_pkg.pkb
+INSTALL	code	packages/ptl_config_pkg.pkb
+INSTALL	code	packages/ptl_portal_pkg.pkb
+INSTALL	code	packages/ptl_auth_pkg.pkb
+INSTALL	code	ddl/triggers/ptl_app_biu.sql
+INSTALL	code	ddl/triggers/ptl_brand_asset_biu.sql
+INSTALL	code	ddl/triggers/ptl_config_param_biu.sql
+INSTALL	code	ddl/triggers/ptl_install_version_bud.sql
+INSTALL	code	ddl/triggers/ptl_menu_biu.sql
+INSTALL	code	ddl/triggers/ptl_menu_category_biu.sql
+INSTALL	code	ddl/triggers/ptl_menu_display_biu.sql
+INSTALL	code	ddl/triggers/ptl_menu_position_biu.sql
+INSTALL	code	ddl/triggers/ptl_role_app_biu.sql
+INSTALL	code	ddl/triggers/ptl_role_biu.sql
+INSTALL	code	ddl/triggers/ptl_theme_token_biu.sql
+INSTALL	code	ddl/triggers/ptl_user_biu.sql
+INSTALL	code	ddl/triggers/ptl_user_pref_biu.sql
+INSTALL	code	ddl/triggers/ptl_user_role_biu.sql
+INSTALL	code	ddl/views/ptl_user_menu_v.sql
+INSTALL	code	ddl/views/ptl_user_app_v.sql
+INSTALL	code	ddl/views/ptl_recent_page_v.sql
+INSTALL	code	ddl/views/ptl_most_used_app_v.sql
+INSTALL	code	packages/ptl_portal_ui_pkg.pks
+INSTALL	code	packages/ptl_portal_ui_pkg.pkb
+SEED	once	data/ptl_role_data.sql
+SEED	once	data/ptl_menu_category_data.sql
+SEED	once	data/ptl_menu_position_data.sql
+SEED	once	data/ptl_menu_display_data.sql
+SEED	once	data/ptl_config_param_data.sql
+SEED	once	data/ptl_config_param_phase_02_data.sql
+SEED	once	data/ptl_config_param_phase_03_data.sql
+SEED	once	data/ptl_theme_token_data.sql
+SEED	once	data/ptl_brand_asset_data.sql

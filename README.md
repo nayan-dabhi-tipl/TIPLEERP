@@ -1,12 +1,15 @@
-# DCM ERP Portal
+# ERP Portal (a Tavish Infotech product)
 
-A single landing page for the DCM Shriram Oracle APEX applications. After login each user sees only the
-applications they are allowed to use, the pages they worked on last, and a clean menu for one application at a time.
+A single landing page for a client's Oracle APEX business applications. After login each user sees only the applications they are allowed to use, the pages they worked on last, and a clean menu for one application at a time. DCM Shriram, with about 30 applications, is the first client. The core is installed and configured for a client; it is never edited per client.
+
+> **Mapping note (Phase 03b, D-072):** the project was first called "DCM ERP Portal" and its objects used the prefix `dcm_`. The core now uses `ptl_`; DCM's own objects keep `dcm_`. History documents keep the old names.
 
 ## Start here
 
 | Document | What it tells you |
 |---|---|
+| [docs/guides/install-guide.md](docs/guides/install-guide.md) | Install the core, parameters, checks, backup and restore |
+| [docs/guides/developer-guide.md](docs/guides/developer-guide.md) | Ownership rules, repository layout, upgrade runner, checks C-01 to C-09 |
 | [docs/00-project-overview.md](docs/00-project-overview.md) | Purpose, scope, people, environment |
 | [docs/01-phase-plan.md](docs/01-phase-plan.md) | All phases, their deliverables, test gates and status |
 | [docs/02-architecture.md](docs/02-architecture.md) | How the portal and the business applications fit together; data model |
@@ -15,26 +18,20 @@ applications they are allowed to use, the pages they worked on last, and a clean
 | [docs/05-functional-spec.md](docs/05-functional-spec.md) | Every feature of the approved wireframe, with ids (FR-xx) |
 | [docs/decision-log.md](docs/decision-log.md) | Why things are built the way they are |
 | [docs/work-log.md](docs/work-log.md) | Dated record of all work done |
-| [docs/phases/](docs/phases/) | One folder per phase: README, test plan, test results |
+| [docs/phases/](docs/phases/) | One folder per phase: README, tasks, test plan, test results |
 | [CLAUDE.md](CLAUDE.md) | Instructions for AI coding agents working in this repository |
 
+## Repository layout
+`core/` (the product), `samples/demo/` (demo data and applications), `clients/<code>/` (a client's data, brand and applications), `tools/` (project tools), `docs/`.
+
 ## Current status
+Phases 00 to 03 are built. Phase 03b (productization: module rename, core / samples / clients split, upgrade runner, checks C-01 to C-09) is in progress; the other phases follow the [phase plan](docs/01-phase-plan.md).
 
-| Phase | Name | Status |
-|---|---|---|
-| 00 | Environment setup | In progress |
-| 01 | Database foundation | Built, waiting for install and tests |
-| 02 - 08 | See the phase plan | Not started |
-
-## Quick install of the database layer (phase 01)
-
-Connect as `WKSP_TIPLERP` with SQLcl or SQL Developer, then:
+## Quick install of the database core
+From `core/database/install`, connected to the portal schema in SQLcl:
 
 ```sql
-cd database/install
-@install_phase_01.sql
-cd ../tests
-@phase_01_tests.sql
+@install_core.sql WKSP_TIPLERP TIPLERP - - <admin user> TIPLERP
 ```
 
-Every test line must show `PASS`. Record the output in `docs/phases/phase-01-database/test-results.md`.
+All steps, in order, with the checks after them: [Install Guide](docs/guides/install-guide.md).

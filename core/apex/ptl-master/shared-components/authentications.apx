@@ -1,0 +1,28 @@
+authentication ptl-user-login (
+    name: PTL User Login
+    type: custom
+    sessionSharing {
+        type: workspaceSharing
+    }
+    settings {
+        authFunctionName: ptl_authenticate
+    }
+    source {
+        plsqlCode:
+            ```plsql
+            function ptl_authenticate(
+               p_username in varchar2,
+               p_password in varchar2
+            ) return boolean is
+               l_ok boolean;
+            begin
+               l_ok := ptl_auth_pkg.authenticate(p_username => p_username, p_password => p_password);
+               if not l_ok then
+                  -- one message for every failure: unknown, inactive, locked, no password, wrong password (D-033)
+                  apex_util.set_custom_auth_status(p_status => 'Invalid username or password.');
+               end if;
+               return l_ok;
+            end ptl_authenticate;
+            ```
+    }
+)

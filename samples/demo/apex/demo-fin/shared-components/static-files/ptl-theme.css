@@ -1,0 +1,51 @@
+/* ==================================================================================================
+   ptl-theme.css
+   Static rules of the ERP portal. Colours are NOT written here: they come from the database as
+   --ptl-* custom properties (application process PTL_THEME_CSS, ptl_portal_pkg.serve_theme_css), which
+   every application loads before this file. A copy of this file is part of each application (static
+   files cannot be subscribed). Phase 02 covers the header; menus and layouts follow in phases 03 to 06.
+   ================================================================================================== */
+
+/* BEGIN generated default theme (core/tools/gen_theme_defaults.py from ptl_theme_token_data.sql): do not edit */
+@layer ptl-default{:root{--ptl-hd:#1f2937;--ptl-hdink:#ffffff;--ptl-mark:#1d4ed8;--ptl-markink:#ffffff;--ptl-btn:#1d4ed8;--ptl-btnink:#ffffff;--ptl-btn2:#ffffff;--ptl-btn2ink:#1f2937;--ptl-ink:#1f2937;--ptl-mute:#4b5563;--ptl-acc:#1d4ed8;--ptl-accbg:#e5edff;--ptl-bg:#f3f4f6;--ptl-surf:#ffffff;--ptl-surf2:#f9fafb;--ptl-line:#d1d5db;--ptl-th:#f3f4f6;--ptl-side:#ffffff;--ptl-navink:#1f2937;--ptl-icon:#2563eb;--ptl-bar:#2563eb;--ptl-hero:#1d4ed8;--ptl-heroink:#ffffff;--ptl-ok:#15803d;--ptl-warn:#b45309;--ptl-bad:#b91c1c;}}
+/* END generated default theme */
+:root {
+   --ut-header-background-color: var(--ptl-hd);
+   --ut-header-text-color: var(--ptl-hdink);
+}
+
+.t-Header {
+   background-color: var(--ptl-hd);
+   color: var(--ptl-hdink);
+}
+
+.t-Header .ptl-brand {
+   display: inline-flex;
+   align-items: center;
+   gap: 0.6rem;
+   color: var(--ptl-hdink);
+}
+
+.t-Header .ptl-brand-badge {
+   background-color: var(--ptl-mark);
+   color: var(--ptl-markink);
+   font-weight: 700;
+   letter-spacing: 0.04em;
+   padding: 0.25rem 0.55rem;
+   border-radius: 0.35rem;
+}
+
+.t-Header .ptl-brand-logo {
+   display: block;
+   max-height: 2.25rem;
+   width: auto;
+}
+
+.t-Header .ptl-brand-name {
+   font-weight: 600;
+   white-space: nowrap;
+}
+
+.t-Body {
+   background-color: var(--ptl-bg);
+}

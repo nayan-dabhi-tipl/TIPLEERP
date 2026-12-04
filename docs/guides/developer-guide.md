@@ -1,0 +1,45 @@
+# Developer Guide (skeleton)
+
+## 1. Product and ownership rules
+The module is a product of Tavish Infotech; the first client is DCM Shriram. Every core object starts with `ptl_` (tables, packages, triggers, applications `PTL-...`, css classes `ptl-`). A client's own objects use the client's prefix. The class of every table (R reference, K client configuration, L client log, C control, T temporary) is listed in [ptl_table_owner.csv](../../core/database/ptl_table_owner.csv).
+
+## 2. Never edit the core for one client
+A client need is met by configuration, a feature switch, a theme token, a hook, or a core change that serves every client. The core release contains no client name, colour, host, application id or user (check C-09: `bash core/tools/check_core_clean.sh`).
+
+## 3. Repository layout
+`core/` (database, apex, assets, tools), `samples/demo/` (demo data and demo applications), `clients/<code>/` (the client's data, brand, hooks and applications), `tools/` (project and runner tools), `docs/`. The full layout is in [CLAUDE.md](../../CLAUDE.md) section 6.
+
+## 4. Install the core
+See the [Install Guide](install-guide.md). The parameters are schema, workspace, application id base, base URL, administrator and runner connection.
+
+## 5. Upgrade: the runner and the checks
+All database changes are numbered scripts in [core/database/upgrade/](../../core/database/upgrade/) (`NNNN_<what>.sql`, header `-- module_version:` and, when a script adds rows to a client table, `-- adds-rows: <table>`). The runner [upgrade_core.py](../../core/tools/upgrade_core.py) applies every script once and records it in `ptl_install_version`; an edited applied script is refused.
+
+| Check | What it proves | Command |
+|---|---|---|
+| C-01 | core scripts touch only `ptl_` objects and never destroy client data | `python3 core/tools/check_c01_static.py` |
+| C-02 | no `ptl_` object depends on a client object | `bash core/tools/check_c02.sh` |
+| C-03 | objects that are not `ptl_` are unchanged | `bash core/tools/check_c03.sh snapshot <label>` then `compare <label>` |
+| C-04 | client applications are untouched by a core change | `bash core/tools/check_c04_apps.sh snapshot <label>` then `compare <label>` |
+| C-05 | every table is in the registry | `bash core/tools/check_registry.sh` |
+| C-06 | an upgrade script uses only allowed statements | `python3 core/tools/check_c06_lint.py` |
+| C-07 | client data (rows and hashes) is equal before and after | `bash core/tools/check_c07.sh snapshot <label>` then `compare <label>` |
+| C-08 | hook registry (planned, Phase 03d) | - |
+| C-09 | the core is clean of client values | `bash core/tools/check_core_clean.sh` |
+
+The whole upgrade proof with client data present: `bash core/tools/upgrade_proof.sh` ([tool](../../core/tools/upgrade_proof.sh)).
+
+## 6. New client (outline)
+Folder `clients/<code>/` with `install_client.sql` and a data folder (as `clients/dcm/` today); the parameter file and load sheets are planned in Phase 03d. Business applications are copies of `PTL-STARTER` made with new_app (planned, Phase 03c).
+
+## 7. Onboarding an application, hooks, starter, switches, authentication
+Planned; each chapter is written by the phase that builds it (03c starter and onboarding, 03d change log and hooks, 03e authentication). Feature switches exist as configuration parameters and are described in the Phase 03b README.
+
+## 8. Troubleshooting
+| Symptom | Cause and action |
+|---|---|
+| Runner says REFUSED | an applied script was edited; undo the edit and add a new numbered script |
+| Runner lint fails (C-06) | the script uses a statement upgrades may not use; see the rule printed with the line |
+| ORA-12838 in a test script | parallel DML on a new table; run `alter session disable parallel dml;` first |
+| ORA-17868 (unknown host) | a short network error on Autonomous Database; run the command again |
+| SQLcl rejects an empty argument | write `-` for a parameter that is not given |

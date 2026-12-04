@@ -1,0 +1,8 @@
+page 1 (
+    alias: HOME
+    application: DCM-FIN
+    parent: DCM-MASTER and DCM-PORTAL and DCM-INV
+    subscribe: @/1100/dcm-user-login
+    cssClasses: dcm-r-hdr dcm-app-FIN
+    source: dcm-fin dcm-inv
+)

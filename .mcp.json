@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "sqlcl": {
+      "type": "stdio",
+      "command": "/home/nayan-dabhi/.vscode/extensions/oracle.sql-developer-26.3.2-linux-x64/dbtools/sqlcl/bin/sql",
+      "args": [
+        "-mcp"
+      ],
+      "env": {}
+    }
+  }
+}

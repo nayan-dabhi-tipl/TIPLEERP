@@ -2,30 +2,32 @@
 
 The binding document is [standards/oracle-plsql-apex-coding-standards.pdf](standards/oracle-plsql-apex-coding-standards.pdf)
 (builds on the Trivadis PL/SQL & SQL Coding Guidelines v4.4). This page summarises it for daily use.
-Where this page and the PDF differ, the PDF wins. Module key for this project: `dcm`.
+Where this page and the PDF differ, the PDF wins. Module key of the core: `ptl` (a client's own objects use the client's prefix, D-072, D-087).
+
+> **Mapping note (Phase 03b, D-072):** the module key was `dcm` and is now `ptl` (objects `dcm_*` became `ptl_*`, applications `DCM-MASTER` and `DCM-PORTAL` became `PTL-MASTER` and `PTL-PORTAL`, the demo applications became `DEMO-<CODE>`). The client's own objects keep the client prefix (`dcm_`). Older documents and the decision log keep the old names as history.
 
 ## Four core rules (review fails immediately)
 
 1. Every table: named primary key on a sequence-backed `id`, named unique key on the business identifier,
    an index on every foreign key.
 2. Surrogate `id` values never appear in business logic. Decisions use codes (`status_code = co_status_paid`).
-3. No hardcoded values. Changeable values live in `dcm_config_param`, read through `dcm_config_pkg`.
+3. No hardcoded values. Changeable values live in `ptl_config_param`, read through `ptl_config_pkg`.
 4. Names follow the conventions below.
 
 ## Names
 
 | Object | Pattern | Example in this project |
 |---|---|---|
-| Table | `dcm_<entity>` (singular) | `dcm_app`, `dcm_menu` |
-| View | `dcm_<name>_v` | `dcm_user_app_v` |
-| Package | `dcm_<domain>_pkg` | `dcm_portal_pkg` |
-| Sequence | `<table>_seq` | `dcm_app_seq` |
-| Audit trigger | `<table>_biu` | `dcm_app_biu` |
-| Index | `<table>_idx<n>` | `dcm_menu_idx1` |
-| Primary key | `dcm_pk_<entity>` | `dcm_pk_app` |
-| Foreign key | `dcm_fk_<entity>_<ref_entity>` | `dcm_fk_menu_app` |
-| Unique key | `dcm_uk_<entity>_<column>` | `dcm_uk_app_app_code` |
-| Check | `dcm_ck_<entity>_<column>` | `dcm_ck_app_is_active` |
+| Table | `ptl_<entity>` (singular) | `ptl_app`, `ptl_menu` |
+| View | `ptl_<name>_v` | `ptl_user_app_v` |
+| Package | `ptl_<domain>_pkg` | `ptl_portal_pkg` |
+| Sequence | `<table>_seq` | `ptl_app_seq` |
+| Audit trigger | `<table>_biu` | `ptl_app_biu` |
+| Index | `<table>_idx<n>` | `ptl_menu_idx1` |
+| Primary key | `ptl_pk_<entity>` | `ptl_pk_app` |
+| Foreign key | `ptl_fk_<entity>_<ref_entity>` | `ptl_fk_menu_app` |
+| Unique key | `ptl_uk_<entity>_<column>` | `ptl_uk_app_app_code` |
+| Check | `ptl_ck_<entity>_<column>` | `ptl_ck_app_is_active` |
 
 PL/SQL prefixes: `p_` parameter, `l_` local, `g_` package global (body only), `co_` constant, `c_` cursor,
 `r_` record, `t_` collection, `e_` exception. Subprograms are `verb_noun`. Functions have no side effects.
@@ -37,7 +39,7 @@ PL/SQL prefixes: `p_` parameter, `l_` local, `g_` package global (body only), `c
   filled by the `<table>_biu` compound trigger.
 - A comment on every table and column. An index map comment at the top of each table script.
 - Foreign key columns are `<parent>_id`; lookups referenced by code use the code column.
-- One table bundle per file in `database/ddl/tables/`; later additions in `ddl/indexes/`, `sequences/`, `triggers/`.
+- One table bundle per file in `core/database/ddl/tables/`; later additions in `ddl/indexes/`, `sequences/`, `triggers/`.
 
 ## SQL and PL/SQL
 
@@ -45,7 +47,7 @@ PL/SQL prefixes: `p_` parameter, `l_` local, `g_` package global (body only), `c
 - No positional `order by 1`; `exists` for existence checks; `coalesce` instead of `nvl`.
 - Set-based statements; `bulk collect ... limit` and `forall` for volume; no commit inside a loop or a package.
 - Named exceptions; expected errors handled where they can be acted on; unexpected errors logged with
-  `dcm_log_pkg.log_error(p_module, p_message => sqlerrm, p_backtrace => dbms_utility.format_error_backtrace)` and
+  `ptl_log_pkg.log_error(p_module, p_message => sqlerrm, p_backtrace => dbms_utility.format_error_backtrace)` and
   re-raised. Never `when others then null`. No `dbms_output` in production code.
 - Dynamic SQL: bind variables, `dbms_assert` for object names, statement built in a variable first.
 - Formatting: lowercase, 3-space indent, no tabs, at most 120 characters per line, one column per line,

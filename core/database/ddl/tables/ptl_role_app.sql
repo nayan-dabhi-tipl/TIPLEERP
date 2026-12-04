@@ -1,0 +1,36 @@
+-- ====================================================================================================
+-- table : ptl_role_app
+-- index map:
+--    ptl_role_app_idx1 : app_id (fk to ptl_app)
+--    fk role_id to ptl_role : covered by ptl_uk_role_app_role_app (leading column)
+-- ====================================================================================================
+create sequence ptl_role_app_seq;
+
+create table ptl_role_app (
+   id          number default ptl_role_app_seq.nextval    not null,
+   role_id     number                                     not null,
+   app_id      number                                     not null,
+   created_by  varchar2(255 char)                         not null,
+   created_at  timestamp with local time zone             not null,
+   updated_by  varchar2(255 char)                         not null,
+   updated_at  timestamp with local time zone             not null,
+   row_version number default 1                           not null,
+   constraint ptl_pk_role_app primary key (id),
+   constraint ptl_uk_role_app_role_app unique (role_id, app_id),
+   constraint ptl_fk_role_app_role foreign key (role_id)
+      references ptl_role (id),
+   constraint ptl_fk_role_app_app foreign key (app_id)
+      references ptl_app (id)
+);
+
+create index ptl_role_app_idx1 on ptl_role_app (app_id);
+
+comment on table ptl_role_app is 'Applications granted by each role.';
+comment on column ptl_role_app.id is 'Surrogate key. Used only for joins and foreign keys.';
+comment on column ptl_role_app.role_id is 'Role that grants the application.';
+comment on column ptl_role_app.app_id is 'Application granted by the role.';
+comment on column ptl_role_app.created_by is 'User who created the row.';
+comment on column ptl_role_app.created_at is 'Time the row was created.';
+comment on column ptl_role_app.updated_by is 'User who last updated the row.';
+comment on column ptl_role_app.updated_at is 'Time the row was last updated.';
+comment on column ptl_role_app.row_version is 'Optimistic locking counter, incremented on every update.';

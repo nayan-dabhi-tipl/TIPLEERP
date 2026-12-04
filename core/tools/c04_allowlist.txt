@@ -1,0 +1,3 @@
+# c04_allowlist.txt - parts of a client application that a core change may change (glob on <alias>/<path>, lower case).
+# Empty: a master re-import changes nothing in a client application. A core upgrade that also syncs the starter parts adds the
+# core-owned paths here (task T40 of phase 03c) with a reason per line.

@@ -1,0 +1,47 @@
+appComputation ptl-header-html (
+    itemName: PTL_HEADER_HTML
+    execution {
+        point: beforeHeader
+        sequence: 10
+    }
+    computation {
+        type: functionBody
+        language: plsql
+        plsqlFunctionBody: return ptl_portal_pkg.get_header_html(p_logo_url => apex_page.get_url(p_request => 'APPLICATION_PROCESS=PTL_BRAND_LOGO', p_plain_url => true));
+    }
+    subscription {
+        master: @/1100/ptl-header-html
+    }
+)
+
+appComputation ptl-company-name (
+    itemName: PTL_COMPANY_NAME
+    execution {
+        point: beforeHeader
+        sequence: 5
+    }
+    computation {
+        type: functionBody
+        language: plsql
+        plsqlFunctionBody: return ptl_config_pkg.get_text(p_param_code => 'COMPANY_NAME');
+    }
+    subscription {
+        master: @/1100/ptl-company-name
+    }
+)
+
+appComputation ptl-user-name (
+    itemName: PTL_USER_NAME
+    execution {
+        point: afterAuthentication
+        sequence: 1
+    }
+    computation {
+        type: functionBody
+        language: plsql
+        plsqlFunctionBody: return ptl_session_pkg.resolve_login_user(p_login => :APP_USER);
+    }
+    subscription {
+        master: @/1100/ptl-user-name
+    }
+)

@@ -1,0 +1,41 @@
+# rename_allowlist.txt - text that the rename keeps (file glob <TAB> regex). Matched text is protected from every rule and
+# is not reported as uncovered. Every entry has a reason line above it. Format: glob, TAB, regex.
+
+# Client name and sample user: client data, not module key (README 2.4). Sample users are replaced by neutral demo data in T23.
+*	DCM Shriram
+*	DCM ERP
+*	\bDCM_ADMIN\b
+
+# The count and inventory tool must see the old and the new tables during the migration (T15 to T20).
+tools/backup/baseline_counts.sql	DCM\\_%
+
+# The prefix of the module is a parameter of these tools (they work on dcm and on ptl); the word is a legal value.
+tools/backup/*	\bdcm\b
+tools/test/lib/db.js	\bdcm\b
+tools/test/README.md	`dcm`
+
+# Preset names of the functional spec (FR-27, FR-30) are the DCM example; the documents are revised in T44.
+docs/05-functional-spec.md	DCM blue header|Reset to DCM default
+
+# Living documents that talk about the rename itself or hold the old module key line: corrected by hand in T44.
+docs/01-phase-plan.md	rename `dcm` to `ptl`|no DCM text
+docs/03-coding-standards.md	Module key for this project: `dcm`
+
+# The one-time migration scripts of T17 read the old dcm_ tables by definition (content and file names stay; both move to
+# clients/dcm/migration/ in T22). The development tool drop_prefix.sql accepts dcm as a legal prefix value.
+clients/dcm/migration/migrate_dcm_to_ptl.sql	(?s).*
+clients/dcm/migration/migration_dcm_to_ptl_check.sql	(?s).*
+tools/dev/drop_prefix.sql	\bdcm\b|dcm_
+
+# The approved wireframe is the specification and keeps its file name (docs/reference/ is never renamed); links to it must
+# not be rewritten. (Found by the link check of T22: the first rename had changed these references.)
+*	wireframe-dcm-erp-landing
+
+# The core-clean check names the client words it looks for (its own text must not be rewritten).
+core/tools/check_core_clean.py	(?s).*
+core/tools/core_clean_allowlist.txt	(?s).*
+
+# The mapping notes of the living documents name the old and the new module key on purpose (Phase 03b T46).
+*.md	> \*\*Mapping note \(Phase 03b.*
+*.md	clients/dcm/
+*.md	~/dcm-backups

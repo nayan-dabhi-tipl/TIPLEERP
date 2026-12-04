@@ -1,0 +1,27 @@
+-- ====================================================================================================
+-- data : ptl_brand_asset
+-- Header logo slot. The client uploads the file.
+-- Re-runnable: merge on the business key, insert only. A row that exists is never updated (D-010, D-087).
+-- Ids are never written or compared.
+-- ====================================================================================================
+merge into ptl_brand_asset t
+using (
+   select
+          'HEADER_LOGO' as asset_code,
+          'Header logo' as asset_name,
+          'Y' as show_on_plate
+     from dual
+) s
+   on (t.asset_code = s.asset_code)
+ when not matched then
+   insert (
+      asset_code,
+      asset_name,
+      show_on_plate
+   ) values (
+      s.asset_code,
+      s.asset_name,
+      s.show_on_plate
+   );
+
+commit;
