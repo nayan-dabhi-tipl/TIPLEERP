@@ -742,3 +742,7 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 - Tag `before-cr-01`. New `tools/test/check_landing_fit.js` (`--measure <label>`; `--check` follows in T07): 9 fit-mode windows including the real laptop sizes 1366x620, 1536x730, 1280x600 and 1440x780, plus 1024x768 and the widths 360, 400, 768, for three temporary users with and without history. Run C0 recorded in `docs/phases/cr-01-one-screen-landing/test-results.md`: the page scrolls in every window with history (56 to 566 px) and below 900 px height without history.
 - RAHUL with history is 59 px higher than in the CR-01 measurement (1166 against 1107); all other cells equal; recorded, not investigated further.
 - Counts equal, 0 temporary users. Files: `tools/test/check_landing_fit.js`, `test-results.md`, `tasks.md`.
+
+## 2026-12-04 - CR-01 T02: layout design and decision
+- README section "Design" (rules R1 to R11, budget table for the nine windows including 1366x620, 1536x730 and 1280x600), decision D-111. Result for the project lead's question: 1280x600 fits by the budget (Quick access body 296 px, Menus list 282 px with the footer hint hidden below 680 px high), so no proposal; T07 measures it and the threshold is the first thing to change if a region falls below 240 px.
+- Files: `docs/phases/cr-01-one-screen-landing/README.md`, `docs/decision-log.md`, `docs/work-log.md`, `tasks.md`.

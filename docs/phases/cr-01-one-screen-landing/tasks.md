@@ -53,7 +53,7 @@ Database scripts `phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03_
 
 ### T02 - Layout design and decision
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** One written design that the next tasks implement; no code yet.
 - **Touches:** `docs/phases/cr-01-one-screen-landing/README.md` (section "Design"), `docs/decision-log.md`.
 - **Do:**

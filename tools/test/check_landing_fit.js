@@ -5,7 +5,7 @@
 //   node tools/test/check_landing_fit.js --measure <label>    measure and write ~/.cache/ptl-test/landing-<label>.json (T01)
 //   node tools/test/check_landing_fit.js --check <label>      measure and apply the pass rules (added in T07)
 //
-// Temporary users ZZCR1_RAHUL, ZZCR1_PRIYA, ZZCR1_AMIT (and ZZCR1_DCM_ADMIN, unused): roles copied from the sample users, one random
+// Temporary users ZZCR1_RAHUL, ZZCR1_PRIYA, ZZCR1_AMIT (the helper also creates a fourth, unused): roles copied from the sample users, one random
 // password in ~/.cache/ptl-test/pw (never printed). For every user the page is measured twice: without history (a new user) and
 // with history (8 different menu pages of the imported applications opened first, as in the CR-01 measurement of 2026-12-03). The users, their activity rows
 // and the password file are removed also after an error. Nothing else in the database changes.

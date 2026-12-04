@@ -15,7 +15,36 @@
 4. The layout falls back to the normal scrolling page at 200% zoom, narrow windows and phones (reflow, WCAG 1.4.10).
 
 ## Design
-Written in task T02 (budget, grid, media query, scroll areas, markup attributes).
+Written in task T02 (2026-12-04) from `core/assets/css/portal.css`, `core/assets/js/portal.js` and `ptl_portal_ui_pkg`. Every rule has a number that the next tasks cite.
+
+**Page structure today.** `main.t-Body-contentInner` is one grid (columns: gutter, 360 px, 16 px, rest, gutter). Its children are the APEX regions `.ptl-r-hdr` (sticky, 58 px), `.ptl-r-greet` (`.greet`), `.ptl-r-strip` (`.strip` with `.strip-h` and the `.track` of `.tile` buttons), `.ptl-r-qa` (`<aside class="card qa">`: `.card-h`, `.resume`, `.sub`, `.rl`, `.mu`) and `.ptl-r-menu` (`<section class="card mp" id="ptl-panel">` with one `.mpb` per application: `.mp-h`, `.mgrid`, `.empty`, `.mp-f`). Everything is in normal flow, so the page height is the sum of the regions; the 460 px `min-height` of `.mp` and the long Quick access list make it 877 px (no history) to 1166 px (with history) at every window size (Run C0).
+
+**Fit mode.**
+- **R1 (when).** One media query `@media (min-width: 961px) and (min-height: 600px)` holds every new rule. Outside it the page is exactly today's page (below 961 px wide: the stacked layout, phones, 200% zoom on a laptop; below 600 px high: normal scrolling). The existing `@media (max-width: 960px)` rules are not touched.
+- **R2 (page).** In fit mode `body.ptl-portal` and `main.t-Body-contentInner` get `height: 100vh; height: 100dvh; overflow: hidden`; the grid rows are `58px auto auto minmax(0, 1fr)` (header, greeting, strip, columns). The page itself never scrolls; the sticky header stays.
+- **R3 (top band, target at most 190 px).** Greeting: one row, the heading at about 24 px and the designation and unit beside it, the three counts on the right (`.greet` padding 8px 0, target 56 px). Strip: padding 8px, the heading `.strip-h` stays in the HTML for assistive technology but is visually hidden in fit mode (a visually-hidden class: clip, not `display: none`), tile height about 104 px, strip about 124 px. The strip stays a horizontal scroller with `scroll-snap`. Gap between the strip and the columns 8 px, bottom margin 12 px.
+- **R4 (columns).** `.ptl-r-qa` and `.ptl-r-menu` fill the last grid row (`min-height: 0; margin: 8px 0 12px`). The `.mp` 460 px minimum is removed in fit mode only (`min-height: 0; height: 100%`).
+- **R5 (Quick access scrolls).** The `<aside class="card qa">` is the scroll area (`overflow-y: auto; overscroll-behavior: contain`); its `.card-h` is `position: sticky; top: 0` with the card background so the title stays. It keeps 7 recent rows and 5 most-used rows (`RECENT_PAGE_COUNT` stays 7).
+- **R6 (Menus scroll).** The visible `.mpb` is a flex column (`display: flex; flex-direction: column; height: 100%`; the `hidden` attribute still hides the others): `.mp-h` fixed (compact: icon 40 px, heading 18 px, the description line on one row, the filter and "Open app" beside it), `.mgrid` is the scroll area (`flex: 1 1 auto; min-height: 0; overflow-y: auto`), `.mp-f` fixed. In windows lower than 680 px the `.mp-f` hint is hidden (`@media (max-height: 679px)` inside fit mode) to give its 36 px to the list.
+- **R7 (keyboard and names).** Each scroll area is focusable and named: the Quick access `aside` gets `tabindex="0"` (it already has `aria-label="Quick access"`); each `.mgrid` gets `tabindex="0" role="region" aria-label="Menus of <application name>"` (name escaped with `esc`). Focus ring: the existing `:focus-visible` outline (2 px, accent token), with `outline-offset: -2px` inside the two areas so it is not cut by `overflow`. `prefers-reduced-motion` already disables the animations; no `scroll-behavior: smooth` on the two areas.
+- **R8 (markup change, only this).** In `ptl_portal_ui_pkg`: the Quick access opening tag gets ` tabindex="0"`; the `<div class="mgrid">` of `get_panels_html` becomes `<div class="mgrid" tabindex="0" role="region" aria-label="Menus of ...">`. No other markup changes. The attributes are also present outside fit mode (harmless: a focusable region with a name; outside fit mode they do not scroll, so they are one extra tab stop; accepted, to keep one markup for both modes).
+- **R9 (script).** `portal.js` is changed only if T05 finds code that depends on the page height or page scroll; the Menus area scrolls back to the top when another application is selected.
+- **R10 (colour).** No colour literal: tokens only (C-09). **R11 (files).** New version 1.4.0 (`core/assets/VERSION`), then rebuild and import in T06.
+
+**Budget (px), header 58 + band + gaps, columns get the rest.**
+| Window | Band (56 + 124 + 8) | Bottom 12 | Columns area | Quick access scroll body (after 46 header) | Menus list (after about 60 header, 36 footer; footer hidden below 680 px) |
+|---|---|---|---|---|---|
+| 1366x650 | 188 | 12 | 392 | 346 | 296 |
+| 1366x620 | 188 | 12 | 362 | 316 | 302 (footer hidden) |
+| 1440x780 | 188 | 12 | 522 | 476 | 426 |
+| 1536x730 | 188 | 12 | 472 | 426 | 376 |
+| 1280x600 | 188 | 12 | 342 | 296 | 282 (footer hidden) |
+| 1920x1080 | 188 | 12 | 822 | 776 | 726 |
+The smallest usable heights (Quick access body 296 px: the Continue card of about 140 px and 3 list rows; Menus list 282 px: about 6 menu rows) are above the 240 px that the task T07 requires; **1280x600 therefore fits and no proposal is needed**. If T07 finds that a region is below 240 px the thresholds are the first thing to change (proposal then, not forced).
+
+**Stacked layout (below 961 px wide).** Unchanged by construction (R1): the numbers of Run C0 at 360, 400 and 768 px wide are the reference. **1024x768** is wider than 960 px and is in fit mode.
+
+**What does not change.** Data, texts, the order of the regions, the hover and filter behaviour, parameters, the sign-in page, the business applications.
 
 ## As built
 Written in task T10 with the measured numbers of Run C1.
