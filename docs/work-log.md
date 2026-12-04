@@ -780,3 +780,8 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 ## 2026-12-04 - CR-01 T10: documents
 - `docs/change-requests.md` (CR-01 status and "As built"), `docs/05-functional-spec.md` (layout note CR-01 and a pointer in FR-09, FR-10, FR-12, FR-13, FR-14), `docs/phases/phase-03-portal/README.md` (section 17, later change), `docs/guides/developer-guide.md` (section 9, fit mode and how to change and test it), the CR-01 README ("As built" with the measured numbers), `docs/01-phase-plan.md` (status board).
 - Tests: `check_docs_links.py` PASS, `rename_module.py --dry-run` 0 files / 0 uncovered, `check_core.sh` PASS.
+
+## 2026-12-04 - CR-01 T11: final regression and review checklist
+- Run C4 in `test-results.md`: database 124, check_core with snapshots, smoke 56, check_access, check_landing_fit (60 fit cells, 18 stacked), check_landing_axe (7 states), check_meta 13, login 9 / 9, identity 4, css defaults 13, upgrade_core 8, docs links, rename dry run, Lighthouse A11y 100 / BP 100 / SEO 63, performance 94 / 100 (landing): all PASS. Repeated once after transient errors: three database scripts and one query (`ORA-17868`), the first Lighthouse run (FCP 18 s).
+- Counts `cr11` and `cr11b` equal; against T01 only `ptl_install_version` +1 (T04 package re-apply). 0 invalid objects, 0 `ZZ` users, 0 secret hits.
+- New `review-checklist.md` (13 items, 6 doubts); README status and exit criteria. Tag `cr-01-ready`.

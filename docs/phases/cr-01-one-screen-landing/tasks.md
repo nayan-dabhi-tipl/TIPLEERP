@@ -168,7 +168,7 @@ Database scripts `phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03_
 
 ### T11 - Full regression, results and review checklist
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** Everything that a machine can prove is proven; the project lead gets a short list.
 - **Touches:** `test-results.md` (Run C4), `review-checklist.md` (new), README exit criteria, git tag `cr-01-ready`.
 - **Do:**

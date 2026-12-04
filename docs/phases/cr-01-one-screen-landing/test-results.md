@@ -190,3 +190,24 @@ Changes to the standing tests (recorded with their reason): `tools/test/run_smok
 | `check_docs_links.py`, `rename_module.py --dry-run` | PASS, 0 files / 0 uncovered |
 | Counts `cr09` before and after | no difference |
 The two navigation timeouts are the known transient network errors of the test machine (the portal answered; the repeat passed); they are recorded, not counted as passes.
+
+## Run C4 - final regression (T11, 2026-12-04)
+From a clean working tree at commit `1bdeed3` (T10), static files 1.4.0 imported, counts snapshot `cr11` before the run.
+
+| Test | Result |
+|---|---|
+| Database scripts `phase_01` 24, `phase_02_db` 48, `phase_03_db` 26, `phase_03b_core` 26 | 124 PASS, 0 FAIL. First run: `phase_01` 24 PASS, the other three printed no result line (PASS 0, FAIL 0: the SQLcl connection was lost, see below); repeated once: 48, 26, 26 PASS |
+| `core/tools/check_core.sh --with-snapshots` (C-01, C-02, C-05, C-06, manifest, C-09, self-test, runner, C-03, C-07) | all PASS; C-08 SKIPPED (no hook registry before Phase 03d) |
+| Smoke suite S | 56 PASS, 0 FAIL; region heights at 1366x768 58 / 56 / 126 / 508 / 508, overflow 0 |
+| `check_access.js` (every imported application x every sample user against `ptl_role_app`, user switch, Recent pages) | all PASS |
+| `check_landing_fit.js --check` (60 fit cells incl. 1366x620, 1536x730, 1280x600, 1440x780; 18 stacked comparisons; behaviour checks) | all PASS |
+| `check_landing_axe.js` (7 states) | all PASS: axe 0, CSP 0, console 0 |
+| `check_meta` 13, `check_login` 9, `check_login_error` 9, `check_identity` 4, `check_css_defaults` 13, `check_upgrade_core.sh` 8 | all PASS |
+| `check_docs_links.py`; `rename_module.py --dry-run` | PASS; 0 files, 0 renames, 0 uncovered lines |
+| Lighthouse (sign-in and landing, desktop and mobile) | Accessibility 100, Best Practices 100, SEO 63 (only `is-crawlable`, D-058). Performance: sign-in 100 / 100, landing 94 / 100. First run: landing 55 / 55 with FCP 18.6 s (network slowness of the test machine during the run, CLS 0); repeated once: FCP 0.8 / 0.5 s, 94 / 100 |
+| Counts `cr11` (whole run) and `cr11b` (the repeats) before and after | no difference |
+| Counts against the T01 snapshot `cr01` | only `ptl_install_version` 61 to 62: the row of the `ptl_portal_ui_pkg` re-apply in T04 (code script recorded by the runner). No client table changed |
+| Invalid `ptl_` / `dcm_` objects; `ZZ` users; `ZZ` tables; `RECENT_PAGE_COUNT` | 0; 0; 0; 7 (row version 1, unchanged) |
+| `git grep` for secret-like assignments outside `docs/` and tracked wallet, `.env`, key files | 0 hits, 0 files |
+
+Transient errors in this run, recorded and not counted as passes: the SQLcl connection of three database scripts and one invalid-object query (`ORA-17868` name resolution, the known DNS flake of the test machine), and the slow first Lighthouse run. Each was repeated once and passed.

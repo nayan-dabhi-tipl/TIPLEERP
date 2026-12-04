@@ -2,7 +2,7 @@
 
 | Item | Value |
 |---|---|
-| Status | **BUILT AND TESTED 2026-12-04 (T01 to T09 done), waiting for the project lead's browser check (T12)**; before: planned, task list written 2026-12-04 (decision D-100 of 2026-12-03; starts after Phase 03b, before Phase 03c). Run by `/next-step` from the task list `tasks.md`; branch `cr-01` |
+| Status | **BUILT AND TESTED 2026-12-04 (T01 to T11 done, final regression Run C4 all PASS, tag `cr-01-ready`), waiting for the project lead's browser check (T12)**; before: planned, task list written 2026-12-04 (decision D-100 of 2026-12-03; starts after Phase 03b, before Phase 03c). Run by `/next-step` from the task list `tasks.md`; branch `cr-01` |
 | Request | `docs/change-requests.md` CR-01: the manager finds that the portal landing page scrolls too much |
 | Requirements touched | FR-09 (greeting and counts), FR-10 (applications strip), FR-12 (Menus panel), FR-13 and FR-14 (Quick access): layout only, no function changes |
 | Decision | D-100: 1366x768 laptop (viewport about 650 px high) and 1920x1080 show the landing page with **no page scroll**; compact top band; Quick access and Menus scroll inside their own areas; phone and stacked layout (below 961 px wide) unchanged |
@@ -47,7 +47,7 @@ The smallest usable heights (Quick access body 296 px: the Continue card of abou
 **What does not change.** Data, texts, the order of the regions, the hover and filter behaviour, parameters, the sign-in page, the business applications.
 
 ## As built
-Measured numbers: `test-results.md` Run C1 (matrix), C2 (quality), C3 (regression). Summary (T10, 2026-12-04):
+Measured numbers: `test-results.md` Run C1 (matrix), C2 (quality), C3 (regression), C4 (final regression). Summary (T10, 2026-12-04):
 - Fit mode: one media query (`min-width: 961px` and `min-height: 600px`) plus a second one (`max-height: 679px`) that hides the Menus footer hint. Version 1.4.0 of the static files.
 - Page overflow 0 in all 60 cells (3 users x with and without history x 10 windows including the real laptop sizes 1366x620, 1536x730, 1280x600, 1440x780 and 1024x768).
 - Top band: greeting 56 px + strip 126 px = at most 182 px. At 1366x768 Quick access and Menus are 508 px each; the smallest scroll areas over all windows are 338 px (Quick access) and 256 px (Menus list). 1280x600 fits; no proposal was needed.
@@ -62,7 +62,7 @@ Measured numbers: `test-results.md` Run C1 (matrix), C2 (quality), C3 (regressio
 - [x] axe 0, CSP clean, Lighthouse Accessibility 100 and Best Practices 100 (T08)
 - [x] Regression suite R PASS, counts equal (T09, T11)
 - [x] Documents updated (T10)
-- [ ] Review checklist ready (T11)
+- [x] Review checklist ready (T11, `review-checklist.md`)
 - [ ] The project lead's browser check in real Chrome and the review (T12)
 
 ## Files
