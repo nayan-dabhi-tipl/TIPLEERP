@@ -5,7 +5,7 @@ A change request does not change code until its status is **Confirmed**; the dec
 
 | Id | Date | From | Title | Status | Planned |
 |---|---|---|---|---|---|
-| CR-01 | 2026-12-03 | Manager (via the project lead) | The portal landing page scrolls too much | **DECIDED 2026-12-03 (D-100), not started** | One small step after Phase 03b and before Phase 03c (about 1 day) |
+| CR-01 | 2026-12-03 | Manager (via the project lead) | The portal landing page scrolls too much | **DECIDED 2026-12-03 (D-100); task list written 2026-12-04, not started** (`docs/phases/cr-01-one-screen-landing/`) | One small step after Phase 03b and before Phase 03c (about 1 day) |
 
 ## CR-01 - Landing page scrolls too much
 
@@ -55,7 +55,7 @@ Risks: nested scrolling is an accessibility cost (WCAG 2.1.1 keyboard, 1.4.10 re
 ### Planned step (after 03b, before 03c and Phase 04; about 1 day)
 | Step | Work |
 |---|---|
-| 1 | Decision is made (D-100); write the CR-01 task list (`docs/phases/cr-01-landing-height/tasks.md`) when Phase 03b closes |
+| 1 | Decision is made (D-100); write the CR-01 task list (`docs/phases/cr-01-one-screen-landing/tasks.md`) when Phase 03b closes |
 | 2 | `portal.css` (and `portal.js` only if needed for the scroll regions); static files version bump; rebuild |
 | 3 | Re-measure with the method above for the three users at the six sizes: page height equals the viewport (overflow 0) at 1366x650, 1366x768, 1440x780, 1440x900, 1920x950 and 1920x1080 for RAHUL, PRIYA and AMIT with and without history; the two regions scroll inside; 360, 400, 768, 1024 px unchanged |
 | 4 | axe 0 violations, CSP clean, Lighthouse Accessibility 100 and Best Practices 100, keyboard reach of the two scroll regions, 200% zoom; project lead looks in real Chrome |

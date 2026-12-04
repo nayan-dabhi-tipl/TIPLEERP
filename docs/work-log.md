@@ -733,3 +733,7 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 - Project lead's browser pass: all checks Y (RAHUL ok and refused for demo-inv, PRIYA allowed for demo-inv and refused for demo-fin, AMIT 20 tiles, DCM_ADMIN 30 tiles, user switch follows the new user, console clean, install guide understandable). Review: PASS WITH CONDITIONS (C1 restore guard in 03d, C2 session fixation in 03c).
 - `review-checklist.md` closed (items and doubts in number order, D9 added, decisions section); T47 DONE; phase README, phase plan, decision D-110; conditions added to the scope of 03c (README) and 03d (phase plan). Not merged, not pushed.
 - Files: `docs/phases/phase-03b-productization/{review-checklist.md,README.md,tasks.md}`, `docs/01-phase-plan.md`, `docs/phases/phase-03c-extensibility/README.md`, `docs/decision-log.md`, `docs/work-log.md`.
+
+## 2026-12-04 - CR-01: task list written
+- Branch `cr-01` (from the merged `main`). New folder `docs/phases/cr-01-one-screen-landing/` with `tasks.md` (T01 to T12: safe point and measurement tool, design and decision, compact top band, fit-to-viewport and internal scroll areas, JS check, build and import of version 1.4.0, matrix measurement, quality, test update and regression, documents, final regression, STOP-USER browser check), `README.md`, `defects.md`, `test-results.md`. `docs/phases/CURRENT` now names it. The change request and the phase plan point to the new folder (the change request first named `cr-01-landing-height`).
+- No code, css or database change yet.
