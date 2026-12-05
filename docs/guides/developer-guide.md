@@ -33,7 +33,7 @@ The whole upgrade proof with client data present: `bash core/tools/upgrade_proof
 Folder `clients/<code>/` with `install_client.sql` and a data folder (as `clients/dcm/` today); the parameter file and load sheets are planned in Phase 03d. Business applications are copies of `PTL-STARTER` made with new_app (planned, Phase 03c).
 
 ## 7. Onboarding an application, hooks, starter, switches, authentication
-Planned; each chapter is written by the phase that builds it (03c starter and onboarding, 03d change log and hooks, 03e authentication). Feature switches exist as configuration parameters and are described in the Phase 03b README.
+The starter and new business applications: sections 11 and 12 (Phase 03c). Hooks and feature switches come with Phase 05 (D-127), the change log with 03d, authentication methods with 03e; each phase writes its chapter. Until Phase 05 the feature switches exist only as configuration parameters (Phase 03b README).
 
 ## 8. Troubleshooting
 | Symptom | Cause and action |

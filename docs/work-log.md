@@ -916,3 +916,8 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 - `samples/demo/apex/demo-fin` and `demo-inv` made again with `new_app.py` (same id, alias, name, `APP_CODE`; new salt; `ptl-app.json`), the demos' home pages kept, the placeholder pages regenerated (byte-identical); new `samples/demo/README.md`. Imported with `install_apex.sh`. Visible change for users: none, except that the demos now send the security headers (CSP) like the portal.
 - Suite R (Run P11): all PASS after DEF-03c-03 (two 03b database tests not updated to D-117; tests updated, 26 PASS). C-04 differences only in the expected starter parts; `sync_apps.py --check` exit 0; counts equal to `p03c14`.
 - Files: `samples/demo/apex/demo-fin/**`, `samples/demo/apex/demo-inv/**`, `samples/demo/README.md`, `core/database/tests/phase_03b_core_tests.sql`, `defects.md`, `test-results.md`, `tasks.md`, work log.
+
+## 2026-12-05 - Phase 03c T21: documents
+- Phase README: title, accepted decisions in the headings, sections "As built", "Exit criteria", "Open items for later phases" (Phase 04 shell into the starter and CR-03; Phase 05 switches, hooks, C-08; 03d C1; 03e external spikes, e-mail key, provider sign-out; Phase 08 residual D-116). Developer guide chapter 7 points to sections 11 and 12; phase plan status; `tools/test/README.md` (tool tests in `core/tools/test`).
+- Checks: `check_docs_links.py` PASS, `rename_module.py --dry-run` 0 / 0 / 0, `check_core.sh` PASS (C-08 SKIPPED).
+- Files: phase README, `docs/guides/developer-guide.md`, `docs/01-phase-plan.md`, `tools/test/README.md`, `tasks.md`, work log.

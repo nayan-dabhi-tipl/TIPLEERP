@@ -334,7 +334,7 @@ Database scripts `phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03_
 
 ### T21 - Documents
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** Every document matches the built state.
 - **Touches:** phase README "As built" and exit criteria, `docs/guides/developer-guide.md`, `docs/guides/install-guide.md`, `docs/01-phase-plan.md`, `docs/05-functional-spec.md`, CLAUDE.md (only where a rule changed, for example C-08 active), `tools/test/README.md`.
 - **Do:** update; record the open items for later phases (feature switches, hooks and C-08 with their Admin Console screens in Phase 05, D-127; external identity spikes in 03e; condition C1 in 03d; new phase order 03c, 04, 05, 06, 03d, 03e, 07, 08).

@@ -1,4 +1,4 @@
-# Phase 03c - Extensibility (starter application, hooks, feature switches)
+# Phase 03c - Extensibility (session fixes, authentication spikes, starter application)
 
 | Item | Value |
 |---|---|
@@ -67,7 +67,7 @@ ends the session" now also checks the server.
   the sign-in page).
 
 
-## Authorization caching (T04 measurement, doubt D8; decision D-119 PROPOSED, confirmed by the project lead in T08)
+## Authorization caching (T04 measurement, doubt D8; decision D-119, accepted in T08 by D-123)
 Tool: `tools/test/measure_authz.js` (temporary copy of DCM_ADMIN; 5 warm-up views, then 50 views each of the portal home and the
 FIN page `chart-of-accounts`; server time of the page renders of that session from `apex_workspace_activity_log.elapsed_time`).
 The probe set "Once per Page View" on `ptl-has-app-access` and `ptl-is-active-user` in the master and in the subscribed copies
@@ -92,7 +92,7 @@ lead confirms D-119 in T08.
 
 ## Spikes
 
-### AU-S1 - start a non-current scheme from the sign-in page (T05, Run P4; decision D-120 PROPOSED)
+### AU-S1 - start a non-current scheme from the sign-in page (T05, Run P4; decision D-120, accepted by D-123)
 Probe (removed): scheme `PTL ZZ Switch Probe` in `PTL-MASTER` (custom, workspace session sharing, `switchInSession: true`,
 authentication function and post-authentication procedure in a `zz` package that accepts only temporary `ZZS1_*` users with their
 real password and writes a log row), subscribed in `PTL-PORTAL`, and a button on the portal sign-in page.
@@ -107,7 +107,7 @@ real password and writes a log row), subscribed in `PTL-PORTAL`, and a button on
 
 **Result:** design D1 holds: one current scheme `ptl-user-login`; every other sign-in method is a scheme in `PTL-MASTER` with `switchInSession`, subscribed by the applications and started from a sign-in button by a redirect to `LOGIN` with the request `APEX_AUTHENTICATION=<scheme name>`. The external provider part follows in T09. The logout defect is fixed independently of the scheme (DEF-03c-02, decision of the project lead in T08).
 
-### AU-S2 - scheme settings at runtime and write-only Web Credentials (T06, Run P4b; decision D-121 PROPOSED)
+### AU-S2 - scheme settings at runtime and write-only Web Credentials (T06, Run P4b; decision D-121, accepted by D-123)
 **API search (APEX 26.1.5, `describe` of the packages the schema can execute):**
 - No supported call changes the **attributes** of an authentication scheme (discovery URL, client id, scope, issuer, SSO URL,
   certificate). `APEX_APPLICATION_ADMIN` has `SET_AUTHENTICATION_SCHEME(p_application_id, p_name)` and
@@ -130,7 +130,7 @@ real password and writes a log row), subscribed in `PTL-PORTAL`, and a button on
 script run once by the developer), revisited after T09; secrets only in Web Credentials entered by the project lead; the setup
 guide warns that changing allowed URLs replaces the secret.
 
-### AU-S3 - the login name mapped to the portal user (T07, Run P4c; decision D-122 PROPOSED)
+### AU-S3 - the login name mapped to the portal user (T07, Run P4c; decision D-122, accepted by D-123)
 Probe (removed): the current scheme `ptl-user-login` of the master and its three subscribed copies pointed to a `zz` package:
 the authentication function matched the login to a `ptl_user` row (user name first, otherwise the e-mail of exactly one user)
 and checked the password with `ptl_auth_pkg.authenticate`; the post-authentication procedure called
@@ -207,3 +207,41 @@ shape of DEMO-FIN without its client pages, with the portal's `security` block, 
 (no `ptl_app` row, so `ptl-has-app-access` refuses everyone), the sign-in title `&APP_NAME. - Log In`, a plain-text placeholder
 `HOME`, the core static files, the guard processes of D-115 and the sign-out of D-125. `install_apex.sh` imports it after the
 master; `build-assets.sh` refreshes its static files. Test `tools/test/check_starter.js`.
+
+## As built (T21, 2026-12-05)
+| Area | Delivered | Decisions | Tests |
+|---|---|---|---|
+| C2 / D9 session fixation | guard on the sign-in page of every application (`ptl_session_pkg.end_signed_in_session`, two processes) | D-115, D-116 | `check_access.js` switch, stale form, every earlier id (Run P2b) |
+| DEF-03c-02 sign-out | every Sign Out opens `LOGIN` in the current session (`page: LOGIN`, `ptl_session_pkg.get_sign_out_url`), the guard deletes the session | D-125 | `check_access.js` part 5, smoke (Run P5b) |
+| D8 authorization caching | `ptl-has-app-access` once per page view; the others per session with the reset at sign-in | D-119, D-123 | `measure_authz.js --revoke` (Runs P3, P6) |
+| Spikes AU-S1 to AU-S3 | D1 holds; secrets write-only, provider settings by setup script (F2); identity step with `set_user`; external part BLOCKED, moved to 03e | D-120 to D-122, D-126 | Runs P4 to P4c, P6 |
+| Starter | `core/apex/ptl-starter/` (PTL-STARTER, base + 3, version 1.0.0), `starter-manifest.json`, `core/tools/starter_lib.py`; imported by `install_apex.sh`, refreshed by `build-assets.sh` | D-128 | `check_starter.js` (Runs P7, P8) |
+| new_app.py | business application from the starter: checks, new salt, `ptl-app.json`, validation, `--import`, `--register` (insert only) | D-128 | `core/tools/test/test_new_app.py` (Run P9) |
+| sync_apps.py and C-04 | `--check`, `--apply`, `--c04-globs`; client fingerprint guard; default C-04 allow-list stays empty | D-129 | `core/tools/test/test_sync_apps.py`, C-04 on exports (Run P10) |
+| Demo applications | DEMO-FIN and DEMO-INV rebuilt as starter copies; they now send the security headers | D-128 | suite R (Run P11) |
+| Upgrade runner | code re-applied after a rollback, `ROLLED_BACK` rows, deployment order (DEF-03c-01) | D-117 | `check_upgrade_core.sh` 14, `check_upgrade_classify.py`; 03b IV tests updated (DEF-03c-03) |
+
+Moved out of 03c by D-127: feature switches, hooks and check C-08 (tasks T15 to T20) to Phase 05.
+
+## Exit criteria
+| Criterion | State |
+|---|---|
+| C2 closed: a second sign-in gets a new session id and no state of the earlier user | automated PASS (Run P2b, P11); browser check by the project lead in T23 |
+| Sign-out ends the session on the server in every application | automated PASS (Run P5b, P11); browser check in T23 |
+| D8 decided and applied | PASS (D-123, Run P6) |
+| Spikes AU-S1 to AU-S3 recorded (PASS, fallback or BLOCKED) | PASS (Runs P4 to P6) |
+| A business application made from the starter signs in and is kept in sync by `sync_apps.py` without a client page changing | PASS (DEMO-FIN and DEMO-INV, Runs P9 to P11) |
+| Every test of the test plan passed; suite R | T22 (Run P18) |
+| README complete; review checklist | T21 (this section), T22 |
+
+## Open items for later phases
+- **Phase 04** (next, D-127): the application menu shell is built into the starter (Page 0 shell region) and reaches DEMO-FIN and
+  DEMO-INV with `sync_apps.py --apply`; deep linking after sign-in (CR-03, D-118); the reserved "Theme and mode" entry (CR-02).
+- **Phase 05:** feature switches including `THEME_SWITCHER`, hooks with their four points, check C-08 (03c tasks T15 to T20, kept
+  there as the plan), the Admin Console screens that switch them; the screens for authentication settings (F2 setup script for the
+  provider connection settings, D-121).
+- **Phase 03d:** condition C1 (guard of `restore_client_data.py`), client configuration services.
+- **Phase 03e:** the external provider part of AU-S1 to AU-S3 (BLOCKED in 03c), AU-S4 to AU-S10, the test identities (one stop);
+  a unique e-mail key on `ptl_user` before e-mail matching (D-122); the provider's own sign-out on top of D-125 (AU-S10).
+- **Phase 08:** the residual of D-116 (a session left without its cookie after Back to `login?session=0` until the idle timeout).
+- Known: the demo home pages keep their Phase 03 static HTML content (client pages, not core).

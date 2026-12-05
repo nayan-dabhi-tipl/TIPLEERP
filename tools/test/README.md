@@ -26,3 +26,5 @@ node tools/test/run_smoke.js
 bash tools/test/counts.sh compare before
 ```
 Region heights are compared with the measured values of the landing page in the fit-mode layout of CR-01 at 1366x768 with no history (58 / 56 / 126 / 508 / 508, tolerance 4 px; before CR-01: 58 / 100 / 203 / 301 / 460), and the page must not scroll. Never print or store a password.
+
+Tool tests of the core starter tools (Phase 03c) live next to the tools: `python3 core/tools/test/test_new_app.py` and `python3 core/tools/test/test_sync_apps.py` (copies under `build/apex`, nothing imported, no row written).
