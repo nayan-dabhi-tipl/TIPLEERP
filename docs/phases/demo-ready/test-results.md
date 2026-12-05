@@ -24,3 +24,11 @@ Runs are added by the tasks (Run D0, D1, ...). Suite R runs through `tools/test/
 | `check_app_shell.js` with part "Coming soon" (temporary menu entry `ZZ_SOON` without a page in DEMO-FIN and DEMO-INV; counts snapshot `t03` / compare: no difference) | 73 PASS, SUMMARY all PASS: left menu links the entry to `coming-soon?request=ZZ_SOON` (with checksum); h1 = menu name, one h1; application and category; "This screen is under development."; links to the application home and All apps; breadcrumb Home > App > menu name; entry marked current; axe 0; visit recorded as the menu entry (alias and name); a changed request value is refused by APEX and never shown; the portal links the entry (Menus, Recent pages) to Coming soon and the link opens it in the same session; temporary menus and users removed |
 | `upgrade_core.py` | 3 scripts applied (`ptl_shell_pkg` spec and body, `ptl_portal_ui_pkg` body), 0 invalid objects |
 | `run_suite_r.sh demo-t03` (database scripts, check_core, smoke, access, starter, sync_check, docs_links, counts) | SUITE R PASS, 21 min |
+
+## Run D3 - app home cards (T04, 2026-12-05)
+| Check | Result |
+|---|---|
+| `check_app_shell.js` with part "home" (counts snapshot `t04` / compare: no difference) | SUMMARY all PASS: h1 = application name; one card per menu entry of the database in menu order (DEMO-FIN 16 incl. the temporary `ZZ_SOON`, DEMO-INV 12); one heading per category; the card of an entry without a page opens Coming soon; every card link in the same session; axe 0 |
+| `check_lighthouse.js` | sign-in, landing and the DEMO-FIN home (cards), desktop and mobile: Accessibility 100, Best Practices 100; SEO 63 with only is-crawlable failing on the public/portal pages (D-058) |
+| `run_suite_r.sh demo-t04` | SUITE R PASS, 20 min |
+| standard menu set | created by the loader; tested with T05 (Run D4) |

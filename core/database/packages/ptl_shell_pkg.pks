@@ -58,6 +58,10 @@ create or replace package ptl_shell_pkg is
    -- application name, "This screen is under development" and links to the application home and All apps. One h1.
    procedure render_coming_soon(p_menu_code in varchar2);
 
+   -- writes the home page of a business application (demo-ready T04): h1 = application name, then per category (h2) one
+   -- Universal Theme card per menu entry the user may see (icon, name, link by get_menu_url); escaped markup
+   procedure render_app_home;
+
    -- records the visit of the current page in ptl_activity_log through ptl_portal_pkg.record_page_visit (never raises,
    -- D-026); a visit of the Coming soon page is recorded as the visit of its menu entry (alias and name)
    procedure record_page_visit;

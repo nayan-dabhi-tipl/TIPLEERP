@@ -34,3 +34,11 @@ Test: `tools/test/check_app_shell.js`; Lighthouse on an application page (A11y a
 | Shell on Coming soon | breadcrumb Home > Application > menu name; the menu entry is marked current in the left menu (`get_page_alias` returns the menu's page alias) |
 | Visits | the master process `PTL_RECORD_PAGE_VISIT` now calls `ptl_shell_pkg.record_page_visit` (no SQL in the process); a Coming soon visit is recorded as the menu entry (its page alias and name), so Recent pages and Continue lead back to it |
 Test: `check_app_shell.js` part "Coming soon" (a temporary menu entry `ZZ_SOON` without a page, removed at the end).
+
+## App home and standard menu set (T04, D-132)
+- The starter's HOME (and DEMO-FIN, DEMO-INV) has one region `ptl_shell_pkg.render_app_home`: h1 = application name, a heading per
+  category and one Universal Theme card per menu entry the user may see (icon, name, link through `get_menu_url`, so an entry
+  without a page opens Coming soon). CSS `.ptl-home*` in `ptl-theme.css`. HOME stays a client page: a client may replace it.
+- Standard menu set for an application loaded without menus: Dashboard (category Reports), Masters, Transactions, Approvals,
+  Reports, Setup - constant `co_standard_menus` of `ptl_loader_pkg`, created by the loader (T05; tested there).
+Test: `check_app_shell.js` part "home" (cards equal the database, in order, one heading per category, axe 0).

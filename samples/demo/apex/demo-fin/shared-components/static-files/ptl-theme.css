@@ -130,3 +130,36 @@
    justify-content: center;
    margin: 0;
 }
+
+/* home page of a business application (demo-ready T04): markup from ptl_shell_pkg.render_app_home */
+.ptl-home {
+   padding: 0 0.5rem;
+}
+
+.ptl-home-title {
+   margin: 0.5rem 0 1rem;
+   font-size: 1.5rem;
+   color: var(--ptl-ink);
+}
+
+.ptl-home-cat-title {
+   margin: 1rem 0 0.5rem;
+   font-size: 1.125rem;
+   color: var(--ptl-ink);
+}
+
+.ptl-home-cards .t-Card-icon {
+   background: var(--ptl-accbg);
+}
+
+.ptl-home-cards .t-Card-icon .t-Icon {
+   color: var(--ptl-acc);
+}
+
+.ptl-home-cards .t-Card-title {
+   color: var(--ptl-ink);
+}
+
+.ptl-home-empty {
+   color: var(--ptl-mute);
+}

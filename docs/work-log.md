@@ -949,3 +949,7 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 - Starter page 9000 `COMING-SOON` (core file in the manifest), synced to DEMO-FIN/INV; master process `PTL_RECORD_PAGE_VISIT` calls the package (copies in portal, starter and demos updated); CSS `.ptl-soon`.
 - `check_app_shell.js` part "Coming soon". Run D2 all PASS.
 - Files: shell and portal UI packages, manifest, master/portal/starter/demo sources, `ptl-theme.css`, test, README, developer guide.
+
+## 2026-12-05 - Demo ready T04: app home cards and standard menu set (D-132)
+- `ptl_shell_pkg.render_app_home` (h1 = application name, a heading per category, one Universal Theme card per menu entry, links through `get_menu_url`); starter HOME and the DEMO-FIN/INV homes use it; CSS `.ptl-home*`. Standard menu set defined for the loader (T05). Run D3 all PASS.
+- Files: `ptl_shell_pkg`, starter and demo home pages, `starter-manifest.json` (comment), `ptl-theme.css` and copies, `check_app_shell.js`, README, decision log.

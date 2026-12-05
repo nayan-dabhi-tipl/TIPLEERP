@@ -13,6 +13,7 @@ create or replace package body ptl_shell_pkg is
    co_text_unknown    constant varchar2(100 char) := 'This screen is not available.';
    co_label_all_apps  constant varchar2(30 char)  := 'All apps';
    co_menu_code_max   constant pls_integer        := 60;
+   co_text_no_menus   constant varchar2(100 char) := 'No menu entries are available to you in this application.';
 
    type t_page_set is table of boolean index by varchar2(200 char);
    g_pages      t_page_set;
@@ -280,6 +281,51 @@ create or replace package body ptl_shell_pkg is
          log_unexpected(p_routine => 'render_coming_soon');
          raise;
    end render_coming_soon;
+
+   procedure render_app_home is
+      l_category varchar2(100 char);
+      l_any      boolean := false;
+   begin
+      htp.p('<div class="ptl-home">');
+      htp.p('<h1 class="ptl-home-title">' || apex_escape.html(get_app_name) || '</h1>');
+      for r in (
+         select um.category_name,
+                um.menu_code,
+                um.menu_name,
+                um.page_alias,
+                um.menu_icon
+           from ptl_user_menu_v um
+          where um.app_code = get_app_code
+          order by um.category_seq,
+                   um.menu_seq
+      ) loop
+         if l_category is null or l_category <> r.category_name then
+            if l_category is not null then
+               htp.p('</ul></section>');
+            end if;
+            l_category := r.category_name;
+            htp.p('<section class="ptl-home-cat"><h2 class="ptl-home-cat-title">' || apex_escape.html(r.category_name)
+                  || '</h2><ul class="t-Cards t-Cards--compact t-Cards--displayIcons t-Cards--cols t-Cards--animRaiseCard'
+                  || ' ptl-home-cards">');
+         end if;
+         htp.p('<li class="t-Cards-item"><div class="t-Card"><a class="t-Card-wrap" href="'
+               || apex_escape.html_attribute(get_menu_url(p_page_alias => r.page_alias, p_menu_code => r.menu_code))
+               || '"><div class="t-Card-icon"><span class="t-Icon fa ' || apex_escape.html_attribute(r.menu_icon)
+               || '" aria-hidden="true"></span></div><div class="t-Card-titleWrap"><h3 class="t-Card-title">'
+               || apex_escape.html(r.menu_name) || '</h3></div></a></div></li>');
+         l_any := true;
+      end loop;
+      if l_any then
+         htp.p('</ul></section>');
+      else
+         htp.p('<p class="ptl-home-empty">' || co_text_no_menus || '</p>');
+      end if;
+      htp.p('</div>');
+   exception
+      when others then
+         log_unexpected(p_routine => 'render_app_home');
+         raise;
+   end render_app_home;
 
    procedure record_page_visit is
       l_alias varchar2(255 char);

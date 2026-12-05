@@ -10,6 +10,7 @@
 // Coming soon (demo-ready T03): a temporary menu entry ZZ_SOON without a page in every checked application opens the Coming
 // soon page from the left menu and from the portal (same session), with its name, category, application, links, breadcrumb
 // and current entry; the visit is recorded as the menu entry; a changed request value is refused and never shown.
+// Home cards (demo-ready T04): h1 = application name, one card per menu entry, one heading per category.
 // Options: --app <alias> (only this application). Temporary users ZZSH_* and menu entries ZZ_SOON, removed at the end.
 // Usage: node tools/test/check_app_shell.js [--app demo-fin]
 const fs = require('fs');
@@ -127,6 +128,20 @@ async function pageFacts(page) {
       check(tag + 'home: breadcrumb Home > ' + appName + ' (current)', f.crumbs.length === 2 && f.crumbs[0] === 'Home' &&
         f.crumbs[1] === appName && f.crumbCurrent.trim() === appName, JSON.stringify(f.crumbs));
       check(tag + 'home: exactly one h1', f.h1 === 1, 'h1=' + f.h1);
+      // home cards (demo-ready T04): h1 = application name, one card per menu entry of the database, grouped by category
+      const home = await page.evaluate(() => ({
+        h1: (document.querySelector('.ptl-home h1') || {}).textContent || '',
+        cats: Array.from(document.querySelectorAll('.ptl-home .ptl-home-cat-title')).map((e) => e.textContent.trim()),
+        cards: Array.from(document.querySelectorAll('.ptl-home .t-Card')).map((c) => [(c.querySelector('.t-Card-title') || {}).textContent || '',
+          (c.querySelector('a.t-Card-wrap') || {}).href || ''])
+      }));
+      check(tag + 'home: h1 is the application name', home.h1.trim() === appName, home.h1);
+      check(tag + 'home: one card per menu entry of the database, in menu order', JSON.stringify(home.cards.map((c) => c[0].trim())) ===
+        JSON.stringify(wantMenus), home.cards.length + ' cards, ' + wantMenus.length + ' menus');
+      check(tag + 'home: one heading per category', JSON.stringify(home.cats) === JSON.stringify(wantCats), JSON.stringify(home.cats));
+      const soonCard = home.cards.find((c) => c[0].trim() === SOON.name);
+      check(tag + 'home: the card of an entry without a page opens Coming soon', !!soonCard && /\/coming-soon\b/.test(soonCard[1]), '');
+      check(tag + 'home: every card has a link in the same session', home.cards.every((c) => new URL(c[1]).searchParams.get('session') === sid), '');
       let v = await axe(page);
       check(tag + 'home: axe 0', v.length === 0, v.join(','));
       // skip link

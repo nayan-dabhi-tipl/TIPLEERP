@@ -14,22 +14,24 @@ page 1 (
         formAutoComplete: false
     }
 
-    region welcome (
-        name: Welcome
-        type: staticContent
+    region app-home (
+        name: Application home
+        type: plSqlDynamicContent
         layout {
             sequence: 10
             slot: body
         }
         appearance {
-            template: @/standard
-            templateOptions: [
-                #DEFAULT#
-                js-headingLevel-1
-            ]
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
         }
         source {
-            htmlCode: Home page of a new business application made from the PTL starter. Replace this page with the application's own home page.
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_shell_pkg.render_app_home;
+                end;
+                ```
         }
     )
 

@@ -47,10 +47,11 @@
 
 ### T04 - Standard menu set and app home cards
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** An application without a menu list still has a useful menu and home page.
 - **Do:** the standard set Dashboard, Masters, Transactions, Approvals, Reports, Setup (one entry each, existing categories) used by the loader for an application without menus; the starter's home page shows the application name (h1) and one card per menu entry (package-generated, Universal Theme card classes, escaped).
 - **Test / pass rule:** home cards equal the database for a test application; standard set created for an application without menus (loader test); axe 0, CSP clean.
+- **Note:** the standard set is a constant of `ptl_loader_pkg` and is created and tested with T05 (D-132).
 - **Undo:** as T02.
 - **Docs:** README, `test-results.md` Run D3, decision log, work log.
 
