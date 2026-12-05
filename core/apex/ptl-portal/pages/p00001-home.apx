@@ -50,7 +50,7 @@ page 1 (
                                                         p_plain_url => true
                                                      ),
                                      p_reset_url  => apex_page.get_url(p_page => 'HOME', p_request => 'RESET_PREFS'),
-                                     p_logout_url => apex_application.do_substitutions('&LOGOUT_URL.')
+                                     p_logout_url => ptl_session_pkg.get_sign_out_url
                                   ),
                       p_escape => false
                    );

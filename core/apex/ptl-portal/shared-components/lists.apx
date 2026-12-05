@@ -48,8 +48,7 @@ list navigation-bar (
         }
         link {
             target: {
-                type: url
-                url: &LOGOUT_URL.
+                page: LOGIN
             }
         }
         serverSideCondition {

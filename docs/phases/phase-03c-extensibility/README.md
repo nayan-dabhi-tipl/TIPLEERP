@@ -49,9 +49,21 @@ commit and redirect. The commit is needed: `apex_session.delete_session` is tran
 committed (found in the first attempt, DEF-03c-01). Residual D-116: a session reached only through `login?session=0` is left
 without its cookie until the idle timeout. Deep linking stays disabled (CR-03, Phase 04).
 
+**Sign-out (T08a, 2026-12-05; DEF-03c-02, decision D-125; Run P5b).** Found in T05: after sign-out the session stayed on the
+server and the old cookie with the old session id still opened the portal. Cause: `apex_authentication.logout` (`&LOGOUT_URL.`)
+replaces the browser's cookie but does not delete the session (workspace session sharing). Fix: every Sign Out entry (the
+navigation bar list of every application and the portal header menu) opens the application's own sign-in page in the current
+session (`page: LOGIN`, `ptl_session_pkg.get_sign_out_url`); the guard above deletes the session, commits and redirects. Tests:
+`check_access.js` part 5 for the portal and every business application (sign-out page, session row gone, old cookie plus old
+id shows the sign-in page in every application): 6 FAIL on the old build, all PASS with the fix; the smoke check "sign out
+ends the session" now also checks the server.
+
 ## Review items (for the review checklist of T22)
 - **C2 / D9 session fixation:** closed by D-115 (T03); residual D-116 accepted by the project lead; browser check by the project
-  lead in T08 (sign in as one user, Back, sign in as another: the second user sees only their own data and a new session id).
+  lead in T23 (deferred from T08 by D-123: sign in as one user, Back, sign in as another: the second user sees only their own
+  data and a new session id).
+- **DEF-03c-02 sign-out:** fixed by D-125 (T08a, PROPOSED overnight); browser check in T23 (after sign-out the old address shows
+  the sign-in page).
 
 
 ## Authorization caching (T04 measurement, doubt D8; decision D-119 PROPOSED, confirmed by the project lead in T08)

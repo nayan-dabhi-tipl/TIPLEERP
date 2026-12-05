@@ -60,4 +60,10 @@ On windows of at least 961 px wide and 600 px high the landing page of `PTL-PORT
 - Tests: `tools/test/check_access.js` (switch after Back in every application and the portal, stale sign-in form, deep link),
   `tools/test/probe_session.js` (records what happens to the session; `--app <alias>`), helper `tools/test/lib/session.js`.
 - Order when a release changes the guard: database first, applications second; keep the function's signature (D-117).
+- **Sign-out (Phase 03c T08a, D-125, DEF-03c-02).** Never use `&LOGOUT_URL.`: `apex_authentication.logout` replaces the
+  browser's cookie but leaves the session on the server, so an old cookie with the old session id stays signed in. Every
+  Sign Out entry opens the application's own sign-in page in the current session: in a navigation bar list the target is
+  `page: LOGIN`; in generated markup the URL comes from `ptl_session_pkg.get_sign_out_url`. The guard above then deletes the
+  session (for every application of the shared session), commits and shows a fresh sign-in page. The starter has it; a new
+  business application keeps the entry as it is. Test: `node tools/test/check_access.js --signout-only` (part 5 of the full run).
 

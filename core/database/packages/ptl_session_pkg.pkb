@@ -84,5 +84,19 @@ create or replace package body ptl_session_pkg is
          raise;
    end end_signed_in_session;
 
+   function get_sign_out_url return varchar2 is
+   begin
+      return apex_page.get_url(p_page => co_login_page_alias);
+   exception
+      when others then
+         ptl_log_pkg.log_error(
+            p_module    => co_module_name,
+            p_message   => sqlerrm,
+            p_backtrace => dbms_utility.format_error_backtrace,
+            p_context   => 'get_sign_out_url'
+         );
+         raise;
+   end get_sign_out_url;
+
 end ptl_session_pkg;
 /

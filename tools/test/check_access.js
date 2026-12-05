@@ -16,7 +16,10 @@
 // 3. Recent pages (the user may already have visits from part 1): after opening two different pages of an application the portal shows the newest page in "Continue" and the
 //    page before it as the first entry of "Recent pages", and the list differs from the list before the visits (the newest visit
 //    is shown in Continue only, as in the wireframe).
-// Temporary users ZZA1_*, removed at the end. Usage: node tools/test/check_access.js
+// 5. Sign-out (Phase 03c T08a, DEF-03c-02): for the portal and every business application, after the application's own Sign Out
+//    link the session row is gone and the old cookie with the old session id shows the sign-in page in every application.
+// Temporary users ZZA1_*, removed at the end. Usage: node tools/test/check_access.js [--signout-only] (only part 5; the
+// regression runs the full check)
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -29,6 +32,7 @@ const sess = require('./lib/session');
 const CHROME = process.env.PTL_CHROME || '/usr/bin/google-chrome';
 const base = (process.env.PTL_BASE_URL || fs.readFileSync(path.join(os.homedir(), '.cache', 'ptl-test', 'base_url'), 'utf8').split('\n')[0]).trim().replace(/\/?$/, '/');
 const DENIED = 'You are not allowed to use this application';
+const SIGNOUT_ONLY = process.argv.includes('--signout-only');
 let fails = 0;
 function check(name, ok, detail) { if (!ok) { fails++; } console.log((ok ? 'PASS ' : 'FAIL ') + name + (detail ? ' - ' + detail : '')); }
 
@@ -78,154 +82,196 @@ async function outcome(page) {
     `join ${p}_app a on a.id = ra.app_id where u.user_name = '${name}' and a.app_code = '${code}' and a.is_active = 'Y';`)) > 0 ? 'allowed' : 'refused';
   const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox', '--disable-gpu'] });
   try {
-    // 1. matrix
+    // expected access per application and user, read from the database (also for --signout-only)
     const want = {};
-    for (const [alias, code] of appRows) {
-      for (const src of Object.keys(byName)) {
-        const name = byName[src];
-        want[code + '|' + src] = await expected(name, code);
+    const portalCode = 'PORTAL';
+    for (const [, code] of appRows) {
+      for (const src of Object.keys(byName)) { want[code + '|' + src] = await expected(byName[src], code); }
+    }
+    for (const s of Object.keys(byName)) { want[portalCode + '|' + s] = 'allowed'; }
+    if (!SIGNOUT_ONLY) {
+      // 1. matrix
+      for (const [alias, code] of appRows) {
+        for (const src of Object.keys(byName)) {
+          const name = byName[src];
+          const ctx = await browser.createBrowserContext();
+          const page = await mk(ctx);
+          await page.goto(base + alias + '/home', { waitUntil: 'networkidle2' });
+          await signInIfAsked(page, name, password);
+          const got = await outcome(page);
+          check('matrix: ' + src + ' opens ' + alias + ' -> ' + want[code + '|' + src], got === want[code + '|' + src], 'got ' + got);
+          await ctx.close();
+        }
+      }
+      // 2. switching in one browser after Back (both directions) for every imported application and the portal. Since Phase 03c
+      //    T03 (D-115) every sign-in after Back starts a NEW session: new id (URL and cookie), the new user's APP_USER and
+      //    PTL_USER_NAME, none of the earlier user's state (a marker collection planted in the earlier session), the earlier
+      //    session deleted, and the first user's old id in a URL shows the sign-in page.
+      const orders = [];
+      for (const [alias, code] of appRows) {
+        const refused = Object.keys(byName).filter((s) => want[code + '|' + s] === 'refused');
+        const allowed = Object.keys(byName).filter((s) => want[code + '|' + s] === 'allowed');
+        if (!refused.length || !allowed.length) { continue; }
+        orders.push([alias, code, [refused[0], ...allowed]], [alias, code, [allowed[0], ...refused]]);
+      }
+      orders.push([portal, portalCode, ['RAHUL', 'AMIT']], [portal, portalCode, ['AMIT', 'RAHUL']]);
+      let deleted = 0;
+      let orphaned = 0;
+      for (const [alias, code, order] of orders) {
+        const app = await sess.appId(alias);
         const ctx = await browser.createBrowserContext();
         const page = await mk(ctx);
-        await page.goto(base + alias + '/home', { waitUntil: 'networkidle2' });
-        await signInIfAsked(page, name, password);
-        const got = await outcome(page);
-        check('matrix: ' + src + ' opens ' + alias + ' -> ' + want[code + '|' + src], got === want[code + '|' + src], 'got ' + got);
+        const tag = 'switch after Back: ' + alias + ' ' + order.join(' > ') + ' - ';
+        let prev = null;
+        const earlier = [];
+        for (const src of order) {
+          if (!prev) { await page.goto(base + alias + '/home', { waitUntil: 'networkidle2' }); }
+          else { await page.goBack({ waitUntil: 'networkidle2' }); }
+          await signInIfAsked(page, byName[src], password);
+          const got = await outcome(page);
+          check(tag + src + ' is ' + want[code + '|' + src], got === want[code + '|' + src], 'got ' + got);
+          const now = { sid: await sess.sessionId(page), cookie: await sess.cookieFacts(page) };
+          const st = await sess.state(app, now.sid);
+          check(tag + src + ': APP_USER and PTL_USER_NAME are the new user',
+            st.exists && st.appUser === byName[src] && st.ptlUser === byName[src], JSON.stringify(st));
+          if (prev) {
+            check(tag + src + ': new session id after the sign-in (URL)', now.sid !== prev.sid, prev.sid + ' -> ' + now.sid);
+            check(tag + src + ': new session cookie after the sign-in', now.cookie !== prev.cookie, prev.cookie + ' -> ' + now.cookie);
+            check(tag + src + ': no state of the earlier user in the new session', st.marker === 0, 'marker ' + st.marker);
+            // the guard deletes the earlier session when the request carries its id; after a Back to "login?session=0" APEX
+            // has already started a new session, and the earlier one is left without its cookie until the idle timeout (D-116)
+            if (!(await sess.exists(prev.sid))) { deleted++; } else { orphaned++; }
+          }
+          if (st.exists) { await sess.plantMarker(app, now.sid); }
+          earlier.push(prev ? prev.sid : null);
+          prev = now;
+        }
+        // control FIRST (DEF-03c-01): the last user's own session id still opens the application. It must run before the visits
+        // below: opening an id that is not this browser's session starts a new public session and replaces the cookie.
+        await page.goto(base + alias + '/home?session=' + prev.sid, { waitUntil: 'networkidle2' });
+        const control = await outcome(page);
+        check(tag + 'the session of the last user is still valid (control)', control !== 'login', 'got ' + control);
+        // every earlier user's session id in a URL (with this browser's cookie) shows the sign-in page, nothing of that user
+        for (const sid of earlier.filter((s) => s)) {
+          await page.goto(base + alias + '/home?session=' + sid, { waitUntil: 'networkidle2' });
+          const got = await outcome(page);
+          check(tag + 'the earlier session id ' + sid + ' shows the sign-in page', got === 'login', 'got ' + got);
+        }
         await ctx.close();
       }
-    }
-    // 2. switching in one browser after Back (both directions) for every imported application and the portal. Since Phase 03c
-    //    T03 (D-115) every sign-in after Back starts a NEW session: new id (URL and cookie), the new user's APP_USER and
-    //    PTL_USER_NAME, none of the earlier user's state (a marker collection planted in the earlier session), the earlier
-    //    session deleted, and the first user's old id in a URL shows the sign-in page.
-    const orders = [];
-    for (const [alias, code] of appRows) {
-      const refused = Object.keys(byName).filter((s) => want[code + '|' + s] === 'refused');
-      const allowed = Object.keys(byName).filter((s) => want[code + '|' + s] === 'allowed');
-      if (!refused.length || !allowed.length) { continue; }
-      orders.push([alias, code, [refused[0], ...allowed]], [alias, code, [allowed[0], ...refused]]);
-    }
-    const portalCode = 'PORTAL';
-    for (const s of Object.keys(byName)) { want[portalCode + '|' + s] = 'allowed'; }
-    orders.push([portal, portalCode, ['RAHUL', 'AMIT']], [portal, portalCode, ['AMIT', 'RAHUL']]);
-    let deleted = 0;
-    let orphaned = 0;
-    for (const [alias, code, order] of orders) {
-      const app = await sess.appId(alias);
+      console.log('INFO earlier sessions after a switch: ' + deleted + ' deleted by the guard, ' + orphaned +
+        ' left without their cookie (Back to login?session=0; idle timeout, D-116)');
+      // 2b. a sign-in form opened before another user signed in (second tab, or a page kept by the browser) and submitted
+      //     afterwards: the submit must not continue the other user's session
+      {
+        const app = await sess.appId(portal);
+        const ctx = await browser.createBrowserContext();
+        const page = await mk(ctx);
+        await page.goto(base + portal + '/home', { waitUntil: 'networkidle2' });
+        const s0 = await sess.sessionId(page);
+        const stale = await mk(ctx);
+        await stale.goto(base + portal + '/login?session=' + s0, { waitUntil: 'load' });
+        await page.bringToFront();
+        await signInIfAsked(page, byName.RAHUL, password);
+        const sa = await sess.sessionId(page);
+        await sess.plantMarker(app, sa);
+        await stale.bringToFront();
+        await signInIfAsked(stale, byName.AMIT, password);
+        const sb = await sess.sessionId(stale);
+        const st = await sess.state(app, sb);
+        check('stale sign-in form: the first user\'s session is ended', !(await sess.exists(sa)), 'session ' + sa);
+        check('stale sign-in form: the second user is not in the first user\'s session', sb !== sa && st.marker !== 1 &&
+          st.appUser !== byName.RAHUL, sa + ' -> ' + sb + ' ' + JSON.stringify(st));
+        await ctx.close();
+      }
+      // 3. recent pages
+      const admin = byName.DCM_ADMIN;
       const ctx = await browser.createBrowserContext();
       const page = await mk(ctx);
-      const tag = 'switch after Back: ' + alias + ' ' + order.join(' > ') + ' - ';
-      let prev = null;
-      const earlier = [];
-      for (const src of order) {
-        if (!prev) { await page.goto(base + alias + '/home', { waitUntil: 'networkidle2' }); }
-        else { await page.goBack({ waitUntil: 'networkidle2' }); }
-        await signInIfAsked(page, byName[src], password);
-        const got = await outcome(page);
-        check(tag + src + ' is ' + want[code + '|' + src], got === want[code + '|' + src], 'got ' + got);
-        const now = { sid: await sess.sessionId(page), cookie: await sess.cookieFacts(page) };
-        const st = await sess.state(app, now.sid);
-        check(tag + src + ': APP_USER and PTL_USER_NAME are the new user',
-          st.exists && st.appUser === byName[src] && st.ptlUser === byName[src], JSON.stringify(st));
-        if (prev) {
-          check(tag + src + ': new session id after the sign-in (URL)', now.sid !== prev.sid, prev.sid + ' -> ' + now.sid);
-          check(tag + src + ': new session cookie after the sign-in', now.cookie !== prev.cookie, prev.cookie + ' -> ' + now.cookie);
-          check(tag + src + ': no state of the earlier user in the new session', st.marker === 0, 'marker ' + st.marker);
-          // the guard deletes the earlier session when the request carries its id; after a Back to "login?session=0" APEX
-          // has already started a new session, and the earlier one is left without its cookie until the idle timeout (D-116)
-          if (!(await sess.exists(prev.sid))) { deleted++; } else { orphaned++; }
-        }
-        if (st.exists) { await sess.plantMarker(app, now.sid); }
-        earlier.push(prev ? prev.sid : null);
-        prev = now;
+      await page.goto(base + portal + '/login', { waitUntil: 'networkidle2' });
+      await signInIfAsked(page, admin, password);
+      const home = page.url();
+      const recent = async () => ({
+        cont: await page.$eval('.ptl-r-qa .resume h3', (e) => e.textContent.trim()).catch(() => ''),
+        list: await page.$$eval('.ptl-r-qa ul.rl li .t b', (l) => l.map((e) => e.textContent.trim())),
+        firstAgo: await page.$eval('.ptl-r-qa ul.rl li time', (e) => e.textContent.trim()).catch(() => '')
+      });
+      const before = await recent();
+      const links = await page.$$eval('.mpb[data-app="FIN"] .mgrid a[href]', (l) => l.map((e) => [e.href, e.textContent.trim()]).slice(0, 2));
+      check('recent pages: two different menu pages of FIN are available', links.length === 2 && links[0][0] !== links[1][0], '');
+      const titles = [];
+      for (const [href] of links) {
+        await page.goto(href, { waitUntil: 'networkidle2' });
+        titles.push(await page.title());
+        await page.goto(home, { waitUntil: 'networkidle2' });
       }
-      // control FIRST (DEF-03c-01): the last user's own session id still opens the application. It must run before the visits
-      // below: opening an id that is not this browser's session starts a new public session and replaces the cookie.
-      await page.goto(base + alias + '/home?session=' + prev.sid, { waitUntil: 'networkidle2' });
-      const control = await outcome(page);
-      check(tag + 'the session of the last user is still valid (control)', control !== 'login', 'got ' + control);
-      // every earlier user's session id in a URL (with this browser's cookie) shows the sign-in page, nothing of that user
-      for (const sid of earlier.filter((s) => s)) {
-        await page.goto(base + alias + '/home?session=' + sid, { waitUntil: 'networkidle2' });
-        const got = await outcome(page);
-        check(tag + 'the earlier session id ' + sid + ' shows the sign-in page', got === 'login', 'got ' + got);
+      const after = await recent();
+      check('recent pages: Continue shows the newest visit', after.cont !== '' && after.cont !== before.cont, after.cont);
+      check('recent pages: the first entry of the list is the visit before the newest', after.list.length >= 1, JSON.stringify(after.list));
+      check('recent pages: the first list entry is shown as recent (just now or minutes, not hours)', /just now|\bsec|\bmin/i.test(after.firstAgo), after.firstAgo);
+      check('recent pages: the list changed after the visits', JSON.stringify(after.list) !== JSON.stringify(before.list), JSON.stringify(after.list));
+      check('recent pages: Continue and the first list entry are two different pages', after.list.length >= 1 && after.list[0] !== after.cont, after.cont + ' / ' + after.list[0]);
+      await ctx.close();
+      // 4. deep link through the sign-in page: a menu page (not home) of every business application, opened without a session,
+      //    lands on that page after the first sign-in (the guard of D-115 acts only on a signed-in session)
+      for (const [alias, code] of appRows) {
+        const src = Object.keys(byName).find((s) => want[code + '|' + s] === 'allowed');
+        const target = (await db.scalar(
+          `select lower(m.apex_page_alias) from ${p}_menu m join ${p}_app a on a.id = m.app_id ` +
+          `join apex_application_pages x on x.page_alias = upper(m.apex_page_alias) ` +
+          `and x.application_id = (select application_id from apex_applications where alias = upper(a.apex_app_alias)) ` +
+          `where a.app_code = '${code}' and m.is_active = 'Y' and upper(m.apex_page_alias) <> 'HOME' ` +
+          `order by m.display_seq fetch first 1 row only;`) || '').trim();
+        if (!src || !target) { check('deep link: ' + alias + ' has an allowed user and a menu page', false, src + ' ' + target); continue; }
+        const dctx = await browser.createBrowserContext();
+        const dpage = await mk(dctx);
+        await dpage.goto(base + alias + '/' + target, { waitUntil: 'networkidle2' });
+        const askedFirst = (await outcome(dpage)) === 'login';
+        await signInIfAsked(dpage, byName[src], password);
+        const path1 = new URL(dpage.url()).pathname.toLowerCase();
+        // deep linking is disabled in every application (APEX default, no requirement asks for it): after the sign-in the
+        // user is in the requested application on its home page. The guard must not change this (unchanged behaviour).
+        check('deep link: ' + alias + '/' + target + ' asks for sign-in, then ' + src + ' is signed in to ' + alias + ' (home, deep linking disabled)',
+          askedFirst && path1.endsWith('/' + alias + '/home') && (await outcome(dpage)) === 'allowed', 'at ' + path1);
+        await dctx.close();
       }
-      await ctx.close();
     }
-    console.log('INFO earlier sessions after a switch: ' + deleted + ' deleted by the guard, ' + orphaned +
-      ' left without their cookie (Back to login?session=0; idle timeout, D-116)');
-    // 2b. a sign-in form opened before another user signed in (second tab, or a page kept by the browser) and submitted
-    //     afterwards: the submit must not continue the other user's session
-    {
-      const app = await sess.appId(portal);
-      const ctx = await browser.createBrowserContext();
-      const page = await mk(ctx);
-      await page.goto(base + portal + '/home', { waitUntil: 'networkidle2' });
-      const s0 = await sess.sessionId(page);
-      const stale = await mk(ctx);
-      await stale.goto(base + portal + '/login?session=' + s0, { waitUntil: 'load' });
-      await page.bringToFront();
-      await signInIfAsked(page, byName.RAHUL, password);
-      const sa = await sess.sessionId(page);
-      await sess.plantMarker(app, sa);
-      await stale.bringToFront();
-      await signInIfAsked(stale, byName.AMIT, password);
-      const sb = await sess.sessionId(stale);
-      const st = await sess.state(app, sb);
-      check('stale sign-in form: the first user\'s session is ended', !(await sess.exists(sa)), 'session ' + sa);
-      check('stale sign-in form: the second user is not in the first user\'s session', sb !== sa && st.marker !== 1 &&
-        st.appUser !== byName.RAHUL, sa + ' -> ' + sb + ' ' + JSON.stringify(st));
-      await ctx.close();
-    }
-    // 3. recent pages
-    const admin = byName.DCM_ADMIN;
-    const ctx = await browser.createBrowserContext();
-    const page = await mk(ctx);
-    await page.goto(base + portal + '/login', { waitUntil: 'networkidle2' });
-    await signInIfAsked(page, admin, password);
-    const home = page.url();
-    const recent = async () => ({
-      cont: await page.$eval('.ptl-r-qa .resume h3', (e) => e.textContent.trim()).catch(() => ''),
-      list: await page.$$eval('.ptl-r-qa ul.rl li .t b', (l) => l.map((e) => e.textContent.trim())),
-      firstAgo: await page.$eval('.ptl-r-qa ul.rl li time', (e) => e.textContent.trim()).catch(() => '')
-    });
-    const before = await recent();
-    const links = await page.$$eval('.mpb[data-app="FIN"] .mgrid a[href]', (l) => l.map((e) => [e.href, e.textContent.trim()]).slice(0, 2));
-    check('recent pages: two different menu pages of FIN are available', links.length === 2 && links[0][0] !== links[1][0], '');
-    const titles = [];
-    for (const [href] of links) {
-      await page.goto(href, { waitUntil: 'networkidle2' });
-      titles.push(await page.title());
-      await page.goto(home, { waitUntil: 'networkidle2' });
-    }
-    const after = await recent();
-    check('recent pages: Continue shows the newest visit', after.cont !== '' && after.cont !== before.cont, after.cont);
-    check('recent pages: the first entry of the list is the visit before the newest', after.list.length >= 1, JSON.stringify(after.list));
-    check('recent pages: the first list entry is shown as recent (just now or minutes, not hours)', /just now|\bsec|\bmin/i.test(after.firstAgo), after.firstAgo);
-    check('recent pages: the list changed after the visits', JSON.stringify(after.list) !== JSON.stringify(before.list), JSON.stringify(after.list));
-    check('recent pages: Continue and the first list entry are two different pages', after.list.length >= 1 && after.list[0] !== after.cont, after.cont + ' / ' + after.list[0]);
-    await ctx.close();
-    // 4. deep link through the sign-in page: a menu page (not home) of every business application, opened without a session,
-    //    lands on that page after the first sign-in (the guard of D-115 acts only on a signed-in session)
-    for (const [alias, code] of appRows) {
+    // 5. sign-out ends the session on the server (Phase 03c T08a, DEF-03c-02): for the portal and every business application,
+    //    sign in, open every other application in the shared session, sign out with the application's own Sign Out link;
+    //    then the session row is gone and a fresh browser with the OLD cookie and the OLD session id sees the sign-in page in
+    //    every application (nothing of the user)
+    const everyAlias = [portal, ...appRows.map((r) => r[0])];
+    for (const [alias, code] of [[portal, portalCode], ...appRows]) {
       const src = Object.keys(byName).find((s) => want[code + '|' + s] === 'allowed');
-      const target = (await db.scalar(
-        `select lower(m.apex_page_alias) from ${p}_menu m join ${p}_app a on a.id = m.app_id ` +
-        `join apex_application_pages x on x.page_alias = upper(m.apex_page_alias) ` +
-        `and x.application_id = (select application_id from apex_applications where alias = upper(a.apex_app_alias)) ` +
-        `where a.app_code = '${code}' and m.is_active = 'Y' and upper(m.apex_page_alias) <> 'HOME' ` +
-        `order by m.display_seq fetch first 1 row only;`) || '').trim();
-      if (!src || !target) { check('deep link: ' + alias + ' has an allowed user and a menu page', false, src + ' ' + target); continue; }
-      const dctx = await browser.createBrowserContext();
-      const dpage = await mk(dctx);
-      await dpage.goto(base + alias + '/' + target, { waitUntil: 'networkidle2' });
-      const askedFirst = (await outcome(dpage)) === 'login';
-      await signInIfAsked(dpage, byName[src], password);
-      const path1 = new URL(dpage.url()).pathname.toLowerCase();
-      // deep linking is disabled in every application (APEX default, no requirement asks for it): after the sign-in the
-      // user is in the requested application on its home page. The guard must not change this (unchanged behaviour).
-      check('deep link: ' + alias + '/' + target + ' asks for sign-in, then ' + src + ' is signed in to ' + alias + ' (home, deep linking disabled)',
-        askedFirst && path1.endsWith('/' + alias + '/home') && (await outcome(dpage)) === 'allowed', 'at ' + path1);
-      await dctx.close();
+      const tag = 'sign-out: ' + alias + ' (' + src + ') - ';
+      const octx = await browser.createBrowserContext();
+      const opage = await mk(octx);
+      await opage.goto(base + alias + '/home', { waitUntil: 'networkidle2' });
+      await signInIfAsked(opage, byName[src], password);
+      const sid = await sess.sessionId(opage);
+      for (const other of everyAlias.filter((a) => a !== alias)) {
+        await opage.goto(base + other + '/home?session=' + sid, { waitUntil: 'networkidle2' });
+      }
+      await opage.goto(base + alias + '/home?session=' + sid, { waitUntil: 'networkidle2' });
+      const before = await opage.cookies();
+      const href = await opage.$$eval('a[href]', (l) => {
+        const a = l.find((e) => /^\s*sign out\s*$/i.test(e.textContent));
+        return a ? a.href : null;
+      });
+      check(tag + 'the page has a Sign Out link', !!href, '');
+      if (href) { await opage.goto(href, { waitUntil: 'networkidle2' }); }
+      check(tag + 'after sign-out the sign-in page is shown', (await outcome(opage)) === 'login', '');
+      check(tag + 'the session no longer exists on the server', !(await sess.exists(sid)), 'session ' + sid);
+      await octx.close();
+      const rctx = await browser.createBrowserContext();
+      const rpage = await mk(rctx);
+      await rpage.setCookie(...before);
+      for (const other of everyAlias) {
+        await rpage.goto(base + other + '/home?session=' + sid, { waitUntil: 'networkidle2' });
+        const got = await outcome(rpage);
+        check(tag + 'old cookie and old session id show the sign-in page in ' + other, got === 'login', 'got ' + got);
+      }
+      await rctx.close();
     }
   } catch (e) {
     check('check_access ran without an exception', false, String(e.message).slice(0, 200));

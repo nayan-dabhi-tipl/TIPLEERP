@@ -166,7 +166,7 @@ Database scripts `phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03_
 
 ### T08a - DEF-03c-02: sign-out ends the session on the server
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** After sign-out the session no longer exists on the server; the old cookie with the old session id shows the sign-in page in every application (D-123, defect DEF-03c-02).
 - **Touches:** `ptl_session_pkg` (or `ptl_auth_pkg`), the sign-out entry of the master and its subscribers (portal, DEMO-FIN, DEMO-INV; the starter inherits it), `tools/test/check_access.js` (section "sign-out"), `tools/test/lib/session.js`, the smoke check "sign out ends the session".
 - **Do:**

@@ -149,3 +149,21 @@ Probe script in the scratch folder (not kept), temporary users `ZZS3_*`, probe o
 | D8 decision | every page view for `ptl-has-app-access` (D-119 accepted, D-123) |
 | AU-S1 to AU-S3 outcomes | accepted: D-120, D-121 with the setup-script fallback F2, D-122 (D-123) |
 | DEF-03c-02 (sign-out keeps the server session) | fix in 03c, new task before T22 (placed as T08a, D-124) |
+
+## Run P5b - sign-out ends the server session (T08a, DEF-03c-02, 2026-12-05)
+Reproduced first (probe in the scratch folder, not kept): `apex_authentication.logout?p_app_id=..&p_session_id=..` redirects to
+`home` and then to `login` with a new cookie value, but the session row stays (APP_USER and PTL_USER_NAME still set) and a fresh
+browser with the old cookie and the old id opens the portal. Counts snapshot `p03c08a`.
+
+| Id | Check | Old build | With the fix |
+|---|---|---|---|
+| SF-OUT | `check_access.js --signout-only` (portal, DEMO-FIN, DEMO-INV: Sign Out link, sign-in page shown, session row gone, old cookie and old id show the sign-in page in each of the three applications) | **6 FAIL** (session row left 3, portal opened with the old cookie 3), 15 PASS | **all PASS** (21 checks) |
+| R | `check_access.js` full | - | 118 PASS (100 before, + part 5) |
+| R | smoke suite S (sign-out check now also checks the server) | - | 56 PASS |
+| R | `check_login` / `check_login_error` / `check_identity` / `check_meta` | - | 9 / 9 / 7 / 13 PASS |
+| R | `check_core.sh --with-snapshots --with-apps` | - | PASS (C-02, C-03, C-04, C-07 ...) |
+| - | counts compare `p03c08a` | - | equal except `ptl_install_version` +2 (runner rows of `ptl_session_pkg.pks/.pkb`) |
+| - | 0 `ZZ` users, 0 `zz` objects, 0 invalid objects, 0 sessions of `ZZ` users | - | PASS |
+
+Deployment order D-117: `upgrade_core.py` (2 scripts, client data unchanged), then `install_apex.sh --base 1100 --samples`
+(validated first). Run time of the batch: 24 minutes (check_access 12, smoke 3.2).

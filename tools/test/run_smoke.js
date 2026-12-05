@@ -12,6 +12,7 @@ const axeSource = require('axe-core').source;
 const db = require('./lib/db');
 const users = require('./lib/users');
 const apps = require('./lib/apps');
+const sess = require('./lib/session');
 
 const CHROME = process.env.PTL_CHROME || '/usr/bin/google-chrome';
 // the fit-mode layout of CR-01 (D-111) at 1366x768, no history: header 58, greeting 56, strip 126, Quick access and Menus 508 each.
@@ -158,6 +159,7 @@ async function runUser(browser, base, portal, u, password, p) {
     await pageChecks(page, label + ' ' + app, label === 'DCM_ADMIN');
     await page.goBack({ waitUntil: 'networkidle2' });
   }
+  const sid = await sess.sessionId(page);
   await page.click('#ptl-hav').catch(() => {});
   const out = await page.$$('#ptl-ump a.umi');
   if (out.length) {
@@ -167,8 +169,10 @@ async function runUser(browser, base, portal, u, password, p) {
     ]);
   }
   await page.goto(base + portal + '/home', { waitUntil: 'networkidle2' });
-  check(label + ': sign out ends the session',
-    /login/i.test(page.url()) || (await page.$('input[name="P9999_PASSWORD"]')) !== null, '');
+  // the browser shows the sign-in page AND the session no longer exists on the server (Phase 03c T08a, DEF-03c-02)
+  const gone = !(await sess.exists(sid));
+  check(label + ': sign out ends the session (browser and server)',
+    gone && (/login/i.test(page.url()) || (await page.$('input[name="P9999_PASSWORD"]')) !== null), gone ? '' : 'session row left');
   check(label + ': no browser console error', errors.length === 0, errors.slice(0, 2).join('; '));
   await page.close();
 }
