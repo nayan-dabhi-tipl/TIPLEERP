@@ -93,7 +93,7 @@
 
 ### T09 - The client lists (the project lead)
 - **Type:** STOP-USER
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** The project lead fills in `clients/dcm/apps.csv` and `clients/dcm/users.csv`.
 - **Do:** **Print what must be filled in, where the files are, and STOP.** The project lead fills both files and types `/next-step`; the passwords are set by the project lead after the load (T10) with `clients/dcm/database/scripts/set_demo_passwords.sql`.
 - **Test / pass rule:** the files exist and `load_client_lists.py --check` runs (errors are reported in T10).

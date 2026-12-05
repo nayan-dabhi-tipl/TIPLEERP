@@ -966,3 +966,6 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 
 ## 2026-12-05 - Demo ready T08: suite R before the client lists
 - Full suite R with upgrade proof and Lighthouse: all PASS except the `new_app` step - DEF-demo-01 (T02 left the starter's `lists.apx` in a non-normalised order); fixed by storing it core-first, starter re-imported, the steps rerun PASS. Shell, demo settings and loader tests all PASS. Run D7.
+
+## 2026-12-05 - Demo ready T09: the client lists (project lead)
+- The project lead filled `clients/dcm/apps.csv` and `users.csv` (ignored by git). `load_client_lists.py --client dcm --check`: CHECK OK, PLAN 30 applications, 5 roles, 5 users. The project lead also chose icons for 24 applications (applied in T10); all 24 classes exist in Font APEX 2.5.1 of APEX 26.1.5 (checked in the browser: computed `::before` content, with a made-up class as the negative control).
