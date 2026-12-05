@@ -20,7 +20,7 @@
 
 ### T01 - Safe point, backup and baseline
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** A safe point before the first change of the demo work.
 - **Do:** `git tag before-demo`; `bash tools/backup/backup_all.sh` (verify the manifest and `RESTORE.md`); `counts.sh snapshot demo0`; baseline = Run P18 of Phase 03c (same code) plus `run_suite_r.sh --selftest`.
 - **Test / pass rule:** tag exists; backup verified; self-test PASS.

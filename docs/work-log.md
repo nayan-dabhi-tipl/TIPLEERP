@@ -934,3 +934,6 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 
 ## 2026-12-05 - Demo ready: phase folder and task list (D-130)
 - Branch `demo-ready` from `phase-03c`. New `docs/phases/demo-ready/` (README, `tasks.md` T01 to T14, test plan, results, defects); `docs/phases/CURRENT` points to it.
+
+## 2026-12-05 - Demo ready T01: safe point, backup and baseline
+- Tag `before-demo`; backup `~/dcm-backups/20261205-172447` (252 files, manifest OK); the first call without the prefix `ptl` produced an incomplete folder (renamed `.incomplete`; `backup_all.sh` still defaults to `dcm`, noted for the backup guide); counts snapshot `demo0`; suite R self-test PASS. Run D0.
