@@ -11,4 +11,6 @@ prompt brand parameters
 @@data/ptl_config_param_dcm_data.sql
 prompt theme colours
 @@data/ptl_theme_token_dcm_data.sql
+prompt application icons (skips applications that are not loaded yet)
+@@data/ptl_app_icon_dcm_data.sql
 prompt ===== install_client finished =====

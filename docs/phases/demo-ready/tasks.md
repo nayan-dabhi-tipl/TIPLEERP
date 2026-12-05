@@ -102,7 +102,7 @@
 
 ### T10 - Load the lists and generate the applications
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** Only the client's demo users and applications are in the demo.
 - **Do:** backup before; `load_client_lists.py --client dcm --check`, then `--apply`; generate one application per row from the starter (`new_app.py`, ids 1110 to 1139; DEMO-FIN / DEMO-INV may be replaced when the list needs their ids); register menus (given or standard) and access; deactivate the sample applications and users so that only the client's show; backup after.
 - **Test / pass rule:** loader check PASS; every application validated and imported; `sync_apps.py --check` exit 0; counts as expected (only the loaded rows); backups verified.

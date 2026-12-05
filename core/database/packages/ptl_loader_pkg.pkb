@@ -147,11 +147,11 @@ create or replace package body ptl_loader_pkg is
          ) s
          on (t.app_code = s.app_code)
          when matched then
+            -- icon and colour are set only when the application is new: a later choice (client data script, admin)
+            -- is never overwritten by a second load (D-135)
             update set t.app_name       = s.app_name,
                        t.description    = s.description,
                        t.apex_app_alias = s.apex_app_alias,
-                       t.icon_class     = s.icon_class,
-                       t.color_hex      = s.color_hex,
                        t.display_seq    = s.display_seq,
                        t.is_active      = co_yes
          when not matched then

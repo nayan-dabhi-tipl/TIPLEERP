@@ -1,0 +1,96 @@
+app DCM-CANTEEN (
+    name: Canteen and Guest House Management
+    logo {
+        type: custom
+        customHtml: &PTL_APP_HEADER_HTML!RAW.
+    }
+    navigation {
+        homeUrl: {
+            page: 1
+        }
+        loginUrl: {
+            page: LOGIN
+        }
+    }
+    navigationMenu {
+        listTemplate: @/side-navigation-menu
+        templateOptions: [
+            t-TreeNav--styleA
+            js-navCollapsed--hidden
+        ]
+        list: @ptl-app-menu
+    }
+    navigationBar {
+        list: @navigation-bar
+        listTemplate: @/navigation-bar
+        templateOptions: #DEFAULT#
+    }
+    userInterface {
+        currentTheme: @universal-theme
+        globalPage: 0
+        addBuiltWithApexToFooter: false
+    }
+    appFormatMasks {
+        date: DS
+        timestamp: DS
+        timestampTimeZone: DS
+    }
+    authentication {
+        scheme: @ptl-user-login
+    }
+    authorization {
+        scheme: @ptl-has-app-access
+    }
+    css {
+        fileUrls: [
+            f?p=&APP_ID.:&APP_PAGE_ID.:&APP_SESSION.:APPLICATION_PROCESS=PTL_THEME_CSS
+            #APP_FILES#ptl-theme.css
+            #APP_FILES#ptl-login.1.4.0.min.css
+        ]
+    }
+    security {
+        httpResponseHeaders:
+            ```
+            Content-Security-Policy: default-src 'self' #APEX_CSP_NONCE#; script-src 'self' #APEX_CSP_NONCE#; style-src 'self' #APEX_CSP_NONCE#; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+            Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+            Cross-Origin-Opener-Policy: same-origin
+            X-Robots-Tag: noindex, nofollow
+            ```
+    }
+    sessionStateProtection {
+        checksumSalt: 61B50F66E91AF390BBFCDCE42207FCCD5C651AF90F1A3938CE3C00BF22894360
+    }
+    runtime {
+        allowFeedback: false
+        debugging: false
+    }
+    availability {
+        status: available
+    }
+    errorHandling {
+        errorHandlingFunctionName: ptl_error_pkg.handle_error
+    }
+
+    substitution APP_NAME (
+        value {
+            staticValue: Canteen and Guest House Management
+        }
+    )
+
+    appSetting APP_CODE (
+        subscription {
+            master: @/1100/APP_CODE
+        }
+        value {
+            staticValue: DCM_CANTEEN
+            onUpgradeKeepValue: true
+        }
+    )
+
+    appSetting PTL_STARTER_VERSION (
+        value {
+            staticValue: 1.0.0
+        }
+    )
+
+)

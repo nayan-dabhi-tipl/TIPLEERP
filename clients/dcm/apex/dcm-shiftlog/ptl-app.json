@@ -1,0 +1,7 @@
+{
+  "id": 1134,
+  "alias": "DCM-SHIFTLOG",
+  "code": "DCM_SHIFTLOG",
+  "client": "dcm",
+  "starter_version": "1.0.0"
+}

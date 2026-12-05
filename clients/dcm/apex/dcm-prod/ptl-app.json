@@ -1,0 +1,7 @@
+{
+  "id": 1135,
+  "alias": "DCM-PROD",
+  "code": "DCM_PROD",
+  "client": "dcm",
+  "starter_version": "1.0.0"
+}

@@ -68,3 +68,17 @@ Runs are added by the tasks (Run D0, D1, ...). Suite R runs through `tools/test/
 | `test_load_client_lists.py --db` | 38 PASS, SUMMARY all PASS |
 | Lighthouse (in the suite) | sign-in, landing, DEMO-FIN home; desktop and mobile: A11y 100, BP 100 |
 | 0 ZZ users, no application in 1140-1169, allowed ids back to 1100-1103 and 1110-1139 | yes |
+
+## Run D8 - load and generate (T10, 2026-12-06)
+| Check | Result |
+|---|---|
+| loader change (D-135: icon and colour only for a new application): `upgrade_core.py` + `test_load_client_lists.py --db` (counts `t10a` equal) | 2 scripts applied, 0 invalid; 39 PASS incl. "an icon chosen after the first load is kept by a second load" |
+| icons of the project lead | 24 of 24 classes exist in Font APEX 2.5.1 (browser check, negative control MISSING); after the load 24 of 24 match in `ptl_app` (19 rows changed, 5 already equal from the loader's guess) |
+| backup before | `~/dcm-backups/20261205-235111`, 261 files, `sha256sum -c` OK |
+| `load_client_lists.py --client dcm --check` / `--apply` | CHECK OK; APPLIED, 30 applications loaded |
+| DEMO-FIN, DEMO-INV removed from APEX | 1110, 1112 removed; then only 1100, 1101, 1103 |
+| `generate_client_apps.py --client dcm --first-id 1110` | 30 PASS (generated, validated by the import, imported 1110 to 1139) |
+| `sync_apps.py --check` | exit 0, 32 applications in step with starter 1.0.0 |
+| `deactivate_samples.sql` | 30 sample applications and 3 sample users inactive; active: 30 applications (all DCM), 6 users (5 DCM + DCM_ADMIN) |
+| counts `load0` compare (only the loaded rows) | ptl_app +30, ptl_menu +156, ptl_role +5, ptl_role_app +68, ptl_user +5, ptl_user_role +5; every other table equal |
+| backup after | first run `20261206-002203` exported only the fixed ids 1100, 1101, 1110, 1112 (renamed `.incomplete`); `backup_apex.sh` now exports every application of the allowed ranges; `~/dcm-backups/20261206-002820`, 1134 files, `sha256sum -c` OK, 33 applications |

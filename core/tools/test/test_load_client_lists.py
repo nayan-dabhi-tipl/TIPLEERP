@@ -137,6 +137,7 @@ def part_db():
         check('db: no password set by a load', n == ['0'], str(n))
         n = sql("select count(*) from ptl_role_app ra join ptl_role r on r.id = ra.role_id where r.role_code like 'ZZ\\_ACCESS\\_%' escape '\\';")
         check('db: role access rows (1 + 2 + 2)', n == ['5'], str(n))
+        sql("update ptl_app set icon_class = 'fa-star' where app_code = 'ZZ_TFIN';\ncommit;")
         # second load: menu renamed, a menu removed, the second application and one user left the lists
         apps2 = GOOD_APPS.replace('Journal voucher; ', 'Journal voucher; ').replace('Trial balance report; ', '') \
                          .replace('Test Stores,,Materials,\n', '').replace('Chart of accounts', 'Chart of accounts')
@@ -149,6 +150,8 @@ def part_db():
         check('db: an application that left the list is deactivated', n == ['ZZ_TFIN=Y', 'ZZ_TS=N'], str(n))
         n = sql("select count(*) from ptl_menu m join ptl_app a on a.id = m.app_id where a.app_code = 'ZZ_TFIN' and m.is_active = 'Y';")
         check('db: a menu that left the list is deactivated', n == ['4'], str(n))
+        n = sql("select icon_class from ptl_app where app_code = 'ZZ_TFIN';")
+        check('db: an icon chosen after the first load is kept by a second load (D-135)', n == ['fa-star'], str(n))
         n = sql("select user_name || '=' || is_active || '=' || full_name from ptl_user where user_name in ('ZZ_LD_BOTH', 'ZZ_LD_ONE') order by 1;")
         check('db: a user who left the list is deactivated, a changed name is updated',
               n == ['ZZ_LD_BOTH=N=ZZ Loader Both', 'ZZ_LD_ONE=Y=ZZ Loader One Renamed'], str(n))

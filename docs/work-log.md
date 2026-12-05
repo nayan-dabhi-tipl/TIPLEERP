@@ -969,3 +969,6 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 
 ## 2026-12-05 - Demo ready T09: the client lists (project lead)
 - The project lead filled `clients/dcm/apps.csv` and `users.csv` (ignored by git). `load_client_lists.py --client dcm --check`: CHECK OK, PLAN 30 applications, 5 roles, 5 users. The project lead also chose icons for 24 applications (applied in T10); all 24 classes exist in Font APEX 2.5.1 of APEX 26.1.5 (checked in the browser: computed `::before` content, with a made-up class as the negative control).
+
+## 2026-12-06 - Demo ready T10: load the lists and generate the applications (D-135)
+- Loader keeps icon/colour of an existing application; DCM icons in `clients/dcm/data/ptl_app_icon_dcm_data.sql` (also in `install_client.sql`). Lists loaded (30 applications, 5 roles, 5 users). DEMO-FIN/INV removed from APEX; new core tool `core/tools/generate_client_apps.py` generated and imported DCM 1110 to 1139 (`clients/dcm/apex/`). Samples deactivated (`samples/demo/deactivate_samples.sql`, `reactivate_samples.sql`); DCM_ADMIN stays active. `backup_apex.sh` exports every installed application; restore note updated. Backups before and after verified. New `tools/test/check_demo.js` (for T11). Run D8.

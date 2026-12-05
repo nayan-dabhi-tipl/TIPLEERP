@@ -1,0 +1,165 @@
+/* ==================================================================================================
+   ptl-theme.css
+   Static rules of the ERP portal. Colours are NOT written here: they come from the database as
+   --ptl-* custom properties (application process PTL_THEME_CSS, ptl_portal_pkg.serve_theme_css), which
+   every application loads before this file. A copy of this file is part of each application (static
+   files cannot be subscribed). Phase 02 covers the header; menus and layouts follow in phases 03 to 06.
+   ================================================================================================== */
+
+/* BEGIN generated default theme (core/tools/gen_theme_defaults.py from ptl_theme_token_data.sql): do not edit */
+@layer ptl-default{:root{--ptl-hd:#1f2937;--ptl-hdink:#ffffff;--ptl-mark:#1d4ed8;--ptl-markink:#ffffff;--ptl-btn:#1d4ed8;--ptl-btnink:#ffffff;--ptl-btn2:#ffffff;--ptl-btn2ink:#1f2937;--ptl-ink:#1f2937;--ptl-mute:#4b5563;--ptl-acc:#1d4ed8;--ptl-accbg:#e5edff;--ptl-bg:#f3f4f6;--ptl-surf:#ffffff;--ptl-surf2:#f9fafb;--ptl-line:#d1d5db;--ptl-th:#f3f4f6;--ptl-side:#ffffff;--ptl-navink:#1f2937;--ptl-icon:#2563eb;--ptl-bar:#2563eb;--ptl-hero:#1d4ed8;--ptl-heroink:#ffffff;--ptl-ok:#15803d;--ptl-warn:#b45309;--ptl-bad:#b91c1c;}}
+/* END generated default theme */
+:root {
+   --ut-header-background-color: var(--ptl-hd);
+   --ut-header-text-color: var(--ptl-hdink);
+}
+
+.t-Header {
+   background-color: var(--ptl-hd);
+   color: var(--ptl-hdink);
+}
+
+.t-Header .ptl-brand {
+   display: inline-flex;
+   align-items: center;
+   gap: 0.6rem;
+   color: var(--ptl-hdink);
+}
+
+.t-Header .ptl-brand-badge {
+   background-color: var(--ptl-mark);
+   color: var(--ptl-markink);
+   font-weight: 700;
+   letter-spacing: 0.04em;
+   padding: 0.25rem 0.55rem;
+   border-radius: 0.35rem;
+}
+
+.t-Header .ptl-brand-logo {
+   display: block;
+   max-height: 2.25rem;
+   width: auto;
+}
+
+.t-Header .ptl-brand-name {
+   font-weight: 600;
+   white-space: nowrap;
+}
+
+.t-Body {
+   background-color: var(--ptl-bg);
+}
+
+/* in-app shell (demo-ready T02, D-131): application name next to the brand, breadcrumb */
+.t-Header .ptl-app-name {
+   margin-left: 0.9rem;
+   padding-left: 0.9rem;
+   border-left: 1px solid var(--ptl-hdink);
+   color: var(--ptl-hdink);
+   font-weight: 600;
+   white-space: nowrap;
+}
+
+.ptl-crumbs {
+   padding: 0.5rem 1rem;
+}
+
+.ptl-crumbs .t-Breadcrumb-item:last-child::after {
+   display: none;
+}
+
+@media (max-width: 640px) {
+   .t-Header .ptl-brand-name {
+      display: none;
+   }
+}
+
+/* below 480 px Universal Theme hides the labels of the navigation bar (All apps, user menu): keep them for screen readers,
+   visually hidden, so the link and the button keep an accessible name (Lighthouse link-name, button-name) */
+@media (max-width: 479px) {
+   .t-NavigationBar-item .t-Button-label {
+      display: block !important;
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
+   }
+}
+
+/* Coming soon page of a business application (demo-ready T03): markup from ptl_shell_pkg.render_coming_soon */
+.ptl-soon {
+   max-width: 40rem;
+   margin: 2rem auto;
+   padding: 2rem 1.5rem;
+   text-align: center;
+   background: var(--ptl-surf);
+   border: 1px solid var(--ptl-line);
+   border-radius: 0.5rem;
+}
+
+.ptl-soon-icon {
+   font-size: 2.5rem;
+   color: var(--ptl-acc);
+}
+
+.ptl-soon-title {
+   margin: 1rem 0 0.25rem;
+   font-size: 1.5rem;
+   color: var(--ptl-ink);
+}
+
+.ptl-soon-meta {
+   margin: 0 0 1rem;
+   color: var(--ptl-mute);
+}
+
+.ptl-soon-text {
+   margin: 0 0 1.5rem;
+   color: var(--ptl-ink);
+}
+
+.ptl-soon-links {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 0.5rem;
+   justify-content: center;
+   margin: 0;
+}
+
+/* home page of a business application (demo-ready T04): markup from ptl_shell_pkg.render_app_home */
+.ptl-home {
+   padding: 0 0.5rem;
+}
+
+.ptl-home-title {
+   margin: 0.5rem 0 1rem;
+   font-size: 1.5rem;
+   color: var(--ptl-ink);
+}
+
+.ptl-home-cat-title {
+   margin: 1rem 0 0.5rem;
+   font-size: 1.125rem;
+   color: var(--ptl-ink);
+}
+
+.ptl-home-cards .t-Card-icon {
+   background: var(--ptl-accbg);
+}
+
+.ptl-home-cards .t-Card-icon .t-Icon {
+   color: var(--ptl-acc);
+}
+
+.ptl-home-cards .t-Card-title {
+   color: var(--ptl-ink);
+}
+
+.ptl-home-empty {
+   color: var(--ptl-mute);
+}

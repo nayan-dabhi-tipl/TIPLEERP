@@ -66,3 +66,20 @@ cards, Coming soon, portal, refusal), then removed (`tools/test/dry_run_apps.py 
 | no developer toolbar | `availability { status: available }` |
 | friendly error message with a reference, logged | `errorHandling { errorHandlingFunctionName: ptl_error_pkg.handle_error }` (core package) |
 The starter manifest makes the three core-owned (`sync_apps.py`). Test: `tools/test/check_demo_settings.js`.
+
+## Load (T10, D-135)
+Steps as run on 2026-12-06 (repeatable on another system in this order):
+1. backup (`tools/backup/backup_all.sh ptl`); counts snapshot.
+2. `python3 core/tools/load_client_lists.py --client dcm --check`, then `--apply` (30 applications `DCM_...`, their menus,
+   5 access roles, 5 users, no passwords).
+3. icons: `clients/dcm/data/ptl_app_icon_dcm_data.sql` (24 icons chosen by the project lead; the other 6 keep the loader's guess).
+4. free 1110 and 1112: DEMO-FIN and DEMO-INV removed from APEX (`wwv_flow_imp.remove_application`, only these two ids with
+   these aliases).
+5. `python3 core/tools/generate_client_apps.py --client dcm --first-id 1110`: 30 applications 1110 to 1139, folders
+   `clients/dcm/apex/dcm-...`, each imported with `tools/apex_import.sh`.
+6. `samples/demo/deactivate_samples.sql`: sample applications and RAHUL, PRIYA, AMIT inactive; DCM_ADMIN stays.
+7. backup after; `sync_apps.py --check`.
+8. **The project lead sets the demo password**: SQLcl in `clients/dcm/database/scripts`, `@set_demo_passwords.sql`.
+Undo: restore the backup taken before (its `RESTORE.md`), or: `reactivate_samples.sql`, remove 1110 to 1139, re-import DEMO-FIN
+and DEMO-INV from `samples/demo/apex` (ids 1110, 1112), and remove the DCM rows (applications `DCM_...`, roles `DCM_ACCESS_...`,
+the list users) by hand.

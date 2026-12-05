@@ -1,0 +1,7 @@
+{
+  "id": 1133,
+  "alias": "DCM-TRAIN",
+  "code": "DCM_TRAIN",
+  "client": "dcm",
+  "starter_version": "1.0.0"
+}

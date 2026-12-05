@@ -1,0 +1,29 @@
+page 0 (
+    name: Global Page
+
+    region ptl-breadcrumb (
+        name: Breadcrumb
+        type: plSqlDynamicContent
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_shell_pkg.render_breadcrumb;
+                end;
+                ```
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: :APP_PAGE_ID not in (9998, 9999)
+        }
+    )
+
+)

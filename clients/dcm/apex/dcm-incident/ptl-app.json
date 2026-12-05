@@ -1,0 +1,7 @@
+{
+  "id": 1124,
+  "alias": "DCM-INCIDENT",
+  "code": "DCM_INCIDENT",
+  "client": "dcm",
+  "starter_version": "1.0.0"
+}

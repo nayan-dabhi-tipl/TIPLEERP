@@ -8,8 +8,8 @@ create or replace package ptl_loader_pkg is
    --    roles         ptl_role.role_code = <CLIENT>_ACCESS_<nn> or <CLIENT>_ACCESS_ALL (one role per user group: users with
    --                  the same set of applications)
    --    users         ptl_user.user_name of the list (only users that hold no role outside the client's access roles)
-   -- A second load of the same client merges: names and menus are updated, menus and applications that left the list are
-   -- deactivated, the access roles are rebuilt. Passwords are never part of a load (clients/<code>/database/scripts).
+   -- A second load of the same client merges: names and menus are updated (the icon and colour of an existing application
+   -- are kept, D-135), menus and applications that left the list are deactivated, the access roles are rebuilt. Passwords are never part of a load (clients/<code>/database/scripts).
    -- JSON: {"apps":[{"code","name","alias","description","icon","color","seq","menus":[{"code","name","category","alias",
    --        "seq"}]}], "roles":[{"code","name","apps":[app codes]}], "users":[{"name","fullName","designation","unit",
    --        "roles":[role codes]}]}. An application with an empty menu list gets the standard menu set.

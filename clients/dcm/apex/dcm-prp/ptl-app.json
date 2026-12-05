@@ -1,0 +1,7 @@
+{
+  "id": 1131,
+  "alias": "DCM-PRP",
+  "code": "DCM_PRP",
+  "client": "dcm",
+  "starter_version": "1.0.0"
+}

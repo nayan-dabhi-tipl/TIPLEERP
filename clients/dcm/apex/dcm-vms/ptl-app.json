@@ -1,0 +1,7 @@
+{
+  "id": 1114,
+  "alias": "DCM-VMS",
+  "code": "DCM_VMS",
+  "client": "dcm",
+  "starter_version": "1.0.0"
+}

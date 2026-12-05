@@ -1,0 +1,7 @@
+{
+  "id": 1113,
+  "alias": "DCM-RNRSS",
+  "code": "DCM_RNRSS",
+  "client": "dcm",
+  "starter_version": "1.0.0"
+}
