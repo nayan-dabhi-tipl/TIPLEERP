@@ -57,7 +57,7 @@
 
 ### T05 - Loader of the client lists
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** The client's applications and users are loaded from two files, all or nothing.
 - **Do:** `core/tools/load_client_lists.py --client <code> [--check | --apply]` reads `clients/<code>/apps.csv` (app_name, short_code, category, menus) and `users.csv` (username, full_name, designation, unit, apps or ALL); validates everything first and loads nothing on any error; generates short codes and aliases (`<CLIENT>-<CODE>`); roles per user group (users with the same set of applications); standard menus when none are given; one transaction. Templates with two example rows and a README in `clients/dcm/`; the real files ignored by git; `clients/dcm/database/scripts/set_demo_passwords.sql` (`ACCEPT ... HIDE`). Tests `core/tools/test/test_load_client_lists.py`.
 - **Test / pass rule:** loader tests PASS (every planted error refused with nothing loaded; a good test list loads and is removed again); counts equal; no password in any file.

@@ -32,3 +32,12 @@ Runs are added by the tasks (Run D0, D1, ...). Suite R runs through `tools/test/
 | `check_lighthouse.js` | sign-in, landing and the DEMO-FIN home (cards), desktop and mobile: Accessibility 100, Best Practices 100; SEO 63 with only is-crawlable failing on the public/portal pages (D-058) |
 | `run_suite_r.sh demo-t04` | SUITE R PASS, 20 min |
 | standard menu set | created by the loader; tested with T05 (Run D4) |
+
+## Run D4 - loader of the client lists (T05, 2026-12-05)
+| Check | Result |
+|---|---|
+| `upgrade_core.py` | `ptl_loader_pkg` spec and body applied, 0 invalid objects (first body attempt failed: a private function used inside SQL, ORA-00904; fixed with a local variable) |
+| `test_load_client_lists.py --db` (counts snapshot `t05` and `t05b` / compare: no difference) | 38 PASS, SUMMARY all PASS: 14 planted errors refused with nothing loaded, all errors listed in one run, plan (codes, aliases, categories, standard set, roles per group, no password), load into the database (2 applications, standard set `DASHBOARD..SETUP`, users and group roles, no password set), second load merges and deactivates, a user with an outside role refused with nothing changed, `remove_client` refuses a real client, test client removed (0 rows) |
+| `load_client_lists.py --client dcm --check` on the templates | CHECK OK, nothing changed |
+| suite R parts: database scripts, check_core, docs_links, counts | first check_core FAIL: C-09 found the client name `dcm` in the usage text and test of the core tool; made neutral (`<code>`, `ab`); then SUITE R PASS |
+| `set_demo_passwords.sql` | not run (project lead only, hidden prompt); no password in any file |

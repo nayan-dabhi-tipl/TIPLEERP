@@ -953,3 +953,7 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 ## 2026-12-05 - Demo ready T04: app home cards and standard menu set (D-132)
 - `ptl_shell_pkg.render_app_home` (h1 = application name, a heading per category, one Universal Theme card per menu entry, links through `get_menu_url`); starter HOME and the DEMO-FIN/INV homes use it; CSS `.ptl-home*`. Standard menu set defined for the loader (T05). Run D3 all PASS.
 - Files: `ptl_shell_pkg`, starter and demo home pages, `starter-manifest.json` (comment), `ptl-theme.css` and copies, `check_app_shell.js`, README, decision log.
+
+## 2026-12-05 - Demo ready T05: loader of the client lists (D-133)
+- New core package `ptl_loader_pkg` (apply_lists, remove_client for test clients, standard menu set) in the manifest; tool `core/tools/load_client_lists.py`; tests `core/tools/test/test_load_client_lists.py`.
+- `clients/dcm`: README, `apps.template.csv`, `users.template.csv`, `database/scripts/set_demo_passwords.sql`; `.gitignore` keeps the real `apps.csv` / `users.csv` out of git. Run D4 all PASS.

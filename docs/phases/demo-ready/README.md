@@ -42,3 +42,13 @@ Test: `check_app_shell.js` part "Coming soon" (a temporary menu entry `ZZ_SOON` 
 - Standard menu set for an application loaded without menus: Dashboard (category Reports), Masters, Transactions, Approvals,
   Reports, Setup - constant `co_standard_menus` of `ptl_loader_pkg`, created by the loader (T05; tested there).
 Test: `check_app_shell.js` part "home" (cards equal the database, in order, one heading per category, axe 0).
+
+## Loader (T05, D-133)
+- `python3 core/tools/load_client_lists.py --client dcm --check` (plan, changes nothing) and `--apply` (all or nothing, one
+  transaction through `ptl_loader_pkg.apply_lists`). File formats, rules and the password step: `clients/dcm/README.md`.
+- Owned by a load: applications `DCM_<SHORT>` (alias `DCM-<SHORT>`), their menus (or the standard set), roles `DCM_ACCESS_nn`
+  / `DCM_ACCESS_ALL` (one per group of users with the same applications), the list users. A second load merges and deactivates
+  what left the lists.
+- Real `apps.csv` / `users.csv` are ignored by git; templates `apps.template.csv`, `users.template.csv` are committed.
+- Passwords: `clients/dcm/database/scripts/set_demo_passwords.sql`, run by the project lead only (not run by the agent).
+Test: `core/tools/test/test_load_client_lists.py [--db]` (planted errors, plan, load, merge, conflict, removal of test client `zz`).

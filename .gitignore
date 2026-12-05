@@ -26,3 +26,7 @@ node_modules/
 core/database/install/tmp/
 build/
 __pycache__/
+
+# real client lists (application and user names): never in git (D-084); the templates are committed
+clients/*/apps.csv
+clients/*/users.csv
