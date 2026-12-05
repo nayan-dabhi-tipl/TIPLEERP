@@ -931,3 +931,6 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 - New `tools/test/suite_gate.py` (fail loudly: exit code and every FAIL line; `--selftest` 20 PASS; replay on Run P11 logs finds IV-01/IV-03) and `tools/test/run_suite_r.sh` (suite R in one command, stops at the first failing step, counts snapshot/compare per run; `--selftest` 3 PASS; first real run caught its own defect: `timeout` cannot run a shell function, exit 127; fixed with `bash -c` and an exported function; then PASS). Defect follow-up written in `defects.md`.
 - Review checklist: D1 to D6 accepted, D4 condition C-03c-1 (Phase 08); browser item moved to the final combined checklist of the demo; T23 note. Decision D-130.
 - Files: `tools/test/suite_gate.py`, `tools/test/run_suite_r.sh`, `tools/test/README.md`, phase `defects.md`, `tasks.md`, `review-checklist.md`, `docs/decision-log.md`, work log.
+
+## 2026-12-05 - Demo ready: phase folder and task list (D-130)
+- Branch `demo-ready` from `phase-03c`. New `docs/phases/demo-ready/` (README, `tasks.md` T01 to T14, test plan, results, defects); `docs/phases/CURRENT` points to it.
