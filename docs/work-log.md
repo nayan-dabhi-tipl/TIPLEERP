@@ -905,3 +905,9 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 - Fixes during the task: the starter's `static-files.apx` stored in the normalised form (a fresh copy is in sync; starter re-imported); no application id literal in core (C-09): default base from `render_apex.py`, test ids computed.
 - Docs: `docs/guides/developer-guide.md` section 11, `test-results.md` Run P9.
 - Files: `core/tools/new_app.py`, `core/tools/test/test_new_app.py`, `core/apex/ptl-starter/shared-components/static-files.apx`, developer guide, `test-results.md`, `tasks.md`, work log.
+
+## 2026-12-05 - Phase 03c T13: core/tools/sync_apps.py and check C-04
+- New `core/tools/sync_apps.py` (`--check`, `--apply [--import]`, `--c04-globs`) and `core/tools/test/test_sync_apps.py` (19 PASS). `core/tools/c04_allowlist.txt` stays empty, comment explains the globs from the manifest (D-129).
+- C-04 on exports (Run P10): synced copies of DEMO-FIN and DEMO-INV imported, only core-owned files differed; PASS with the globs; originals imported again, strict PASS; counts equal; check_core PASS.
+- Docs: developer guide section 12, decision D-129.
+- Files: `core/tools/sync_apps.py`, `core/tools/test/test_sync_apps.py`, `core/tools/c04_allowlist.txt`, developer guide, `test-results.md`, `tasks.md`, `docs/decision-log.md`, work log.

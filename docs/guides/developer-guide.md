@@ -82,3 +82,15 @@ On windows of at least 961 px wide and 600 px high the landing page of `PTL-PORT
 - What the core owns inside the copy is listed in `core/apex/ptl-starter/starter-manifest.json` (README of Phase 03c, section
   "Starter"): never change those parts in the copy; build the client's pages and components next to them.
 - Tests: `python3 core/tools/test/test_new_app.py` (copies under `build/apex`, nothing imported).
+
+## 12. Core upgrade of client applications (Phase 03c T13, D-129)
+- After a core release changed the starter (`core/apex/ptl-starter/`), every business application follows it in its core-owned
+  parts only: `python3 core/tools/sync_apps.py --check` (lists drift per application; exit 1 when anything drifted, also when
+  a subscribed component of the imported application needs a refresh), then `python3 core/tools/sync_apps.py --apply [--import]`.
+- Applications: every folder under `samples/*/apex` and `clients/*/apex` with a `ptl-app.json`, or `--app <folder>`.
+- `--apply` never changes a client page, a client component (for example the list `navigation-menu`) or a client value (alias,
+  name, `APP_CODE` value, salt): it compares the client fingerprint before and after and puts the folder back if anything would
+  change. It validates every application and imports with `--import` (through `tools/apex_import.sh`).
+- Check C-04 after a sync: `core/tools/check_c04_apps.sh snapshot <label>` before; after the import
+  `core/tools/check_c04_apps.sh compare <label> $(python3 core/tools/sync_apps.py --c04-globs | sed 's/^/--allow /')`.
+- Tests: `python3 core/tools/test/test_sync_apps.py` (copies under `build/apex`, nothing imported).

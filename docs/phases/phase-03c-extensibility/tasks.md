@@ -230,7 +230,7 @@ Database scripts `phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03_
 
 ### T13 - `core/tools/sync_apps.py` and check C-04
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** Client applications follow a core upgrade in their core-owned parts only.
 - **Touches:** `core/tools/sync_apps.py` (new), `core/tools/c04_allowlist.txt` (core-owned paths from the manifest), tests.
 - **Do:**

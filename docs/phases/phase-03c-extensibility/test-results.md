@@ -206,3 +206,11 @@ Deployment order D-117: `upgrade_core.py` (2 scripts, client data unchanged), th
 | NA-01 | `core/tools/test/test_new_app.py`: copy made and validated; alias, name, APP_NAME, APP_CODE set; new salt; `ptl-app.json`; version; no manifest in the copy; core files equal the starter; a sync of a fresh copy changes nothing; two copies have different salts; refused: id outside the list, core id, alias of a repository folder, id used in the dictionary, `PTL-` alias, `--register` without icon and colour, non-empty output folder (each writes nothing); starter source unchanged; temporary folders removed | 25 PASS. First run: 1 FAIL "a sync of the fresh copy changes nothing" (the starter's `static-files.apx` had a double blank line that the rewrite normalises); fix attempt 1: the starter file stored normalised, starter re-imported |
 | - | `check_core.sh` | first run C-09 FAIL (application id literals in `new_app.py` and its test); fixed by taking the default base from `render_apex.py` and computing the test ids; then PASS (C-08 SKIPPED) |
 | - | rows | no row written (no import, no `--register`) |
+
+## Run P10 - sync_apps.py and C-04 (T13, 2026-12-05)
+| Id | Check | Result |
+|---|---|---|
+| SA-01 | `core/tools/test/test_sync_apps.py`: fresh copy in step; planted drift (old css version, changed security header, changed Page 0, old static file) reported with exit 1 and no client path; `--check` changes nothing; `--apply` repairs all four; edited client page, client page added by hand and client navigation-menu entry unchanged (hash, fingerprint); `--check` afterwards exit 0; `--c04-globs`; the starter refused as a client application; starter source unchanged | 19 PASS |
+| C4-01 | C-04 on exports: snapshot `p03c13`; copies of DEMO-FIN and DEMO-INV synced with `--apply --import` (3 core paths each: `application.apx`, `pages/p09999-login.apx`, `static-files.apx`) | strict compare: 4 files differ, all core-owned (`application.apx`, `p09999-login.apx` of each); with the globs of `--c04-globs`: PASS (84 files) |
+| C4-01 | DEMO-FIN and DEMO-INV imported again from the repository | C-04 strict PASS (84 files unchanged) |
+| - | `check_core.sh`; counts compare `p03c13` | PASS (C-08 SKIPPED); no difference |
