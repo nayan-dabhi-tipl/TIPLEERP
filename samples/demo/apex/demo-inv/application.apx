@@ -49,8 +49,17 @@ app DEMO-INV (
             #APP_FILES#ptl-login.1.4.0.min.css
         ]
     }
+    security {
+        httpResponseHeaders:
+            ```
+            Content-Security-Policy: default-src 'self' #APEX_CSP_NONCE#; script-src 'self' #APEX_CSP_NONCE#; style-src 'self' #APEX_CSP_NONCE#; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+            Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+            Cross-Origin-Opener-Policy: same-origin
+            X-Robots-Tag: noindex, nofollow
+            ```
+    }
     sessionStateProtection {
-        checksumSalt: 9743D60DA7F6D043ED8B09EE7DE4E661040CD7001E9D173CA8FD3556E7B4DEF5
+        checksumSalt: 17833A758E07934356B0334359B930D4BFE608D6CE6B424E2177095C543D8CA2
     }
     runtime {
         allowFeedback: false
@@ -69,6 +78,12 @@ app DEMO-INV (
         value {
             staticValue: INV
             onUpgradeKeepValue: true
+        }
+    )
+
+    appSetting PTL_STARTER_VERSION (
+        value {
+            staticValue: 1.0.0
         }
     )
 

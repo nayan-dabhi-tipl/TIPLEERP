@@ -242,7 +242,7 @@ Database scripts `phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03_
 
 ### T14 - DEMO-FIN and DEMO-INV rebuilt as copies of the starter
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** The two demo applications are real starter copies; nothing changes for the users.
 - **Touches:** `samples/demo/apex/demo-fin/`, `samples/demo/apex/demo-inv/`, the imported applications 1110 and 1112.
 - **Do:**

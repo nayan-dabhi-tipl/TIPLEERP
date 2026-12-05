@@ -214,3 +214,28 @@ Deployment order D-117: `upgrade_core.py` (2 scripts, client data unchanged), th
 | C4-01 | C-04 on exports: snapshot `p03c13`; copies of DEMO-FIN and DEMO-INV synced with `--apply --import` (3 core paths each: `application.apx`, `pages/p09999-login.apx`, `static-files.apx`) | strict compare: 4 files differ, all core-owned (`application.apx`, `p09999-login.apx` of each); with the globs of `--c04-globs`: PASS (84 files) |
 | C4-01 | DEMO-FIN and DEMO-INV imported again from the repository | C-04 strict PASS (84 files unchanged) |
 | - | `check_core.sh`; counts compare `p03c13` | PASS (C-08 SKIPPED); no difference |
+
+## Run P11 - DEMO-FIN and DEMO-INV rebuilt as copies of the starter, suite R (T14, 2026-12-05)
+Rebuild: old folders moved aside; `new_app.py` with the same id, alias, name and `APP_CODE` (new salt, `ptl-app.json`); the demos'
+own home pages copied back; `generate_placeholder_pages.py` (FIN 15, INV 11 pages): the generated pages and the build option
+are byte-identical to the old ones. Differences to the old sources: `application.apx` (the `security` block, the new salt,
+`PTL_STARTER_VERSION`), `pages/p09999-login.apx` (title `&APP_NAME. - Log In`, rendered as before), `static-files.apx` (blank
+line), new `ptl-app.json`. Imported with `install_apex.sh --base 1100 --samples`.
+
+| Test | Result |
+|---|---|
+| `sync_apps.py --check` (with the dictionary) | exit 0: DEMO-FIN and DEMO-INV in step with starter 1.0.0, no subscription needs refresh |
+| C-04 compare `p03c14` | strict: 4 files differ, exactly the expected starter additions: `demo-fin/application.apx`, `demo-fin/pages/p09999-login.apx`, `demo-inv/application.apx`, `demo-inv/pages/p09999-login.apx`; with the globs of `--c04-globs`: PASS (84 files) |
+| Database scripts `phase_01` 24, `phase_02_db` 48, `phase_03_db` 26, `phase_03b_core` 26 | 122 PASS and **2 FAIL** in the first run (IV-01, IV-03: tests not updated to D-117, DEF-03c-03); after the fix 124 PASS |
+| `check_core.sh --with-snapshots --with-apps` | PASS (C-01 to C-07, C-09, runner nothing pending, self-test); C-08 SKIPPED (Phase 05, D-127) |
+| Smoke suite S | 56 PASS (the demos now send CSP; no CSP event) |
+| `check_access.js` | 118 PASS (access matrix unchanged, switch, sign-out) |
+| `check_starter.js` | 23 PASS |
+| `check_landing_fit.js --check p03c14` / `check_landing_axe.js` | 90 PASS / 10 PASS (axe took 125 s, not 51 minutes as in Run P0) |
+| `check_meta` 13, `check_login` 9, `check_login_error` 9, `check_identity` 7, `check_css_defaults` 13, `check_upgrade_core.sh` 14 | all PASS |
+| `test_new_app.py` 25, `test_sync_apps.py` 19 | all PASS |
+| `check_docs_links.py`; `rename_module.py --dry-run` | PASS; 0 / 0 / 0 |
+| counts compare `p03c14` | no difference (`ptl_app` rows unchanged) |
+| counts compare `p03c` (phase start) | `ptl_install_version` 62 -> 78 (runner rows of DEF-03c-01 and T08a), APEX applications 4 -> 5 (the starter); every client table equal |
+
+Run time of suite R: about 49 minutes (14:00 to 14:48).

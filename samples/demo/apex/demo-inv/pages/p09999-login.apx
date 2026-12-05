@@ -1,7 +1,7 @@
 page 9999 (
     name: Login Page
     alias: LOGIN
-    title: Inventory & Stores - Log In
+    title: &APP_NAME. - Log In
     appearance {
         pageTemplate: @/blank
         templateOptions: #DEFAULT#

@@ -911,3 +911,8 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 - C-04 on exports (Run P10): synced copies of DEMO-FIN and DEMO-INV imported, only core-owned files differed; PASS with the globs; originals imported again, strict PASS; counts equal; check_core PASS.
 - Docs: developer guide section 12, decision D-129.
 - Files: `core/tools/sync_apps.py`, `core/tools/test/test_sync_apps.py`, `core/tools/c04_allowlist.txt`, developer guide, `test-results.md`, `tasks.md`, `docs/decision-log.md`, work log.
+
+## 2026-12-05 - Phase 03c T14: DEMO-FIN and DEMO-INV rebuilt as copies of the starter
+- `samples/demo/apex/demo-fin` and `demo-inv` made again with `new_app.py` (same id, alias, name, `APP_CODE`; new salt; `ptl-app.json`), the demos' home pages kept, the placeholder pages regenerated (byte-identical); new `samples/demo/README.md`. Imported with `install_apex.sh`. Visible change for users: none, except that the demos now send the security headers (CSP) like the portal.
+- Suite R (Run P11): all PASS after DEF-03c-03 (two 03b database tests not updated to D-117; tests updated, 26 PASS). C-04 differences only in the expected starter parts; `sync_apps.py --check` exit 0; counts equal to `p03c14`.
+- Files: `samples/demo/apex/demo-fin/**`, `samples/demo/apex/demo-inv/**`, `samples/demo/README.md`, `core/database/tests/phase_03b_core_tests.sql`, `defects.md`, `test-results.md`, `tasks.md`, work log.
