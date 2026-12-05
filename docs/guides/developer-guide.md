@@ -67,3 +67,18 @@ On windows of at least 961 px wide and 600 px high the landing page of `PTL-PORT
   session (for every application of the shared session), commits and shows a fresh sign-in page. The starter has it; a new
   business application keeps the entry as it is. Test: `node tools/test/check_access.js --signout-only` (part 5 of the full run).
 
+
+## 11. New business application from the starter (Phase 03c T12, D-128)
+- Every business application is a copy of the core starter `PTL-STARTER` (`core/apex/ptl-starter/`), made with
+  `python3 core/tools/new_app.py --code FIN --name "Finance & Accounts" --alias X-FIN --id <business id> --client x`.
+  Optional: `--out <folder>` (default `clients/<client>/apex/<alias lower>`), `--import` (through `tools/apex_import.sh`),
+  `--register --icon fa-... --color "#RRGGBB" [--seq N]` (inserts the `ptl_app` row only when no row has the code or alias;
+  never updates), `--no-validate`, `--no-db` (skips the dictionary check).
+- It refuses: an id outside `tools/apex_allowed_ids.txt` or a core id (base + 0 to 3); an alias `PTL-...`; an alias that another
+  application folder of the repository uses; an id or alias that another application of the workspace uses (the same id with the
+  same alias is a rebuild and allowed); an output folder that exists and is not empty.
+- The copy gets the alias, name, `APP_NAME`, the value of `APP_CODE` and a **new random checksum salt**; `PTL_STARTER_VERSION`
+  comes from the starter; `ptl-app.json` records id, alias, code, client and starter version for `sync_apps.py`.
+- What the core owns inside the copy is listed in `core/apex/ptl-starter/starter-manifest.json` (README of Phase 03c, section
+  "Starter"): never change those parts in the copy; build the client's pages and components next to them.
+- Tests: `python3 core/tools/test/test_new_app.py` (copies under `build/apex`, nothing imported).

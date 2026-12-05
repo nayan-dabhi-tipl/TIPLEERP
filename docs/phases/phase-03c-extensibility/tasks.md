@@ -218,7 +218,7 @@ Database scripts `phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03_
 
 ### T12 - `core/tools/new_app.py`
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** A business application is made from the starter with one command.
 - **Touches:** `core/tools/new_app.py` (new), `core/tools/test/` (tests).
 - **Do:**

@@ -899,3 +899,9 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 - New `tools/test/check_starter.js` (dictionary and browser). Run P8: validation at base 2100, import at base 1100, check_starter 23 PASS (one test fault fixed: live DOM instead of server HTML), check_core PASS, counts equal.
 - Guides: `docs/guides/install-guide.md`, `core/docs/install-guide.md`; `tools/test/README.md`.
 - Files: `core/apex/ptl-starter/**`, `core/tools/install_apex.sh`, `core/tools/build-assets.sh`, `tools/test/check_starter.js`, guides, phase README, `test-results.md`, `tasks.md`, work log.
+
+## 2026-12-05 - Phase 03c T12: core/tools/new_app.py
+- New `core/tools/new_app.py` (checks, copy of the starter, client values and new salt, `ptl-app.json`, validation, `--import`, `--register` insert-only) and `core/tools/test/test_new_app.py` (25 PASS).
+- Fixes during the task: the starter's `static-files.apx` stored in the normalised form (a fresh copy is in sync; starter re-imported); no application id literal in core (C-09): default base from `render_apex.py`, test ids computed.
+- Docs: `docs/guides/developer-guide.md` section 11, `test-results.md` Run P9.
+- Files: `core/tools/new_app.py`, `core/tools/test/test_new_app.py`, `core/apex/ptl-starter/shared-components/static-files.apx`, developer guide, `test-results.md`, `tasks.md`, work log.
