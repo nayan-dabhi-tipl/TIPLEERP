@@ -75,7 +75,7 @@
 
 ### T07 - Demo settings
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** The demo looks like a product, not a development system.
 - **Do:** application debugging off in every application (closes DEF-03-09 for the demo: `debug=YES` in a URL does nothing); no developer toolbar for demo users; a friendly error page: an unexpected error shows a short message with a reference and is logged (`ptl_log_pkg`).
 - **Test / pass rule:** a `debug=YES` URL does not switch on debug (no debug rows); no developer toolbar markup; a forced test error shows the friendly text and writes one error row (removed by the test); suite R parts PASS.

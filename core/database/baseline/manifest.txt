@@ -59,6 +59,8 @@ INSTALL	code	packages/ptl_portal_ui_pkg.pkb
 INSTALL	code	packages/ptl_shell_pkg.pkb
 INSTALL	code	packages/ptl_loader_pkg.pks
 INSTALL	code	packages/ptl_loader_pkg.pkb
+INSTALL	code	packages/ptl_error_pkg.pks
+INSTALL	code	packages/ptl_error_pkg.pkb
 INSTALL	code	ddl/views/ptl_app_menu_list_v.sql
 SEED	once	data/ptl_role_data.sql
 SEED	once	data/ptl_menu_category_data.sql

@@ -50,3 +50,10 @@ Runs are added by the tasks (Run D0, D1, ...). Suite R runs through `tools/test/
 | `check_dry_run.js` | 11 PASS, SUMMARY all PASS: 30 applications imported and registered; ZZ_DR_ALL: every application opens with h1 = name, one card and one left menu entry per menu; home and Coming soon axe 0; a card opens Coming soon with the menu name; the portal links all 30; no CSP event or console error; ZZ_DR_ONE: a granted application opens, the portal links exactly the 3 granted, a fourth is refused |
 | `dry_run_apps.py remove` | 30 applications removed (`wwv_flow_imp.remove_application`, only ZZ- aliases in 1140-1169), test client removed; 0 applications in the range; 0 ZZ users; build folders removed; id range removed from `tools/apex_allowed_ids.txt`; password file removed |
 | counts snapshot `dryrun` / compare | every client and core data table equal; the only differences are `ptl_install_version` +2 and one package (spec and body), the T07 package `ptl_error_pkg` installed during the run - not from the dry run |
+
+## Run D6 - demo settings (T07, 2026-12-05)
+| Check | Result |
+|---|---|
+| `upgrade_core.py` | `ptl_error_pkg` spec and body applied, 0 invalid objects |
+| `check_demo_settings.js` (counts snapshot `t07` / compare: no difference) | 14 PASS, SUMMARY all PASS: unexpected database error -> friendly text with reference and one `ptl_error_log` row with that reference (removed); ORA-20xxx keeps its text; validation message unchanged; internal APEX error -> friendly text; master, portal, starter, DEMO-FIN, DEMO-INV: availability Available, debugging Not Allowed, handler `ptl_error_pkg.handle_error`; `debug=YES` on portal and DEMO-FIN writes no debug message and shows no developer toolbar; temporary users removed. First run: 5 FAIL of the test itself (it expected the dictionary text "No", APEX says "Not Allowed"); expected value corrected, then all PASS |
+| suite R | see Run D7 (the full run covers T07) |

@@ -58,3 +58,11 @@ The whole pipeline ran with the 30 sample applications as test client `zz`: list
 applications made with `new_app.py` and imported (ids 1140 to 1169, allowed only for the run), checked in the browser (shell,
 cards, Coming soon, portal, refusal), then removed (`tools/test/dry_run_apps.py remove`). Lesson: generated copies must live in
 `build/apex/` (the only build folder `tools/apex_import.sh` accepts). Results: `test-results.md` Run D5.
+
+## Demo settings (T07, D-134)
+| Setting | Where |
+|---|---|
+| debugging off (`debug=YES` is ignored; DEF-03-09) | `runtime { debugging: false }` and `deployments/default.json` of master, portal, starter and every business application |
+| no developer toolbar | `availability { status: available }` |
+| friendly error message with a reference, logged | `errorHandling { errorHandlingFunctionName: ptl_error_pkg.handle_error }` (core package) |
+The starter manifest makes the three core-owned (`sync_apps.py`). Test: `tools/test/check_demo_settings.js`.

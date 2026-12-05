@@ -17,6 +17,8 @@
       "javaScript",
       "security",
       "runtime",
+      "availability",
+      "errorHandling",
       "appSetting APP_CODE",
       "appSetting PTL_STARTER_VERSION"
     ],
@@ -31,6 +33,7 @@
     ]
   },
   "core_files": [
+    "deployments/default.json",
     "pages/p00000-global-page.apx",
     "pages/p09000-coming-soon.apx",
     "pages/p09998-change_password.apx",

@@ -960,3 +960,6 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 
 ## 2026-12-05 - Demo ready T06: dry run with the 30 sample applications
 - New `tools/test/dry_run_apps.py` (load / generate / remove for the test client `zz`) and `tools/test/check_dry_run.js`. 30 applications generated from the starter, imported (ids 1140 to 1169, temporarily allowed), checked in the browser and removed again; the allowed ids are back to 1100-1103, 1110-1139. Run D5 all PASS.
+
+## 2026-12-05 - Demo ready T07: demo settings (D-134)
+- Debugging off (`runtime` and `deployments/default.json`), availability Available, error handler `ptl_error_pkg.handle_error` (new core package, friendly text with reference, logged) in master, portal, starter; starter manifest makes them core-owned; DEMO-FIN/INV synced; all imported. New `tools/test/check_demo_settings.js`. Phase plan note on DEF-03-09. Run D6 all PASS.

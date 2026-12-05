@@ -54,6 +54,13 @@ app PTL-MASTER (
     }
     runtime {
         allowFeedback: false
+        debugging: false
+    }
+    availability {
+        status: available
+    }
+    errorHandling {
+        errorHandlingFunctionName: ptl_error_pkg.handle_error
     }
 
     substitution APP_NAME (
