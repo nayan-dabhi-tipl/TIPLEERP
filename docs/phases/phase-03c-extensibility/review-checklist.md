@@ -21,16 +21,23 @@ Legend: **OK** = evidence found; **DOUBTFUL** = evidence found but you should de
 | 13 | Documents: README (as built, exit criteria, open items), developer guide 10 to 12, install guides, samples README, decisions D-115 to D-129, work log | OK | T21; docs links PASS, rename dry run 0 |
 | 14 | No secrets in git | OK | Run P18: 1 hit reviewed (a test description) |
 | 15 | Scope change D-127 recorded: T15 to T20 MOVED to Phase 05; new order 03c, 04, 05, 06, 03d, 03e, 07, 08 | OK | `tasks.md`, `docs/01-phase-plan.md`, CLAUDE.md |
-| 16 | Browser check in real Chrome (four users, demo apps, session switch, sign-out, console) | open | T23 (the project lead) |
+| 16 | Browser check in real Chrome (four users, demo apps, session switch, sign-out, console) | open | moved into the final combined browser test with the demo: `docs/phases/demo-ready/final-browser-checklist.md` (D-130) |
 
 Reviewer: ____________  Date: ____________  Decision (PASS / PASS WITH CONDITIONS / RETURN): ____________
 
-## 2. Doubts for the project lead
-| # | Doubt | Proposal |
+## 2. Doubts for the project lead (decided 2026-12-05, D-130)
+| # | Doubt | Proposal | Decision |
+|---|---|---|---|
+| D1 | DEMO-FIN and DEMO-INV now send the security headers (CSP, permissions policy, COOP, X-Robots-Tag) like the portal; before 03c only the portal did. | Accept: every business application must pass the CSP rule (CLAUDE.md section 7); smoke, axe and Lighthouse PASS with them | ACCEPTED |
+| D2 | A client can not add its own CSS or JS files at application level in a starter copy: the `css` and `javaScript` blocks of `application.apx` are core-owned and a sync rewrites them. | Accept for now; client files go on the client's own pages (page-level file URLs). If a client needs application-level files, add a client-owned extra block in a later starter version | ACCEPTED |
+| D3 | The demos keep their Phase 03 home pages, which hold a small static HTML text (client pages, not core). | Accept; Phase 07 replaces the demo pages | ACCEPTED |
+| D4 | Residual of D-116 (a session left without its cookie after Back to `login?session=0`, until the idle timeout) stays for Phase 08. | Keep in Phase 08 | ACCEPTED **as condition C-03c-1** (security residual): fixed or accepted again in Phase 08 |
+| D5 | The external identity part of the authentication spikes is BLOCKED (identities LATER); 03e needs one stop for them first. | Plan the identities stop at the start of 03e | ACCEPTED |
+| D6 | DEF-03c-03: two Phase 03b database tests had not followed D-117 and failed unnoticed from DEF-03c-01 until T14. | Accept the fix | ACCEPTED; follow-up done: suite R only through `run_suite_r.sh`, which fails and stops on any FAIL line (defects.md) |
+
+## 3. Conditions
+| Id | Condition | Owner phase |
 |---|---|---|
-| D1 | DEMO-FIN and DEMO-INV now send the security headers (CSP, permissions policy, COOP, X-Robots-Tag) like the portal; before 03c only the portal did. | Accept: every business application must pass the CSP rule (CLAUDE.md section 7); smoke, axe and Lighthouse PASS with them |
-| D2 | A client can not add its own CSS or JS files at application level in a starter copy: the `css` and `javaScript` blocks of `application.apx` are core-owned and a sync rewrites them. | Accept for now; client files go on the client's own pages (page-level file URLs). If a client needs application-level files, add a client-owned extra block in a later starter version |
-| D3 | The demos keep their Phase 03 home pages, which hold a small static HTML text (client pages, not core). | Accept; Phase 07 replaces the demo pages |
-| D4 | Residual of D-116 (a session left without its cookie after Back to `login?session=0`, until the idle timeout) stays for Phase 08. | Keep in Phase 08 |
-| D5 | The external identity part of the authentication spikes is BLOCKED (identities LATER); 03e needs one stop for them first. | Plan the identities stop at the start of 03e |
-| D6 | DEF-03c-03: two Phase 03b database tests had not followed D-117 and failed unnoticed from DEF-03c-01 until T14, because the browser-only runs did not include the database scripts. | Accept the fix; from now on every task that changes a table or the runner runs the database scripts too |
+| C-03c-1 | Session residual D-116 (D4): a session left without its cookie until the idle timeout is fixed or accepted again | Phase 08 |
+
+Reviewer, date and decision are signed by the project lead after the final combined browser test (`docs/phases/demo-ready/final-browser-checklist.md`).

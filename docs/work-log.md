@@ -926,3 +926,8 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 - Run P18 (15:01 to 16:05): database 124, check_core with snapshots and apps, upgrade proof 16, smoke 56, access 118, starter 23, landing fit 90, axe 10, Lighthouse 13 (A11y 100, BP 100, SEO 63), meta, login, login error, identity, css defaults, upgrade core 14, new_app 25, sync_apps 19, docs links, rename 0: all PASS; counts only the expected differences against `p03c`; secrets grep reviewed; 0 invalid, 0 `ZZ`, 0 `zz`.
 - New `review-checklist.md` (16 items, doubts D1 to D6); README exit criteria; tag `phase-03c-ready` on this commit.
 - Files: `test-results.md`, `review-checklist.md`, phase README, `tasks.md`, work log.
+
+## 2026-12-05 - Phase 03c: DEF-03c-03 follow-up, review doubts decided (D-130), demo goal
+- New `tools/test/suite_gate.py` (fail loudly: exit code and every FAIL line; `--selftest` 20 PASS; replay on Run P11 logs finds IV-01/IV-03) and `tools/test/run_suite_r.sh` (suite R in one command, stops at the first failing step, counts snapshot/compare per run; `--selftest` 3 PASS; first real run caught its own defect: `timeout` cannot run a shell function, exit 127; fixed with `bash -c` and an exported function; then PASS). Defect follow-up written in `defects.md`.
+- Review checklist: D1 to D6 accepted, D4 condition C-03c-1 (Phase 08); browser item moved to the final combined checklist of the demo; T23 note. Decision D-130.
+- Files: `tools/test/suite_gate.py`, `tools/test/run_suite_r.sh`, `tools/test/README.md`, phase `defects.md`, `tasks.md`, `review-checklist.md`, `docs/decision-log.md`, work log.

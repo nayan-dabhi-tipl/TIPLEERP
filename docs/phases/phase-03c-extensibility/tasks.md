@@ -46,6 +46,7 @@ The identities are asked for **once**, in the batched stop T08, for this phase *
 9. Docs are updated in the same task (work-log entry per task with files and results; a decision in `docs/decision-log.md` for every design choice; `test-results.md` for every test run).
 
 ## Regression suite R (used in T14, T22 and wherever a task says "suite R")
+**Since DEF-03c-03 suite R runs only through `bash tools/test/run_suite_r.sh <label> [--with-proof] [--with-lighthouse]`: any FAIL line or non-zero exit in any step fails the whole run and stops it (`tools/test/suite_gate.py`).**
 Database scripts `phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03_db_tests.sql` 26, `phase_03b_core_tests.sql` 26 (the new `phase_03c_tests.sql` moved to Phase 05 with T15 to T17, D-127) (all PASS); smoke suite S (`node tools/test/run_smoke.js`, 56 PASS before this phase); `check_access.js` (30 PASS before this phase, more after T03), `check_landing_fit.js --check`, `check_landing_axe.js`, `check_meta`, `check_login`, `check_login_error`, `check_identity`, `check_css_defaults`; `bash core/tools/check_core.sh --with-snapshots --with-apps` (C-08 stays SKIPPED until Phase 05, D-127); `core/tools/upgrade_proof.sh` whenever an upgrade script was added; `bash tools/check_upgrade_core.sh`; `python3 tools/check_docs_links.py`; `python3 tools/rename_module.py --dry-run` 0 changes; counts compare. A failing test is never skipped or weakened. A transient network error (ORA-17868, navigation timeout) is repeated once and recorded; it is not a pass.
 
 ## Rollback
@@ -360,6 +361,7 @@ Database scripts `phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03_
 - **Status:** PENDING
 - **Goal:** The final manual check, the decision and the push.
 - **Touches:** Nothing is changed by Claude Code.
+- **Note (2026-12-05, D-130):** the browser steps of this task are done by the project lead once, together with the demo, from `docs/phases/demo-ready/final-browser-checklist.md`; the review is signed then.
 - **Do:**
   - **Print these instructions and STOP.** In Chrome (Incognito, no extensions):
   - 1. Sign in as RAHUL, PRIYA, AMIT and DCM_ADMIN: tiles, Quick access and Menus as before; DEMO-FIN and DEMO-INV open as their access allows (the starter copies).
