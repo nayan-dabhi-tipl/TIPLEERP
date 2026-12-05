@@ -41,3 +41,12 @@ Runs are added by the tasks (Run D0, D1, ...). Suite R runs through `tools/test/
 | `load_client_lists.py --client dcm --check` on the templates | CHECK OK, nothing changed |
 | suite R parts: database scripts, check_core, docs_links, counts | first check_core FAIL: C-09 found the client name `dcm` in the usage text and test of the core tool; made neutral (`<code>`, `ab`); then SUITE R PASS |
 | `set_demo_passwords.sql` | not run (project lead only, hidden prompt); no password in any file |
+
+## Run D5 - dry run with the 30 sample applications (T06, 2026-12-05)
+| Check | Result |
+|---|---|
+| `dry_run_apps.py load` (test client `zz`: 30 applications with their menus and categories from the sample data, users ZZ_DR_ONE with 3 applications and ZZ_DR_ALL with ALL; random password only in `~/.cache/ptl-test`) | loader PLAN 30 applications, 2 roles, 2 users; APPLIED |
+| `dry_run_apps.py generate` (new_app.py, ids 1140 to 1169 temporarily allowed, aliases ZZ-...) | 30 PASS (first attempt refused every import: `tools/apex_import.sh` accepts only `build/apex/` as build folder; copies moved there; second attempt all PASS) |
+| `check_dry_run.js` | 11 PASS, SUMMARY all PASS: 30 applications imported and registered; ZZ_DR_ALL: every application opens with h1 = name, one card and one left menu entry per menu; home and Coming soon axe 0; a card opens Coming soon with the menu name; the portal links all 30; no CSP event or console error; ZZ_DR_ONE: a granted application opens, the portal links exactly the 3 granted, a fourth is refused |
+| `dry_run_apps.py remove` | 30 applications removed (`wwv_flow_imp.remove_application`, only ZZ- aliases in 1140-1169), test client removed; 0 applications in the range; 0 ZZ users; build folders removed; id range removed from `tools/apex_allowed_ids.txt`; password file removed |
+| counts snapshot `dryrun` / compare | every client and core data table equal; the only differences are `ptl_install_version` +2 and one package (spec and body), the T07 package `ptl_error_pkg` installed during the run - not from the dry run |

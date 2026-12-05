@@ -66,7 +66,7 @@
 
 ### T06 - Dry run with the 30 sample applications
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** The whole pipeline works for 30 applications before the client's lists arrive.
 - **Do:** test client `zz` with the 30 sample applications (names and menus from the database) and two test users; load, generate all 30 from the starter with `new_app.py` (aliases `ZZ-...`, test range 1140 to 1169 added to `tools/apex_allowed_ids.txt` for this run), import; check one login, the shell, the menu, Coming soon, refusal; then remove the applications (only `ZZ-` aliases in the test range) and the rows; remove the test range again.
 - **Test / pass rule:** the checks PASS; after the removal: no application in the test range, counts equal to before, 0 `ZZ` users.

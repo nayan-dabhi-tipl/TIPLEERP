@@ -957,3 +957,6 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 ## 2026-12-05 - Demo ready T05: loader of the client lists (D-133)
 - New core package `ptl_loader_pkg` (apply_lists, remove_client for test clients, standard menu set) in the manifest; tool `core/tools/load_client_lists.py`; tests `core/tools/test/test_load_client_lists.py`.
 - `clients/dcm`: README, `apps.template.csv`, `users.template.csv`, `database/scripts/set_demo_passwords.sql`; `.gitignore` keeps the real `apps.csv` / `users.csv` out of git. Run D4 all PASS.
+
+## 2026-12-05 - Demo ready T06: dry run with the 30 sample applications
+- New `tools/test/dry_run_apps.py` (load / generate / remove for the test client `zz`) and `tools/test/check_dry_run.js`. 30 applications generated from the starter, imported (ids 1140 to 1169, temporarily allowed), checked in the browser and removed again; the allowed ids are back to 1100-1103, 1110-1139. Run D5 all PASS.

@@ -52,3 +52,9 @@ Test: `check_app_shell.js` part "home" (cards equal the database, in order, one 
 - Real `apps.csv` / `users.csv` are ignored by git; templates `apps.template.csv`, `users.template.csv` are committed.
 - Passwords: `clients/dcm/database/scripts/set_demo_passwords.sql`, run by the project lead only (not run by the agent).
 Test: `core/tools/test/test_load_client_lists.py [--db]` (planted errors, plan, load, merge, conflict, removal of test client `zz`).
+
+## Dry run (T06)
+The whole pipeline ran with the 30 sample applications as test client `zz`: lists built from the sample data, loaded, 30
+applications made with `new_app.py` and imported (ids 1140 to 1169, allowed only for the run), checked in the browser (shell,
+cards, Coming soon, portal, refusal), then removed (`tools/test/dry_run_apps.py remove`). Lesson: generated copies must live in
+`build/apex/` (the only build folder `tools/apex_import.sh` accepts). Results: `test-results.md` Run D5.
