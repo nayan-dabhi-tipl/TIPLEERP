@@ -1,6 +1,25 @@
 list navigation-bar (
     name: Navigation Bar
 
+    entry all-apps (
+        label: All apps
+        icon {
+            imageIconCssClasses: fa-th-large
+        }
+        layout {
+            sequence: 5
+        }
+        link {
+            target: {
+                type: url
+                url: &PTL_PORTAL_URL.
+            }
+        }
+        serverSideCondition {
+            type: userIsAuthenticated
+        }
+    )
+
     entry app-user (
         label: &APP_USER.
         icon {
@@ -76,5 +95,21 @@ list navigation-menu (
         }
     )
 
+)
+
+list ptl-app-menu (
+    name: PTL Application Menu
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            select v.lvl, v.label, v.target, v.is_current, v.image
+              from ptl_app_menu_list_v v
+             order by v.sort_category, v.sort_menu, v.lvl
+            ```
+    }
+    subscription {
+        master: @/1100/ptl-app-menu
+    }
 )
 

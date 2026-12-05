@@ -45,3 +45,35 @@ appComputation ptl-user-name (
         master: @/1100/ptl-user-name
     }
 )
+
+appComputation ptl-app-header-html (
+    itemName: PTL_APP_HEADER_HTML
+    execution {
+        point: beforeHeader
+        sequence: 15
+    }
+    computation {
+        type: functionBody
+        language: plsql
+        plsqlFunctionBody: return ptl_shell_pkg.get_app_header_html(p_logo_url => apex_page.get_url(p_request => 'APPLICATION_PROCESS=PTL_BRAND_LOGO', p_plain_url => true));
+    }
+    subscription {
+        master: @/1100/ptl-app-header-html
+    }
+)
+
+appComputation ptl-portal-url (
+    itemName: PTL_PORTAL_URL
+    execution {
+        point: beforeHeader
+        sequence: 16
+    }
+    computation {
+        type: functionBody
+        language: plsql
+        plsqlFunctionBody: return ptl_shell_pkg.get_portal_url;
+    }
+    subscription {
+        master: @/1100/ptl-portal-url
+    }
+)

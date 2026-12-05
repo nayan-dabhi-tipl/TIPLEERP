@@ -1,5 +1,6 @@
 'use strict';
-// check_lighthouse.js - Lighthouse (desktop and mobile) on the sign-in page and the signed-in landing page (Phase 03b T45).
+// check_lighthouse.js - Lighthouse (desktop and mobile) on the sign-in page, the signed-in landing page (Phase 03b T45) and,
+// since demo-ready T02, the home page of the first business application the user may use (the in-app shell).
 // Targets (CLAUDE.md 7): Accessibility 100, Best Practices 100, SEO 63 with only is-crawlable failing; Performance is recorded
 // (NO_LCP in headless Chrome is accepted). A temporary user ZZT45_* is created and removed; its password lives only in
 // ~/.cache/ptl-test/pw. Usage: node tools/test/check_lighthouse.js
@@ -9,6 +10,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 const puppeteer = require('puppeteer-core');
 const users = require('./lib/users');
+const db = require('./lib/db');
 
 const CHROME = process.env.PTL_CHROME || '/usr/bin/google-chrome';
 const base = fs.readFileSync(path.join(os.homedir(), '.cache', 'ptl-test', 'base_url'), 'utf8').split('\n')[0].trim().replace(/\/?$/, '/');
@@ -30,15 +32,24 @@ function lighthouse(url, factor, headers, label) {
   const sc = (k) => (j.categories[k].score === null ? null : Math.round(j.categories[k].score * 100));
   const failed = j.categories.seo.auditRefs.map((r) => j.audits[r.id]).filter((a) => a.score !== null && a.score < 1 &&
     a.scoreDisplayMode !== 'notApplicable' && a.scoreDisplayMode !== 'manual' && a.scoreDisplayMode !== 'informative').map((a) => a.id);
+  const a11yFailed = j.categories.accessibility.auditRefs.map((r) => j.audits[r.id]).filter((a) => a.score !== null && a.score < 1 &&
+    a.scoreDisplayMode === 'binary').map((a) => a.id + (a.details && a.details.items && a.details.items[0] && a.details.items[0].node ?
+    ' [' + String(a.details.items[0].node.selector || '').slice(0, 80) + ']' : ''));
   const notes = j.audits['first-contentful-paint'] ? 'FCP ' + j.audits['first-contentful-paint'].displayValue + ', CLS ' + (j.audits['cumulative-layout-shift'] || {}).displayValue : '';
-  return { perf: sc('performance'), a11y: sc('accessibility'), bp: sc('best-practices'), seo: sc('seo'), failed, notes };
+  return { perf: sc('performance'), a11y: sc('accessibility'), bp: sc('best-practices'), seo: sc('seo'), failed, a11yFailed, notes };
 }
 
-function judge(label, r) {
+// withSeo false: a page behind the sign-in of a business application (meta tags exist only for public pages in APEX; the
+// applications send noindex): Accessibility and Best Practices are judged, SEO is recorded (demo-ready T02)
+function judge(label, r, withSeo = true) {
   const seoOnlyCrawl = r.failed.filter((id) => !['is-crawlable'].includes(id));
-  check(label + ' accessibility 100', r.a11y === 100, 'got ' + r.a11y);
+  check(label + ' accessibility 100', r.a11y === 100, 'got ' + r.a11y + (r.a11yFailed.length ? ', failing: ' + r.a11yFailed.join(', ') : ''));
   check(label + ' best practices 100', r.bp === 100, 'got ' + r.bp);
-  check(label + ' SEO 63 with only is-crawlable failing', r.seo === 63 && seoOnlyCrawl.length === 0, 'seo ' + r.seo + ', failing: ' + r.failed.join(','));
+  if (withSeo) {
+    check(label + ' SEO 63 with only is-crawlable failing', r.seo === 63 && seoOnlyCrawl.length === 0, 'seo ' + r.seo + ', failing: ' + r.failed.join(','));
+  } else {
+    console.log('INFO ' + label + ' SEO ' + r.seo + ' (not judged), failing: ' + r.failed.join(','));
+  }
   console.log('INFO ' + label + ' performance ' + (r.perf === null ? 'n/a (NO_LCP)' : r.perf) + '; ' + r.notes);
 }
 
@@ -66,6 +77,18 @@ function judge(label, r) {
     await browser.close(); browser = null;
     for (const factor of ['desktop', 'mobile']) {
       judge('landing ' + factor, lighthouse(landing, factor, hdr, 'landing-' + factor));
+    }
+    const p = await db.prefix();
+    const alias = ((await db.scalar(
+      `select lower(min(a.apex_app_alias) keep (dense_rank first order by a.display_seq)) from ${p}_app a ` +
+      `join ${p}_role_app ra on ra.app_id = a.id join ${p}_user_role ur on ur.role_id = ra.role_id join ${p}_user u on u.id = ur.user_id ` +
+      `where u.user_name = '${user.name}' and a.is_active = 'Y' and upper(a.apex_app_alias) in (select alias from apex_applications);`)) || '').trim();
+    check('a business application of the user is imported', alias.length > 0, alias);
+    if (alias) {
+      const appHome = base + alias + '/home?session=' + new URL(landing).searchParams.get('session');
+      for (const factor of ['desktop', 'mobile']) {
+        judge('application ' + alias + ' ' + factor, lighthouse(appHome, factor, hdr, 'app-' + factor), false);
+      }
     }
   } catch (e) {
     check('check_lighthouse ran without an exception', false, String(e.message).slice(0, 200));

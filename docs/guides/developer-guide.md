@@ -94,3 +94,12 @@ On windows of at least 961 px wide and 600 px high the landing page of `PTL-PORT
 - Check C-04 after a sync: `core/tools/check_c04_apps.sh snapshot <label>` before; after the import
   `core/tools/check_c04_apps.sh compare <label> $(python3 core/tools/sync_apps.py --c04-globs | sed 's/^/--allow /')`.
 - Tests: `python3 core/tools/test/test_sync_apps.py` (copies under `build/apex`, nothing imported).
+
+## 13. In-app shell (demo-ready T02, D-131)
+- Every business application made from the starter has the shell: header (company brand and application name), All apps,
+  user menu with Sign Out, the application's menu on the left (from `ptl_menu` through `ptl_app_menu_list_v`, only what the user
+  may see), breadcrumb Home > Application > Page. All of it is core-owned (manifest) and reaches the applications with
+  `sync_apps.py --apply`.
+- A client page needs nothing for the shell; it only has one content region with heading level 1 (one h1 per page) and the page
+  alias of its menu entry.
+- Test: `node tools/test/check_app_shell.js [--app <alias>]`.

@@ -1,0 +1,212 @@
+'use strict';
+// check_app_shell.js - the in-app shell of every business application ("Phase 04 lite", demo-ready T02, D-131).
+// For every business application imported in the workspace and listed in ptl_app, with a temporary copy of a sample user who
+// may use it: the header shows the company brand and the application name (from ptl_app); the navigation bar has "All apps"
+// (the portal home in the same session) and Sign Out; the left menu holds Home, the categories and exactly the menu entries
+// of the database; the breadcrumb is Home > Application on the home page and Home > Application > Page on a menu page; every
+// page has exactly one h1; the skip link moves the focus into the main content; a menu entry can be reached with the keyboard;
+// at phone width 360 the menu is collapsed behind its button and the page does not scroll sideways; axe 0, no CSP event, no
+// console error.
+// Options: --app <alias> (only this application). Temporary users ZZSH_*, removed at the end.
+// Usage: node tools/test/check_app_shell.js [--app demo-fin]
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const puppeteer = require('puppeteer-core');
+const axeSource = require('axe-core').source;
+const db = require('./lib/db');
+const users = require('./lib/users');
+const apps = require('./lib/apps');
+
+const CHROME = process.env.PTL_CHROME || '/usr/bin/google-chrome';
+const base = (process.env.PTL_BASE_URL || fs.readFileSync(path.join(os.homedir(), '.cache', 'ptl-test', 'base_url'), 'utf8').split('\n')[0]).trim().replace(/\/?$/, '/');
+const only = process.argv.includes('--app') ? process.argv[process.argv.indexOf('--app') + 1].toLowerCase() : null;
+let fails = 0;
+function check(name, ok, detail) { if (!ok) { fails++; } console.log((ok ? 'PASS ' : 'FAIL ') + name + (detail ? ' - ' + detail : '')); }
+
+async function signIn(page, name, password) {
+  if (await page.$('input[name="P9999_USERNAME"]')) {
+    await page.type('input[name="P9999_USERNAME"]', name);
+    await page.type('input[name="P9999_PASSWORD"]', password);
+    await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle2' }), page.click('button.t-Button--hot, button[type=submit]')]);
+  }
+}
+
+async function axe(page) {
+  await page.evaluate(axeSource);
+  return page.evaluate(() => window.axe.run().then((r) => r.violations.map((x) => x.id)));
+}
+
+async function pageFacts(page) {
+  return page.evaluate(() => ({
+    h1: document.querySelectorAll('h1').length,
+    crumbs: Array.from(document.querySelectorAll('nav.ptl-crumbs li')).map((li) => li.textContent.trim()),
+    crumbCurrent: (document.querySelector('nav.ptl-crumbs [aria-current="page"]') || {}).textContent || '',
+    appName: (document.querySelector('.t-Header .ptl-app-name') || {}).textContent || '',
+    brand: !!document.querySelector('.t-Header .ptl-brand'),
+    csp: window.__csp || []
+  }));
+}
+
+(async () => {
+  const p = await db.prefix();
+  const portal = (await apps.aliases()).portal.toLowerCase();
+  const rows = (await db.lines(
+    `select lower(a.apex_app_alias) || '|' || a.app_code || '|' || a.app_name from ${p}_app a ` +
+    `where a.is_active = 'Y' and upper(a.apex_app_alias) in (select alias from apex_applications where alias not like 'PTL-%') ` +
+    `order by a.display_seq;`)).map((l) => l.split('|')).filter((r) => !only || r[0] === only);
+  check('at least one business application to check', rows.length > 0, rows.map((r) => r[0]).join(', '));
+  const created = await users.createAll('SH');
+  const password = users.readPassword(created.pwFile);
+  const byName = {};
+  created.users.forEach((u) => { byName[u.source] = u.name; });
+  const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox', '--disable-gpu'] });
+  try {
+    for (const [alias, code, appName] of rows) {
+      // a sample user who may use the application (read from the database)
+      let src = null;
+      for (const s of users.SOURCES) {
+        const n = Number(await db.scalar(
+          `select count(*) from ${p}_user u join ${p}_user_role ur on ur.user_id = u.id join ${p}_role_app ra on ra.role_id = ur.role_id ` +
+          `join ${p}_app a on a.id = ra.app_id where u.user_name = '${byName[s]}' and a.app_code = '${code}';`));
+        if (n > 0) { src = s; break; }
+      }
+      const tag = alias + ' (' + src + '): ';
+      if (!src) { check(alias + ': a sample user may use it', false, ''); continue; }
+      const menus = await db.lines(
+        `select m.menu_name || '|' || c.category_name from ${p}_menu m join ${p}_app a on a.id = m.app_id ` +
+        `join ${p}_menu_category c on c.category_code = m.category_code where a.app_code = '${code}' and m.is_active = 'Y' ` +
+        `order by c.display_seq, m.display_seq;`);
+      const ctx = await browser.createBrowserContext();
+      const page = await ctx.newPage();
+      page.setDefaultNavigationTimeout(120000);
+      await page.setViewport({ width: 1366, height: 768 });
+      const errors = [];
+      page.on('console', (m) => { if (m.type() === 'error') { errors.push(m.text().slice(0, 120)); } });
+      page.on('pageerror', (e) => errors.push(String(e.message).slice(0, 120)));
+      await page.evaluateOnNewDocument(() => {
+        window.__csp = [];
+        document.addEventListener('securitypolicyviolation', (e) => { window.__csp.push(e.violatedDirective + ' ' + (e.blockedURI || '')); });
+      });
+      await page.goto(base + alias + '/home', { waitUntil: 'networkidle2' });
+      await signIn(page, byName[src], password);
+      const sid = new URL(page.url()).searchParams.get('session');
+      // header
+      let f = await pageFacts(page);
+      check(tag + 'header shows the company brand', f.brand, '');
+      check(tag + 'header shows the application name of ptl_app', f.appName.trim() === appName, '"' + f.appName.trim() + '"');
+      // left menu (expand every category first: the tree renders the entries of a collapsed category only when it is opened)
+      const expanded = await page.evaluate(() => !document.getElementById('t_TreeNav').classList.contains('js-defaultCollapsed') &&
+        document.getElementById('t_TreeNav').getAttribute('aria-hidden') !== 'true');
+      check(tag + 'left menu is shown on a desktop screen (not collapsed)', expanded, '');
+      await page.evaluate(() => { window.apex.jQuery('#t_TreeNav').treeView('expandAll'); });
+      const nav = await page.evaluate(() => Array.from(document.querySelectorAll('#t_TreeNav a, #t_TreeNav .a-TreeView-label'))
+        .map((a) => a.textContent.trim()).filter((t) => t));
+      const wantMenus = menus.map((m) => m.split('|')[0]);
+      const wantCats = [...new Set(menus.map((m) => m.split('|')[1]))];
+      const missing = wantMenus.concat(wantCats, ['Home']).filter((t) => !nav.includes(t));
+      check(tag + 'left menu holds Home, ' + wantCats.length + ' categories and the ' + wantMenus.length + ' menu entries of the database',
+        missing.length === 0, missing.length ? 'missing ' + missing.slice(0, 4).join(', ') : nav.length + ' entries');
+      const extra = nav.filter((t) => !wantMenus.includes(t) && !wantCats.includes(t) && t !== 'Home');
+      check(tag + 'left menu has no entry that is not in the database', extra.length === 0, extra.slice(0, 4).join(', '));
+      // home page: breadcrumb, h1, axe
+      check(tag + 'home: breadcrumb Home > ' + appName + ' (current)', f.crumbs.length === 2 && f.crumbs[0] === 'Home' &&
+        f.crumbs[1] === appName && f.crumbCurrent.trim() === appName, JSON.stringify(f.crumbs));
+      check(tag + 'home: exactly one h1', f.h1 === 1, 'h1=' + f.h1);
+      let v = await axe(page);
+      check(tag + 'home: axe 0', v.length === 0, v.join(','));
+      // skip link
+      const skip = await page.evaluate(() => {
+        const a = Array.from(document.querySelectorAll('a')).find((e) => /skip to main content/i.test(e.textContent));
+        return a ? a.getAttribute('href') : null;
+      });
+      check(tag + 'skip link present', !!skip, skip || '');
+      if (skip) {
+        await page.focus('body');
+        await page.keyboard.press('Tab');
+        const first = await page.evaluate(() => (document.activeElement.textContent || '').trim());
+        check(tag + 'skip link is the first tab stop', /skip to main content/i.test(first), '"' + first.slice(0, 40) + '"');
+        await page.keyboard.press('Enter');
+        await new Promise((r) => setTimeout(r, 300));
+        // Universal Theme's skip link moves the focus to the title bar (#t_Body_title, which holds the breadcrumb) in front of
+        // the main content; WCAG 2.4.1: the header and the left menu are bypassed, so the focus and the NEXT Tab stop must be in
+        // the title bar or the main content, never in the header or the menu
+        const after = async () => page.evaluate(() => {
+          const e = document.activeElement;
+          return { inside: !!e.closest('#t_Body_title, #main'), header: !!e.closest('.t-Header'), nav: !!e.closest('#t_Body_nav'),
+            what: e.tagName + ' ' + (e.textContent || '').trim().slice(0, 30) };
+        });
+        const a1 = await after();
+        await page.keyboard.press('Tab');
+        const a2 = await after();
+        check(tag + 'skip link bypasses the header and the menu (focus and next Tab in the title bar or main content)',
+          a1.inside && !a1.header && !a1.nav && a2.inside && !a2.header && !a2.nav, a1.what + ' -> ' + a2.what);
+      }
+      // keyboard reaches the menu: the tree has a focusable entry
+      const tabbable = await page.evaluate(() => Array.from(document.querySelectorAll('#t_TreeNav [tabindex="0"], #t_TreeNav a[href]'))
+        .some((e) => e.tabIndex >= 0 && e.offsetParent !== null));
+      check(tag + 'the left menu has a keyboard-focusable entry', tabbable, '');
+      // All apps
+      const allApps = await page.evaluate(() => {
+        const a = Array.from(document.querySelectorAll('a[href]')).find((e) => /^\s*all apps\s*$/i.test(e.textContent));
+        return a ? a.href : null;
+      });
+      check(tag + 'navigation bar has All apps', !!allApps, '');
+      const signOut = await page.evaluate(() => Array.from(document.querySelectorAll('a[href]')).some((e) => /^\s*sign out\s*$/i.test(e.textContent)));
+      check(tag + 'user menu has Sign Out', signOut, '');
+      // a menu page: breadcrumb with three entries, one h1, axe
+      const firstMenu = await page.evaluate((names) => {
+        const a = Array.from(document.querySelectorAll('#t_TreeNav a[href]')).find((e) => names.includes(e.textContent.trim()));
+        return a ? [a.href, a.textContent.trim()] : null;
+      }, wantMenus);
+      check(tag + 'a menu entry has a link', !!firstMenu, '');
+      if (firstMenu) {
+        await page.goto(firstMenu[0], { waitUntil: 'networkidle2' });
+        f = await pageFacts(page);
+        check(tag + 'menu page: breadcrumb Home > ' + appName + ' > page', f.crumbs.length === 3 && f.crumbs[0] === 'Home' &&
+          f.crumbs[1] === appName && f.crumbCurrent.trim() === f.crumbs[2], JSON.stringify(f.crumbs));
+        check(tag + 'menu page: exactly one h1', f.h1 === 1, 'h1=' + f.h1);
+        const cur = await page.evaluate(() => Array.from(document.querySelectorAll('#t_TreeNav .is-current, #t_TreeNav [aria-current]'))
+          .map((e) => e.textContent.trim()));
+        check(tag + 'menu page: its entry is marked current in the left menu', cur.some((t) => t.includes(firstMenu[1])), JSON.stringify(cur.slice(0, 3)));
+        v = await axe(page);
+        check(tag + 'menu page: axe 0', v.length === 0, v.join(','));
+      }
+      // phone width
+      await page.setViewport({ width: 360, height: 800 });
+      await page.goto(base + alias + '/home?session=' + sid, { waitUntil: 'networkidle2' });
+      const phone = await page.evaluate(() => {
+        const navEl = document.querySelector('#t_Body_nav');
+        const btn = document.querySelector('#t_Button_navControl');
+        const r = navEl ? navEl.getBoundingClientRect() : null;
+        return {
+          navHidden: !navEl || r.width === 0 || r.right <= 0 || getComputedStyle(navEl).visibility === 'hidden' || navEl.offsetParent === null,
+          button: !!btn && btn.offsetParent !== null,
+          overflow: document.documentElement.scrollWidth - window.innerWidth
+        };
+      });
+      check(tag + 'phone 360: the menu is collapsed behind its button', phone.navHidden && phone.button, JSON.stringify(phone));
+      check(tag + 'phone 360: no horizontal scroll', phone.overflow <= 0, 'overflow ' + phone.overflow);
+      await page.setViewport({ width: 1366, height: 768 });
+      // All apps opens the portal in the same session
+      if (allApps) {
+        await page.goto(allApps, { waitUntil: 'networkidle2' });
+        const u = new URL(page.url());
+        check(tag + 'All apps opens the portal home in the same session', u.pathname.toLowerCase().endsWith('/' + portal + '/home') &&
+          u.searchParams.get('session') === sid && (await page.$('#ptl-track')) !== null, u.pathname);
+      }
+      f = await pageFacts(page);
+      check(tag + 'no CSP event and no console error', f.csp.length === 0 && errors.length === 0, f.csp.concat(errors).slice(0, 2).join('; '));
+      await ctx.close();
+    }
+  } catch (e) {
+    check('check_app_shell ran without an exception', false, String(e.message).slice(0, 200));
+  } finally {
+    await browser.close();
+    await users.removeAll('SH');
+    users.shredPassword(created.pwFile);
+    check('temporary users removed', (await users.leftovers('SH')) === 0, '');
+  }
+  console.log('SUMMARY ' + (fails ? fails + ' FAIL' : 'all PASS'));
+  process.exit(fails ? 1 : 0);
+})();

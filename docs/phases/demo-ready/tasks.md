@@ -29,7 +29,7 @@
 
 ### T02 - In-app shell "Phase 04 lite"
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** Every page of every business application has the same shell.
 - **Do:** in the master (subscribed) and the starter: header with the company logo or name (database) and the application name; navigation bar "All apps" (portal home in the same session) and the user menu with Sign out (D-125); the application's own menu as the left side navigation (icon and label, grouped by category, only what the user may see, collapses on a phone) from a core view; a breadcrumb Home > Application > Page on Page 0 (package-generated escaped markup, no h1); one h1 per page; the skip link of the page template. Sync DEMO-FIN and DEMO-INV. New `tools/test/check_app_shell.js`.
 - **Test / pass rule:** `check_app_shell.js` PASS for DEMO-FIN and DEMO-INV; Lighthouse A11y 100 and BP 100 on an application page; smoke, access, starter PASS; database scripts PASS; `check_core.sh` PASS; `sync_apps.py --check` exit 0; counts equal.

@@ -5,12 +5,30 @@
   "application": {
     "file": "application.apx",
     "core_blocks": [
-      "logo", "navigation", "navigationMenu", "navigationBar", "userInterface", "appFormatMasks",
-      "authentication", "authorization", "css", "javaScript", "security", "runtime",
-      "appSetting APP_CODE", "appSetting PTL_STARTER_VERSION"
+      "logo",
+      "navigation",
+      "navigationMenu",
+      "navigationBar",
+      "userInterface",
+      "appFormatMasks",
+      "authentication",
+      "authorization",
+      "css",
+      "javaScript",
+      "security",
+      "runtime",
+      "appSetting APP_CODE",
+      "appSetting PTL_STARTER_VERSION"
     ],
-    "core_blocks_client_value": ["appSetting APP_CODE"],
-    "client_blocks": ["alias", "prop name", "sessionStateProtection", "substitution APP_NAME"]
+    "core_blocks_client_value": [
+      "appSetting APP_CODE"
+    ],
+    "client_blocks": [
+      "alias",
+      "prop name",
+      "sessionStateProtection",
+      "substitution APP_NAME"
+    ]
   },
   "core_files": [
     "pages/p00000-global-page.apx",
@@ -25,18 +43,36 @@
     "shared-components/themes/universal-theme/theme.apx"
   ],
   "core_components": {
-    "shared-components/lists.apx": ["list navigation-bar"],
-    "shared-components/build-options.apx": ["buildOption commented-out"],
-    "shared-components/lovs.apx": ["lov boolean"],
-    "shared-components/breadcrumbs.apx": ["breadcrumb breadcrumb"],
-    "page-groups.apx": ["pageGroup administration"],
+    "shared-components/lists.apx": [
+      "list navigation-bar",
+      "list ptl-app-menu"
+    ],
+    "shared-components/build-options.apx": [
+      "buildOption commented-out"
+    ],
+    "shared-components/lovs.apx": [
+      "lov boolean"
+    ],
+    "shared-components/breadcrumbs.apx": [
+      "breadcrumb breadcrumb"
+    ],
+    "page-groups.apx": [
+      "pageGroup administration"
+    ],
     "shared-components/static-files.apx": [
-      "file \"icons/app-icon-*.png\"", "file \"ptl-theme.css\"", "file \"ptl-login.*.min.css\"",
-      "file \"Inter-latin-wght.woff2\"", "file \"Montserrat-latin-wght.woff2\""
+      "file \"icons/app-icon-*.png\"",
+      "file \"ptl-theme.css\"",
+      "file \"ptl-login.*.min.css\"",
+      "file \"Inter-latin-wght.woff2\"",
+      "file \"Montserrat-latin-wght.woff2\""
     ]
   },
   "core_static_files": [
-    "icons/app-icon-*.png", "ptl-theme.css", "ptl-login.*.min.css", "Inter-latin-wght.woff2", "Montserrat-latin-wght.woff2"
+    "icons/app-icon-*.png",
+    "ptl-theme.css",
+    "ptl-login.*.min.css",
+    "Inter-latin-wght.woff2",
+    "Montserrat-latin-wght.woff2"
   ],
   "client_owned": [
     "application alias, name, id, APP_NAME, the value of APP_CODE, the checksum salt",

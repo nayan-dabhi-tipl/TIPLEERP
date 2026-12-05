@@ -2,7 +2,7 @@ app DEMO-FIN (
     name: Finance & Accounts
     logo {
         type: custom
-        customHtml: &PTL_HEADER_HTML!RAW.
+        customHtml: &PTL_APP_HEADER_HTML!RAW.
     }
     navigation {
         homeUrl: {
@@ -15,11 +15,10 @@ app DEMO-FIN (
     navigationMenu {
         listTemplate: @/side-navigation-menu
         templateOptions: [
-            #DEFAULT#
             t-TreeNav--styleA
             js-navCollapsed--hidden
         ]
-        list: @navigation-menu
+        list: @ptl-app-menu
     }
     navigationBar {
         list: @navigation-bar

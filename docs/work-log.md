@@ -937,3 +937,9 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 
 ## 2026-12-05 - Demo ready T01: safe point, backup and baseline
 - Tag `before-demo`; backup `~/dcm-backups/20261205-172447` (252 files, manifest OK); the first call without the prefix `ptl` produced an incomplete folder (renamed `.incomplete`; `backup_all.sh` still defaults to `dcm`, noted for the backup guide); counts snapshot `demo0`; suite R self-test PASS. Run D0.
+
+## 2026-12-05 - Demo ready T02: in-app shell "Phase 04 lite" (D-131)
+- New `ptl_shell_pkg` (app name, portal URL, app header, menu URL, breadcrumb) and view `ptl_app_menu_list_v` (Home, categories, the user's menus of the current app); manifest updated and applied with `upgrade_core.py`.
+- Master: app items and computations `PTL_APP_HEADER_HTML`, `PTL_PORTAL_URL`; navigation bar entry "All apps"; dynamic list `ptl-app-menu`. Starter: logo = app header, side navigation from `ptl-app-menu` (expanded on desktop), breadcrumb region on Page 0; manifest core component `list ptl-app-menu`. `ptl-theme.css`: app name, breadcrumb, phone rules. DEMO-FIN/INV synced with `sync_apps.py` and imported.
+- New `tools/test/check_app_shell.js`; `check_lighthouse.js` also judges the home of the first business app. Run D1 all PASS.
+- Files: `core/database/packages/ptl_shell_pkg.*`, `core/database/ddl/views/ptl_app_menu_list_v.sql`, `core/database/baseline/manifest.txt`, master and starter sources, demo apps, `core/assets/css/ptl-theme.css`, tests, README, decision log, developer guide.
