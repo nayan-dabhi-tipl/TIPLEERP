@@ -83,3 +83,8 @@ Steps as run on 2026-12-06 (repeatable on another system in this order):
 Undo: restore the backup taken before (its `RESTORE.md`), or: `reactivate_samples.sql`, remove 1110 to 1139, re-import DEMO-FIN
 and DEMO-INV from `samples/demo/apex` (ids 1110, 1112), and remove the DCM rows (applications `DCM_...`, roles `DCM_ACCESS_...`,
 the list users) by hand.
+
+## Final test and merge (T13, T14)
+The project lead's only browser test of Phase 03c and of the demo: [final-browser-checklist.md](final-browser-checklist.md)
+(03c checks adapted to the demo data, the checks per demo user incl. phone width 360, a demo script, the result template, the
+merge and push commands). Defects: DEF-demo-01 and DEF-demo-02 fixed (fixture independence of suite R: Phase 04).

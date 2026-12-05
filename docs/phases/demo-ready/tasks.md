@@ -129,7 +129,7 @@
 
 ### T13 - Final combined browser checklist
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** One file for the project lead's only browser test.
 - **Do:** `docs/phases/demo-ready/final-browser-checklist.md`: the 03c T23 checks (sample users if still active, session switch, sign-out, console), the demo checks per demo user (login, tiles, each application type, menu, Coming soon, All apps, refusal, sign-out, phone width 360), a short demo script, the merge and push commands.
 - **Test / pass rule:** the file exists and `check_docs_links.py` PASS.

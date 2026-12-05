@@ -978,3 +978,6 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 
 ## 2026-12-06 - Demo ready T12: tag demo-ready
 - Tag `demo-ready` on `8e39f78` (commit of T11), the named safe point of the demo. Backup of the loaded state: `~/dcm-backups/20261206-002820` (T10).
+
+## 2026-12-06 - Demo ready T13: final combined browser checklist
+- `docs/phases/demo-ready/final-browser-checklist.md`: preparation (demo password), the 03c T23 checks adapted to the demo data (inactive sample users, session switch between two demo users, sign-out, console), the checks per demo user (login, tiles, application with own menus and with the standard set, Coming soon, All apps, portal menus, refusal, phone 360, sign-out), a 10-minute demo script, the result template, the merge and push commands. `check_docs_links.py` PASS.
