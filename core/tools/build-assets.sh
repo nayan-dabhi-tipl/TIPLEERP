@@ -6,7 +6,8 @@
 # The default theme block of the css files is generated first (core/tools/gen_theme_defaults.py, D-087 H-05).
 # Output: core/assets/dist/portal.<VERSION>.min.css, portal.<VERSION>.min.js and ptl-login.<VERSION>.min.css, then a copy
 # into core/apex/ptl-portal/shared-components/static-files/ (the portal also gets the licences) and of the sign-in css and
-# the two fonts into the static files of ptl-master, demo-fin and demo-inv (static files cannot be subscribed).
+# the two fonts into the static files of ptl-master, ptl-starter (the reference of sync_apps.py, D-128), demo-fin and demo-inv
+# (static files cannot be subscribed).
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 version="$(tr -d '[:space:]' < core/assets/VERSION)"
@@ -20,7 +21,7 @@ target="core/apex/ptl-portal/shared-components/static-files"
 mkdir -p "${target}"
 cp "core/assets/dist/portal.${version}.min.css" "core/assets/dist/portal.${version}.min.js" "${target}/"
 cp core/assets/fonts/*.woff2 core/assets/fonts/*.txt "${target}/"
-for app in core/apex/ptl-portal core/apex/ptl-master samples/demo/apex/demo-fin samples/demo/apex/demo-inv; do
+for app in core/apex/ptl-portal core/apex/ptl-master core/apex/ptl-starter samples/demo/apex/demo-fin samples/demo/apex/demo-inv; do
    dir="${app}/shared-components/static-files"
    mkdir -p "${dir}"
    cp "core/assets/dist/ptl-login.${version}.min.css" core/assets/fonts/*.woff2 "${dir}/"

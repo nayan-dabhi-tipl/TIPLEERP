@@ -893,3 +893,9 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 - Spikes (Run P7): ST-S1, ST-S2, ST-S3 PASS, no fallback. A rewritten DEMO-FIN was imported and smoke-tested (56 PASS, CSP on), then DEMO-FIN was imported again from the repository (C-04 equal). The probe starter stays at 1103 until T11.
 - check_core PASS; counts equal except APEX applications +1 (1103); 0 `ZZ`, 0 `zz`, 0 invalid.
 - Files: `core/apex/ptl-starter/starter-manifest.json`, `core/tools/starter_lib.py`, phase README, `test-results.md`, `tasks.md`, `docs/decision-log.md`, work log.
+
+## 2026-12-05 - Phase 03c T11: PTL-STARTER built
+- New `core/apex/ptl-starter/` (alias `PTL-STARTER`, id base + 3; made with the rules of D-128 from the DEMO-FIN shape without client pages; new checksum salt; `APP_CODE` STARTER, no `ptl_app` row; placeholder HOME in plain text). `core/tools/install_apex.sh` imports it after the master; `core/tools/build-assets.sh` copies the core static files into it. The probe of T10 at 1103 is replaced.
+- New `tools/test/check_starter.js` (dictionary and browser). Run P8: validation at base 2100, import at base 1100, check_starter 23 PASS (one test fault fixed: live DOM instead of server HTML), check_core PASS, counts equal.
+- Guides: `docs/guides/install-guide.md`, `core/docs/install-guide.md`; `tools/test/README.md`.
+- Files: `core/apex/ptl-starter/**`, `core/tools/install_apex.sh`, `core/tools/build-assets.sh`, `tools/test/check_starter.js`, guides, phase README, `test-results.md`, `tasks.md`, work log.

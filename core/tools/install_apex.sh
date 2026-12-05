@@ -23,10 +23,11 @@ case "$base" in ''|*[!0-9]*) echo "install_apex.sh: base must be a number" >&2; 
 render=(python3 "$repo/core/tools/render_apex.py" --base "$base" --out build/apex)
 [ "$samples" = 1 ] && render+=(--samples)
 ( cd "$repo" && "${render[@]}" )
-order=(ptl-master)
+# the starter (base + 3, Phase 03c T11) subscribes to the master like the business applications; never in ptl_app
+order=(ptl-master ptl-starter)
 [ "$samples" = 1 ] && order+=(demo-fin demo-inv)
 order+=(ptl-portal)
-declare -A off=( [ptl-master]=0 [ptl-portal]=1 [demo-fin]=10 [demo-inv]=12 )
+declare -A off=( [ptl-master]=0 [ptl-portal]=1 [ptl-starter]=3 [demo-fin]=10 [demo-inv]=12 )
 for name in "${order[@]}"; do
    id=$(( base + off[$name] ))
    echo "== $name (id $id)"

@@ -7,7 +7,7 @@ The full guide is accepted in Phase 08. This skeleton records what is already de
 - Id plan (D-078), for an **id base** N (default 1100): master N, portal N+1, admin console N+2, starter N+3, business and demo applications from N+10.
 - The only ids written in the sources are the subscription references to the master (`@/1100/<component>`).
   `core/tools/render_apex.py --base N --out build/apex [--samples]` replaces them for another base (with 1100 the output equals the sources byte for byte).
-- `core/tools/install_apex.sh --base N [--samples] [--validate-only]` renders, validates and imports in the order master, demo applications, portal.
+- `core/tools/install_apex.sh --base N [--samples] [--validate-only]` renders, validates and imports in the order master, starter `PTL-STARTER` (base + 3, not registered in `ptl_app`, granted to nobody; the source of every new business application), demo applications, portal.
   `tools/apex_import.sh` refuses an id that is not in `tools/apex_allowed_ids.txt`: add the range of the new base there first.
 - Tests and tools never contain an application id: they read the aliases from the parameter `PORTAL_APP_ALIAS` and from `ptl_app`.
 

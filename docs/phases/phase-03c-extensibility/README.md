@@ -201,3 +201,9 @@ copied static files; `core/tools/build-assets.sh` refreshes it like the other ap
 - **ST-S3 PASS:** an old `ptl-login.1.3.0.min.css` and a stale `ptl-theme.css` were replaced by the starter's files and the
   static file list shows the current version only; a client file and its entry stayed.
 No fallback is needed: block-level rewriting works.
+
+**As built (T11, Run P8):** `core/apex/ptl-starter/` (alias `PTL-STARTER`, id base + 3, starter version 1.0.0): made from the
+shape of DEMO-FIN without its client pages, with the portal's `security` block, `PTL_STARTER_VERSION`, `APP_CODE` `STARTER`
+(no `ptl_app` row, so `ptl-has-app-access` refuses everyone), the sign-in title `&APP_NAME. - Log In`, a plain-text placeholder
+`HOME`, the core static files, the guard processes of D-115 and the sign-out of D-125. `install_apex.sh` imports it after the
+master; `build-assets.sh` refreshes its static files. Test `tools/test/check_starter.js`.

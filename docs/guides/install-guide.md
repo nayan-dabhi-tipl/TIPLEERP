@@ -30,7 +30,7 @@ A parameter that is not given is written `-`. A new application id base must fir
    `cd core/database/install && sql -S -name <connection> @install_core.sql <schema> <workspace> <app_id_base|-> <base_url|-> <admin_user|-> <runner_connection|-> < /dev/null`
    Script: [install_core.sql](../../core/database/install/install_core.sql). It runs the upgrade runner [upgrade_core.py](../../core/tools/upgrade_core.py) (baseline and numbered upgrade scripts, each once, recorded in `ptl_install_version`).
 3. Administrator password, typed by the installer at a hidden prompt: `sql -name <connection> @set_admin_password.sql <ADMIN_USER>` in `core/database/install` ([script](../../core/database/install/set_admin_password.sql)). Never give the password to a tool or a chat.
-4. Core applications: `bash core/tools/install_apex.sh --base <app_id_base>` ([script](../../core/tools/install_apex.sh); add `--samples` for the demo applications, `--validate-only` or `--dry-run` to look first).
+4. Core applications: `bash core/tools/install_apex.sh --base <app_id_base>` ([script](../../core/tools/install_apex.sh); add `--samples` for the demo applications, `--validate-only` or `--dry-run` to look first). It also imports the starter application `PTL-STARTER` (id base + 3): it is the source of every new business application (`core/tools/new_app.py`), is not listed in the portal and nobody may use it.
 5. Optional demo data: `cd samples/demo && sql -S -name <connection> @install_demo.sql < /dev/null`.
 6. A client's own data (brand, colours): `cd clients/<code> && sql -S -name <connection> @install_client.sql < /dev/null`.
 
@@ -40,7 +40,7 @@ minutes because a package changed before the pages that call it were imported).
 1. Backup (section 6).
 2. **Database first:** `python3 core/tools/upgrade_core.py` (or `install_core.sql`, section 3 step 2). The new database code
    still serves the applications of the previous release.
-3. **Applications second:** `bash core/tools/install_apex.sh --base <app_id_base>` (master, business applications, portal).
+3. **Applications second:** `bash core/tools/install_apex.sh --base <app_id_base>` (master, starter, business applications, portal).
 4. Checks of section 4.
 
 **Compatibility rule (what makes this order safe):** the database code of a release stays compatible with the applications of

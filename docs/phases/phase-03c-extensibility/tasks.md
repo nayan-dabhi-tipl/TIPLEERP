@@ -205,7 +205,7 @@ Database scripts `phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03_
 
 ### T11 - Build `PTL-STARTER`
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** The core starter application exists in source and in APEX (id base + 3), not registered in `ptl_app` and granted to nobody.
 - **Touches:** `core/apex/ptl-starter/` (new), `core/tools/install_apex.sh` (imports it), `core/tools/render_apex.py` if needed.
 - **Do:**

@@ -190,3 +190,12 @@ Deployment order D-117: `upgrade_core.py` (2 scripts, client data unchanged), th
 | - | `check_core.sh` | PASS (C-08 SKIPPED, D-127) |
 | - | counts compare `p03c10` | every table equal; APEX applications 4 -> 5 (the starter at 1103, kept for T11) |
 | - | 0 `ZZ` users, 0 `zz` objects, 0 invalid; probe folders under `build/apex` removed | PASS |
+
+## Run P8 - PTL-STARTER built (T11, 2026-12-05)
+| Id | Check | Result |
+|---|---|---|
+| ST-01 | `install_apex.sh --base 2100 --samples --validate-only` (render for another base) | 5 applications valid (starter 2103) |
+| ST-01 | `install_apex.sh --base 1100 --samples` | master, starter 1103, DEMO-FIN, DEMO-INV, portal imported |
+| ST-02 | `check_starter.js`: dictionary (subscribed, 0 refresh, version 1.0.0, no `ptl_app` row, no stray application); sign-in page CSP header without `unsafe-inline`, title, server HTML without inline code, axe 0; 4 sample users refused; no CSP event or page error | 23 PASS. First run: 1 FAIL of the test itself (it read the live DOM, where Universal Theme adds style attributes); fix attempt 1: server HTML as in the smoke suite |
+| - | `check_core.sh` (C-09 clean: no client name in the starter) | PASS (C-08 SKIPPED, D-127) |
+| - | counts compare `p03c11` | no difference; 0 `ZZ` users |

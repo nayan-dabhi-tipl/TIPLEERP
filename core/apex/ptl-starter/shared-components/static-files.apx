@@ -1,0 +1,43 @@
+file "icons/app-icon-144-rounded.png" (
+    mimeType: image/png
+    charSet: utf-8
+)
+
+file "icons/app-icon-192.png" (
+    mimeType: image/png
+    charSet: utf-8
+)
+
+file "icons/app-icon-256-rounded.png" (
+    mimeType: image/png
+    charSet: utf-8
+)
+
+file "icons/app-icon-32.png" (
+    mimeType: image/png
+    charSet: utf-8
+)
+
+file "icons/app-icon-512.png" (
+    mimeType: image/png
+    charSet: utf-8
+)
+
+
+file "ptl-theme.css" (
+    mimeType: text/css
+    charSet: utf-8
+)
+
+file "ptl-login.1.4.0.min.css" (
+    mimeType: text/css
+    charSet: utf-8
+)
+
+file "Inter-latin-wght.woff2" (
+    mimeType: font/woff2
+)
+
+file "Montserrat-latin-wght.woff2" (
+    mimeType: font/woff2
+)
