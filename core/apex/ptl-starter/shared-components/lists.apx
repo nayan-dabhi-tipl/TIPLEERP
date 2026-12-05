@@ -77,6 +77,22 @@ list navigation-bar (
 
 )
 
+list ptl-app-menu (
+    name: PTL Application Menu
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            select v.lvl, v.label, v.target, v.is_current, v.image
+              from ptl_app_menu_list_v v
+             order by v.sort_category, v.sort_menu, v.lvl
+            ```
+    }
+    subscription {
+        master: @/1100/ptl-app-menu
+    }
+)
+
 list navigation-menu (
     name: Navigation Menu
 
@@ -95,21 +111,5 @@ list navigation-menu (
         }
     )
 
-)
-
-list ptl-app-menu (
-    name: PTL Application Menu
-    source {
-        type: sqlQuery
-        sqlQuery:
-            ```sql
-            select v.lvl, v.label, v.target, v.is_current, v.image
-              from ptl_app_menu_list_v v
-             order by v.sort_category, v.sort_menu, v.lvl
-            ```
-    }
-    subscription {
-        master: @/1100/ptl-app-menu
-    }
 )
 

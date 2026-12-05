@@ -57,3 +57,14 @@ Runs are added by the tasks (Run D0, D1, ...). Suite R runs through `tools/test/
 | `upgrade_core.py` | `ptl_error_pkg` spec and body applied, 0 invalid objects |
 | `check_demo_settings.js` (counts snapshot `t07` / compare: no difference) | 14 PASS, SUMMARY all PASS: unexpected database error -> friendly text with reference and one `ptl_error_log` row with that reference (removed); ORA-20xxx keeps its text; validation message unchanged; internal APEX error -> friendly text; master, portal, starter, DEMO-FIN, DEMO-INV: availability Available, debugging Not Allowed, handler `ptl_error_pkg.handle_error`; `debug=YES` on portal and DEMO-FIN writes no debug message and shows no developer toolbar; temporary users removed. First run: 5 FAIL of the test itself (it expected the dictionary text "No", APEX says "Not Allowed"); expected value corrected, then all PASS |
 | suite R | see Run D7 (the full run covers T07) |
+
+## Run D7 - suite R before the client lists (T08, 2026-12-05)
+| Check | Result |
+|---|---|
+| `run_suite_r.sh demo-full --with-proof --with-lighthouse` (45 min) | every step GATE PASS (phase_01, phase_02, phase_03, phase_03b database tests, check_core, upgrade_proof, upgrade_core, smoke, access, starter, landing_fit, landing_axe, meta, login, login_error, identity, css_defaults, lighthouse, counts) **except `new_app`: FAIL** "a sync of the fresh copy changes nothing" - DEF-demo-01 |
+| after the fix: `run_suite_r.sh demo-full2 --only "new_app sync_check starter check_core"` | SUITE R PASS |
+| `check_app_shell.js` | 83 PASS, SUMMARY all PASS (shell, Coming soon, home cards on DEMO-FIN and DEMO-INV) |
+| `check_demo_settings.js` | 14 PASS, SUMMARY all PASS |
+| `test_load_client_lists.py --db` | 38 PASS, SUMMARY all PASS |
+| Lighthouse (in the suite) | sign-in, landing, DEMO-FIN home; desktop and mobile: A11y 100, BP 100 |
+| 0 ZZ users, no application in 1140-1169, allowed ids back to 1100-1103 and 1110-1139 | yes |

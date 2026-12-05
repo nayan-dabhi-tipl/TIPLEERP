@@ -963,3 +963,6 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 
 ## 2026-12-05 - Demo ready T07: demo settings (D-134)
 - Debugging off (`runtime` and `deployments/default.json`), availability Available, error handler `ptl_error_pkg.handle_error` (new core package, friendly text with reference, logged) in master, portal, starter; starter manifest makes them core-owned; DEMO-FIN/INV synced; all imported. New `tools/test/check_demo_settings.js`. Phase plan note on DEF-03-09. Run D6 all PASS.
+
+## 2026-12-05 - Demo ready T08: suite R before the client lists
+- Full suite R with upgrade proof and Lighthouse: all PASS except the `new_app` step - DEF-demo-01 (T02 left the starter's `lists.apx` in a non-normalised order); fixed by storing it core-first, starter re-imported, the steps rerun PASS. Shell, demo settings and loader tests all PASS. Run D7.

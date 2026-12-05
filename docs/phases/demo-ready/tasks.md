@@ -84,7 +84,7 @@
 
 ### T08 - Suite R before the client lists
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** Everything that is built is proven before the stop.
 - **Do:** `bash tools/test/run_suite_r.sh demo-b --with-lighthouse` plus `check_app_shell.js`.
 - **Test / pass rule:** SUITE R PASS.
