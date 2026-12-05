@@ -972,3 +972,6 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 
 ## 2026-12-06 - Demo ready T10: load the lists and generate the applications (D-135)
 - Loader keeps icon/colour of an existing application; DCM icons in `clients/dcm/data/ptl_app_icon_dcm_data.sql` (also in `install_client.sql`). Lists loaded (30 applications, 5 roles, 5 users). DEMO-FIN/INV removed from APEX; new core tool `core/tools/generate_client_apps.py` generated and imported DCM 1110 to 1139 (`clients/dcm/apex/`). Samples deactivated (`samples/demo/deactivate_samples.sql`, `reactivate_samples.sql`); DCM_ADMIN stays active. `backup_apex.sh` exports every installed application; restore note updated. Backups before and after verified. New `tools/test/check_demo.js` (for T11). Run D8.
+
+## 2026-12-06 - Demo ready T11: full regression and demo check (D-136, DEF-demo-02)
+- New `tools/test/check_demo.js` (every demo user as a temporary copy: tiles, applications, all 356 menu entries, refusal, sign-out, axe) all PASS. Suite R in the demo state fails where it needs the sample dataset (DEF-demo-02); run on the sample fixture in a reversible window (D-136) - all PASS after three tests were made data-aware (`phase_01_tests.sql` seed counts, `check_access.js` parts 4 and 5, `test_new_app.py` free ids and refusal text). Demo state restored and checked again. Run D9.

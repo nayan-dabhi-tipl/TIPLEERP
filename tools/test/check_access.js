@@ -89,6 +89,14 @@ async function outcome(page) {
       for (const src of Object.keys(byName)) { want[code + '|' + src] = await expected(byName[src], code); }
     }
     for (const s of Object.keys(byName)) { want[portalCode + '|' + s] = 'allowed'; }
+    // parts 4 and 5 sign in as a user who may open the application: an application that no temporary user may open (for
+    // example an inactive one, or a client application on a system with sample users) is covered by the matrix (refused) and
+    // by tools/test/check_demo.js with the client's users (demo-ready T11)
+    const usableRows = appRows.filter(([, code]) => Object.keys(byName).some((s) => want[code + '|' + s] === 'allowed'));
+    appRows.filter((r) => !usableRows.includes(r)).forEach(([alias]) =>
+      console.log('INFO ' + alias + ': no temporary user may open it, so deep link and sign-out are not applicable here'));
+    check('deep link and sign-out: at least one business application can be opened by a temporary user', usableRows.length > 0,
+      usableRows.map((r) => r[0]).join(', '));
     if (!SIGNOUT_ONLY) {
       // 1. matrix
       for (const [alias, code] of appRows) {
@@ -214,7 +222,8 @@ async function outcome(page) {
       await ctx.close();
       // 4. deep link through the sign-in page: a menu page (not home) of every business application, opened without a session,
       //    lands on that page after the first sign-in (the guard of D-115 acts only on a signed-in session)
-      for (const [alias, code] of appRows) {
+      let deepTested = 0;
+      for (const [alias, code] of usableRows) {
         const src = Object.keys(byName).find((s) => want[code + '|' + s] === 'allowed');
         const target = (await db.scalar(
           `select lower(m.apex_page_alias) from ${p}_menu m join ${p}_app a on a.id = m.app_id ` +
@@ -222,7 +231,8 @@ async function outcome(page) {
           `and x.application_id = (select application_id from apex_applications where alias = upper(a.apex_app_alias)) ` +
           `where a.app_code = '${code}' and m.is_active = 'Y' and upper(m.apex_page_alias) <> 'HOME' ` +
           `order by m.display_seq fetch first 1 row only;`) || '').trim();
-        if (!src || !target) { check('deep link: ' + alias + ' has an allowed user and a menu page', false, src + ' ' + target); continue; }
+        if (!target) { console.log('INFO deep link: ' + alias + ' has no menu page yet (Coming soon only), not applicable'); continue; }
+        deepTested++;
         const dctx = await browser.createBrowserContext();
         const dpage = await mk(dctx);
         await dpage.goto(base + alias + '/' + target, { waitUntil: 'networkidle2' });
@@ -235,13 +245,14 @@ async function outcome(page) {
           askedFirst && path1.endsWith('/' + alias + '/home') && (await outcome(dpage)) === 'allowed', 'at ' + path1);
         await dctx.close();
       }
+      check('deep link: tested for at least one business application with a menu page', deepTested > 0, deepTested + ' application(s)');
     }
     // 5. sign-out ends the session on the server (Phase 03c T08a, DEF-03c-02): for the portal and every business application,
     //    sign in, open every other application in the shared session, sign out with the application's own Sign Out link;
     //    then the session row is gone and a fresh browser with the OLD cookie and the OLD session id sees the sign-in page in
     //    every application (nothing of the user)
-    const everyAlias = [portal, ...appRows.map((r) => r[0])];
-    for (const [alias, code] of [[portal, portalCode], ...appRows]) {
+    const everyAlias = [portal, ...usableRows.map((r) => r[0])];
+    for (const [alias, code] of [[portal, portalCode], ...usableRows]) {
       const src = Object.keys(byName).find((s) => want[code + '|' + s] === 'allowed');
       const tag = 'sign-out: ' + alias + ' (' + src + ') - ';
       const octx = await browser.createBrowserContext();

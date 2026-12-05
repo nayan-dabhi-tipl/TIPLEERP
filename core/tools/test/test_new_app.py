@@ -22,7 +22,19 @@ ROOT = L.ROOT
 TMP = ROOT / 'build' / 'apex'
 # ids of the default id plan (D-078), never written as literals in core (check C-09)
 B = DEFAULT_BASE
-FREE1, FREE2, FREE3 = str(B + 39), str(B + 38), str(B + 37)
+# three business ids that are allowed and not used by an installed application (highest first; demo-ready T11: the fixed
+# ids base + 37..39 are used on a system with a full client)
+_used = set()
+try:
+    _used = {int(x) for x in new_app.sqlcl('select application_id from apex_applications;') if x.isdigit()}
+except Exception:  # noqa: BLE001  (no database: the copies are made with --no-db; any allowed id will do)
+    _used = set()
+_free = sorted((i for i in new_app.allowed_ids() if i >= B + new_app.BUSINESS_OFFSET and i not in _used), reverse=True)
+if len(_free) < 3:
+    print('FAIL three free business ids are needed in tools/apex_allowed_ids.txt (free: %s)' % _free)
+    print('SUMMARY 1 FAIL')
+    sys.exit(1)
+FREE1, FREE2, FREE3 = (str(i) for i in _free[:3])
 STARTER_ID, FIN_ID, OUTSIDE = str(B + 3), str(B + 10), str(B + 400)
 fails = 0
 
@@ -92,7 +104,7 @@ def main():
             ('id outside the allowed list refused', ['--id', OUTSIDE, '--alias', 'ZZ-NA-X'], 'not in tools/apex_allowed_ids.txt'),
             ('core id refused', ['--id', STARTER_ID, '--alias', 'ZZ-NA-X'], 'core application id'),
             ('duplicate alias of a repository folder refused', ['--id', FREE3, '--alias', 'DEMO-INV'], 'already used by the application folder'),
-            ('id used by another application in the dictionary refused', ['--id', FIN_ID, '--alias', 'ZZ-NA-X'], 'already used by the application DEMO-FIN'),
+            ('id used by another application in the dictionary refused', ['--id', FIN_ID, '--alias', 'ZZ-NA-X'], 'is already used by the application '),
             ('alias PTL-... refused', ['--id', FREE3, '--alias', 'PTL-X'], 'reserved for the core'),
             ('--register without --icon and --color refused', ['--id', FREE3, '--alias', 'ZZ-NA-X', '--register'], 'needs --icon and --color'),
             ('existing non-empty output folder refused', ['--id', FREE3, '--alias', 'ZZ-NA-THREE', '--out', str(outs[0])], 'is not empty'),

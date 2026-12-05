@@ -88,12 +88,16 @@ select tc.test_id,
            from dual
          union all
          select 'DB-06',
-                case when (select count(a.id) from ptl_app a) = 30 then 1 else 0 end,
+                -- rows of a client list load (codes <CLIENT>_<SHORT>, roles <CLIENT>_ACCESS_..., D-133) are not seed rows
+                case when (select count(a.id) from ptl_app a where a.app_code not like '%\_%' escape '\') = 30 then 1 else 0 end,
                 'Seed: 30 sample applications'
            from dual
          union all
          select 'DB-07',
-                case when (select count(m.id) from ptl_menu m) = 280 then 1 else 0 end,
+                case when (select count(m.id)
+                             from ptl_menu m
+                             join ptl_app a on a.id = m.app_id
+                            where a.app_code not like '%\_%' escape '\') = 280 then 1 else 0 end,
                 'Seed: 280 sample menus'
            from dual
          union all
@@ -114,8 +118,15 @@ select tc.test_id,
            from dual
          union all
          select 'DB-10',
-                case when (select count(u.id) from ptl_user u) = 4
-                      and (select count(r.id) from ptl_role r) = 4 then 1 else 0 end,
+                case when (select count(u.id)
+                             from ptl_user u
+                            where not exists (select null
+                                                from ptl_user_role ur
+                                                join ptl_role r on r.id = ur.role_id
+                                               where ur.user_id = u.id
+                                                 and r.role_code like '%\_ACCESS\_%' escape '\')) = 4
+                      and (select count(r.id) from ptl_role r where r.role_code not like '%\_ACCESS\_%' escape '\') = 4
+                     then 1 else 0 end,
                 'Seed: 4 sample users and 4 roles'
            from dual
          union all

@@ -111,7 +111,7 @@
 
 ### T11 - Full regression and demo check
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** Every demo user's demo works.
 - **Do:** `run_suite_r.sh demo-c --with-lighthouse` (the sample-user checks adapt to deactivated samples) and new `tools/test/check_demo.js` for every demo user (temporary copies with the same roles): tiles equal their applications, every application opens, every menu opens its page or Coming soon, a non-granted application is refused, sign-out ends the session.
 - **Test / pass rule:** all PASS.

@@ -53,7 +53,7 @@ function linkedApps(page) {
   // demo users: active users with a client access role; label = their (first) access role
   const demo = (await db.lines(
     `select min(r.role_code) || '|' || u.id from ptl_user u join ptl_user_role ur on ur.user_id = u.id ` +
-    `join ptl_role r on r.id = ur.role_id where u.is_active = 'Y' and r.role_code like ${like} group by u.id order by 1, 2;`))
+    `join ptl_role r on r.id = ur.role_id where u.is_active = 'Y' and r.role_code like ${like} group by u.id order by min(r.role_code), u.id;`))
     .map((l) => l.split('|'));
   check('demo users found (users with a ' + CLIENT + ' access role)', demo.length > 0, demo.length + ' user(s)');
   const clientApps = (await db.lines(
