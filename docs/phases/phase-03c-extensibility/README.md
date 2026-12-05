@@ -231,8 +231,9 @@ Moved out of 03c by D-127: feature switches, hooks and check C-08 (tasks T15 to 
 | D8 decided and applied | PASS (D-123, Run P6) |
 | Spikes AU-S1 to AU-S3 recorded (PASS, fallback or BLOCKED) | PASS (Runs P4 to P6) |
 | A business application made from the starter signs in and is kept in sync by `sync_apps.py` without a client page changing | PASS (DEMO-FIN and DEMO-INV, Runs P9 to P11) |
-| Every test of the test plan passed; suite R | T22 (Run P18) |
-| README complete; review checklist | T21 (this section), T22 |
+| Every test of the test plan passed; suite R | PASS (Run P18, 2026-12-05) |
+| README complete; review checklist | PASS (T21; `review-checklist.md`, T22) |
+| Review and browser check by the project lead, merge | T23 |
 
 ## Open items for later phases
 - **Phase 04** (next, D-127): the application menu shell is built into the starter (Page 0 shell region) and reaches DEMO-FIN and

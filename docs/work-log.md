@@ -921,3 +921,8 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 - Phase README: title, accepted decisions in the headings, sections "As built", "Exit criteria", "Open items for later phases" (Phase 04 shell into the starter and CR-03; Phase 05 switches, hooks, C-08; 03d C1; 03e external spikes, e-mail key, provider sign-out; Phase 08 residual D-116). Developer guide chapter 7 points to sections 11 and 12; phase plan status; `tools/test/README.md` (tool tests in `core/tools/test`).
 - Checks: `check_docs_links.py` PASS, `rename_module.py --dry-run` 0 / 0 / 0, `check_core.sh` PASS (C-08 SKIPPED).
 - Files: phase README, `docs/guides/developer-guide.md`, `docs/01-phase-plan.md`, `tools/test/README.md`, `tasks.md`, work log.
+
+## 2026-12-05 - Phase 03c T22: full regression, results and review checklist
+- Run P18 (15:01 to 16:05): database 124, check_core with snapshots and apps, upgrade proof 16, smoke 56, access 118, starter 23, landing fit 90, axe 10, Lighthouse 13 (A11y 100, BP 100, SEO 63), meta, login, login error, identity, css defaults, upgrade core 14, new_app 25, sync_apps 19, docs links, rename 0: all PASS; counts only the expected differences against `p03c`; secrets grep reviewed; 0 invalid, 0 `ZZ`, 0 `zz`.
+- New `review-checklist.md` (16 items, doubts D1 to D6); README exit criteria; tag `phase-03c-ready` on this commit.
+- Files: `test-results.md`, `review-checklist.md`, phase README, `tasks.md`, work log.

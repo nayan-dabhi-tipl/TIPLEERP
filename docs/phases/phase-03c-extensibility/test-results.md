@@ -239,3 +239,23 @@ line), new `ptl-app.json`. Imported with `install_apex.sh --base 1100 --samples`
 | counts compare `p03c` (phase start) | `ptl_install_version` 62 -> 78 (runner rows of DEF-03c-01 and T08a), APEX applications 4 -> 5 (the starter); every client table equal |
 
 Run time of suite R: about 49 minutes (14:00 to 14:48).
+
+## Run P18 - full regression before the review (T22, 2026-12-05)
+From a clean state (commit `0418db3` plus the T22 documents), 15:01 to 16:05.
+
+| Test | Result |
+|---|---|
+| Database scripts `phase_01` 24, `phase_02_db` 48, `phase_03_db` 26, `phase_03b_core` 26 | 124 PASS, 0 FAIL |
+| `check_core.sh --with-snapshots --with-apps` | PASS: C-01, C-02, C-03, C-04, C-05, C-06, C-07, C-09, manifest, self-test, runner nothing pending (62 scripts, version 1.0.2); C-08 SKIPPED (Phase 05, D-127) |
+| `upgrade_proof.sh` (upgrade scripts 0002 and 0003 were added in this phase) | 16 PASS: C-07 with the declared row, C-03, C-06 refuses the planted bad upgrade, cleanup equals the start |
+| Smoke suite S | 56 PASS |
+| `check_access.js` | 118 PASS (matrix, switch after Back, stale form, every earlier id, deep link, sign-out) |
+| `check_starter.js` | 23 PASS |
+| `check_landing_fit.js --check p03c22` / `check_landing_axe.js` | 90 PASS / 10 PASS |
+| `check_lighthouse.js` | 13 PASS: sign-in and landing, desktop and mobile: Accessibility 100, Best Practices 100, SEO 63 with only `is-crawlable` failing (D-058) |
+| `check_meta` 13, `check_login` 9, `check_login_error` 9, `check_identity` 7, `check_css_defaults` 13, `check_upgrade_core.sh` 14 | all PASS |
+| `test_new_app.py` 25, `test_sync_apps.py` 19 | all PASS |
+| `check_docs_links.py`; `rename_module.py --dry-run` | PASS; 0 files, 0 renames, 0 uncovered lines |
+| counts compare `p03c` (phase start), before and after the proof | only the expected differences: `ptl_install_version` 62 -> 78 (runner rows of DEF-03c-01 and T08a), APEX applications 4 -> 5 (PTL-STARTER); every client table equal |
+| `git grep` for secrets (password, secret, private key, client secret, test password pattern); wallet, `.env`, key files | 1 hit reviewed: a test description in `docs/phases/phase-03/test-results.md` (not a secret); no such file tracked |
+| 0 invalid objects, 0 `ZZ` users, 0 `zz` or probe objects; applications 1100, 1101, 1103, 1110, 1112 only | PASS |
