@@ -943,3 +943,9 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 - Master: app items and computations `PTL_APP_HEADER_HTML`, `PTL_PORTAL_URL`; navigation bar entry "All apps"; dynamic list `ptl-app-menu`. Starter: logo = app header, side navigation from `ptl-app-menu` (expanded on desktop), breadcrumb region on Page 0; manifest core component `list ptl-app-menu`. `ptl-theme.css`: app name, breadcrumb, phone rules. DEMO-FIN/INV synced with `sync_apps.py` and imported.
 - New `tools/test/check_app_shell.js`; `check_lighthouse.js` also judges the home of the first business app. Run D1 all PASS.
 - Files: `core/database/packages/ptl_shell_pkg.*`, `core/database/ddl/views/ptl_app_menu_list_v.sql`, `core/database/baseline/manifest.txt`, master and starter sources, demo apps, `core/assets/css/ptl-theme.css`, tests, README, decision log, developer guide.
+
+## 2026-12-05 - Demo ready T03: Coming soon page
+- `ptl_shell_pkg`: `get_page_url` (the one rule for a link to a page of a business application: page, else its Coming soon page with the menu code, else home; page list cached 60 s), `render_coming_soon`, `record_page_visit`; `get_page_alias` maps Coming soon to the menu's page alias (left menu, breadcrumb). `ptl_portal_ui_pkg.app_url` uses `get_page_url` (Menus, Continue, Recent pages, search). Manifest: shell spec before the portal UI body.
+- Starter page 9000 `COMING-SOON` (core file in the manifest), synced to DEMO-FIN/INV; master process `PTL_RECORD_PAGE_VISIT` calls the package (copies in portal, starter and demos updated); CSS `.ptl-soon`.
+- `check_app_shell.js` part "Coming soon". Run D2 all PASS.
+- Files: shell and portal UI packages, manifest, master/portal/starter/demo sources, `ptl-theme.css`, test, README, developer guide.

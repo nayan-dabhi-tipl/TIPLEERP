@@ -32,6 +32,7 @@
   },
   "core_files": [
     "pages/p00000-global-page.apx",
+    "pages/p09000-coming-soon.apx",
     "pages/p09998-change_password.apx",
     "pages/p09999-login.apx",
     "shared-components/app-computations.apx",
@@ -76,7 +77,7 @@
   ],
   "client_owned": [
     "application alias, name, id, APP_NAME, the value of APP_CODE, the checksum salt",
-    "every page other than 0, 9998 and 9999 (HOME of the starter is a placeholder that the client replaces)",
+    "every page other than 0, 9000 (COMING-SOON), 9998 and 9999 (HOME of the starter is a placeholder that the client replaces)",
     "every component and static file not listed above, for example the build option ptl-placeholder of the placeholder pages and the list navigation-menu"
   ]
 }

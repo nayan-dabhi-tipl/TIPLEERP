@@ -78,12 +78,19 @@ create or replace package body ptl_portal_ui_pkg is
       return '<span class="fa ' || attr(p_icon_class) || ' i' || p_size_class || '" aria-hidden="true"></span>';
    end icon;
 
+   -- URL of a page of a business application: the page, or its Coming soon page when the application does not have it
+   -- yet (ptl_shell_pkg.get_page_url, demo-ready T03), escaped as an attribute
    function app_url(
       p_app_alias  in varchar2,
-      p_page_alias in varchar2
+      p_page_alias in varchar2,
+      p_menu_code  in varchar2 default null
    ) return varchar2 is
    begin
-      return attr(apex_page.get_url(p_application => p_app_alias, p_page => p_page_alias));
+      return attr(ptl_shell_pkg.get_page_url(
+                     p_app_alias  => p_app_alias,
+                     p_page_alias => p_page_alias,
+                     p_menu_code  => p_menu_code
+                  ));
    end app_url;
 
    function get_greeting_text(
@@ -397,12 +404,12 @@ create or replace package body ptl_portal_ui_pkg is
             put(l_html, '<div class="mcat"><h3>' || icon(c.category_icon, ' s') || esc(c.category_name));
             put(l_html, '<em>' || c.menu_total || '</em></h3>');
             for n in (
-               select m.menu_name, m.page_alias, m.menu_icon
+               select m.menu_code, m.menu_name, m.page_alias, m.menu_icon
                  from ptl_user_menu_v m
                 where m.app_code = a.app_code and m.category_seq = c.category_seq
                 order by m.menu_seq
             ) loop
-               put(l_html, '<a class="mi" href="' || app_url(a.app_alias, n.page_alias) || '">');
+               put(l_html, '<a class="mi" href="' || app_url(a.app_alias, n.page_alias, n.menu_code) || '">');
                put(l_html, icon(n.menu_icon, ' s') || '<span>' || esc(n.menu_name) || '</span><span class="go">');
                put(l_html, icon('fa-arrow-right', ' s') || '</span></a>');
             end loop;

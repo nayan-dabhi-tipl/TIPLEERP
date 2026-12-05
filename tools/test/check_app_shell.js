@@ -7,7 +7,10 @@
 // page has exactly one h1; the skip link moves the focus into the main content; a menu entry can be reached with the keyboard;
 // at phone width 360 the menu is collapsed behind its button and the page does not scroll sideways; axe 0, no CSP event, no
 // console error.
-// Options: --app <alias> (only this application). Temporary users ZZSH_*, removed at the end.
+// Coming soon (demo-ready T03): a temporary menu entry ZZ_SOON without a page in every checked application opens the Coming
+// soon page from the left menu and from the portal (same session), with its name, category, application, links, breadcrumb
+// and current entry; the visit is recorded as the menu entry; a changed request value is refused and never shown.
+// Options: --app <alias> (only this application). Temporary users ZZSH_* and menu entries ZZ_SOON, removed at the end.
 // Usage: node tools/test/check_app_shell.js [--app demo-fin]
 const fs = require('fs');
 const os = require('os');
@@ -56,6 +59,17 @@ async function pageFacts(page) {
     `where a.is_active = 'Y' and upper(a.apex_app_alias) in (select alias from apex_applications where alias not like 'PTL-%') ` +
     `order by a.display_seq;`)).map((l) => l.split('|')).filter((r) => !only || r[0] === only);
   check('at least one business application to check', rows.length > 0, rows.map((r) => r[0]).join(', '));
+  // a temporary menu entry without a page in every checked application (removed in finally; counts rule applies)
+  const SOON = { code: 'ZZ_SOON', name: 'ZZ Coming soon test', alias: 'ZZ-SOON' };
+  const removeSoon = () => db.run(
+    `delete from ${p}_activity_log where menu_id in (select id from ${p}_menu where menu_code = '${SOON.code}');\n` +
+    `delete from ${p}_menu where menu_code = '${SOON.code}';\ncommit;`);
+  await removeSoon();
+  for (const r of rows) {
+    await db.run(`insert into ${p}_menu (app_id, menu_code, menu_name, category_code, apex_page_alias, icon_class, display_seq) ` +
+      `select a.id, '${SOON.code}', '${SOON.name}', (select min(m.category_code) from ${p}_menu m where m.app_id = a.id), ` +
+      `'${SOON.alias}', 'fa-flask', 999 from ${p}_app a where a.app_code = '${r[1]}';\ncommit;`);
+  }
   const created = await users.createAll('SH');
   const password = users.readPassword(created.pwFile);
   const byName = {};
@@ -172,6 +186,50 @@ async function pageFacts(page) {
         v = await axe(page);
         check(tag + 'menu page: axe 0', v.length === 0, v.join(','));
       }
+      // Coming soon: the menu entry without a page
+      const soonHref = await page.evaluate((name) => {
+        const a = Array.from(document.querySelectorAll('#t_TreeNav a[href]')).find((e) => e.textContent.trim() === name);
+        return a ? a.href : null;
+      }, SOON.name);
+      const soonCat = await db.scalar(`select c.category_name from ${p}_menu m join ${p}_app a on a.id = m.app_id ` +
+        `join ${p}_menu_category c on c.category_code = m.category_code where a.app_code = '${code}' and m.menu_code = '${SOON.code}';`);
+      check(tag + 'coming soon: the left menu links the entry without a page to the Coming soon page',
+        !!soonHref && /\/coming-soon\b/.test(soonHref) && new URL(soonHref).searchParams.get('request') === SOON.code, soonHref || 'no link');
+      if (soonHref) {
+        await page.goto(soonHref, { waitUntil: 'networkidle2' });
+        f = await pageFacts(page);
+        const soon = await page.evaluate(() => {
+          const s = document.querySelector('.ptl-soon');
+          return s ? { h1: (s.querySelector('h1') || {}).textContent || '', meta: (s.querySelector('.ptl-soon-meta') || {}).textContent || '',
+            text: (s.querySelector('.ptl-soon-text') || {}).textContent || '',
+            links: Array.from(s.querySelectorAll('a[href]')).map((a) => [a.textContent.trim(), a.getAttribute('href')]) } : null;
+        });
+        check(tag + 'coming soon: h1 is the menu name, one h1', !!soon && soon.h1.trim() === SOON.name && f.h1 === 1, JSON.stringify(soon && soon.h1));
+        check(tag + 'coming soon: application and category shown', !!soon && soon.meta.includes(appName) && soon.meta.includes(soonCat), soon && soon.meta);
+        check(tag + 'coming soon: "This screen is under development."', !!soon && soon.text.trim() === 'This screen is under development.', soon && soon.text);
+        check(tag + 'coming soon: links to the application home and All apps', !!soon && soon.links.length === 2 &&
+          /\/home\b/i.test(soon.links[0][1]) && soon.links[1][0] === 'All apps' && soon.links[1][1].toLowerCase().includes('/' + portal + '/home'),
+          JSON.stringify(soon && soon.links.map((l) => l[0])));
+        check(tag + 'coming soon: breadcrumb Home > ' + appName + ' > menu name', f.crumbs.length === 3 && f.crumbs[1] === appName &&
+          f.crumbCurrent.trim() === SOON.name, JSON.stringify(f.crumbs));
+        const cur = await page.evaluate(() => Array.from(document.querySelectorAll('#t_TreeNav .is-current, #t_TreeNav [aria-current]'))
+          .map((e) => e.textContent.trim()));
+        check(tag + 'coming soon: the menu entry is marked current', cur.some((x) => x.includes(SOON.name)), JSON.stringify(cur.slice(0, 3)));
+        v = await axe(page);
+        check(tag + 'coming soon: axe 0', v.length === 0, v.join(','));
+        const visits = Number(await db.scalar(`select count(*) from ${p}_activity_log l join ${p}_menu m on m.id = l.menu_id ` +
+          `join ${p}_user u on u.id = l.user_id where u.user_name = '${byName[src]}' and m.menu_code = '${SOON.code}' ` +
+          `and l.page_alias = '${SOON.alias}' and l.page_title = '${SOON.name}';`));
+        check(tag + 'coming soon: the visit is recorded as the menu entry (alias and name)', visits >= 1, 'rows ' + visits);
+        // a changed request value: refused or neutral, and never shown on the page
+        const forged = new URL(soonHref);
+        forged.searchParams.set('request', 'ZZFORGED<b>');
+        await page.goto(forged.href, { waitUntil: 'networkidle2' });
+        const body = await page.evaluate(() => document.body.innerHTML);
+        check(tag + 'coming soon: a changed request value is refused and not shown', !body.includes('ZZFORGED') &&
+          !(await page.evaluate(() => !!document.querySelector('.ptl-soon .ptl-soon-meta'))), new URL(page.url()).pathname);
+        errors.length = 0; // the refused request is an intended error page; console errors are judged on the other pages
+      }
       // phone width
       await page.setViewport({ width: 360, height: 800 });
       await page.goto(base + alias + '/home?session=' + sid, { waitUntil: 'networkidle2' });
@@ -194,6 +252,16 @@ async function pageFacts(page) {
         const u = new URL(page.url());
         check(tag + 'All apps opens the portal home in the same session', u.pathname.toLowerCase().endsWith('/' + portal + '/home') &&
           u.searchParams.get('session') === sid && (await page.$('#ptl-track')) !== null, u.pathname);
+        // the portal links the same menu entry (menus, recent pages) to the Coming soon page of the application
+        const portalSoon = await page.evaluate((a, c) => Array.from(document.querySelectorAll('a[href]'))
+          .map((e) => e.href).filter((h) => h.toLowerCase().includes('/' + a + '/coming-soon') && new URL(h).searchParams.get('request') === c), alias, SOON.code);
+        check(tag + 'portal: the entry without a page links to the Coming soon page', portalSoon.length >= 1, portalSoon.length + ' link(s)');
+        if (portalSoon.length) {
+          await page.goto(portalSoon[0], { waitUntil: 'networkidle2' });
+          const h = await page.evaluate(() => (document.querySelector('.ptl-soon h1') || {}).textContent || '');
+          check(tag + 'portal: the link opens Coming soon in the same session', h.trim() === SOON.name &&
+            new URL(page.url()).searchParams.get('session') === sid, h);
+        }
       }
       f = await pageFacts(page);
       check(tag + 'no CSP event and no console error', f.csp.length === 0 && errors.length === 0, f.csp.concat(errors).slice(0, 2).join('; '));
@@ -205,6 +273,8 @@ async function pageFacts(page) {
     await browser.close();
     await users.removeAll('SH');
     users.shredPassword(created.pwFile);
+    await removeSoon();
+    check('temporary menu entries removed', Number(await db.scalar(`select count(*) from ${p}_menu where menu_code = '${SOON.code}';`)) === 0, '');
     check('temporary users removed', (await users.leftovers('SH')) === 0, '');
   }
   console.log('SUMMARY ' + (fails ? fails + ' FAIL' : 'all PASS'));

@@ -23,3 +23,14 @@ Design notes and results are added by the tasks (sections "Shell", "Coming soon"
 | Phone | below 640 px the company name is hidden (badge and application name stay); below 480 px the navigation bar labels stay for screen readers (visually hidden) |
 | Not yet | global search inside an application (the search of the portal works; the in-app search comes with Phase 04), the customize dialog and the Top / Left / Right switch |
 Test: `tools/test/check_app_shell.js`; Lighthouse on an application page (A11y and BP judged; SEO recorded: meta tags exist only for public pages and the applications send noindex).
+
+## Coming soon (T03)
+| Part | How |
+|---|---|
+| Page | `COMING-SOON` (page 9000) of the starter, core-owned (manifest `core_files`), reaches every application with `sync_apps.py`; one region `ptl_shell_pkg.render_coming_soon(p_menu_code => :REQUEST)`; page protection "arguments must have checksum" |
+| Content | h1 = menu name; application name and category; "This screen is under development."; buttons "<application> home" and "All apps" |
+| What arrives in the URL | only the menu code as the request value, with the APEX checksum; the code is looked up in the menus the signed-in user may see of the current application; an unknown code shows "This screen is not available." and nothing from the URL; a changed request value is refused by APEX (checksum) |
+| One rule for every link | `ptl_shell_pkg.get_page_url(app alias, page alias, menu code)`: the page when the application has it, otherwise its Coming soon page with the menu code, otherwise the application home. The set of existing pages is cached 60 s. Used by the left menu (`get_menu_url`) and the portal (`ptl_portal_ui_pkg.app_url`: Menus, Continue, Recent pages, the search reuses those links) |
+| Shell on Coming soon | breadcrumb Home > Application > menu name; the menu entry is marked current in the left menu (`get_page_alias` returns the menu's page alias) |
+| Visits | the master process `PTL_RECORD_PAGE_VISIT` now calls `ptl_shell_pkg.record_page_visit` (no SQL in the process); a Coming soon visit is recorded as the menu entry (its page alias and name), so Recent pages and Continue lead back to it |
+Test: `check_app_shell.js` part "Coming soon" (a temporary menu entry `ZZ_SOON` without a page, removed at the end).

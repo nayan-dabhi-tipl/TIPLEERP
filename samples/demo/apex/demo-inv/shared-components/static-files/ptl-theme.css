@@ -90,3 +90,43 @@
       border: 0;
    }
 }
+
+/* Coming soon page of a business application (demo-ready T03): markup from ptl_shell_pkg.render_coming_soon */
+.ptl-soon {
+   max-width: 40rem;
+   margin: 2rem auto;
+   padding: 2rem 1.5rem;
+   text-align: center;
+   background: var(--ptl-surf);
+   border: 1px solid var(--ptl-line);
+   border-radius: 0.5rem;
+}
+
+.ptl-soon-icon {
+   font-size: 2.5rem;
+   color: var(--ptl-acc);
+}
+
+.ptl-soon-title {
+   margin: 1rem 0 0.25rem;
+   font-size: 1.5rem;
+   color: var(--ptl-ink);
+}
+
+.ptl-soon-meta {
+   margin: 0 0 1rem;
+   color: var(--ptl-mute);
+}
+
+.ptl-soon-text {
+   margin: 0 0 1.5rem;
+   color: var(--ptl-ink);
+}
+
+.ptl-soon-links {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 0.5rem;
+   justify-content: center;
+   margin: 0;
+}

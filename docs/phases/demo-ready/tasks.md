@@ -38,7 +38,7 @@
 
 ### T03 - Coming soon page
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** A menu entry without a page never ends in an error.
 - **Do:** page `COMING-SOON` in the starter (core file): application name, menu name, category, "This screen is under development", links to the application home and All apps; the menu code arrives as the request value (no free text, no item checksum needed across applications) and is checked against the user's menus (an unknown code shows a neutral text). One core function decides the URL of a menu: its page when the application has it, otherwise Coming soon; the portal (Menus, Continue, Recent pages, search) and the in-app menu use it.
 - **Test / pass rule:** `check_app_shell.js` part "Coming soon" PASS; portal menu links of an application without the page open Coming soon; smoke, access PASS; counts equal.

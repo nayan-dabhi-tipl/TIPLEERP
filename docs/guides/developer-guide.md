@@ -103,3 +103,6 @@ On windows of at least 961 px wide and 600 px high the landing page of `PTL-PORT
 - A client page needs nothing for the shell; it only has one content region with heading level 1 (one h1 per page) and the page
   alias of its menu entry.
 - Test: `node tools/test/check_app_shell.js [--app <alias>]`.
+- Coming soon (demo-ready T03): a menu entry whose page does not exist yet opens the application's `COMING-SOON` page (core page
+  9000). Build the real page with the menu's page alias and the link switches to it by itself (page list cached 60 s). Every
+  link to a page of a business application is made with `ptl_shell_pkg.get_page_url`, never with a hand-written URL.

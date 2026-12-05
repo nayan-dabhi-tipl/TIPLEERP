@@ -10,6 +10,8 @@ create or replace package ptl_shell_pkg is
    -- alias of the core portal application and of the home page of every application (D-018)
    co_portal_alias    constant varchar2(30 char) := 'PTL-PORTAL';
    co_home_page_alias constant varchar2(30 char) := 'HOME';
+   -- alias of the Coming soon page of every application made from the starter (demo-ready T03)
+   co_coming_soon_alias constant varchar2(30 char) := 'COMING-SOON';
 
    -- co_home_page_alias for SQL (a package constant can not be read in SQL on 19c)
    function get_home_page_alias return varchar2;
@@ -20,7 +22,8 @@ create or replace package ptl_shell_pkg is
    -- the name of the current business application: ptl_app.app_name of APP_CODE, otherwise the APEX application name
    function get_app_name return varchar2;
 
-   -- the page alias of the current page (upper case), null outside APEX
+   -- the page alias of the current page (upper case), null outside APEX. On the Coming soon page with the code of a
+   -- menu entry the user may see as the request value, the page alias of that menu entry (left menu, breadcrumb, visits).
    function get_page_alias return varchar2;
 
    -- the URL of the portal home page in the current session ("All apps")
@@ -30,7 +33,17 @@ create or replace package ptl_shell_pkg is
    -- application name (escaped)
    function get_app_header_html(p_logo_url in varchar2) return varchar2;
 
-   -- the URL of a menu entry of the current application: its page (by page alias) in the current session
+   -- THE core rule for the URL of a page of a business application (demo-ready T03): the page itself when the
+   -- application has a page with that alias; otherwise the Coming soon page of that application with the menu code as
+   -- the request value (p_menu_code, or found in ptl_menu by the page alias); otherwise the application home. The set of
+   -- existing pages is cached for co_cache_seconds (pages change only with an import). Used by the portal and the menu.
+   function get_page_url(
+      p_app_alias  in varchar2,
+      p_page_alias in varchar2,
+      p_menu_code  in varchar2 default null
+   ) return varchar2;
+
+   -- the URL of a menu entry of the current application (get_page_url of the current application)
    function get_menu_url(
       p_page_alias in varchar2,
       p_menu_code  in varchar2
@@ -39,5 +52,14 @@ create or replace package ptl_shell_pkg is
    -- writes the breadcrumb Home (portal) > Application (its home) > Page (current page title) with htp; on the home
    -- page of the application the application is the current entry. No heading element (the page has its own h1).
    procedure render_breadcrumb;
+
+   -- writes the body of the Coming soon page: the menu entry p_menu_code of the current application, checked against the
+   -- menus the signed-in user may see (an unknown code shows a neutral text and nothing from the URL), its category, the
+   -- application name, "This screen is under development" and links to the application home and All apps. One h1.
+   procedure render_coming_soon(p_menu_code in varchar2);
+
+   -- records the visit of the current page in ptl_activity_log through ptl_portal_pkg.record_page_visit (never raises,
+   -- D-026); a visit of the Coming soon page is recorded as the visit of its menu entry (alias and name)
+   procedure record_page_visit;
 end ptl_shell_pkg;
 /

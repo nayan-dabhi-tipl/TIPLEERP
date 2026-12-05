@@ -6,6 +6,23 @@ create or replace package body ptl_shell_pkg is
    co_label_crumbs    constant varchar2(30 char)  := 'Breadcrumb';
    co_html_app_open   constant varchar2(60 char)  := '<span class="ptl-app-name">';
    co_html_span_close constant varchar2(10 char)  := '</span>';
+   co_cache_seconds   constant pls_integer        := 60;
+   co_key_sep         constant varchar2(1 char)   := '|';
+   co_label_soon      constant varchar2(30 char)  := 'Coming soon';
+   co_text_soon       constant varchar2(60 char)  := 'This screen is under development.';
+   co_text_unknown    constant varchar2(100 char) := 'This screen is not available.';
+   co_label_all_apps  constant varchar2(30 char)  := 'All apps';
+   co_menu_code_max   constant pls_integer        := 60;
+
+   type t_page_set is table of boolean index by varchar2(200 char);
+   g_pages      t_page_set;
+   g_pages_time date;
+
+   type t_menu is record (
+      menu_name     ptl_menu.menu_name%type,
+      category_name varchar2(100 char),
+      page_alias    ptl_menu.apex_page_alias%type
+   );
 
    procedure log_unexpected(p_routine in varchar2) is
    begin
@@ -54,7 +71,8 @@ create or replace package body ptl_shell_pkg is
          raise;
    end get_app_name;
 
-   function get_page_alias return varchar2 is
+   -- the alias of the current page as APEX has it (upper case), null outside APEX
+   function get_raw_page_alias return varchar2 is
       l_alias apex_application_pages.page_alias%type;
    begin
       select max(upper(p.page_alias))
@@ -62,6 +80,44 @@ create or replace package body ptl_shell_pkg is
         from apex_application_pages p
        where p.application_id = to_number(sys_context('APEX$SESSION', 'APP_ID'))
          and p.page_id = to_number(v('APP_PAGE_ID'));
+      return l_alias;
+   end get_raw_page_alias;
+
+   -- the menu entry p_menu_code of the current application when the signed-in user may see it; null fields otherwise
+   function find_user_menu(p_menu_code in varchar2) return t_menu is
+      l_menu t_menu;
+   begin
+      if p_menu_code is null or length(p_menu_code) > co_menu_code_max then
+         return l_menu;
+      end if;
+      select max(m.menu_name),
+             max(m.category_name),
+             max(upper(m.page_alias))
+        into l_menu.menu_name,
+             l_menu.category_name,
+             l_menu.page_alias
+        from ptl_user_menu_v m
+       where m.app_code = get_app_code
+         and m.menu_code = p_menu_code;
+      return l_menu;
+   end find_user_menu;
+
+   -- the menu entry of the current Coming soon page (request value); null fields on any other page
+   function find_coming_soon_menu return t_menu is
+      l_menu t_menu;
+   begin
+      if get_raw_page_alias = co_coming_soon_alias then
+         l_menu := find_user_menu(p_menu_code => v('REQUEST'));
+      end if;
+      return l_menu;
+   end find_coming_soon_menu;
+
+   function get_page_alias return varchar2 is
+      l_alias apex_application_pages.page_alias%type := get_raw_page_alias;
+   begin
+      if l_alias = co_coming_soon_alias then
+         return coalesce(find_coming_soon_menu().page_alias, l_alias);
+      end if;
       return l_alias;
    exception
       when others then
@@ -88,12 +144,66 @@ create or replace package body ptl_shell_pkg is
          raise;
    end get_app_header_html;
 
+   -- true when application p_app_alias has a page with alias p_page_alias (cached set of the workspace's page aliases)
+   function page_exists(
+      p_app_alias  in varchar2,
+      p_page_alias in varchar2
+   ) return boolean is
+   begin
+      if g_pages_time is null or g_pages_time < sysdate - co_cache_seconds / 86400 then
+         g_pages.delete;
+         for r in (
+            select upper(a.alias) || co_key_sep || upper(p.page_alias) as page_key
+              from apex_application_pages p
+              join apex_applications a on a.application_id = p.application_id
+             where a.alias is not null
+               and p.page_alias is not null
+         ) loop
+            g_pages(r.page_key) := true;
+         end loop;
+         g_pages_time := sysdate;
+      end if;
+      return g_pages.exists(upper(p_app_alias) || co_key_sep || upper(p_page_alias));
+   end page_exists;
+
+   function get_page_url(
+      p_app_alias  in varchar2,
+      p_page_alias in varchar2,
+      p_menu_code  in varchar2 default null
+   ) return varchar2 is
+      l_menu_code ptl_menu.menu_code%type := p_menu_code;
+   begin
+      if p_page_alias is not null and page_exists(p_app_alias => p_app_alias, p_page_alias => p_page_alias) then
+         return apex_page.get_url(p_application => p_app_alias, p_page => p_page_alias);
+      end if;
+      if l_menu_code is null and p_page_alias is not null then
+         select max(m.menu_code)
+           into l_menu_code
+           from ptl_menu m
+           join ptl_app a on a.id = m.app_id
+          where upper(a.apex_app_alias) = upper(p_app_alias)
+            and m.apex_page_alias = upper(p_page_alias);
+      end if;
+      if l_menu_code is not null and page_exists(p_app_alias => p_app_alias, p_page_alias => co_coming_soon_alias) then
+         return apex_page.get_url(
+                   p_application => p_app_alias,
+                   p_page        => co_coming_soon_alias,
+                   p_request     => l_menu_code
+                );
+      end if;
+      return apex_page.get_url(p_application => p_app_alias, p_page => co_home_page_alias);
+   exception
+      when others then
+         log_unexpected(p_routine => 'get_page_url ' || p_app_alias || ' ' || p_page_alias);
+         raise;
+   end get_page_url;
+
    function get_menu_url(
       p_page_alias in varchar2,
       p_menu_code  in varchar2
    ) return varchar2 is
    begin
-      return apex_page.get_url(p_page => p_page_alias);
+      return get_page_url(p_app_alias => v('APP_ALIAS'), p_page_alias => p_page_alias, p_menu_code => p_menu_code);
    exception
       when others then
          log_unexpected(p_routine => 'get_menu_url ' || p_menu_code);
@@ -124,6 +234,9 @@ create or replace package body ptl_shell_pkg is
         from apex_application_pages p
        where p.application_id = to_number(sys_context('APEX$SESSION', 'APP_ID'))
          and p.page_id = to_number(v('APP_PAGE_ID'));
+      if get_raw_page_alias = co_coming_soon_alias then
+         l_title := coalesce(find_coming_soon_menu().menu_name, co_label_soon);
+      end if;
       htp.p('<nav class="ptl-crumbs" aria-label="' || co_label_crumbs || '"><ol class="t-Breadcrumb">');
       item(p_label => co_label_home, p_url => get_portal_url, p_current => false);
       item(
@@ -140,6 +253,66 @@ create or replace package body ptl_shell_pkg is
          log_unexpected(p_routine => 'render_breadcrumb');
          raise;
    end render_breadcrumb;
+
+   procedure render_coming_soon(p_menu_code in varchar2) is
+      l_menu t_menu := find_user_menu(p_menu_code => p_menu_code);
+      l_app  ptl_app.app_name%type := get_app_name;
+   begin
+      htp.p('<section class="ptl-soon" aria-labelledby="ptl-soon-title">');
+      htp.p('<span class="ptl-soon-icon fa fa-wrench" aria-hidden="true"></span>');
+      htp.p('<h1 class="ptl-soon-title" id="ptl-soon-title">'
+            || apex_escape.html(coalesce(l_menu.menu_name, co_label_soon)) || '</h1>');
+      if l_menu.menu_name is not null then
+         htp.p('<p class="ptl-soon-meta">' || apex_escape.html(l_app)
+               || case when l_menu.category_name is not null
+                       then ' &middot; ' || apex_escape.html(l_menu.category_name) end || '</p>');
+         htp.p('<p class="ptl-soon-text">' || co_text_soon || '</p>');
+      else
+         htp.p('<p class="ptl-soon-text">' || co_text_unknown || '</p>');
+      end if;
+      htp.p('<p class="ptl-soon-links"><a class="t-Button t-Button--hot" href="'
+            || apex_escape.html_attribute(apex_page.get_url(p_page => co_home_page_alias)) || '">'
+            || apex_escape.html(l_app) || ' home</a> <a class="t-Button" href="'
+            || apex_escape.html_attribute(get_portal_url) || '">' || co_label_all_apps || '</a></p>');
+      htp.p('</section>');
+   exception
+      when others then
+         log_unexpected(p_routine => 'render_coming_soon');
+         raise;
+   end render_coming_soon;
+
+   procedure record_page_visit is
+      l_alias varchar2(255 char);
+      l_title varchar2(255 char);
+      l_menu  t_menu;
+   begin
+      select coalesce(upper(p.page_alias), to_char(p.page_id)),
+             coalesce(p.page_title, p.page_name)
+        into l_alias,
+             l_title
+        from apex_application_pages p
+       where p.application_id = to_number(sys_context('APEX$SESSION', 'APP_ID'))
+         and p.page_id = to_number(v('APP_PAGE_ID'));
+      l_title := apex_plugin_util.replace_substitutions(p_value => l_title, p_escape => false);
+      if l_alias = co_coming_soon_alias then
+         l_menu := find_coming_soon_menu;
+         if l_menu.page_alias is not null then
+            l_alias := l_menu.page_alias;
+            l_title := l_menu.menu_name;
+         end if;
+      end if;
+      -- never raises: a failure is written to ptl_error_log and the page still opens (D-026)
+      ptl_portal_pkg.record_page_visit(
+         p_user_name  => ptl_session_pkg.get_user_name,
+         p_app_code   => get_app_code,
+         p_page_alias => l_alias,
+         p_page_title => l_title
+      );
+   exception
+      when others then
+         -- D-026: the page must open even when the visit cannot be recorded
+         log_unexpected(p_routine => 'record_page_visit');
+   end record_page_visit;
 
 end ptl_shell_pkg;
 /

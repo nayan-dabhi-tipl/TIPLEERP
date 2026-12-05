@@ -53,9 +53,9 @@ INSTALL	code	ddl/views/ptl_user_menu_v.sql
 INSTALL	code	ddl/views/ptl_user_app_v.sql
 INSTALL	code	ddl/views/ptl_recent_page_v.sql
 INSTALL	code	ddl/views/ptl_most_used_app_v.sql
+INSTALL	code	packages/ptl_shell_pkg.pks
 INSTALL	code	packages/ptl_portal_ui_pkg.pks
 INSTALL	code	packages/ptl_portal_ui_pkg.pkb
-INSTALL	code	packages/ptl_shell_pkg.pks
 INSTALL	code	packages/ptl_shell_pkg.pkb
 INSTALL	code	ddl/views/ptl_app_menu_list_v.sql
 SEED	once	data/ptl_role_data.sql
