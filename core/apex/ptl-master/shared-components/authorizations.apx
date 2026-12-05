@@ -5,7 +5,7 @@ authorization ptl-has-app-access (
         plsqlFunctionBody: return ptl_portal_pkg.has_app_access(p_user_name => ptl_session_pkg.get_user_name, p_app_code => apex_app_setting.get_value('APP_CODE')) = 'Y';
     }
     advanced {
-        evaluationType: perSession
+        evaluationType: perPageView
     }
     error {
         errorMessage: You are not allowed to use this application.

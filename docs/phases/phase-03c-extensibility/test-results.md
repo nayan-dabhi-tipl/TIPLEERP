@@ -167,3 +167,13 @@ browser with the old cookie and the old id opens the portal. Counts snapshot `p0
 
 Deployment order D-117: `upgrade_core.py` (2 scripts, client data unchanged), then `install_apex.sh --base 1100 --samples`
 (validated first). Run time of the batch: 24 minutes (check_access 12, smoke 3.2).
+
+## Run P6 - external spike part, D8 applied, starter shape (T09, 2026-12-05)
+| Id | Check | Result |
+|---|---|---|
+| AU-01 / AU-02 / AU-03 external part (OIDC scheme, setting used at next sign-in, real e-mail identity) | **BLOCKED** (identities LATER, D-123); moved to Phase 03e; T05 to T07 results stand |
+| D8 | dictionary after import: `PTL Has Application Access` "Once per page view" in PTL-MASTER, DEMO-FIN, DEMO-INV; `PTL Is Active User`, `PTL Is ERP Administrator` "Once per session" | PASS |
+| D8 | revocation (`measure_authz.js --label t09-per-view --revoke`): before allowed, next FIN page after the revocation refused; FIN page median 29.2 ms, portal home 595.5 ms (T04: 27.6 / 595.8) | PASS |
+| R | `check_access.js` / `check_login.js` / `check_identity.js` | 118 / 9 / 7 PASS |
+| - | counts compare `p03c09` | no difference |
+| - | 0 `ZZ` users, 0 `zz` objects, 0 invalid | PASS |

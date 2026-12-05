@@ -147,3 +147,25 @@ the matched user. The seam alone does not map an e-mail today (`resolve_login_us
 `ptl_user.email` has no unique key (a case-insensitive unique key is needed before e-mail matching), and `resolve_login_user` gets
 the same mapping as a second line. Today the e-mail as login is refused cleanly; `check_identity.js` proves it and is turned
 around in 03e.
+
+### External provider part (T09, Run P6) - BLOCKED, moved to Phase 03e
+The project lead answered the test identities LATER in T08 (D-123), so no OIDC provider and no Web Credential `PTL_TEST_OIDC`
+exist. AU-S1 with an OIDC scheme, AU-S2 "a changed setting is used at the next sign-in" (including whether `&ITEM.` substitution
+in scheme attributes is resolved at sign-in) and AU-S3 with a real e-mail identity are **BLOCKED** and repeated in Phase 03e
+(with AU-S4, AU-S5 and AU-S10). The results of T05 to T07 stand: D1 holds (D-120), secrets are write-only and provider settings
+follow fallback F2 (D-121), the identity step uses `set_user` in post-authentication (D-122).
+
+### D8 applied (T09, D-123)
+`ptl-has-app-access` is evaluated **once per page view** in `PTL-MASTER` and in the subscribed copies of DEMO-FIN and DEMO-INV
+(APEXlang `evaluationType: perPageView`; dictionary `caching` = "Once per page view"); `ptl-is-active-user` and `ptl-is-erp-admin`
+stay once per session with the reset at sign-in (D-109). The starter (T11) carries the same setting through its subscription.
+
+### Starter authentication shape (T09, decision D-126)
+| Part | Shape |
+|---|---|
+| Current scheme | `ptl-user-login` (own table, workspace session sharing), owned by `PTL-MASTER`, subscribed by the starter and every business application; the starter has no scheme of its own |
+| Other sign-in methods (Phase 03e) | schemes in `PTL-MASTER` with switch in session, subscribed by every application and started from a sign-in button (D-120); a starter copy gets them by the subscription refresh of `sync_apps.py` |
+| Identity step | post-authentication procedure of each scheme calls a core procedure that maps the identity to one `ptl_user` row and calls `apex_custom_auth.set_user` (D-122); the own-table scheme needs none (the login is the user name); the seam `ptl_session_pkg` stays the only reader |
+| Where settings live | provider connection settings: setup script (fallback F2, D-095, D-121); secrets: APEX Web Credentials only (D-088); enabling, order, matching, JIT and group mapping: `ptl_` tables and Admin Console screens (Phase 05) |
+| Authorization | `ptl-has-app-access` once per page view, `ptl-is-active-user` once per session (D-123), subscribed from the master |
+| Sign-in and sign-out | page `LOGIN` with the two guard processes of D-115; every Sign Out opens `LOGIN` in the current session (D-125) |

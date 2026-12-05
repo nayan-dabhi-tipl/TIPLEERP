@@ -180,7 +180,7 @@ Database scripts `phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03_
 
 ### T09 - Spikes with the real OIDC provider, D8 applied, starter shape fixed
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** Finish AU-S1 to AU-S3 with a real external scheme and write the decision that fixes the starter's authentication shape.
 - **Touches:** a probe OIDC scheme in `PTL-MASTER` using the Web Credential `PTL_TEST_OIDC` (removed afterwards unless the decision keeps a disabled template of it), the authorization scheme setting if D8 changed it, README "Spikes".
 - **Do:**
