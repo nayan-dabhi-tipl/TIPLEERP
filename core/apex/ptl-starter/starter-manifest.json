@@ -1,0 +1,46 @@
+{
+  "manifest_version": 1,
+  "starter_version": "1.0.0",
+  "comment": "What the core owns inside a business application made from PTL-STARTER (Phase 03c T10, D-128). core/tools/sync_apps.py rewrites only these parts with core/tools/starter_lib.py; everything else belongs to the client and is never touched. Paths are relative to the application folder.",
+  "application": {
+    "file": "application.apx",
+    "core_blocks": [
+      "logo", "navigation", "navigationMenu", "navigationBar", "userInterface", "appFormatMasks",
+      "authentication", "authorization", "css", "javaScript", "security", "runtime",
+      "appSetting APP_CODE", "appSetting PTL_STARTER_VERSION"
+    ],
+    "core_blocks_client_value": ["appSetting APP_CODE"],
+    "client_blocks": ["alias", "prop name", "sessionStateProtection", "substitution APP_NAME"]
+  },
+  "core_files": [
+    "pages/p00000-global-page.apx",
+    "pages/p09998-change_password.apx",
+    "pages/p09999-login.apx",
+    "shared-components/app-computations.apx",
+    "shared-components/app-items.apx",
+    "shared-components/app-processes.apx",
+    "shared-components/authentications.apx",
+    "shared-components/authorizations.apx",
+    "shared-components/component-settings.apx",
+    "shared-components/themes/universal-theme/theme.apx"
+  ],
+  "core_components": {
+    "shared-components/lists.apx": ["list navigation-bar"],
+    "shared-components/build-options.apx": ["buildOption commented-out"],
+    "shared-components/lovs.apx": ["lov boolean"],
+    "shared-components/breadcrumbs.apx": ["breadcrumb breadcrumb"],
+    "page-groups.apx": ["pageGroup administration"],
+    "shared-components/static-files.apx": [
+      "file \"icons/app-icon-*.png\"", "file \"ptl-theme.css\"", "file \"ptl-login.*.min.css\"",
+      "file \"Inter-latin-wght.woff2\"", "file \"Montserrat-latin-wght.woff2\""
+    ]
+  },
+  "core_static_files": [
+    "icons/app-icon-*.png", "ptl-theme.css", "ptl-login.*.min.css", "Inter-latin-wght.woff2", "Montserrat-latin-wght.woff2"
+  ],
+  "client_owned": [
+    "application alias, name, id, APP_NAME, the value of APP_CODE, the checksum salt",
+    "every page other than 0, 9998 and 9999 (HOME of the starter is a placeholder that the client replaces)",
+    "every component and static file not listed above, for example the build option ptl-placeholder of the placeholder pages and the list navigation-menu"
+  ]
+}

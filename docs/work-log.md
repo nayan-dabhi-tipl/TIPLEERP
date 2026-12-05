@@ -887,3 +887,9 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 - The idle gap of the overnight run (about 04:40 to 11:05 IST) was most likely the Claude Code usage limit; no action needed.
 - **D-127:** T15 to T20 (feature switches incl. `THEME_SWITCHER`, hooks, C-08) marked MOVED to Phase 05; `tools/phase_tasks.py` knows the status MOVED; suite R, T21, T22 and T23 adjusted (no `phase_03c_tests.sql`, no `check_features.js`, C-08 SKIPPED until Phase 05, T23 step 3 removed, sign-out result added). New order 03c, 04, 05, 06, 03d, 03e, 07, 08 in `docs/01-phase-plan.md` and CLAUDE.md section 4; CLAUDE.md section 11 and `check_core.sh` message: C-08 with Phase 05. The T10 planning note is the starting point of T10.
 - Files: `docs/decision-log.md`, `docs/01-phase-plan.md`, `CLAUDE.md`, `core/tools/check_core.sh` (message only), `tools/phase_tasks.py`, `docs/phases/phase-03c-extensibility/{tasks,README,morning-checklist}.md`, work log.
+
+## 2026-12-05 - Phase 03c T10: starter design and spikes ST-S1 to ST-S3
+- New `core/apex/ptl-starter/starter-manifest.json` and `core/tools/starter_lib.py` (split and join of APEXlang components and of the blocks of `application.apx`, rewrite of the core-owned parts, client fingerprint). Decision D-128; README section "Starter".
+- Spikes (Run P7): ST-S1, ST-S2, ST-S3 PASS, no fallback. A rewritten DEMO-FIN was imported and smoke-tested (56 PASS, CSP on), then DEMO-FIN was imported again from the repository (C-04 equal). The probe starter stays at 1103 until T11.
+- check_core PASS; counts equal except APEX applications +1 (1103); 0 `ZZ`, 0 `zz`, 0 invalid.
+- Files: `core/apex/ptl-starter/starter-manifest.json`, `core/tools/starter_lib.py`, phase README, `test-results.md`, `tasks.md`, `docs/decision-log.md`, work log.

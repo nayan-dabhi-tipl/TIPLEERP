@@ -177,3 +177,16 @@ Deployment order D-117: `upgrade_core.py` (2 scripts, client data unchanged), th
 | R | `check_access.js` / `check_login.js` / `check_identity.js` | 118 / 9 / 7 PASS |
 | - | counts compare `p03c09` | no difference |
 | - | 0 `ZZ` users, 0 `zz` objects, 0 invalid | PASS |
+
+## Run P7 - starter design and spikes ST-S1 to ST-S3 (T10, 2026-12-05)
+| Id | Check | Result |
+|---|---|---|
+| ST-S1 | rewrite of a DEMO-FIN copy with planted core drift and client changes: client fingerprint (24 items) unchanged; core files and blocks equal the starter; client values kept; css drift repaired; second rewrite empty | PASS (9 checks) |
+| ST-S1 | rewritten copy validated and imported as 1110; smoke suite S | 56 PASS (CSP now sent by DEMO-FIN, no CSP event) |
+| ST-S1 | C-04 compare after the import | only `demo-fin/application.apx`, `demo-fin/pages/p09999-login.apx` (core-owned); after DEMO-FIN was imported again from the repository: PASS, 84 files unchanged |
+| ST-S2 | probe starter validated and imported as 1103 `PTL-STARTER` | PASS: applications 1100, 1101, 1103, 1110, 1112 (no stray); scheme, authorization and 3 items subscribed to 1100, 0 need refresh; no `ptl_app` row; title "PTL Starter - Log In", CSP header sent |
+| ST-S3 | old versioned static file and stale core file replaced, client file kept | PASS (4 checks) |
+| - | parser round trip on the four applications: `application.apx` byte-exact; 48 shared-component files byte-exact except the blank lines inside `static-files.apx` (normalised) | PASS |
+| - | `check_core.sh` | PASS (C-08 SKIPPED, D-127) |
+| - | counts compare `p03c10` | every table equal; APEX applications 4 -> 5 (the starter at 1103, kept for T11) |
+| - | 0 `ZZ` users, 0 `zz` objects, 0 invalid; probe folders under `build/apex` removed | PASS |

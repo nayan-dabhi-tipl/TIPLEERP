@@ -193,7 +193,7 @@ Database scripts `phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03_
 
 ### T10 - Starter design and spikes ST-S1 to ST-S3
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** One written list of what the core owns inside a business application, proven to be rewritable.
 - **Touches:** `core/apex/ptl-starter/starter-manifest.json` (new), README section "Starter".
 - **Do:**

@@ -170,3 +170,34 @@ stay once per session with the reset at sign-in (D-109). The starter (T11) carri
 | Where settings live | provider connection settings: setup script (fallback F2, D-095, D-121); secrets: APEX Web Credentials only (D-088); enabling, order, matching, JIT and group mapping: `ptl_` tables and Admin Console screens (Phase 05) |
 | Authorization | `ptl-has-app-access` once per page view, `ptl-is-active-user` once per session (D-123), subscribed from the master |
 | Sign-in and sign-out | page `LOGIN` with the two guard processes of D-115; every Sign Out opens `LOGIN` in the current session (D-125) |
+
+## Starter (T10 design and spikes ST-S1 to ST-S3; decision D-128)
+**Manifest** `core/apex/ptl-starter/starter-manifest.json` (starter version 1.0.0) says what the core owns inside a business
+application; `core/tools/starter_lib.py` reads and rewrites it (used by `new_app.py` and `sync_apps.py`):
+
+| Part | Core-owned | Client-owned |
+|---|---|---|
+| `application.apx` (blocks inside `app <ALIAS> (`) | logo, navigation, navigation menu and bar settings, user interface, format masks, authentication, authorization, css and js file URLs, `security` (HTTP headers: CSP, permissions policy, COOP, X-Robots-Tag), runtime, `APP_CODE` (subscription; the value stays the client's), `PTL_STARTER_VERSION` | alias, name, `APP_NAME`, the value of `APP_CODE`, the checksum salt (`sessionStateProtection`), any block the starter does not have |
+| Whole files | Page 0, `CHANGE_PASSWORD` (9998), `LOGIN` (9999, title `&APP_NAME. - Log In`, so the page is the same in every copy), app items, computations, processes, authentications, authorizations, component settings, the theme | every other page (the starter's `HOME` is a placeholder) |
+| Shared files, per named component | list `navigation-bar`, build option `commented-out`, lov `boolean`, breadcrumb `breadcrumb`, page group `administration`, the core static file entries | every other component, for example list `navigation-menu` and build option `ptl-placeholder` of the placeholder pages |
+| Static files (cannot be subscribed) | `icons/app-icon-*.png`, `ptl-theme.css`, `ptl-login.<version>.min.css`, the two fonts; copied from the starter, an older version of a versioned file is removed | every other file |
+
+The core components are an **explicit list**, not "every name that starts with `ptl`": a client application may carry `ptl`
+components that core tools generated for it (the build option `ptl-placeholder`). The starter is the single reference for the
+copied static files; `core/tools/build-assets.sh` refreshes it like the other applications (T11).
+
+**Spikes (Run P7, probes in `build/apex`, removed):** a probe starter was made from DEMO-FIN (client pages removed, alias
+`PTL-STARTER`, the portal's `security` block, `PTL_STARTER_VERSION`, the sign-in title from `&APP_NAME.`).
+- **ST-S1 PASS:** a copy of DEMO-FIN with planted core drift (old css version, changed Page 0) and planted client changes (a page
+  name, a navigation-menu entry) was rewritten: every core file and core block equals the starter, the client fingerprint (24
+  items: pages, client components, client values) is unchanged, a second rewrite changes nothing. A rewritten copy without the
+  planted client change validated and was imported as 1110: smoke 56 PASS with CSP now on DEMO-FIN; C-04 listed exactly
+  `application.apx` and `pages/p09999-login.apx` (both core-owned); DEMO-FIN was imported again from the repository afterwards
+  and C-04 compared equal.
+- **ST-S2 PASS:** the probe starter imported as 1103 with alias `PTL-STARTER`: no stray application (applications 1100, 1101, 1103,
+  1110, 1112), authentication scheme, authorization scheme and the three application items subscribed to 1100 with no refresh
+  needed, `ptl-has-app-access` once per page view, no `ptl_app` row. The probe stays imported at 1103 until T11 imports the
+  real starter over it (no application is deleted without the project lead).
+- **ST-S3 PASS:** an old `ptl-login.1.3.0.min.css` and a stale `ptl-theme.css` were replaced by the starter's files and the
+  static file list shows the current version only; a client file and its entry stayed.
+No fallback is needed: block-level rewriting works.
