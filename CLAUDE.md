@@ -36,7 +36,7 @@ The developer may talk to you in Hindi or Hinglish. You still write every artefa
 
 ## 4. How the work is organised
 
-- Work happens phase by phase. `docs/01-phase-plan.md` is the master plan. Order: 03b, CR-01, 03c, 04, 03d, 03e, 05, 06, 07, 08 (D-092, D-093).
+- Work happens phase by phase. `docs/01-phase-plan.md` is the master plan. Order: 03b, CR-01, 03c, 04, 05, 06, 03d, 03e, 07, 08 (D-092, D-093; order after 03c changed by D-127).
 - Each phase has a folder `docs/phases/phase-NN-<name>/` with:
   - `README.md` - objectives, scope (FR ids), what was built and how, how to install or reproduce it.
   - `tasks.md` - the numbered tasks (T01 ...), each AUTO or STOP-USER, with status; **read by the continuous runner**.
@@ -158,7 +158,7 @@ File names are lowercase and equal to the object name.
 
 ## 11. Before you finish any task
 
-1. Code compiles and follows section 5; `core/` follows 5.1 and 5.2 (checks C-01 to C-09; C-08 hooks follows with Phase 03d).
+1. Code compiles and follows section 5; `core/` follows 5.1 and 5.2 (checks C-01 to C-09; C-08 hooks follows with Phase 05, D-127).
 2. Tests for the change exist and pass, or the test plan says how to test it manually; the row-count rule was applied.
 3. `docs/work-log.md` has a new entry; the phase README, `tasks.md` and test results are updated; guides are updated when a step is not a screen.
 4. Any decision you made is in `docs/decision-log.md`; any change to the wireframe or a closed phase is in `docs/change-requests.md`.

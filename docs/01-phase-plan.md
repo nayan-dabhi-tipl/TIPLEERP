@@ -17,6 +17,10 @@ flowchart LR
    P7 --> P8[08 UAT, hardening, deployment, handover]
 ```
 
+## Order of the remaining phases (D-127, 2026-12-05)
+**03c -> 04 -> 05 -> 06 -> 03d -> 03e -> 07 -> 08.** Phase 05 (Admin Console) also takes the feature switches, the hooks and check
+C-08 that were planned for 03c (tasks T15 to T20 of the 03c task list, marked MOVED). The map above shows the original numbering.
+
 ## Status board
 
 | Phase | Name | Requirements | Status | Closed on |
@@ -27,11 +31,11 @@ flowchart LR
 | 03 | Portal landing page | FR-05, FR-07 to FR-17 | Closed | 2026-12-03 |
 | 03b | Productization foundation (prefix `ptl`, core / client split, ownership and upgrade rules, versioning) | D-071 to D-092 | **CLOSED 2026-12-04, PASS WITH CONDITIONS** (T01 to T47 done; conditions C1 and C2 below) (task list `tasks.md`, T01 to T47, run by `/next-step`) | |
 | CR-01 | Landing page fits one 1366x768 laptop screen (change request, `docs/change-requests.md`) | CR-01, D-100 | **Closed 2026-12-04, review PASS** (`docs/phases/cr-01-one-screen-landing/`, T01 to T12 done, D-112) | |
-| 03c | Extensibility: starter application, hooks, feature switches | D-089 to D-091 | **Next** (starts after the CR-01 merge); also decides doubt D8 of 03b (authorization results cached per session, reset at sign-in, versus evaluated on every request); **carries condition C2 of 03b: fix or mitigate the session fixation risk (a new sign-in keeps the APEX session id, DEF-03b-01 / D9); evaluate APEX 26.1 options**; STOP-USER task T01 (free test identities, `docs/phases/phase-03c-extensibility/`) can be done any time | |
-| 04 | Application menu shell | FR-17 to FR-23 | **On hold** until 03b, CR-01 and 03c are done (draft plan exists) | |
-| 03d | Client configuration services: load, export/import, menu sync, change log | D-081, D-079 | Planned (after 04); **carries condition C1 of 03b: a guard in `core/tools/restore_client_data.py` (refuse when a client table holds a non-seed row) before it may run on TEST or PROD**; also hook allow-list check C-08 | |
-| 03e | Pluggable authentication (own table, LDAP, Entra, Google, OIDC, SAML, header, database accounts) | D-088 | Planned (after 03d) | |
-| 05 | Admin Console (replaces "Theme and branding administration", proposed) | FR-04, FR-06, FR-26 to FR-31 and the console modules | Not started, proposal not approved | |
+| 03c | Extensibility: starter application, hooks, feature switches | D-089 to D-091 | **In progress** (scope reduced by D-127: starter, `new_app.py`, `sync_apps.py`, demo copies; switches, hooks and C-08 moved to Phase 05); also decides doubt D8 of 03b (authorization results cached per session, reset at sign-in, versus evaluated on every request); **carries condition C2 of 03b: fix or mitigate the session fixation risk (a new sign-in keeps the APEX session id, DEF-03b-01 / D9); evaluate APEX 26.1 options**; STOP-USER task T01 (free test identities, `docs/phases/phase-03c-extensibility/`) can be done any time | |
+| 04 | Application menu shell | FR-17 to FR-23 | **On hold** until 03c is done (draft plan exists); next after 03c (D-127) | |
+| 03d | Client configuration services: load, export/import, menu sync, change log | D-081, D-079 | Planned (after 06, D-127); **carries condition C1 of 03b: a guard in `core/tools/restore_client_data.py` (refuse when a client table holds a non-seed row) before it may run on TEST or PROD** | |
+| 03e | Pluggable authentication (own table, LDAP, Entra, Google, OIDC, SAML, header, database accounts) | D-088 | Planned (after 03d, D-127) | |
+| 05 | Admin Console (replaces "Theme and branding administration", proposed) | FR-04, FR-06, FR-26 to FR-31 and the console modules | Not started, proposal not approved; after 04 (D-127); **also takes the feature switches, hooks and check C-08 moved from 03c (T15 to T20)** | |
 | 06 | Responsive layout and report cards | FR-32 to FR-36 | Not started | |
 | 07 | Roll-out of the 30 application shells | FR-24, all FR inside each app | Not started | |
 | 08 | UAT, hardening, deployment, handover | all | Not started | |
@@ -84,10 +88,11 @@ Update this table whenever a phase changes status.
 ### Phase 03c - Extensibility (draft)
 - **Goal:** the client can have its own rules and applications without editing core.
 - **Deliverables:** core **starter application** `PTL-STARTER` (id base + 3), `new_app.py` (copy with new id, alias, name; register) and `sync_apps.py` (keeps client applications in step with core upgrades, core-owned parts only); DEMO-FIN and DEMO-INV rebuilt as copies; **extension hooks** (`POST_AUTH`, `BEFORE_MENU_BUILD`, `AFTER_PAGE_VISIT`, `GREETING_DATA`; registry, allow-listed client prefixes, errors logged, never break the core flow); **feature switches** (Quick access, Recent pages, Most used, Global search, Notifications, Theme customizer, Menu customize dialog, hooks); authentication spikes AU-S1 to AU-S3 so the starter's authentication shape is fixed once.
-- **Exit criteria:** a business application created from the starter logs in, is kept in sync by `sync_apps.py` without a client page changing; hooks and switches tests pass.
+- **Exit criteria:** a business application created from the starter logs in, is kept in sync by `sync_apps.py` without a client page changing.
+- **Scope change (D-127, 2026-12-05):** the extension hooks, the feature switches and check C-08 (03c tasks T15 to T20) move to Phase 05, where the Admin Console switches them. 03c keeps the spikes, the session fixes, the starter, `new_app.py`, `sync_apps.py` and the demo copies.
 
 ### Phase 04 - Application menu shell
-- **On hold (2026-12-03):** starts after Phase 03b, CR-01 and Phase 03c; it then builds into the starter application and uses feature switches and the `BEFORE_MENU_BUILD` hook. This text and `docs/phases/phase-04-app-menu-shell/` (kept unchanged for now) are revised then (prefix `ptl`, core application layout).
+- **On hold (2026-12-03):** starts after Phase 03b, CR-01 and Phase 03c; it then builds into the starter application. Feature switches and the `BEFORE_MENU_BUILD` hook come later with Phase 05 (D-127); Phase 04 builds the shell so that they can be added there without a change of the shell's structure. This text and `docs/phases/phase-04-app-menu-shell/` (kept unchanged for now) are revised then (prefix `ptl`, core application layout).
 - **Goal:** inside any application the menu follows the user's choice.
 - **Deliverables:** customize dialog page in the master application; rendering of Top, Left, Right and Icon-only
   layouts on Universal Theme; app switcher; breadcrumb; All apps link; `menu-layout.css`, `menu-layout.js`.
@@ -112,6 +117,7 @@ Update this table whenever a phase changes status.
 - **Exit criteria:** every method that can be tested by TIPL passes its tests; the methods that can only be proven at the client have a go-live checklist in the Install Guide. About 21 to 23 days.
 
 ### Phase 05 - Theme and branding administration
+- **Added by D-127 (2026-12-05):** the feature switches (`ptl_feature`, `ptl_feature_pkg`, defaults all on except `NOTIFICATIONS`, including `THEME_SWITCHER`, enforced in markup and on the server), the extension hooks (`ptl_hook_point`, `ptl_hook`, `ptl_hook_pkg`, the four hook points wired) and check C-08; the plan is the text of tasks T15 to T20 in `docs/phases/phase-03c-extensibility/tasks.md`; the Admin Console screens switch them.
 - **Goal:** the client changes colours and logo without a developer.
 - **Deliverables:** theme customizer drawer (portal) restricted to `ERP_ADMIN`; presets; contrast check;
   logo upload; company name settings; Copy CSS.

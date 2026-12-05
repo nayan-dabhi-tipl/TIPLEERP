@@ -5,7 +5,7 @@
 | Phase | 03c Extensibility: session fixation (condition C2), authorization caching (doubt D8), authentication spikes AU-S1 to AU-S3, starter application, hooks, feature switches (D-089, D-090, D-091, D-094, D-098, D-099, D-110; plan: `docs/phases/phase-03b-productization/README.md` sections 7.6, 8, 9, 10) |
 | Work branch | `phase-03c` (created from the merged `main` after CR-01); `main` receives 03c only when the project lead merges after T23 |
 | Commits | one local commit per task, message `phase-03c Txx: <title>`, never pushed (the project lead pushes) |
-| Status values | PENDING, DONE, FAILED, SKIPPED |
+| Status values | PENDING, DONE, FAILED, SKIPPED, MOVED (moved to another phase by a decision; T15 to T20 to Phase 05, D-127) |
 | Types | **AUTO** = Claude Code does it and continues; **STOP-USER** = needs the project lead. Only **two** stops: **T08** (one batch: test identities, browser check of the session fix, D8 and spike decisions) and **T23** (final browser check and review) |
 | Commands | `/next-step` (does the next task and continues), `/phase-status`, `python3 tools/phase_tasks.py` with `status`, `next`, `show` or `dry-run` (default file: the one named in `docs/phases/CURRENT`) |
 | Failures | a failing test gets up to 2 fix attempts; then the task's Undo is run, the task is FAILED, a defect is written to `defects.md`, and the runner stops |
@@ -15,8 +15,8 @@
 2. **D8 decided** with measured numbers: authorization results reset at sign-in (today) or checked on every request.
 3. **Spikes AU-S1 to AU-S3** answered with PASS or FAIL and the fallback taken, so the shape of the starter application is fixed before it is built.
 4. **`PTL-STARTER`** (id base + 3), `core/tools/new_app.py`, `core/tools/sync_apps.py` (check C-04 proves client pages untouched); **DEMO-FIN and DEMO-INV** rebuilt as copies of the starter.
-5. **Hooks:** `ptl_hook_point` (4 points: `POST_AUTH`, `BEFORE_MENU_BUILD`, `AFTER_PAGE_VISIT`, `GREETING_DATA`), `ptl_hook`, `ptl_hook_pkg` (allow-list `CLIENT_PREFIXES`, `ptl_` never allowed, fail open, `DENY_ON_ERROR` only for `POST_AUTH` and off by default); **check C-08** built and enabled in `check_core.sh`.
-6. **Feature switches:** `ptl_feature`, `ptl_feature_pkg`; defaults all on except `NOTIFICATIONS`; each switch enforced in the markup **and** on the server.
+5. **MOVED to Phase 05 (D-127) - Hooks:** `ptl_hook_point` (4 points: `POST_AUTH`, `BEFORE_MENU_BUILD`, `AFTER_PAGE_VISIT`, `GREETING_DATA`), `ptl_hook`, `ptl_hook_pkg` (allow-list `CLIENT_PREFIXES`, `ptl_` never allowed, fail open, `DENY_ON_ERROR` only for `POST_AUTH` and off by default); **check C-08** built and enabled in `check_core.sh`.
+6. **MOVED to Phase 05 (D-127) - Feature switches:** `ptl_feature`, `ptl_feature_pkg`; defaults all on except `NOTIFICATIONS`; each switch enforced in the markup **and** on the server.
 
 ## Which spike needs which test identity (`test-identities.md`)
 The identities are asked for **once**, in the batched stop T08, for this phase **and** Phase 03e, so that 03e does not need another stop for them.
@@ -46,7 +46,7 @@ The identities are asked for **once**, in the batched stop T08, for this phase *
 9. Docs are updated in the same task (work-log entry per task with files and results; a decision in `docs/decision-log.md` for every design choice; `test-results.md` for every test run).
 
 ## Regression suite R (used in T14, T22 and wherever a task says "suite R")
-Database scripts `phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03_db_tests.sql` 26, `phase_03b_core_tests.sql` 26 and the new `phase_03c_tests.sql` (all PASS); smoke suite S (`node tools/test/run_smoke.js`, 56 PASS before this phase); `check_access.js` (30 PASS before this phase, more after T03), `check_landing_fit.js --check`, `check_landing_axe.js`, `check_meta`, `check_login`, `check_login_error`, `check_identity`, `check_css_defaults`; `bash core/tools/check_core.sh --with-snapshots --with-apps` (from T19 also C-08, no SKIPPED line); `core/tools/upgrade_proof.sh` whenever an upgrade script was added; `bash tools/check_upgrade_core.sh`; `python3 tools/check_docs_links.py`; `python3 tools/rename_module.py --dry-run` 0 changes; counts compare. A failing test is never skipped or weakened. A transient network error (ORA-17868, navigation timeout) is repeated once and recorded; it is not a pass.
+Database scripts `phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03_db_tests.sql` 26, `phase_03b_core_tests.sql` 26 (the new `phase_03c_tests.sql` moved to Phase 05 with T15 to T17, D-127) (all PASS); smoke suite S (`node tools/test/run_smoke.js`, 56 PASS before this phase); `check_access.js` (30 PASS before this phase, more after T03), `check_landing_fit.js --check`, `check_landing_axe.js`, `check_meta`, `check_login`, `check_login_error`, `check_identity`, `check_css_defaults`; `bash core/tools/check_core.sh --with-snapshots --with-apps` (C-08 stays SKIPPED until Phase 05, D-127); `core/tools/upgrade_proof.sh` whenever an upgrade script was added; `bash tools/check_upgrade_core.sh`; `python3 tools/check_docs_links.py`; `python3 tools/rename_module.py --dry-run` 0 changes; counts compare. A failing test is never skipped or weakened. A transient network error (ORA-17868, navigation timeout) is repeated once and recorded; it is not a pass.
 
 ## Rollback
 `main` is untouched until the merge. One task: `git revert <task commit>`, then re-import (`core/tools/install_apex.sh --base 1100 --samples`) and, for a package, `python3 core/tools/upgrade_core.py`. A new table added by an upgrade script is removed only by the documented drop of its task's Undo (new empty `ptl_` tables only, before any client data is in them). Whole phase: the tag `before-03c` (T01) and the backup of T01 (`~/dcm-backups/<timestamp>/`, restore steps in its `RESTORE.md`; `restore_client_data.py` only on DEV, condition C1).
@@ -256,7 +256,8 @@ Database scripts `phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03_
 
 ### T15 - Feature switches: table, seed and package
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** MOVED
+- **Moved:** to Phase 05 (Admin Console) by D-127 (2026-12-05); the text below is kept as the plan for Phase 05.
 - **Goal:** `ptl_feature` and `ptl_feature_pkg.is_enabled(code)` exist through the upgrade runner.
 - **Touches:** `core/database/upgrade/0002_feature_switches.sql` (new; `-- adds-rows:` declared), `core/database/packages/ptl_feature_pkg.pks/.pkb`, `core/database/ptl_table_owner.csv` (class K), `snapshot_client_data.sql` (C-07 manifest), `phase_03c_tests.sql` (new).
 - **Do:**
@@ -269,7 +270,8 @@ Database scripts `phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03_
 
 ### T16 - Hooks: tables, hook points and the `CLIENT_PREFIXES` parameter
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** MOVED
+- **Moved:** to Phase 05 (Admin Console) by D-127 (2026-12-05); the text below is kept as the plan for Phase 05.
 - **Goal:** The registry exists with the four fixed hook points.
 - **Touches:** `core/database/upgrade/0003_hooks.sql` (new; `-- adds-rows:` declared), registry csv (`ptl_hook_point` R, `ptl_hook` K), C-07 manifest.
 - **Do:**
@@ -281,7 +283,8 @@ Database scripts `phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03_
 
 ### T17 - `ptl_hook_pkg`: validation and the safe call
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** MOVED
+- **Moved:** to Phase 05 (Admin Console) by D-127 (2026-12-05); the text below is kept as the plan for Phase 05.
 - **Goal:** A hook is called safely: allow-listed, fail open, never breaking the core flow.
 - **Touches:** `core/database/packages/ptl_hook_pkg.pks/.pkb`, a test hook package `zz_hook_probe_pkg` (test only, dropped afterwards), `phase_03c_tests.sql`.
 - **Do:**
@@ -294,7 +297,8 @@ Database scripts `phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03_
 
 ### T18 - Hook points wired into the core flows
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** MOVED
+- **Moved:** to Phase 05 (Admin Console) by D-127 (2026-12-05); the text below is kept as the plan for Phase 05.
 - **Goal:** The four points are called where the plan says, and a hook can only hide, never grant.
 - **Touches:** `ptl_auth_pkg` (`POST_AUTH` after identity matching), the menu build in `ptl_portal_pkg` / `ptl_portal_ui_pkg` (`BEFORE_MENU_BUILD`: the result may only hide menus and categories; the core re-checks each code against the user's access), the page-visit logging (`AFTER_PAGE_VISIT`), the greeting (`GREETING_DATA`: escaped by the core, at most a configured number of items), sample hooks in `samples/demo/hooks/` (demo only).
 - **Do:**
@@ -306,7 +310,8 @@ Database scripts `phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03_
 
 ### T19 - Check C-08 built and enabled
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** MOVED
+- **Moved:** to Phase 05 (Admin Console) by D-127 (2026-12-05); the text below is kept as the plan for Phase 05.
 - **Goal:** `check_core.sh` checks every enabled hook; no SKIPPED line remains.
 - **Touches:** `core/tools/check_c08_hooks.sh` (new), `core/database/tests/check_c08_hooks.sql`, `core/tools/check_core.sh`, the self-test.
 - **Do:** C-08 fails when an enabled `ptl_hook` row names a procedure that does not exist, has another signature, or has a prefix outside `CLIENT_PREFIXES` (or `ptl_`). Planted rows (temporary, removed) prove each failure; `check_core.sh` runs C-08 in the default set.
@@ -316,7 +321,8 @@ Database scripts `phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03_
 
 ### T20 - Feature switches enforced in the markup and on the server
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** MOVED
+- **Moved:** to Phase 05 (Admin Console) by D-127 (2026-12-05); the text below is kept as the plan for Phase 05.
 - **Goal:** Each switch removes its feature completely: no markup, no working endpoint, a correct layout.
 - **Touches:** `ptl_portal_ui_pkg`, `ptl_portal_pkg`, the portal application processes (`PTL_MENU_SEARCH`, save-preference callback, live refresh), `core/assets/css/portal.css` and `portal.js` (Menus full width when Quick access is off; version 1.5.0), `tools/test/check_features.js` (new).
 - **Do:**
@@ -331,7 +337,7 @@ Database scripts `phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03_
 - **Status:** PENDING
 - **Goal:** Every document matches the built state.
 - **Touches:** phase README "As built" and exit criteria, `docs/guides/developer-guide.md`, `docs/guides/install-guide.md`, `docs/01-phase-plan.md`, `docs/05-functional-spec.md`, CLAUDE.md (only where a rule changed, for example C-08 active), `tools/test/README.md`.
-- **Do:** update; record the open items for later phases (Admin Console screens for hooks and switches in Phase 05; external identity spikes in 03e; condition C1 in 03d).
+- **Do:** update; record the open items for later phases (feature switches, hooks and C-08 with their Admin Console screens in Phase 05, D-127; external identity spikes in 03e; condition C1 in 03d; new phase order 03c, 04, 05, 06, 03d, 03e, 07, 08).
 - **Test / pass rule:** `check_docs_links.py` PASS; rename dry run 0; `check_core.sh` PASS.
 - **Undo:** `git restore`.
 - **Docs:** work log.
@@ -342,8 +348,8 @@ Database scripts `phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03_
 - **Goal:** Everything that a machine can prove is proven; the project lead gets a short list.
 - **Touches:** `test-results.md` (Run P18), `review-checklist.md` (new), README exit criteria, git tag `phase-03c-ready`.
 - **Do:**
-  1. Suite R from a clean state with `check_core.sh --with-snapshots --with-apps` (C-08 included), `upgrade_proof.sh`, `check_features.js`, `check_lighthouse.js`, counts compare against `p03c` (only declared new rows), a `git grep` for secrets (reviewed), 0 invalid objects, 0 `ZZ` users and objects.
-  2. Write Run P18 and `review-checklist.md` (items: C2 closed, D8 decided, spikes recorded, starter and tools, C-04, hooks and C-08, feature switches, upgrade rules, quality, documents; doubts).
+  1. Suite R from a clean state with `check_core.sh --with-snapshots --with-apps` (C-08 SKIPPED until Phase 05), `upgrade_proof.sh` (if an upgrade script was added), `check_lighthouse.js`, counts compare against `p03c` (only declared new rows), a `git grep` for secrets (reviewed), 0 invalid objects, 0 `ZZ` users and objects.
+  2. Write Run P18 and `review-checklist.md` (items: C2 closed, DEF-03c-02 sign-out fixed, D8 decided, spikes recorded, starter and tools, C-04, upgrade rules, quality, documents, scope moved to Phase 05 by D-127; doubts).
   3. Update the README exit criteria; `git tag phase-03c-ready` after the commit of this task.
 - **Test / pass rule:** all tests PASS; counts as expected; 0 invalid.
 - **Undo:** none.
@@ -358,11 +364,11 @@ Database scripts `phase_01_tests.sql` 24, `phase_02_db_tests.sql` 48, `phase_03_
   - **Print these instructions and STOP.** In Chrome (Incognito, no extensions):
   - 1. Sign in as RAHUL, PRIYA, AMIT and DCM_ADMIN: tiles, Quick access and Menus as before; DEMO-FIN and DEMO-INV open as their access allows (the starter copies).
   - 2. Session (also the browser check B of T08, deferred here by D-123): sign in as RAHUL, open a FIN page; Back to the sign-in page, sign in as PRIYA: new session number, PRIYA's tiles and history only; paste the old address (RAHUL's session number): the sign-in page appears; FIN opens or is refused as PRIYA's roles allow. Sign out (T08a): paste the address of before the sign-out: the sign-in page appears.
-  - 3. Feature switches: Claude Code prints, in this stop, the SQL calls to switch `QUICK_ACCESS` and `GLOBAL_SEARCH` off and on again (through `ptl_feature_pkg.set_enabled`); run them in SQLcl, reload: the region disappears and the layout is correct; switch back on.
+  - 3. (Feature switches moved to Phase 05 by D-127; no step here.)
   - 4. F12 Console: no red error.
   - 5. Read `review-checklist.md`, fill in reviewer, date and decision.
   - 6. If PASS: merge `phase-03c` into `main` with `--no-ff` and push with the tags (Claude Code prints the exact commands in this stop).
-  - Result template: `four users ok (Y/N)=` ; `demo apps ok (Y/N)=` ; `new session id, no earlier data (Y/N)=` ; `switches remove the region, layout ok (Y/N)=` ; `console clean (Y/N)=` ; `review decision (PASS/PASS WITH CONDITIONS/RETURN)=` ; `merged and pushed (Y/N)=`
+  - Result template: `four users ok (Y/N)=` ; `demo apps ok (Y/N)=` ; `new session id, no earlier data (Y/N)=` ; `sign-out: old address shows sign-in (Y/N)=` ; `console clean (Y/N)=` ; `review decision (PASS/PASS WITH CONDITIONS/RETURN)=` ; `merged and pushed (Y/N)=`
 - **Test / pass rule:** Checked by the results the project lead enters.
 - **Undo:** Nothing to undo; RETURN reopens tasks.
 - **Docs:** `test-results.md` Run P19, `review-checklist.md`, a decision log entry for the closure.

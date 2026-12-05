@@ -4,6 +4,7 @@
 |---|---|
 | Status | **IN PROGRESS** since 2026-12-04 (task list written; branch `phase-03c` from `main` after the CR-01 merge; approved order D-093) |
 | Requirements | D-089 (hooks), D-090 (starter application), D-091 (feature switches), spikes AU-S1 to AU-S3 of D-088 |
+| Scope change | **D-127 (2026-12-05):** hooks (D-089), feature switches (D-091) and check C-08 (tasks T15 to T20) moved to Phase 05; 03c keeps the spikes, session fixes, the starter, `new_app.py`, `sync_apps.py` and the demo copies (T10 to T14, T21 to T23). Next phases: 04, 05, 06, 03d, 03e, 07, 08 |
 | Plan | `docs/phases/phase-03b-productization/README.md` sections 8, 9, 10, 7.6 |
 
 Scope and design are in the Phase 03b README. The task list is `tasks.md` (T01 to T23, written 2026-12-04). The project lead is stopped only twice: **T08** (one batch: the free test identities of `test-identities.md` for 03c and 03e, the browser check of the session fix, the D8 and spike decisions) and **T23** (final browser check and review).
