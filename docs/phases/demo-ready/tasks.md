@@ -120,7 +120,7 @@
 
 ### T12 - Tag demo-ready
 - **Type:** AUTO
-- **Status:** PENDING
+- **Status:** DONE
 - **Goal:** A named safe point of the demo.
 - **Do:** `git tag demo-ready` after the commit of T11.
 - **Test / pass rule:** tag exists.

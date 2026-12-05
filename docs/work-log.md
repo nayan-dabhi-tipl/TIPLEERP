@@ -975,3 +975,6 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 
 ## 2026-12-06 - Demo ready T11: full regression and demo check (D-136, DEF-demo-02)
 - New `tools/test/check_demo.js` (every demo user as a temporary copy: tiles, applications, all 356 menu entries, refusal, sign-out, axe) all PASS. Suite R in the demo state fails where it needs the sample dataset (DEF-demo-02); run on the sample fixture in a reversible window (D-136) - all PASS after three tests were made data-aware (`phase_01_tests.sql` seed counts, `check_access.js` parts 4 and 5, `test_new_app.py` free ids and refusal text). Demo state restored and checked again. Run D9.
+
+## 2026-12-06 - Demo ready T12: tag demo-ready
+- Tag `demo-ready` on `8e39f78` (commit of T11), the named safe point of the demo. Backup of the loaded state: `~/dcm-backups/20261206-002820` (T10).
