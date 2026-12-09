@@ -63,7 +63,7 @@
       if (next) { next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - EDGE_PX; }
     }
 
-    function tileOf(target) { return target.closest ? target.closest('.tile') : null; }
+    function tileOf(target) { return target.closest ? target.closest('.tile[data-app]') : null; } /* not the Admin Console tile */
 
     track.addEventListener('mouseover', function (e) {
       var tile = tileOf(e.target);

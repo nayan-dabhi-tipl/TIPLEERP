@@ -12,6 +12,7 @@ create or replace package body ptl_shell_pkg is
    co_text_soon       constant varchar2(60 char)  := 'This screen is under development.';
    co_text_unknown    constant varchar2(100 char) := 'This screen is not available.';
    co_label_all_apps  constant varchar2(30 char)  := 'All apps';
+   co_request_sep     constant varchar2(1 char)   := '.';
    co_menu_code_max   constant pls_integer        := 60;
    co_text_no_menus   constant varchar2(100 char) := 'No menu entries are available to you in this application.';
 
@@ -192,6 +193,14 @@ create or replace package body ptl_shell_pkg is
                    p_request     => l_menu_code
                 );
       end if;
+      if not page_exists(p_app_alias => p_app_alias, p_page_alias => co_home_page_alias) then
+         -- registered in ptl_app, no APEX application yet: the portal's Coming soon page
+         return apex_page.get_url(
+                   p_application => co_portal_alias,
+                   p_page        => co_coming_soon_alias,
+                   p_request     => upper(p_app_alias) || co_request_sep || l_menu_code
+                );
+      end if;
       return apex_page.get_url(p_application => p_app_alias, p_page => co_home_page_alias);
    exception
       when others then
@@ -281,6 +290,47 @@ create or replace package body ptl_shell_pkg is
          log_unexpected(p_routine => 'render_coming_soon');
          raise;
    end render_coming_soon;
+
+   procedure render_portal_coming_soon(p_request in varchar2) is
+      l_alias    ptl_app.apex_app_alias%type := upper(substr(p_request, 1, instr(p_request || co_request_sep,
+                                                                                 co_request_sep) - 1));
+      l_menu     ptl_menu.menu_code%type := substr(p_request, instr(p_request || co_request_sep, co_request_sep) + 1);
+      l_app_name ptl_app.app_name%type;
+      l_title    varchar2(400 char);
+      l_category ptl_menu_category.category_name%type;
+   begin
+      -- only an application of the signed-in user is named (nothing is taken from the URL as text)
+      select max(a.app_name)
+        into l_app_name
+        from ptl_user_app_v a
+       where upper(a.app_alias) = l_alias;
+      if l_app_name is not null and l_menu is not null then
+         select max(um.menu_name), max(um.category_name)
+           into l_title, l_category
+           from ptl_user_menu_v um
+           join ptl_user_app_v a on a.app_code = um.app_code
+          where upper(a.app_alias) = l_alias
+            and um.menu_code = l_menu;
+      end if;
+      htp.p('<section class="ptl-soon" aria-labelledby="ptl-soon-title">');
+      htp.p('<span class="ptl-soon-icon fa fa-wrench" aria-hidden="true"></span>');
+      htp.p('<h1 class="ptl-soon-title" id="ptl-soon-title">'
+            || apex_escape.html(coalesce(l_title, l_app_name, co_label_soon)) || '</h1>');
+      if l_app_name is not null then
+         htp.p('<p class="ptl-soon-meta">' || apex_escape.html(l_app_name)
+               || case when l_category is not null then ' &middot; ' || apex_escape.html(l_category) end || '</p>');
+         htp.p('<p class="ptl-soon-text">' || co_text_soon || '</p>');
+      else
+         htp.p('<p class="ptl-soon-text">' || co_text_unknown || '</p>');
+      end if;
+      htp.p('<p class="ptl-soon-links"><a class="t-Button t-Button--hot" href="'
+            || apex_escape.html_attribute(get_portal_url) || '">' || co_label_all_apps || '</a></p>');
+      htp.p('</section>');
+   exception
+      when others then
+         log_unexpected(p_routine => 'render_portal_coming_soon');
+         raise;
+   end render_portal_coming_soon;
 
    procedure render_app_home is
       l_category varchar2(100 char);

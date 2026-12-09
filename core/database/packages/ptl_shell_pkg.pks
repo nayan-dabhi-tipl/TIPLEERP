@@ -9,6 +9,7 @@ create or replace package ptl_shell_pkg is
 
    -- alias of the core portal application and of the home page of every application (D-018)
    co_portal_alias    constant varchar2(30 char) := 'PTL-PORTAL';
+   co_admin_alias     constant varchar2(30 char) := 'PTL-ADMIN';
    co_home_page_alias constant varchar2(30 char) := 'HOME';
    -- alias of the Coming soon page of every application made from the starter (demo-ready T03)
    co_coming_soon_alias constant varchar2(30 char) := 'COMING-SOON';
@@ -37,6 +38,7 @@ create or replace package ptl_shell_pkg is
    -- application has a page with that alias; otherwise the Coming soon page of that application with the menu code as
    -- the request value (p_menu_code, or found in ptl_menu by the page alias); otherwise the application home. The set of
    -- existing pages is cached for co_cache_seconds (pages change only with an import). Used by the portal and the menu.
+   -- When the application has no APEX application at all (not built yet), the portal's Coming soon page is used.
    function get_page_url(
       p_app_alias  in varchar2,
       p_page_alias in varchar2,
@@ -57,6 +59,11 @@ create or replace package ptl_shell_pkg is
    -- menus the signed-in user may see (an unknown code shows a neutral text and nothing from the URL), its category, the
    -- application name, "This screen is under development" and links to the application home and All apps. One h1.
    procedure render_coming_soon(p_menu_code in varchar2);
+
+   -- the portal's Coming soon page for an application that is registered but has no APEX application yet
+   -- (module-v1 STEP 5c). p_request = <APP ALIAS>.<MENU CODE> or <APP ALIAS>. (get_page_url builds it). Only an
+   -- application the signed-in user may use is named; anything else shows the neutral text. One h1.
+   procedure render_portal_coming_soon(p_request in varchar2);
 
    -- writes the home page of a business application (demo-ready T04): h1 = application name, then per category (h2) one
    -- Universal Theme card per menu entry the user may see (icon, name, link by get_menu_url); escaped markup

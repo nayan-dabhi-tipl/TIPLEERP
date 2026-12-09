@@ -195,3 +195,44 @@ body.ptl-portal main.t-Body-contentInner{height:100%;min-height:0;overflow:hidde
 @media(min-width:961px) and (min-height:600px) and (max-height:679px){
 .ptl-portal .mp-f{display:none}
 }
+
+/* Coming soon page of the portal for an application without an APEX application yet (module-v1 STEP 5c):
+   markup from ptl_shell_pkg.render_portal_coming_soon; the same rules as ptl-theme.css */
+.ptl-soon {
+   max-width: 40rem;
+   margin: 2rem auto;
+   padding: 2rem 1.5rem;
+   text-align: center;
+   background: var(--ptl-surf);
+   border: 1px solid var(--ptl-line);
+   border-radius: 0.5rem;
+}
+
+.ptl-soon-icon {
+   font-size: 2.5rem;
+   color: var(--ptl-acc);
+}
+
+.ptl-soon-title {
+   margin: 1rem 0 0.25rem;
+   font-size: 1.5rem;
+   color: var(--ptl-ink);
+}
+
+.ptl-soon-meta {
+   margin: 0 0 1rem;
+   color: var(--ptl-mute);
+}
+
+.ptl-soon-text {
+   margin: 0 0 1.5rem;
+   color: var(--ptl-ink);
+}
+
+.ptl-soon-links {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 0.5rem;
+   justify-content: center;
+   margin: 0;
+}
