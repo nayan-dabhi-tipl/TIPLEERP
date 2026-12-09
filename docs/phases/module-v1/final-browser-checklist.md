@@ -48,8 +48,8 @@ visible focus ring, nothing overflows at width 360.
       Company default theme and mode save. Copy a theme into a client theme (for example `ZZ_TEST`).
 - [ ] **Theme customizer** - open `ZZ_TEST`: change a colour, the live preview follows at once; **Check contrast**
       lists the pairs; **Reset** brings back the stored colours; **Copy CSS** puts the CSS on the clipboard; **Save**
-      works only for client themes (shipped themes show no Save). Afterwards delete nothing: rename the test theme
-      or leave it unused (themes are never deleted by the console).
+      works only for client themes (shipped themes show no Save). Then hide `ZZ_TEST` for users on **Themes**; the
+      console never deletes a theme, so the rows stay until the cleanup below.
 - [ ] **Applications** - add an application `ZZ_DEMO` with alias `ZZ-DEMO` (no APEX application): give it to a role
       you hold, then on the portal its tile and menus open the portal's **Coming soon** page. Edit name, icon, colour
       and order; the code is read only after the first save. Deactivate it at the end.
@@ -67,7 +67,10 @@ visible focus ring, nothing overflows at width 360.
       QUICK_ACCESS, RECENT_PAGES, MOST_USED and THEME_SWITCHER (Theme entry of the user menu).
 - [ ] **Hooks** - the screen explains the contract; registering needs a client package (none in DEV): no action.
 - [ ] **Change log** - every change above is listed with user, time, old and new value; no password anywhere.
-- [ ] Clean up what you added (deactivate the test application, menu and user; set the switches back).
+- [ ] Clean up what you added: set the switches and the company name back; deactivate the test application, menu and
+      user. The console only deactivates, so test rows with `ZZ` codes (theme `ZZ_TEST`, application `ZZ_DEMO`, the
+      menu, the user) stay in DEV; tell Claude Code to remove them (ZZ test-data rule, CLAUDE.md section 9). Change log
+      rows of your actions stay: they are the audit trail.
 
 ## 4. PROPOSED decisions to review
 

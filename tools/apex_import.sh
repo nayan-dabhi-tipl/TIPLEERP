@@ -65,6 +65,20 @@ if (( dry == 1 )); then
 fi
 
 [[ -x "$sqlcl" ]] || die "SQLcl not found at $sqlcl (set PTL_SQLCL)"
+
+# module-v1 STEP 6: never import over another application. The id must be free or hold the same alias as the folder
+# (sample applications still record 1110/1112 in ptl-app.json, ids that now belong to DCM applications).
+if (( validate_only == 0 )); then
+   folder_alias="$(sed -n '1s/^app \([A-Za-z0-9_-]*\) .*/\1/p' "$abs/application.apx" | tr '[:lower:]' '[:upper:]')"
+   [[ -n "$folder_alias" ]] || { record "REFUSED no alias in application.apx"; die "no 'app <ALIAS> (' line in $abs/application.apx"; }
+   installed="$(printf 'set heading off feedback off pagesize 0\nselect alias from apex_applications where application_id = %s;\nexit\n' \
+      "$app_id" | "$sqlcl" -S -name "$conn" 2>&1)" || { record "REFUSED alias lookup failed"; die "could not read the alias of $app_id"; }
+   installed="$(grep -E '^[[:space:]]*[A-Za-z0-9_-]+[[:space:]]*$' <<<"$installed" | tr -d '[:space:]' | tr '[:lower:]' '[:upper:]' | head -1)"
+   if [[ -n "$installed" && "$installed" != "$folder_alias" ]]; then
+      record "REFUSED id holds $installed, folder is $folder_alias"
+      die "application $app_id is $installed; the folder is $folder_alias. Nothing imported."
+   fi
+fi
 out="$(printf '%s' "$cmds" | "$sqlcl" -S -name "$conn" 2>&1)"; rc=$?
 printf '%s\n' "$out"
 if (( rc != 0 )) || grep -qiE "validation (failed|error)|^error|ORA-[0-9]+|Import (failed|error)" <<<"$out"; then

@@ -7,8 +7,9 @@
 #   <label>            names the logs (~/.cache/ptl-test/suite-<label>/) and the counts snapshot (suite-<label>)
 #   --keep-going       run every step and report all failures (the result is still FAIL)
 #   --with-proof       also core/tools/upgrade_proof.sh (when an upgrade script was added)
-#   --with-lighthouse  also tools/test/check_lighthouse.js
+#   --with-lighthouse  also tools/test/check_lighthouse.js --console (sign-in, landing, one application, 4 console screens)
 #   --only "a b"       only these steps (names as printed); the gate self-test always runs first
+# Data: run inside the sample fixture window (D-136): bash tools/test/fixture_window.sh open ... close; then check_demo.js.
 # SQLcl: $PTL_SQLCL (26.x for the APEX steps; default the one of the VS Code extension). Connection $PTL_SQLCL_CONNECTION.
 set -uo pipefail
 repo="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -100,11 +101,11 @@ run_step login        node tools/test/check_login.js
 run_step login_error  node tools/test/check_login_error.js
 run_step identity     node tools/test/check_identity.js
 run_step css_defaults node tools/test/check_css_defaults.js
-[ "$lh" = 1 ] && run_step lighthouse node tools/test/check_lighthouse.js
-# module-v1: Admin Console (STEP 5), 7 themes x 2 modes (STEP 4), the demo users (DEV is also the demo system)
+[ "$lh" = 1 ] && run_step lighthouse node tools/test/check_lighthouse.js --console
+# module-v1: Admin Console (STEP 5) and 7 themes x 2 modes (STEP 4). The demo check (check_demo.js) is NOT a step: suite R
+# runs on the sample fixture (D-136, tools/test/fixture_window.sh open), the demo check after the window is closed.
 run_step admin_console node tools/test/check_admin_console.js --crud
 run_step theme_coverage node tools/test/check_theme_coverage.js
-run_step demo         node tools/test/check_demo.js
 run_step new_app      python3 core/tools/test/test_new_app.py
 run_step sync_apps    python3 core/tools/test/test_sync_apps.py
 run_step sync_check   python3 core/tools/sync_apps.py --check

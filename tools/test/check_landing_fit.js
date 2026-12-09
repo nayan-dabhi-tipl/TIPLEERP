@@ -321,7 +321,8 @@ function rules(result, baseline) {
         if (v.hOverflow !== 0) { bad.push('horizontal overflow ' + v.hOverflow); }
         if (v.main && v.main.scrollHeight > v.main.clientHeight + 1) { bad.push('content hidden in main ' + (v.main.scrollHeight - v.main.clientHeight)); }
         if (hd.height !== 58) { bad.push('header ' + hd.height); }
-        if (st.bottom - g.top > 190) { bad.push('top band ' + (st.bottom - g.top)); }
+        // greeting + strip at most 192 px: 190 in CR-01, 192 since the project lead's STEP 1 change of module-v1 (D-154)
+        if (st.bottom - g.top > 192) { bad.push('top band ' + (st.bottom - g.top)); }
         for (const [key, area] of [['qa', v.areas.qa], ['menu', v.areas.menu]]) {
           const rg = v.regions[key];
           if (!area) { bad.push(key + ' area missing'); continue; }
@@ -393,8 +394,9 @@ async function main() {
       // history: the first 8 different menu pages of the user's applications
       await page.setViewport({ width: 1366, height: 768 });
       await nav(page, home);
-      // only pages of imported applications (pretty URLs /r/); the other portal applications are not built (f?p= links)
-      const hrefs = await page.$$eval('.mpb .mgrid a[href]', (l) => Array.from(new Set(l.map((e) => e.href).filter((h) => h.includes('/ords/r/')))));
+      // only pages of imported applications (pretty URLs /r/); menus of applications not built open the portal's Coming soon
+      // page (module-v1 STEP 5c, D-150), which is not a visit: skipped
+      const hrefs = await page.$$eval('.mpb .mgrid a[href]', (l) => Array.from(new Set(l.map((e) => e.href).filter((h) => h.includes('/ords/r/') && !/\/coming-soon([?#]|$)/.test(new URL(h).pathname)))));
       for (const h of hrefs.slice(0, HISTORY_PAGES)) {
         await nav(page, h);
         entry.visited++;

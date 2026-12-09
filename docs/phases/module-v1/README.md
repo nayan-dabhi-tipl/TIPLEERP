@@ -2,10 +2,10 @@
 
 | Item | Value |
 |---|---|
-| Status | In progress since 2026-12-09 |
+| Status | Done 2026-12-09, tag `module-v1-ready`; waiting for the project lead's browser checklist (`final-browser-checklist.md`) |
 | Branch | `module-v1` (from `demo-ready` HEAD 2ba9340); never pushed or merged by Claude Code |
 | Safe point | tag `before-module-v1` (HEAD before this phase) and backup `~/dcm-backups/20261209-102455` (DDL, data of every `ptl_` table, APEXlang export of all 33 workspace applications, the other agent's uncommitted files) |
-| Task list | `tasks.md` (STEP 0 to STEP 6, run continuously, one local commit per step) |
+| Task list | the project lead's STEP 0 to STEP 6 brief, recorded in the table "Steps" below (this phase has no `tasks.md`); one local commit per step |
 | Rules | DEV is also the demo system: after every step that changes the database or an application, the demo check runs (`tools/test/check_demo.js`); a step that breaks it and cannot be fixed is undone. Decisions taken without the project lead are marked **PROPOSED (autonomous)** in `docs/decision-log.md` |
 
 ## Steps
@@ -138,3 +138,22 @@ Known deviations: three lines of `0009_admin_console.sql` are longer than 120 ch
 script is run-once and the runner refuses an edited applied script, so they stay. Hook points are registered and
 callable (`ptl_hook_pkg.run`) but the core flows do not call them yet; NOTIFICATIONS is a reserved switch;
 MENU_CUSTOMIZE_DIALOG hides only the portal's "Reset menu preferences" (the applications' Customize dialog follows).
+
+## STEP 6 - full regression, results, tag (2026-12-09, D-153, D-154)
+The WIP commit of the run stopped at 17:45 was reviewed: the C-08 hook check and its place in `check_core.sh` were
+kept, the lighthouse console pages kept, the suite R `demo` step removed (the demo state is checked outside the sample
+fixture window), and the checklist wording corrected. The leftovers of the stopped run (4 `ZZT45_*` users and their
+roles) were removed and the demo check passed before the regression.
+
+Suite R now runs inside a sample fixture window opened and closed by `tools/test/fixture_window.sh open | close |
+status | imports` (state in `~/.cache/ptl-test/fixture-window.state`; close restores exactly the recorded client
+applications and removes 1138/1139 only when they hold DEMO-FIN/DEMO-INV). The first run found three failing steps;
+the causes were changed expectations of STEP 1 and STEP 5 and one real defect (contrast of the nested side
+navigation in `ptl-ut.1.5.0.min.css`, fixed and imported into every application). The second run passed 28 of 28
+steps. `tools/apex_import.sh` now refuses to import over an application with another alias, and the C-04 export is
+retried and fails loudly. Details, Lighthouse scores and open items: [test-results.md](test-results.md).
+
+New diagnostic tool: `tools/test/probe_contrast.js` (axe `color-contrast` on the application menu pages of temporary
+sample users, `--variants` for all 14 theme variants, `--trace` for the CSS rules behind a failing node).
+
+The project lead's browser test: [final-browser-checklist.md](final-browser-checklist.md).

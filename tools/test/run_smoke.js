@@ -17,7 +17,9 @@ const sess = require('./lib/session');
 const CHROME = process.env.PTL_CHROME || '/usr/bin/google-chrome';
 // the fit-mode layout of CR-01 (D-111) at 1366x768, no history: header 58, greeting 56, strip 126, Quick access and Menus 508 each.
 // (Before CR-01: 58 / 100 / 203 / 301 / 460.) The measured values are in docs/phases/cr-01-one-screen-landing/test-results.md.
-const HEIGHTS = [['.ptl-r-hdr', 58], ['.ptl-r-greet', 56], ['.ptl-r-strip', 126], ['.ptl-r-qa', 508], ['.ptl-r-menu', 508]];
+// module-v1 STEP 1: the project lead's own App Builder change (greeting 56 -> 50, tiles 104 -> 120 px high) gives greeting 50,
+// strip 142, Quick access and Menus 498 each; the total is unchanged (690) and the page still does not scroll (D-154).
+const HEIGHTS = [['.ptl-r-hdr', 58], ['.ptl-r-greet', 50], ['.ptl-r-strip', 142], ['.ptl-r-qa', 498], ['.ptl-r-menu', 498]];
 const HEIGHT_TOLERANCE = 4;
 const results = [];
 
@@ -118,8 +120,12 @@ async function runUser(browser, base, portal, u, password, p) {
     `select count(distinct ra.app_id) from ${p}_user u join ${p}_user_role ur on ur.user_id = u.id ` +
     `join ${p}_role_app ra on ra.role_id = ur.role_id join ${p}_app a on a.id = ra.app_id ` +
     `where u.user_name = '${u.name}' and a.is_active = 'Y';`));
-  const tiles = await page.$$eval('#ptl-track .tile', (e) => e.length);
+  // the Admin Console tile (module-v1 STEP 5e) is not an application of ptl_app: shown exactly to ERP administrators
+  const tiles = await page.$$eval('#ptl-track .tile:not(.ptl-admin-tile)', (e) => e.length);
   check(label + ': tile count equals database (' + expected + ')', tiles === expected, 'tiles=' + tiles);
+  const isAdmin = (await db.scalar(`select ptl_portal_pkg.is_admin(p_user_name => '${u.name}') from dual;`)) === 'Y';
+  const consoleTile = (await page.$('#ptl-track .tile.ptl-admin-tile')) !== null;
+  check(label + ': Admin Console tile ' + (isAdmin ? 'shown (administrator)' : 'not shown'), consoleTile === isAdmin, '');
   const greeting = await page.$eval('.ptl-r-greet h1', (e) => e.textContent.trim()).catch(() => '');
   check(label + ': greeting present', greeting.length > 0, '');
   check(label + ': Quick access present', (await page.$('.ptl-r-qa')) !== null, '');

@@ -55,7 +55,7 @@ async function axe(page) {
     await page.type('input[name="P9999_PASSWORD"]', password);
     await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle2' }), page.click('button.t-Button--hot, button[type=submit]')]);
     const home = page.url();
-    const hrefs = await page.$$eval('.mpb .mgrid a[href]', (l) => Array.from(new Set(l.map((e) => e.href).filter((h) => h.includes('/ords/r/')))));
+    const hrefs = await page.$$eval('.mpb .mgrid a[href]', (l) => Array.from(new Set(l.map((e) => e.href).filter((h) => h.includes('/ords/r/') && !/\/coming-soon([?#]|$)/.test(new URL(h).pathname)))));
     for (const h of hrefs.slice(0, 8)) { await nav(page, h); }
 
     const states = [];

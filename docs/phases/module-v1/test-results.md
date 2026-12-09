@@ -60,3 +60,66 @@ an APEX 26.1 widget defect unrelated to colours.
 Also corrected for 4.5:1 as text: DCM Light STATUS_SUCCESS #1f8a4c -> #1c7e45, STATUS_WARNING #b86e00 -> #9e5f00 (client
 migration); Original wireframe Light STATUS_SUCCESS -> #1c7e45, STATUS_WARNING -> #9e5f00, STATUS_ERROR #cd4b36 -> #bf4330
 (upgrade 0008).
+
+## STEP 6 - full regression (2026-12-09, tester: Claude Code, automated)
+
+### Clean-up of the run stopped at 17:45
+
+| Item | Result |
+|---|---|
+| Review of the WIP commit 1c3af95 | C-08 check (`check_c08_hooks.sql`, `check_c08.sh`), `check_core.sh` running C-08, change request and phase plan text kept; `check_lighthouse.js --console` kept, its hard-coded theme-preference delete moved into `lib/users.js removeAll`; the `demo` step of suite R removed (it cannot pass inside the fixture window, D-136/D-153); checklist steps for the customizer and the cleanup reworded (the console never deletes, ZZ rows stay until Claude Code removes them) |
+| Leftovers | 4 users `ZZT45_*` with 4 role rows removed through `users.removeAll('T45')`; a stale password file shredded; an empty `/tmp/ptl-lh-*` folder removed; `counts.sh compare suite-mv1-final`: no difference |
+| Demo check before the regression | `check_demo.js` SUMMARY all PASS, counts `mv1-s6-demo`: no difference |
+| Safe point | tag `before-mv1-s6-window`, backup `~/dcm-backups/20261209-191801` (manifest SHA-256 OK, 17 application exports, repository bundle verified) |
+
+### Suite R
+
+Run inside the sample fixture window (D-136), opened and closed by the new `tools/test/fixture_window.sh` (D-153):
+samples active, DEMO-FIN 1138 and DEMO-INV 1139 imported, the 13 DCM applications inactive; after the window the
+exact recorded applications are active again and 1138/1139 are removed.
+
+| Run | Result |
+|---|---|
+| `mv1-s6` (`--keep-going --with-proof --with-lighthouse`) | 24 of 27 steps PASS; FAIL `upgrade_proof`, `smoke`, `landing_fit` (causes and fixes below) |
+| `mv1-s6b` (same options, after the fixes), 66 min | **SUITE R PASS: 28 of 28 steps** (gate self-test, database tests of phases 01, 02, 03, 03b and module-v1, `check_core` C-01 to C-09, upgrade proof 16 checks, upgrade core, smoke 60 PASS, access, starter, landing fit, landing axe, meta, login, login error, identity, css defaults, lighthouse, admin console with `--crud`, theme coverage, new app, sync apps, sync check, docs links, rename, counts) |
+
+Failures of `mv1-s6` and what was done (D-154):
+
+| Step | Cause | Fix |
+|---|---|---|
+| `upgrade_proof` | C-07 snapshot found `ptl_change_log` and `ptl_hook` empty (new tables of 0009); the proof requires a row in every client table | the proof setup inserts a disabled test hook and one change-log row, the cleanup removes them; the proof now requires at least 13 client tables and none empty |
+| `smoke` | 31 tiles instead of 30 (the Admin Console tile, STEP 5); band heights of the project lead's STEP 1 layout; axe `color-contrast` 2.49:1 on the nested side navigation of DEMO-FIN/DEMO-INV | tile count excludes the console tile and a new check asserts the tile exactly for administrators; heights updated to the STEP 1 layout; **real defect** fixed in `ptl-ut.css` (nested tree-navigation list uses the navigation tokens), rebuilt, synced and imported into the 4 core, 13 DCM and 2 sample applications; `probe_contrast.js --variants`: 0 contrast nodes in all 14 variants |
+| `landing_fit` | top band 192 px (STEP 1 layout); "stacked equals baseline" failed for PRIYA and AMIT because the test opened Coming soon links, which are not recorded as visits | band limit 192; Coming soon links skipped by the fit and axe checks |
+| `check_core` C-04 (stopped run) | an application export failed silently, the snapshot lacked dcm-ilms | an export must add a folder, retried once, then the check fails loudly |
+
+Also found and guarded: the sample `ptl-app.json` files record ids 1110 and 1112, which now hold DCM-IDEA and
+DCM-CMIS; `tools/apex_import.sh` now refuses an import when the target id holds another alias (3 new cases in
+`test_apex_import_validation.sh`, all PASS). The `fixture_window.sh close` count check compared a space-padded value
+(reported "13 of 13 ... FAIL" although all were active); the query output is now trimmed and close was rerun: window
+closed, 13 client applications active, 1138 and 1139 removed.
+
+### Lighthouse (`mv1-s6b`, `check_lighthouse.js --console`)
+
+35 PASS, 0 FAIL: Accessibility 100 and Best Practices 100 on sign-in, landing, DEMO-FIN, DEMO-INV and the console
+pages home, applications, theme customizer and users, desktop and mobile. SEO 54 (not judged, D-058: `is-crawlable`
+noindex and `meta-description`). Performance 88 (landing, desktop) to 100; FCP 0.7 to 1.1 s; CLS 0 to 0.001.
+
+### Demo state after the window
+
+| Test | Result |
+|---|---|
+| `fixture_window.sh status` | window closed; 13 client applications active, 0 sample applications; ids 1138 and 1139 free |
+| `check_demo.js` (5 access groups, Admin Console tile exactly for administrators) under counts snapshot `mv1-s6-final-demo` | SUMMARY all PASS (52 PASS, 0 FAIL); compare: no difference |
+| Leftovers | 0 `ZZ` users, 0 `ZZ` theme preferences, 0 invalid `PTL` objects, no password file, no temporary Lighthouse folder |
+
+## Open items
+
+- Hook points are registered, callable and testable from the console, but the core flows do not call them yet (D-152).
+- NOTIFICATIONS is a reserved feature switch; the bell is a placeholder.
+- MENU_CUSTOMIZE_DIALOG hides only the portal's "Reset menu preferences"; the applications' Customize dialog follows.
+- Suite R still needs the sample fixture window (D-136); making it independent of the loaded data stays for Phase 04.
+- The sample `ptl-app.json` files record stale ids (1110, 1112); imports are guarded by the alias check, but
+  `sync_apps.py --check` for the samples looks at the wrong application until the ids are corrected.
+- The theme coverage page has no nested side navigation; that part is covered by the smoke axe check and
+  `tools/test/probe_contrast.js --variants`.
+- Three lines of `0009_admin_console.sql` exceed 120 characters (run-once script; left as is).

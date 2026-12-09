@@ -6,7 +6,7 @@
 // ~/.cache/ptl-test/pw. Usage: node tools/test/check_lighthouse.js [--console]
 //   --console (module-v1 STEP 5): the temporary user also gets ERP_ADMIN and four Admin Console screens are judged
 //             (home, applications, theme customizer, users; Accessibility and Best Practices 100, SEO recorded).
-//             Theme preferences of the temporary user are removed too.
+//             The role row goes with the user (lib/users.js removeAll also removes theme preferences).
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -114,7 +114,6 @@ function judge(label, r, withSeo = true) {
     check('check_lighthouse ran without an exception', false, String(e.message).slice(0, 200));
   } finally {
     if (browser) { await browser.close(); }
-    if (CONSOLE) { await db.run(`delete from ptl_user_theme_pref where user_name like 'ZZT45%';\ncommit;`).catch(() => null); }
     await users.removeAll(run);
     users.shredPassword(created.pwFile);
     fs.rmSync(out, { recursive: true, force: true });

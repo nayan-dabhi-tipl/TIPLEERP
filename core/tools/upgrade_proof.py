@@ -2,7 +2,8 @@
 """upgrade_proof.py - the proof that an upgrade leaves client data untouched (Phase 03b T41, checks C-03, C-06, C-07).
 
 Run with data in every client table. Steps and expectations:
-  1  setup: a temporary user with a preference row and a 1 KB test logo, so that all 13 client tables hold a row; a client probe
+  1  setup: a temporary user with a preference row, a disabled test hook, a change log row and a 1 KB test logo, so that
+     every client table holds a row; a client probe
      table (acme_zz_client_probe); counts snapshot, C-07 snapshot and C-03 snapshot
   2  run the runner with the probe upgrade (tests/upgrade_probe/0001_zz_probe.sql: creates ptl_zz_upg_probe, inserts the missing
      default parameter ZZ_PROBE, declared with "-- adds-rows: ptl_config_param"): the upgrade is applied, C-07 shows the old rows
@@ -92,8 +93,10 @@ def main():
         rc, out = run(['bash', str(TOOLS / 'check_c07.sh'), 'snapshot', label])
         snap = (pathlib.Path(scratch) / ('client-' + label + '.snap')).read_text()
         empty = [t for t in re.findall(r'^CLIENT\|(\w+)\|0\|', snap, re.M)]
-        check('C-07 snapshot: every one of the 13 client tables holds a row', rc == 0 and snap.count('CLIENT|') == 13 and not empty,
-              'empty tables: %s' % empty)
+        # every client table of ptl_table_owner.csv (13 in Phase 03b, 20 since module-v1) must hold a row
+        n_client = snap.count('CLIENT|')
+        check('C-07 snapshot: every client table holds a row', rc == 0 and n_client >= 13 and not empty,
+              '%d client table(s), empty tables: %s' % (n_client, empty))
         rc, out = run(['bash', str(TOOLS / 'check_c03.sh'), 'snapshot', label])
         check('C-03 snapshot (the client probe table is a foreign object)',
               rc == 0 and re.search(r'[1-9]\d* foreign object', out) is not None, out.strip())

@@ -510,6 +510,12 @@ html .t-CardsRegion--styleA, html .t-CardsRegion--styleB, html .t-CardsRegion--s
 html .t-CardsRegion--styleB .has-icon--top .a-CardView-icon::before { background-color: var(--ptl-ov-4); }
 
 /* side navigation tree */
+/* nodes in the navigation use the navigation ink (html:root maps the tree text to the body ink for tree regions), and
+   the list of an expanded top-level node gets the navigation overlay: Iris paints it with the "selected" colour, which
+   is the primary button colour here (module-v1 STEP 6: dark text on the button colour in a menu with sub-entries) */
+html .t-TreeNav { --a-treeview-node-text-color: var(--ptl-navink); }
+html .t-TreeNav .a-TreeView-node--topLevel ul,
+html .t-TreeNav--styleA .a-TreeView-node--topLevel ul { background-color: var(--ptl-nav-ov); color: var(--ptl-navink); }
 html .t-TreeNav .a-TreeView-node--topLevel .a-TreeView-row.is-current,
 html .t-TreeNav .a-TreeView-node--topLevel .a-TreeView-row.is-current--top { background-color: var(--ptl-nav-ov); }
 html .t-TreeNav .a-TreeView-node--topLevel .a-TreeView-row.is-hover { background-color: var(--ptl-nav-ov) !important; }

@@ -52,6 +52,8 @@ begin
       delete from ptl_user_pref up where up.user_id in (select u.id from ptl_user u where u.user_name = 'ZZ_UPG_USER');
       delete from ptl_user_role ur where ur.user_id in (select u.id from ptl_user u where u.user_name = 'ZZ_UPG_USER');
       delete from ptl_user u where u.user_name = 'ZZ_UPG_USER';
+      delete from ptl_hook h where h.procedure_name = 'zz_upg_probe_pkg.noop';
+      delete from ptl_change_log cl where cl.source_code = 'ZZ_UPG_PROOF';
       commit;
    exception
       when others then
