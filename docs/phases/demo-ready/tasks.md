@@ -2,11 +2,11 @@
 
 | Item | Value |
 |---|---|
-| Phase | Demo ready: a client demo in 2 days (D-130). Phase 04 lite shell, Coming soon, standard menus and home cards, loader of the client lists, dry run, demo settings, load of the client's lists, demo check |
-| Work branch | `demo-ready` (from `phase-03c`); never merged by Claude Code; `main` receives everything in one merge after T14 |
-| Commits | one local commit per task, message `demo-ready Txx: <title>`, never pushed |
+| Phase | Demo ready: a client demo in 2 days (D-130), with the CR-02 ready-made theme picker (D-142). Phase 04 lite shell, Coming soon, standard menus and home cards, loader of the client lists, dry run, demo settings, client load, demo check |
+| Work branch | `demo-ready` (from `phase-03c`); never merged or pushed by Claude Code |
+| Commits | one local commit per task, message `demo-ready Txx: <title>`, never pushed; final theme release tag: `demo-themes` |
 | Status values | PENDING, DONE, FAILED, SKIPPED, MOVED |
-| Types | **AUTO** = Claude Code does it and continues; **STOP-USER** = needs the project lead. Only **two** stops: **T09** (fill in the client lists) and **T14** (final combined browser test, review signature, merge) |
+| Types | **AUTO** = Claude Code does it and continues; **STOP-USER** = needs the project lead. Only **two** stops: **T09** (fill in the client lists) and **T14** (final combined browser test) |
 | Failures | a failing test gets up to 2 fix attempts; then the task's Undo is run, the task is FAILED, a defect is written; the runner continues with the next task that does not depend on it (dependent tasks are SKIPPED with the reason) |
 
 ## Rules every task obeys
@@ -136,11 +136,21 @@
 - **Undo:** `git restore`.
 - **Docs:** work log.
 
-### T14 - Final combined browser test, review signature and merge (the project lead)
+### T14 - Final combined browser test, including themes (the project lead)
 - **Type:** STOP-USER
 - **Status:** PENDING
-- **Goal:** The project lead tests once, signs the 03c review and the demo, merges and pushes.
-- **Do:** **Print the checklist location and STOP.**
-- **Test / pass rule:** the project lead's results.
-- **Undo:** nothing.
-- **Docs:** `test-results.md`, review checklists, decision log.
+- **Goal:** The project lead verifies the live demo and the revised theme picker in the browser.
+- **Prerequisite:** D-142 theme data and the allow-list are applied to DEV (D-143); the expanded catalogue has not yet had browser/functional testing.
+- **Do:** Run `final-browser-checklist.md` for all five demo users. Also confirm that the picker offers DCM, Original Wireframe and all 11 project-lead palettes; Light and Dark apply in the portal and an application; a saved choice restores on sign-in and follows the user into an application; the sign-in page remains on the company default. Report pass/fail and any page or contrast issue.
+- **Test / pass rule:** all existing demo checks and theme checks pass; axe 0 and CSP clean. If anything fails, keep `THEME_SWITCHER` OFF while the defect is fixed.
+- **Undo:** turn `THEME_SWITCHER` OFF; this restores the existing DCM Light experience without removing the demo data.
+- **Docs:** `test-results.md`, `final-browser-checklist.md`, work log.
+
+### T15 - Finalize the theme release locally
+- **Type:** AUTO
+- **Status:** PENDING
+- **Goal:** Persist the tested theme release as a local commit and rollback tag.
+- **Do:** After T14 passes, record the browser result, make one local commit for the theme work and create the `demo-themes` tag. Do not push or merge.
+- **Test / pass rule:** commit and tag point to the completed, tested source; the worktree is clean.
+- **Undo:** keep the tag as the safe point; rollback is local and never pushed.
+- **Docs:** `test-results.md`, work log.

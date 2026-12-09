@@ -196,6 +196,7 @@ create or replace package body ptl_portal_ui_pkg is
       put(l_html, esc(l_initials));
       put(l_html, '</button><div class="ump" id="ptl-ump" hidden><div class="who"><b>' || esc(l_full_name) || '</b>');
       put(l_html, '<small>' || esc(l_designation) || '</small><small>' || esc(l_unit) || '</small></div>');
+      -- ptl_theme_switcher_menu_slot
       put(l_html, '<a class="umi" href="' || attr(p_reset_url) || '">' || icon('fa-refresh', ' s'));
       put(l_html, 'Reset menu preferences</a><a class="umi" href="' || attr(p_logout_url) || '">');
       put(l_html, icon('fa-sign-out', ' s') || 'Sign out</a></div></div></header>');

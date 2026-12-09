@@ -31,6 +31,7 @@ cp "$repo/core/database/baseline/manifest.txt" "$scratch/b/core/database/baselin
 printf 'SEED\tonce\tdata/zz_missing.sql\n' >> "$scratch/b/core/database/baseline/manifest.txt"
 python3 "$repo/core/tools/check_manifest.py" --root "$scratch/b" >/dev/null; [ $? -eq 1 ] && ok "a manifest line without a file is detected" || bad "planted line not detected"
 out=$(python3 "$repo/tools/test/check_upgrade_classify.py"); [ $? -eq 0 ] && ok "classification rules ($(echo "$out" | grep -c '^PASS') cases, incl. rollback of class code)" || { echo "$out" | grep '^FAIL'; bad "classification rules"; }
+out=$(python3 "$repo/core/tools/test/test_theme_data.py"); [ $? -eq 0 ] && ok "theme migration and C-07 declared-table checks" || { echo "$out"; bad "theme migration and C-07 checks"; }
 mkdir -p "$scratch/c/core"; cp -r "$repo/core/database" "$scratch/c/core/database"
 echo "-- changed text" >> "$scratch/c/core/database/packages/ptl_session_pkg.pkb"
 out=$(run --root "$scratch/c" --status); echo "$out" | grep -q "^pending .*packages/ptl_session_pkg.pkb" && echo "$out" | tail -1 | grep -q ", 1 pending, 0 refused" && ok "a changed class code file is pending (and nothing else)" || bad "changed code file: $(echo "$out" | tail -1)"

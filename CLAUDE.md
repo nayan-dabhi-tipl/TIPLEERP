@@ -85,7 +85,7 @@ and re-raised; never `when others then null`; no `dbms_output` in production cod
 2. Core install and upgrade scripts may **only create, alter or replace `ptl_` objects** and never read or write client business objects. Core packages **never reference client objects**; a client rule is reached only through a registered **hook** (name from configuration, fixed JSON signature, allow-listed client prefix, errors logged, never breaks the core flow).
 3. **Never edit core for one client.** A client need is met by configuration, a feature switch, a theme token, a hook, or a core change that serves every client.
 4. A core release never contains a client's configuration (client name, colours, logo, users, applications, menus, roles, hooks, authentication settings). Core defaults are neutral.
-5. The folders under `core/` contain no client name, colour literal outside the default theme, host, application id (except the install parameter default) or user name; `core/tools/check_core_clean.sh` must pass.
+5. The folders under `core/` contain no client name or client-specific colour literal, host, application id (except the install parameter default) or user name. Generic shipped-theme colours are allowed only in their dedicated reference data/checker files; `core/tools/check_core_clean.sh` must pass.
 
 ### 5.2 Upgrade rules (D-087)
 1. Packages, views, triggers, static files and the core applications may be replaced on upgrade.

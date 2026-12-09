@@ -65,6 +65,7 @@ class Script:
         self.adds_rows = []
         self.checksum = hashlib.sha256(self.path.read_bytes()).hexdigest() if self.path.exists() else None
         self.name = pathlib.PurePosixPath(rel).stem
+        self.created_tables = created_tables(self.path.read_text(encoding='utf-8')) if self.path.is_file() else []
 
 
 def declared_additions(text):
@@ -77,6 +78,18 @@ def declared_additions(text):
 
 def q(text):
     return str(text).replace("'", "''")
+
+
+def created_tables(text):
+    """Names of new ptl_ tables explicitly created by a numbered upgrade script."""
+    import sqlscan
+
+    tables = []
+    for statement in sqlscan.statements(text):
+        match = re.match(r'\s*create\s+table\s+(ptl_[a-z0-9_$#]+)\b', statement.text, re.I)
+        if match:
+            tables.append(match.group(1).upper())
+    return tables
 
 
 class Runner:
@@ -257,6 +270,8 @@ class Runner:
                 tables[parts[1]] = (int(parts[2]), int(parts[3]))
             elif parts[0] == 'ROW' and len(parts) == 4:
                 rows.setdefault(parts[1], {})[parts[2]] = parts[3]
+        if re.search(r'ORA-\d+|SP2-\d+', out) or 'END|client tables listed' not in out:
+            raise SystemExit('upgrade_core: the client data snapshot is incomplete: ' + out.strip()[:200])
         if not tables:
             raise SystemExit('upgrade_core: the client data snapshot is empty: ' + out.strip()[:200])
         return tables, rows
@@ -400,7 +415,8 @@ class Runner:
         if pre is not None:
             import c07
             declared = sorted({t for sc in pending for t in sc.adds_rows})
-            problems, notes = c07.compare(pre, self.snapshot(), declared)
+            created = sorted({t for sc in pending for t in sc.created_tables})
+            problems, notes = c07.compare(pre, self.snapshot(), declared, created)
             for n in notes:
                 print('  NOTE   ' + n)
             if problems:

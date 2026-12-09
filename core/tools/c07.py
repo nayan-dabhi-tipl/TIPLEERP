@@ -6,7 +6,8 @@ ROW|table|id|row hash for every row of a class K table. compare(old, new, allow_
    a table whose rows or hash differ                      -> CHANGED (strict, the default for every table)
    a table in allow_added (an upgrade script declared "-- adds-rows: <table>"): every old row must still exist with the same
    hash and the table may have more rows; a removed or changed old row is CHANGED, an extra row is only a note
-Usage: python3 core/tools/c07.py OLD NEW [--allow-added table,table]      Exit 1 when a problem is found."""
+Usage: python3 core/tools/c07.py OLD NEW [--allow-added table,table] [--allow-new-tables table,table]
+Exit 1 when a problem is found."""
 import sys
 
 
@@ -21,16 +22,20 @@ def load(path):
     return tables, rows
 
 
-def compare(old, new, allow_added=()):
+def compare(old, new, allow_added=(), allow_new_tables=()):
     """old and new are (tables, rows) as returned by load. Returns (problems, notes)."""
     allow = {t.upper() for t in allow_added}
+    allow_new = {t.upper() for t in allow_new_tables}
     (ot, orow), (nt, nrow) = old, new
     problems, notes = [], []
     for t in sorted(set(ot) | set(nt)):
         if t not in nt:
             problems.append('%s: table is missing now' % t)
         elif t not in ot:
-            problems.append('%s: table is new' % t)
+            if t in allow_new:
+                notes.append('%s: new table created by the upgrade' % t)
+            else:
+                problems.append('%s: table is new' % t)
         elif t in allow:
             o, n = orow.get(t, {}), nrow.get(t, {})
             if not o and ot[t][0] > 0:
@@ -54,12 +59,18 @@ def compare(old, new, allow_added=()):
 
 def main():
     args = sys.argv[1:]
-    allow = []
-    if '--allow-added' in args:
-        i = args.index('--allow-added')
-        allow = [t for t in args[i + 1].split(',') if t]
-        del args[i:i + 2]
-    problems, notes = compare(load(args[0]), load(args[1]), allow)
+    options = {'--allow-added': [], '--allow-new-tables': []}
+    for option in options:
+        if option in args:
+            i = args.index(option)
+            options[option] = [t for t in args[i + 1].split(',') if t]
+            del args[i:i + 2]
+    problems, notes = compare(
+        load(args[0]),
+        load(args[1]),
+        options['--allow-added'],
+        options['--allow-new-tables'],
+    )
     for n in notes:
         print('C-07 NOTE    ' + n)
     for p in problems:

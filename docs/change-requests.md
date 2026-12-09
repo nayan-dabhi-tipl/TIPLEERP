@@ -6,7 +6,7 @@ A change request does not change code until its status is **Confirmed**; the dec
 | Id | Date | From | Title | Status | Planned |
 |---|---|---|---|---|---|
 | CR-03 | 2026-12-04 | Project lead | After sign-in, open the page the user asked for (deep linking), safely | **CONFIRMED 2026-12-04 (D-118); nothing built.** Phase 03c keeps today's behaviour (landing on the application's home) and its tests expect it | Phase 04 |
-| CR-02 | 2026-12-04 | Project lead | Ready-made themes with Light and Dark mode, chosen by the user | **RECORDED 2026-12-04 (D-113); nothing built.** Q-CR02-1 (the "Original wireframe" colours) answered the same day, see below | Phase 05 (build); Phase 04 reserves the menu entry; the switch `THEME_SWITCHER` in Phase 03c |
+| CR-02 | 2026-12-04 | Project lead | Ready-made themes with Light and Dark mode, chosen by the user | **RECORDED 2026-12-04 (D-113); ownership clarified 2026-12-07 (D-137).** Q-CR02-1 (the "Original wireframe" colours) answered the same day, see below | User-facing theme switcher only for this demo task |
 | CR-01 | 2026-12-03 | Manager (via the project lead) | The portal landing page scrolls too much | **CLOSED 2026-12-04, review PASS (D-112)**: built, tested and checked in real Chrome (`docs/phases/cr-01-one-screen-landing/`, T01 to T12) | One small step after Phase 03b and before Phase 03c (about 1 day) |
 
 ## CR-01 - Landing page scrolls too much
@@ -110,10 +110,15 @@ functional spec requires more; the Phase 03c tests (`tools/test/check_access.js`
 | 05 | Built as part of the Admin Console theme module: data model (theme, variant, tokens), shipped theme seed (16 variants), admin settings (default theme, default mode, allowed list), user switcher (portal and in-app header), per-user preference, contrast check, tests, guide. |
 
 ### Design notes (for Phase 05; to be confirmed there)
-- **Data:** `ptl_theme` (code, name, origin SHIPPED or CLIENT, active), `ptl_theme_variant` (theme, mode LIGHT or DARK, logo plate option) and the 26 token values per variant (the existing theme token table gains the variant key). Shipped rows are class R (core reference data, upgrade may update); client-created or edited rows are class K and never overwritten. Settings (default theme, default mode, allowed list) are `ptl_config_param` rows; the choice of a user is columns of `ptl_user_pref` (add columns only, upgrade rule 5.2).
+- **Data:** `ptl_theme`, `ptl_theme_variant` and per-variant token values. Core owns the seven generic shipped themes; client-specific themes are supplied from the client's `clients/<code>/` files. Company default theme and mode are configuration parameters. User theme/mode choices are stored in the additive `ptl_user_theme_pref` table (D-138), separate from menu layout preferences.
 - **No flash, no inline code:** the served theme css (today `PTL_THEME_CSS`) emits one block per variant keyed by `html[data-ptl-theme="<code>"][data-ptl-mode="light|dark"]`; a small external script file loaded in the `<head>` before the first paint sets the two attributes (from a first-party cookie or the saved preference rendered as data attributes; System uses `prefers-color-scheme`). Selecting applies by changing the two attributes and saving by an application process; no reload, no `style` attribute.
 - **Contrast check:** extends check C-09's contrast tool (`check_contrast.py`) to all 16 variants: text on surface, links, focus ring (3:1), primary and secondary buttons, the logo badge, status colours as markers.
 - **Sign-in page** (no user yet): company default theme and default mode (System allowed).
+
+### Ownership clarification (2026-12-07; D-137)
+To preserve the core/client boundary, the DCM theme and its DCM palette are client-owned data under `clients/dcm/`. Core ships seven generic themes: Original wireframe, Slate, Ocean, Forest, Royal, Sunset and High contrast. The DCM deployment offers those seven plus its DCM theme, for eight choices total. Core defaults remain neutral; DCM-specific company defaults are configured by the client seed. The generic shipped palette values are permitted only in the dedicated core theme-reference data and checker files; C-09 still rejects client names and client-specific colours in `core/`.
+
+For this user-facing demo slice, no Admin Console, customizer or editable allowed-theme list is included; all active themes are available. The project lead's choice of a separate per-user table (D-138) supersedes the earlier `ptl_user_pref` wording above. The implementation uses additive theme tables so both generic core themes and client-provided themes can be loaded without core code referencing client objects.
 
 ### Original wireframe colours: what was found
 - `docs/reference/wireframe-dcm-erp-landing.html` exists in two versions in git (`06cabbf` Phase 00, `f94fb41` Phase 01). **Both already use the DCM colours** as their defaults (`--hd #1c1f24`, brand blue `#0090c9`, text `#383838`, line `#d9d9d9`; the work log of 2026-12-02 says they were taken from www.dcmshriram.com when the wireframe was built). No earlier version of the wireframe, no other colour document and no decision-log entry with a pre-DCM palette exists in the repository, `docs/reference/` or the working tree.
@@ -136,3 +141,24 @@ functional spec requires more; the Phase 03c tests (`tools/test/check_access.js`
 - **Phase 05 rule for this theme:** the remaining tokens of the 26 (buttons and their text, secondary button, logo badge and its text, icons, bars, menu bar and its text, table header, Continue card and its text, header text, status colours `ok` / `warn` / `bad`) are **derived from these ten values**; every pair is checked for AA contrast; a value is adjusted **only where the contrast check fails**, and **each adjustment is recorded** (token, derived value, adjusted value, ratio before and after) in the Phase 05 test results.
 - **Forest vs Original wireframe:** the Original wireframe theme is already teal-green, so **Forest is based on the wireframe customizer's "Agri green" preset** (header `#1e5631`, accent `#2a7a3f`, icon and bar `#3c9a52`, background `#f4f6f2`, line `#dde5dc`, accent background `#e6f2e8`, table header `#eef5ef`), a clearly different green. Where useful, the **dark variants are based on the wireframe's "Night" preset** (background `#0f1620`, surface `#17212c`, soft panel `#1c2835`, text `#e6edf3`, secondary text `#93a4b3`, line `#2a3846`, header `#0b121a`, accent `#4cc3f0`, accent background `#123247`, status `#4cc38a` / `#f0b44c` / `#f2836f`); each theme keeps its own hue. Every dark variant is contrast-checked like the rest.
 - No open question remains for CR-02.
+
+### Project lead palette revision (2026-12-07; D-141, superseded by D-142)
+
+This decision was superseded by D-142. The original D-141 scope was a three-theme DCM catalogue: DCM, Original Wireframe,
+and Stormy Teal, each in Light and Dark mode.
+
+### Project lead palette expansion (2026-12-07; D-142)
+
+For the DCM demo, retain DCM and Original Wireframe and offer all 11 three-colour palettes supplied by the project lead:
+Stormy Teal (`#006d77`, `#83c5be`, `#edf6f9`), Ivory Ember (`#f6f7eb`, `#e94f37`, `#393e41`), Pop Spectrum
+(`#fe218b`, `#fed700`, `#21b0fe`), Peach Indigo (`#f4f1de`, `#e07a5f`, `#3d405b`), Desert Slate
+(`#dd6e42`, `#e8dab2`, `#4f6d7a`), Coral Current (`#ef767a`, `#456990`, `#49beaa`), Pacific Ember
+(`#f18f01`, `#048ba8`, `#2e4057`), Indigo Amber (`#3d348b`, `#7678ed`, `#f7b801`), Bubblegum Aqua
+(`#ff6978`, `#fffcf9`, `#b1ede8`), Dusk Apricot (`#485696`, `#e7e7e7`, `#f9c784`), and Parchment Coral
+(`#f2efea`, `#fc7753`, `#66d7d1`). All 13 choices have Light and Dark variants; DCM / Light remains the company default.
+
+The three colour values are client-owned source data under `clients/dcm/`; all 26 semantic tokens are derived for each
+mode, with contrast adjustments recorded in the generated data. The client allow-list migration changes only the exact
+previous default list and preserves deliberate custom configuration. Do not remove any core reference rows. This expands
+the picker only; no theme customizer or Admin Console is included. The project lead later authorized a DEV data-only
+deployment under D-143; the browser test is still pending.

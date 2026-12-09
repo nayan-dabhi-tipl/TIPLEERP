@@ -8,6 +8,16 @@ core/tools/core_clean_allowlist.txt	*	.*
 # The neutral default theme of the core is the one place with colour values (the generated css block is exempt in the code).
 core/database/data/ptl_theme_token_data.sql	hex	.*
 
+# Generic shipped-theme colours are product reference data; client-specific palettes remain under clients/<code>/.
+core/tools/check_theme_variants.py	hex	.*
+core/database/upgrade/0004_theme_catalogue.sql	hex	.*
+core/database/upgrade/0005_theme_api.sql	hex	#ffffff
+core/database/upgrade_sources/ptl_theme_pkg.pkb	hex	#ffffff
+# The theme package emits a neutral white logo backing plate when a variant requests it.
+core/database/upgrade/0006_theme_response_headers.sql	hex	#ffffff
+core/database/upgrade/0007_theme_available_themes.sql	hex	#ffffff
+core/database/upgrade_sources/v1_0_6/ptl_theme_pkg.pkb	hex	#ffffff
+
 # Licence texts of the self-hosted fonts name the font projects (the same files are copied into the portal application).
 core/assets/fonts/*-LICENSE.txt	host	.*
 core/apex/*/shared-components/static-files/*-LICENSE.txt	host	.*

@@ -1,0 +1,141 @@
+.ptl-theme-dialog {
+   width: min(38rem, calc(100vw - 2rem));
+   max-height: calc(100dvh - 2rem);
+   padding: 1.5rem;
+   color: var(--ptl-ink);
+   background: var(--ptl-surf);
+   border: 1px solid var(--ptl-line);
+   border-radius: 0.75rem;
+}
+
+.ptl-theme-dialog::backdrop {
+   background: black;
+   opacity: 0.55;
+}
+
+.ptl-theme-dialog h2 {
+   margin: 0 0 1.25rem;
+   color: var(--ptl-ink);
+   font-size: 1.25rem;
+}
+
+.ptl-theme-dialog fieldset {
+   margin: 0 0 1rem;
+   padding: 0;
+   border: 0;
+}
+
+.ptl-theme-dialog legend {
+   margin-bottom: 0.5rem;
+   color: var(--ptl-ink);
+   font-weight: 700;
+}
+
+.ptl-theme-themes {
+   display: grid;
+   grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+   gap: 0.5rem;
+}
+
+.ptl-theme-choice {
+   display: flex;
+   min-height: 2.75rem;
+   align-items: center;
+   gap: 0.6rem;
+   padding: 0.5rem;
+   color: var(--ptl-ink);
+   border: 1px solid var(--ptl-line);
+   border-radius: 0.5rem;
+   cursor: pointer;
+}
+
+.ptl-theme-choice:focus-within {
+   outline: 2px solid var(--ptl-acc);
+   outline-offset: 2px;
+}
+
+.ptl-theme-choice input {
+   flex: none;
+   accent-color: var(--ptl-acc);
+}
+
+.ptl-theme-swatch {
+   display: inline-block;
+   flex: none;
+   width: 2.5rem;
+   height: 1.25rem;
+   background: var(--ptl-surf2);
+   border: 1px solid var(--ptl-line);
+   border-radius: 0.25rem;
+}
+
+.ptl-theme-modes {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 0.5rem;
+}
+
+.ptl-theme-modes legend {
+   flex-basis: 100%;
+}
+
+.ptl-theme-actions {
+   display: flex;
+   justify-content: flex-end;
+   gap: 0.5rem;
+   margin-top: 1.25rem;
+}
+
+.ptl-theme-button {
+   min-height: 2.5rem;
+   padding: 0.5rem 1rem;
+   color: var(--ptl-btn2ink);
+   background: var(--ptl-btn2);
+   border: 1px solid var(--ptl-line);
+   border-radius: 0.5rem;
+   font: inherit;
+   font-weight: 600;
+   cursor: pointer;
+}
+
+.ptl-theme-button-primary {
+   color: var(--ptl-btnink);
+   background: var(--ptl-btn);
+   border-color: var(--ptl-btn);
+}
+
+.ptl-theme-button:disabled {
+   cursor: wait;
+   opacity: 0.65;
+}
+
+.ptl-theme-dialog-error,
+.ptl-theme-status {
+   color: var(--ptl-bad);
+}
+
+.ptl-theme-dialog-error {
+   margin: 0.5rem 0;
+}
+
+.ptl-theme-status {
+   position: fixed;
+   right: 1rem;
+   bottom: 1rem;
+   z-index: 1000;
+   max-width: min(28rem, calc(100vw - 2rem));
+   padding: 0.75rem 1rem;
+   background: var(--ptl-surf);
+   border: 1px solid var(--ptl-bad);
+   border-radius: 0.5rem;
+}
+
+.ptl-theme-status[hidden] {
+   display: none;
+}
+
+@media (max-width: 480px) {
+   .ptl-theme-dialog {
+      padding: 1rem;
+   }
+}

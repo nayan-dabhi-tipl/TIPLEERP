@@ -25,6 +25,10 @@ ptl_auth_method,K,planned,,Phase 03e: authentication settings without secrets
 ptl_auth_setting,K,planned,,Phase 03e
 ptl_user_identity,K,planned,,Phase 03e: external ids
 ptl_group_role_map,K,planned,,Phase 03e: group to role mapping
-ptl_feature,K,planned,,Phase 03c: feature switches
+ptl_feature,K,active,,feature switches; THEME_SWITCHER is seeded OFF
 ptl_hook,K,planned,,Phase 03c: the client's registered hooks
 ptl_change_log,L,planned,,Phase 03d: who changed what
+ptl_theme,K,active,,generic core rows are insert-only; client themes are preserved
+ptl_theme_variant,K,active,,generic core rows are insert-only; client themes are preserved
+ptl_theme_variant_token,K,active,,generic core rows are insert-only; client palettes are preserved
+ptl_user_theme_pref,K,active,,one global theme choice per user; separate from menu preferences

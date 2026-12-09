@@ -5,9 +5,9 @@
 | Status | **IN PROGRESS** since 2026-12-05 (D-130) |
 | Goal | A client demo: every demo user signs in to the portal, sees exactly their applications, opens each one in a common in-app shell, sees the application's menu and a "Coming soon" page for every screen that is not built yet |
 | Branch | `demo-ready` (made from `phase-03c`); `main` receives 03c and the demo in one merge after the project lead's final browser test |
-| Task list | `tasks.md` (T01 to T14; the same runner rules as every phase); stops: **T09** (the client lists) and **T14** (final combined browser test and merge) |
-| Scope | Phase 04 lite (header, All apps, user menu with sign-out, the application's own menu on the left, breadcrumb, skip link, one h1), Coming soon page, standard menu set and app home cards, loader of the client lists (`apps.csv`, `users.csv`), dry run with the 30 sample applications, demo settings (debugging off, no developer toolbar, friendly error page) |
-| Not in scope | the customize dialog and the Top / Left / Right switch (full Phase 04 after the demo), feature switches and hooks (Phase 05, D-127), the real business screens |
+| Task list | `tasks.md` (T01 to T15; the same runner rules as every phase); stops: **T09** (the client lists) and **T14** (final combined browser test) |
+| Scope | Phase 04 lite (header, All apps, user menu with sign-out, the application's own menu on the left, breadcrumb, skip link, one h1), Coming soon page, standard menu set and app home cards, loader of the client lists (`apps.csv`, `users.csv`), dry run with the 30 sample applications, demo settings (debugging off, no developer toolbar, friendly error page), CR-02 ready-made user themes (D-142) |
+| Not in scope | the theme customizer and the Top / Left / Right switch (full Phase 04 after the demo), Admin Console, feature switches and hooks beyond `THEME_SWITCHER` (Phase 05, D-127), the real business screens |
 
 Design notes and results are added by the tasks (sections "Shell", "Coming soon", "Loader", "Dry run", "Demo settings").
 
@@ -66,6 +66,21 @@ cards, Coming soon, portal, refusal), then removed (`tools/test/dry_run_apps.py 
 | no developer toolbar | `availability { status: available }` |
 | friendly error message with a reference, logged | `errorHandling { errorHandlingFunctionName: ptl_error_pkg.handle_error }` (core package) |
 The starter manifest makes the three core-owned (`sync_apps.py`). Test: `tools/test/check_demo_settings.js`.
+
+## Ready-made user themes (CR-02, D-142)
+
+- The DCM catalogue has 13 choices: DCM, Original Wireframe and the 11 client-owned palettes supplied by the project
+  lead. Every choice has Light and Dark variants. The reusable core keeps its generic reference rows.
+- The new core upgrade adds `THEME_ALLOWED_CODES=ALL` only when missing and replaces the theme package body without changing
+  its public signature. DCM's client configuration controls the picker; the palette generator derives its 26 tokens and
+  records contrast adjustments. The allow-list migration changes only the known previous default and leaves custom
+  configuration untouched.
+- During the completed rollout, `THEME_SWITCHER` remained OFF for portal and application imports and was enabled only
+  after the demo check passed. D-142 theme rows and the allow-list were later applied to DEV in one transaction after a
+  verified backup. No APEX imports were needed; `THEME_SWITCHER=Y` remains enabled. The project lead owns browser testing;
+  no D-142 functional test was run by the assistant.
+- Historical rollout results for the earlier three-choice catalogue are recorded in Runs D10-D17. They do not prove the
+  expanded catalogue's browser behaviour.
 
 ## Load (T10, D-135)
 Steps as run on 2026-12-06 (repeatable on another system in this order):

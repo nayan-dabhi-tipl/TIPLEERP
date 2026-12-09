@@ -70,6 +70,11 @@ printf '%s\n' "$out"
 if (( rc != 0 )) || grep -qiE "validation (failed|error)|^error|ORA-[0-9]+|Import (failed|error)" <<<"$out"; then
    record "FAILED rc=$rc"; exit 1
 fi
+if (( validate_only == 1 )) && ! grep -qi "Validation successful" <<<"$out"; then
+   record "FAILED validation (no success marker)"
+   echo "apex_import.sh: no validation success message found; check the output above" >&2
+   exit 1
+fi
 if (( validate_only == 0 )) && ! grep -qi "import successful\|Application imported\|successfully" <<<"$out"; then
    record "UNCONFIRMED (no success text)"; echo "apex_import.sh: no success message found; check the output above" >&2; exit 1
 fi

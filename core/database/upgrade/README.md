@@ -10,7 +10,13 @@ One file per change, applied in file name order by `core/tools/upgrade_core.sh` 
   `create or replace` of packages, views and triggers, `merge ... when not matched then insert` for default rows, `comment on`.
   Not allowed: `drop`, `truncate`, `delete`, `rename`, an `update` of a client table, anything on an object that is not `ptl_`.
 - Every new table gets a row in `../ptl_table_owner.csv` in the same change (check C-05).
+- Check C-07 skips registered tables that do not exist yet in the pre-upgrade schema, and permits a new table only when a pending script explicitly creates that `ptl_` table. Snapshot SQL errors or a missing completion marker fail the check; existing client rows remain strictly compared.
 - Default rows are inserted only when missing and never update an existing value (D-010, D-087).
+- Theme migration source fragments live in `../upgrade_sources/`; regenerate `0004_theme_catalogue.sql`,
+  `0005_theme_api.sql`, `0006_theme_response_headers.sql` and `0007_theme_available_themes.sql` with
+  `python3 core/tools/build_theme_upgrade.py` and verify them with `--check`. The numbered outputs are the only
+  files executed. Upgrade 0007 inserts `THEME_ALLOWED_CODES=ALL` only when missing, then replaces only the
+  `ptl_theme_pkg` body; its public package signature remains unchanged.
 - Reviewed exceptions of C-06 (a comment line directly above the statement): `-- c06-allow: widen <reason>`, `-- c06-allow: block
   <reason>`, and since Phase 03c `-- c06-allow: constraint <reason>` (replace a constraint of a control table, class C only).
 - `0002_install_version_reapply.sql` drops and adds constraints: like every class `once` script it runs once; after a failure in

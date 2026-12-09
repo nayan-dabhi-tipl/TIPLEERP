@@ -28,6 +28,16 @@ file "ptl-theme.css" (
     charSet: utf-8
 )
 
+file "ptl-theme-switcher.1.4.0.min.css" (
+    mimeType: text/css
+    charSet: utf-8
+)
+
+file "ptl-theme-switcher.1.4.0.min.js" (
+    mimeType: text/javascript
+    charSet: utf-8
+)
+
 file "ptl-login.1.4.0.min.css" (
     mimeType: text/css
     charSet: utf-8

@@ -26,9 +26,60 @@ appProcess ptl-theme-css (
         plsqlCode:
             ```plsql
             begin
-               ptl_portal_pkg.serve_theme_css;
+               if ptl_theme_pkg.is_switcher_enabled = 'Y' then
+                  ptl_theme_pkg.serve_theme_css;
+               else
+                  ptl_portal_pkg.serve_theme_css;
+               end if;
             end;
             ```
+    }
+)
+
+appProcess ptl-theme-data (
+    name: PTL_THEME_DATA
+    type: executeCode
+    execution {
+        point: ajaxCallback
+        sequence: 25
+    }
+    source {
+        plsqlCode:
+            ```plsql
+            begin
+               ptl_theme_pkg.serve_switcher_data;
+            end;
+            ```
+    }
+    serverSideCondition {
+        type: userIsAuthenticated
+    }
+)
+
+appProcess ptl-theme-save (
+    name: PTL_THEME_SAVE
+    type: executeCode
+    execution {
+        point: ajaxCallback
+        sequence: 26
+    }
+    source {
+        plsqlCode:
+            ```plsql
+            begin
+               ptl_theme_pkg.save_preference(
+                  p_theme_code => apex_application.g_x01,
+                  p_mode_code  => apex_application.g_x02
+               );
+               owa_util.mime_header('application/json', false, 'utf-8');
+               htp.p('Cache-Control: no-cache');
+               owa_util.http_header_close;
+               htp.p('{"saved":true}');
+            end;
+            ```
+    }
+    serverSideCondition {
+        type: userIsAuthenticated
     }
 )
 

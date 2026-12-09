@@ -92,3 +92,83 @@ Runs are added by the tasks (Run D0, D1, ...). Suite R runs through `tools/test/
 | after the test fixes: `demo-c3` (phase_01_tests, check_core, access, new_app) and `demo-c4` (new_app) | phase_01, check_core, access PASS (240 PASS, 31 INFO for the DCM applications no temporary user may open; deep link tested on 2 applications); new_app first FAIL on the hard-coded name DEMO-FIN at 1110 (second fix: generic text), then PASS |
 | window closed | samples inactive, 30 DCM applications active, 1140/1142 removed, allowed ids back to 1100-1103 and 1110-1139; counts `t11win`: every row count equal, hashes of ptl_app and ptl_user differ only in the audit columns of the two reversible toggles; 0 ZZ users |
 | `check_demo.js` again on the restored state (counts `t11b` equal) | 47 PASS, SUMMARY all PASS |
+
+## Run D10 - revised ready-made theme catalogue preparation (2026-12-07)
+| Check | Result |
+|---|---|
+| palette JSON and contrast checker | JSON parses; all 18 Light/Dark variants and 26 tokens pass AA checks; Stormy Teal uses the requested #006d77, #83c5be and #edf6f9; the checker reports only the previously recorded Original Wireframe STATUS_ERROR adjustment |
+| DCM catalogue and seed | DCM and Stormy Teal are the only client-specific theme rows; the DCM allow-list is DCM, ORIGINAL_WIREFRAME, STORMY_TEAL; generated SQL is insert-only |
+| theme generator and focused tests | `build_theme_upgrade.py --check` PASS; 6 reusable-core and 2 DCM-specific theme tests PASS; 0004-0006 remained byte-for-byte unchanged when 0007 was generated; C-01, C-02, C-05, C-06, C-09, manifest and self-test PASS; docs links PASS |
+| DEV state at this checkpoint | `THEME_SWITCHER=N`, company default DCM/LIGHT; 0004-0006 are applied and 0007 is the only pending upgrade; `upgrade_core.py --dry-run` PASS; fresh `stormy-redesign-before-0007` row-count/hash snapshot captured; no database or APEX import for this redesign at this checkpoint; the full backup at `~/dcm-backups/20261207-130832` remains the verified restore point; user browser test not yet run |
+
+## Run D11 - apply theme availability and DCM data (2026-12-07)
+| Check | Result |
+|---|---|
+| core upgrade | `upgrade_core.py --connection TIPLERP` applied only 0007; C-06 and C-07 PASS, 0 invalid objects; only the declared `PTL_CONFIG_PARAM` row and the expected `PTL_INSTALL_VERSION` row were added |
+| DCM configuration and variant rows | company default remains DCM/LIGHT; allow-list is DCM, ORIGINAL_WIREFRAME, STORMY_TEAL; DCM and Stormy Teal each have Light/Dark variants with 26 tokens per variant |
+| saved preference migration | the only preference changed from FOREST/LIGHT to DCM/LIGHT; mode preserved; no preference rows added or removed |
+| counts/hash comparison | `stormy-redesign-after-0007` shows only the intended config hash change, one theme, two variants, 52 tokens, and the saved preference hash change; fresh post-seed snapshot `stormy-redesign-after-client-data` captured |
+| demo safety | `THEME_SWITCHER=N`; no APEX imports in this step; verified backup at `~/dcm-backups/20261207-130832`; user browser test remains pending |
+
+## Run D12 - five-user demo after theme data (2026-12-07)
+| Check | Result |
+|---|---|
+| `check_demo.js` with `THEME_SWITCHER=N` | 47 PASS for all five access groups; 356 menu entries, portal and app-home axe 0, sign-in, permissions, Coming soon, sign-out and no JavaScript errors all pass |
+| counts compare `stormy-redesign-after-client-data` | no difference; temporary users removed and demo data unchanged |
+| rollout state | 1100/1101 and DCM apps 1110-1119 are already deployed; 1120-1139 remain; feature switch stays OFF |
+
+## Run D13 - APEX SQLcl preflight for the next batch (2026-12-07)
+| Check | Result |
+|---|---|
+| attempted sync of app 1120 | stopped before import: the default local SQLcl 25.4 has no APEXLang `validate` or `import` commands; `sync_apps.py` restored the current source folder |
+| database safety | `theme-batch-02-before` comparison shows no difference; no application in 1120-1129 was imported; `THEME_SWITCHER=N` |
+| corrected preflight | guarded `apex_import.sh --validate-only` with SQLcl 26.3.2 validates DCM-CMA successfully; no app imported; use this binary via `PTL_SQLCL` for the controlled retry |
+
+## Run D14 - final ten-app rollout preflight and batch 1120-1129 check (2026-12-07)
+| Check | Result |
+|---|---|
+| `check_demo.js` after apps 1120-1129 | PASS for all five demo access groups; 356 menu entries, sign-in, tiles, app/menu/Coming soon, sign-out, axe and JavaScript checks passed; temporary test copies removed |
+| `theme-batch-02-before` comparison | Only `PTL_ACTIVITY_LOG` differs: 95 rows vs. 93 before, two preserved append-only import records; all other table counts and hashes match |
+| final batch mapping | IDs 1130-1139 map to STORES, PRP, CLM, TRAIN, SHIFTLOG, PROD, QCLAB, ENERGY, DCS and CANTEEN; an earlier read-only selector omitted CLM and TRAIN, so they are included in the complete final batch |
+| preflight | all ten selected apps report expected source drift; database confirms `THEME_SWITCHER=N` and zero `ZZ` users |
+| safety and next step | `THEME_SWITCHER` remains OFF; fresh snapshot `theme-batch-03-before` captured. Next sync/import all ten mapped applications through guarded `sync_apps.py` with SQLcl 26.3.2, then repeat sync and demo checks |
+
+## Run D15 - final DCM app sync/import (2026-12-07)
+| Check | Result |
+|---|---|
+| guarded `sync_apps.py --apply --no-validate --import` with SQLcl 26.3.2 | PASS: IDs 1130-1139 (STORES, PRP, CLM, TRAIN, SHIFTLOG, PROD, QCLAB, ENERGY, DCS, CANTEEN) imported; each had six core-owned paths rewritten |
+| targeted `sync_apps.py --check` | PASS for all ten applications; each is in step with starter 1.0.1 |
+| row-count rule | Fresh snapshot `theme-batch-03-post-import-before-demo` captured before the five-user check |
+| rollout safety | `THEME_SWITCHER` remains OFF; pre-theme rollback sources are available for the full batch |
+| next | Verify all DCM apps are in sync, rerun the five-user demo check, then compare `theme-batch-03-before` |
+
+## Run D16 - all-app compatibility and final demo check (2026-12-07)
+| Check | Result |
+|---|---|
+| `sync_apps.py --check` | PASS for all 30 DCM applications; each is in step with starter 1.0.1 |
+| `check_demo.js` with `THEME_SWITCHER=N` | SUMMARY all PASS for five access groups; 356 menu entries, sign-in, exact tiles, application/page/menu/Coming soon, refusal, sign-out, axe 0 and no JavaScript errors; temporary `ZZ` test users removed by the test |
+| `theme-batch-03-post-import-before-demo` comparison | no differences; test cleanup complete |
+| switch and user cleanup | `THEME_SWITCHER=N`; zero `ZZ` users |
+| temporary APEX copies | verified aliases: 1190 `PTL-MASTER1190`, 1191 `PTL-PORTAL1191`, 1193 `PTL-STARTER1193`; counts snapshot `theme-test-copies-before-remove` captured before cleanup |
+| test-copy removal | removed only the three alias-checked copies through `wwv_flow_imp.remove_application`; verified none remain. Counts comparison reports only APEX applications 36 to 33, as expected; invalid objects 0 |
+| import guard and final cleanup | validation-guard tests PASS; allowlist contains only 1100-1103 and 1110-1139; no 1190-series test copies, no ZZ users and no invalid objects |
+| next | Enable `THEME_SWITCHER` for the final automated demo check, then wait for the project lead's live browser test |
+
+## Run D17 - final demo check with theme switcher enabled (2026-12-07)
+| Check | Result |
+|---|---|
+| feature switch | `THEME_SWITCHER=Y` after exact-one-row guarded update; company default remains DCM/LIGHT |
+| row-count rule | snapshot `theme-final-demo-on-before` captured before the five-user test |
+| `check_demo.js` with switch ON | PASS for all five demo access groups and 356 menu entries; sign-in, tiles, app/menu/Coming soon and sign-out passed |
+| post-test count comparison | Not run; the project lead asked that the assistant stop testing and perform no further tests |
+| current DEV/source relationship | DEV still runs the prior three-choice catalogue with `THEME_SWITCHER=Y`; D-142's 13-choice source expansion has not been applied to DEV |
+
+## Run D18 - D-142 palette source expansion (2026-12-07)
+| Check | Result |
+|---|---|
+| verified backup | `20261207-155110`; checksum manifest passed for 1,193 files; includes 33 APEX exports, restore guide and row-count snapshot |
+| theme data and allow-list deployment | Insert-only DCM theme seed and exact-prior-list migration committed in one SQLcl transaction; one configuration row updated |
+| read-only post-deployment confirmation | DEV `WKSP_TIPLERP`; 13 allowed codes; `THEME_SWITCHER=Y`; 19 total theme rows (six generic themes remain hidden), 38 variants and 988 token rows |
+| APEX imports and assistant functional/browser tests | None; no application files changed or imported, and testing remains with the project lead |
+| rollback | Restore the prior `DCM,ORIGINAL_WIREFRAME,STORMY_TEAL` allow-list to hide the added choices; turn `THEME_SWITCHER` off if the switcher itself fails. Keep inserted reference rows. |
+| next | Project lead performs browser checks for the expanded catalogue and reports any issue; no assistant testing is scheduled |

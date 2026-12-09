@@ -1,0 +1,4 @@
+## C-01 treats qualified columns in COMMENT ON COLUMN as foreign object names, and UPDATE ON in trigger headers as DML.
+## These are the only false positives in the generated theme migration; limit the exception to its five new table names.
+upgrade/0004_theme_catalogue.sql	foreign-object	^ptl_(feature|theme|theme_variant|theme_variant_token|user_theme_pref)\.[a-z_]+$
+upgrade/0004_theme_catalogue.sql	foreign-object	^on$

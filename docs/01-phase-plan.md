@@ -122,6 +122,7 @@ Update this table whenever a phase changes status.
 - **Deliverables:** theme customizer drawer (portal) restricted to `ERP_ADMIN`; presets; contrast check;
   logo upload; company name settings; Copy CSS.
 - **CR-02 (2026-12-04):** also builds the ready-made themes with Light and Dark mode and the user switcher (see the Admin Console module 11 below, which replaces this text if approved).
+- **DCM demo revision (D-142):** for this client demo only, the picker keeps DCM and Original Wireframe and adds the 11 client-owned palettes supplied by the project lead (13 choices total); the generic core reference catalogue remains unchanged. This source expansion does not include the Phase 05 customizer or Admin Console.
 - **Exit criteria:** a saved theme and logo appear for every user in every application after reload; each of the 16 shipped variants passes the contrast check and axe, and a user's choice of theme and mode applies at once and after the next sign-in.
 
 > **DRAFT PROPOSAL - proposed, not approved (2026-12-03, revised the same day).** The project lead asked for configuration to be manageable from screens (D-071).

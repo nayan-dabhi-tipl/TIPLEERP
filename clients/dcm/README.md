@@ -9,7 +9,7 @@ What the core needs from DCM Shriram, as configuration (CLAUDE.md section 5.1: t
 | `apps.csv`, `users.csv` | **the real lists** (application names, user names) | **no** (`.gitignore`, D-084) |
 | `database/scripts/set_demo_passwords.sql` | one demo password for the users of the list, typed by the project lead | yes (no password inside) |
 | `apex/` | DCM's business applications, made from PTL-STARTER with `core/tools/new_app.py` | yes |
-| `migration/`, `tests/` | the dcm_ to ptl_ migration (Phase 03b) and the client checks | yes |
+| `migration/`, `tests/` | the dcm_ to ptl_ migration (Phase 03b), retired-theme preference migration and client checks | yes |
 
 ## Loading the application and user lists (demo-ready T05, D-132)
 
@@ -45,3 +45,23 @@ What the core needs from DCM Shriram, as configuration (CLAUDE.md section 5.1: t
    the first sign-in).
 7. Screens: every menu entry opens the "Coming soon" page of its application until the real page with the menu's page alias
    exists.
+
+## Ready-made themes (CR-02, D-142)
+
+The DCM picker offers 13 choices: DCM, Original Wireframe, and the 11 client-owned three-colour palettes in
+`data/ptl_theme_palette_dcm_data.json`. Each choice has Light and Dark variants. The palette generator derives the 26
+semantic tokens and records any contrast-driven colour adjustments in `data/ptl_theme_variant_dcm_data.json`. Core
+reference rows remain available to other clients; `THEME_ALLOWED_CODES` controls which choices DCM users see. DCM and
+Light remain the company defaults.
+
+Regenerate the client-owned variant JSON and insert-only SQL from the approved palette source with
+`python3 clients/dcm/tools/build_theme_catalogue.py` from the repository root.
+
+For an existing DCM installation, apply the core numbered upgrade first, then run `install_client.sql`; it seeds the
+DCM configuration and variants and applies `migration/expand_theme_catalogue.sql`. That migration replaces only the
+previous default allow-list and preserves a custom value. Apply `migration/migrate_retired_theme_preferences.sql` only
+when the six retired generic themes have saved preferences; it retains each user's mode. The D-142 catalogue and
+allow-list were applied to DEV on 2026-12-07 after a verified backup. Only theme reference rows and the allow-list
+changed; no APEX imports were needed. The project lead will perform browser checks before any release commit. To roll
+back the visible catalogue without deleting reference data, restore the prior allow-list
+(`DCM,ORIGINAL_WIREFRAME,STORMY_TEAL`); turn `THEME_SWITCHER` off if the switcher itself causes an issue.

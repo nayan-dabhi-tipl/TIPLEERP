@@ -45,8 +45,12 @@ app DCM-MOC (
         fileUrls: [
             f?p=&APP_ID.:&APP_PAGE_ID.:&APP_SESSION.:APPLICATION_PROCESS=PTL_THEME_CSS
             #APP_FILES#ptl-theme.css
+            #APP_FILES#ptl-theme-switcher.1.4.0.min.css
             #APP_FILES#ptl-login.1.4.0.min.css
         ]
+    }
+    javaScript {
+        fileUrls: #APP_FILES#ptl-theme-switcher.1.4.0.min.js
     }
     security {
         httpResponseHeaders:
@@ -89,7 +93,7 @@ app DCM-MOC (
 
     appSetting PTL_STARTER_VERSION (
         value {
-            staticValue: 1.0.0
+            staticValue: 1.0.1
         }
     )
 

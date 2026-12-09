@@ -163,6 +163,16 @@ declare
          dbms_output.put_line('UNCOVERED|' || p_table || '|' || u.column_name);
       end loop;
    end snapshot_table;
+
+   function table_exists(p_table in varchar2) return boolean is
+      l_count pls_integer;
+   begin
+      select count(*)
+        into l_count
+        from user_tables
+       where table_name = p_table;
+      return l_count = 1;
+   end table_exists;
 begin
    -- the manifest: table and explicit column list (generated from the dictionary on 2026-12-04, then kept by hand)
    add_table('PTL_ACTIVITY_LOG',
@@ -183,6 +193,10 @@ begin
    add_table('PTL_ERROR_LOG',
       'ID,MODULE_NAME,ERROR_MESSAGE,ERROR_BACKTRACE,CONTEXT_INFO,LOGGED_BY,LOGGED_AT',
       'L');
+   add_table('PTL_FEATURE',
+      'ID,FEATURE_CODE,FEATURE_NAME,IS_ENABLED,DESCRIPTION,CREATED_BY,CREATED_AT,UPDATED_BY,UPDATED_AT,'
+      || 'ROW_VERSION',
+      'K');
    add_table('PTL_MENU',
       'ID,APP_ID,MENU_CODE,MENU_NAME,CATEGORY_CODE,APEX_PAGE_ALIAS,ICON_CLASS,DISPLAY_SEQ,IS_ACTIVE,'
       || 'CREATED_BY,CREATED_AT,UPDATED_BY,UPDATED_AT,ROW_VERSION',
@@ -198,6 +212,17 @@ begin
    add_table('PTL_ROLE_APP',
       'ID,ROLE_ID,APP_ID,CREATED_BY,CREATED_AT,UPDATED_BY,UPDATED_AT,ROW_VERSION',
       'K');
+   add_table('PTL_THEME',
+      'ID,THEME_CODE,THEME_NAME,THEME_ORIGIN_CODE,IS_ACTIVE,DISPLAY_SEQ,CREATED_BY,CREATED_AT,UPDATED_BY,'
+      || 'UPDATED_AT,ROW_VERSION',
+      'K');
+   add_table('PTL_THEME_VARIANT',
+      'ID,THEME_CODE,MODE_CODE,LOGO_PLATE_CODE,CREATED_BY,CREATED_AT,UPDATED_BY,UPDATED_AT,ROW_VERSION',
+      'K');
+   add_table('PTL_THEME_VARIANT_TOKEN',
+      'ID,THEME_CODE,MODE_CODE,TOKEN_CODE,TOKEN_VALUE,CREATED_BY,CREATED_AT,UPDATED_BY,UPDATED_AT,'
+      || 'ROW_VERSION',
+      'K');
    add_table('PTL_THEME_TOKEN',
       'ID,TOKEN_CODE,TOKEN_NAME,TOKEN_GROUP,CSS_VARIABLE,TOKEN_VALUE,DEFAULT_VALUE,DISPLAY_SEQ,'
       || 'CREATED_BY,CREATED_AT,UPDATED_BY,UPDATED_AT,ROW_VERSION',
@@ -211,11 +236,16 @@ begin
       'ID,USER_ID,APP_ID,POSITION_CODE,DISPLAY_CODE,CREATED_BY,CREATED_AT,UPDATED_BY,UPDATED_AT,'
       || 'ROW_VERSION',
       'K');
+   add_table('PTL_USER_THEME_PREF',
+      'ID,USER_NAME,THEME_CODE,MODE_CODE,CREATED_BY,CREATED_AT,UPDATED_BY,UPDATED_AT,ROW_VERSION',
+      'K');
    add_table('PTL_USER_ROLE',
       'ID,USER_ID,ROLE_ID,CREATED_BY,CREATED_AT,UPDATED_BY,UPDATED_AT,ROW_VERSION',
       'K');
    for i in 1 .. l_tables.count loop
-      snapshot_table(l_tables(i));
+      if table_exists(l_tables(i)) then
+         snapshot_table(l_tables(i));
+      end if;
    end loop;
    dbms_output.put_line('END|client tables listed');
 end;

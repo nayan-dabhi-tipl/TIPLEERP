@@ -75,6 +75,30 @@ list navigation-bar (
         }
     )
 
+    entry theme-switcher (
+        label: Theme
+        icon {
+            imageIconCssClasses: fa-adjust
+        }
+        layout {
+            sequence: 25
+            parentEntry: @app-user
+        }
+        link {
+            target: {
+                type: url
+                url: #
+            }
+        }
+        userDefinedAttributes {
+            1: data-ptl-theme-open
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: apex_authentication.is_authenticated and ptl_theme_pkg.is_switcher_enabled = 'Y'
+        }
+    )
+
 )
 
 list ptl-app-menu (

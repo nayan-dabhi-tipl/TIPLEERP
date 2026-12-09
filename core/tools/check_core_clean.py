@@ -4,8 +4,8 @@
 Scans the text files of core/ for
    client   the text "dcm" or "shriram" (any case)
    name     sample user names (rahul, priya, amit, DCM_ADMIN)
-   hex      a hex colour (#rrggbb or #rrggbbaa) - except the neutral default theme seed and the generated default block of the
-            css files (@layer ptl-default { :root { ... } })
+   hex      a hex colour (#rrggbb or #rrggbbaa) - except the neutral default theme seed, the generic shipped-theme checker
+            data, and the generated default block of the css files (@layer ptl-default { :root { ... } })
    host     a web address (http:// or https://)
    appid    an application id 1100 to 1139 - except the subscription references to the master (@/1100/...)
    wksp     the schema name prefix WKSP_
