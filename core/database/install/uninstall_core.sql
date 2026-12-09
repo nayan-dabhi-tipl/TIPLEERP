@@ -27,7 +27,8 @@ declare
    co_confirm     constant varchar2(10 char) := coalesce(upper('&p_confirm'), '-');
    co_force       constant varchar2(10 char) := coalesce(upper('&p_force'), '-');
    co_dry_run     constant varchar2(10 char) := coalesce(upper('&p_dry'), '-');
-   co_core_tables constant varchar2(4000 char) := ',PTL_MENU_POSITION,PTL_MENU_DISPLAY,PTL_INSTALL_VERSION,';
+   co_core_tables constant varchar2(4000 char) :=
+      ',PTL_MENU_POSITION,PTL_MENU_DISPLAY,PTL_INSTALL_VERSION,PTL_CONFIG_PARAM_RULE,PTL_HOOK_POINT,';
 
    l_rows     number;
    l_client   number := 0;

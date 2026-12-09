@@ -74,4 +74,26 @@ SEED	once	data/ptl_brand_asset_data.sql
 # Class code that uses objects made by the numbered scripts (module-v1 STEP 2): run after core/database/upgrade/.
 INSTALL	code	packages/ptl_theme_pkg.pks
 INSTALL	code	packages/ptl_theme_pkg.pkb
+# module-v1 STEP 5 (Admin Console, D-148 to D-152): code that uses the objects of 0009
+INSTALL	code	packages/ptl_change_pkg.pks
+INSTALL	code	packages/ptl_change_pkg.pkb
+INSTALL	code	packages/ptl_feature_pkg.pks
+INSTALL	code	packages/ptl_feature_pkg.pkb
+# ptl_portal_ui_pkg reads the feature switches (ptl_feature_pkg)
 INSTALL	code	packages/ptl_portal_ui_pkg.pkb
+INSTALL	code	packages/ptl_hook_pkg.pks
+INSTALL	code	packages/ptl_hook_pkg.pkb
+INSTALL	code	ddl/views/ptl_admin_app_v.sql
+INSTALL	code	ddl/views/ptl_admin_menu_v.sql
+INSTALL	code	ddl/views/ptl_admin_category_v.sql
+INSTALL	code	ddl/views/ptl_admin_role_v.sql
+INSTALL	code	ddl/views/ptl_admin_user_v.sql
+INSTALL	code	ddl/views/ptl_admin_param_v.sql
+INSTALL	code	ddl/views/ptl_admin_theme_v.sql
+INSTALL	code	ddl/views/ptl_admin_apex_app_v.sql
+INSTALL	code	ddl/views/ptl_admin_apex_page_v.sql
+INSTALL	code	ddl/views/ptl_admin_hook_v.sql
+INSTALL	code	ddl/views/ptl_admin_change_v.sql
+INSTALL	code	ddl/views/ptl_admin_summary_v.sql
+INSTALL	code	packages/ptl_admin_pkg.pks
+INSTALL	code	packages/ptl_admin_pkg.pkb

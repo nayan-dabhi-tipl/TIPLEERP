@@ -19,16 +19,17 @@ ptl_theme_token,K,active,token_name;token_group;css_variable;default_value;displ
 ptl_brand_asset,K,active,,logo and brand files
 ptl_activity_log,L,active,,page visits
 ptl_error_log,L,active,,errors
-ptl_hook_point,R,planned,,Phase 03c: fixed hook points
+ptl_hook_point,R,active,hook_point_name;description;display_seq,the four fixed hook points (0009, module-v1 STEP 5)
 ptl_auth_method_type,R,planned,,Phase 03e: supported method types
 ptl_auth_method,K,planned,,Phase 03e: authentication settings without secrets
 ptl_auth_setting,K,planned,,Phase 03e
 ptl_user_identity,K,planned,,Phase 03e: external ids
 ptl_group_role_map,K,planned,,Phase 03e: group to role mapping
 ptl_feature,K,active,,feature switches; THEME_SWITCHER is seeded OFF
-ptl_hook,K,planned,,Phase 03c: the client's registered hooks
-ptl_change_log,L,planned,,Phase 03d: who changed what
+ptl_hook,K,active,,the client's registered hooks (0009, module-v1 STEP 5)
+ptl_change_log,L,active,,who changed what through the Admin Console (0009, module-v1 STEP 5)
 ptl_theme,K,active,theme_name;is_active;display_seq,rows with theme_origin_code CORE are core reference (an upgrade may add or retire them; C-07 compares only CLIENT rows; D-147); CLIENT rows are client configuration
 ptl_theme_variant,K,active,logo_plate_code,rows of a CORE theme are core reference (D-147); rows of a CLIENT theme are client configuration
 ptl_theme_variant_token,K,active,token_value,rows of a CORE theme are core reference (an upgrade may correct a value; D-147); rows of a CLIENT theme are client configuration
 ptl_user_theme_pref,K,active,,one global theme choice per user; separate from menu preferences
+ptl_config_param_rule,R,active,param_group;min_value;max_value;allowed_values;value_pattern;default_value;is_editable;display_seq,validation rule and group of each parameter (0009, module-v1 STEP 5)
