@@ -33,7 +33,7 @@ The whole upgrade proof with client data present: `bash core/tools/upgrade_proof
 Folder `clients/<code>/` with `install_client.sql` and a data folder (as `clients/dcm/` today); the parameter file and load sheets are planned in Phase 03d. Business applications are copies of `PTL-STARTER` made with new_app (planned, Phase 03c).
 
 ## 7. Onboarding an application, hooks, starter, switches, authentication
-The starter and new business applications: sections 11 and 12 (Phase 03c). Hooks and feature switches come with Phase 05 (D-127), the change log with 03d, authentication methods with 03e; each phase writes its chapter. Until Phase 05 the feature switches exist only as configuration parameters (Phase 03b README).
+The starter and new business applications: sections 11 and 12 (Phase 03c). Feature switches, hooks and the change log of the Admin Console came with module-v1 STEP 5: section 14. Authentication methods come with 03e.
 
 ## 8. Troubleshooting
 | Symptom | Cause and action |
@@ -106,3 +106,27 @@ On windows of at least 961 px wide and 600 px high the landing page of `PTL-PORT
 - Coming soon (demo-ready T03): a menu entry whose page does not exist yet opens the application's `COMING-SOON` page (core page
   9000). Build the real page with the menu's page alias and the link switches to it by itself (page list cached 60 s). Every
   link to a page of a business application is made with `ptl_shell_pkg.get_page_url`, never with a hand-written URL.
+
+## 14. Admin Console, feature switches and hooks (module-v1 STEP 5, D-148 to D-152)
+- The Admin Console `PTL-ADMIN` (core id base + 2) is generated like a business application from `PTL-STARTER`; its source is
+  `core/apex/ptl-admin/`, its API `ptl_admin_pkg` (every write checks `ERP_ADMIN`, validates, writes `ptl_change_log`). The
+  administrator's screens are described in `core/docs/admin-guide.md`.
+- **Applications are registered in the console, built with `new_app.py`.** An administrator may add an application whose APEX
+  application does not exist yet (its tile and menus open the portal's Coming soon page, `PTL-PORTAL` page 9000). The
+  developer then creates the real application with `python3 core/tools/new_app.py` (section 11) using **the same alias**;
+  the links switch to it by themselves (page list cached 60 s). Never create a business application in the console or by
+  copying in App Builder.
+- **Menu sync** (console, Menus > Sync from APEX) compares the pages of the APEX application (with a page alias, not pages
+  0, 1 or 9000+) with the menus: New, Changed (page name differs), Removed (only deactivated).
+- **Feature switches:** `ptl_feature`, read with `ptl_feature_pkg.is_enabled(p_feature_code => ptl_feature_pkg.co_...)`
+  (cached; an unknown code is logged and is off). Add a new switch with an upgrade script (merge on `feature_code`, insert
+  only) and a constant in `ptl_feature_pkg`.
+- **Hooks:** a client procedure `<client prefix>_..._pkg.<proc>` with the signature
+  `(p_hook_code in varchar2, p_user_name in varchar2, p_context_json in clob, p_result_json out clob)`, registered in the
+  console (saved switched off; Test rolls back). The client prefix must be in parameter `CLIENT_PREFIXES`. The core calls
+  `ptl_hook_pkg.run` (a function with `p_denied` and `p_message` out, or a procedure that ignores the result); a failing hook is logged and
+  never breaks the core flow. Calls from the core flows to the four hook points are an open item of module-v1.
+- **Change log:** `ptl_change_pkg.log_change` (one row per changed column, old and new value, never a password).
+- Tests: `core/database/tests/module_v1_admin_tests.sql` (package API) and `node tools/test/check_admin_console.js`
+  (every console screen: heading, no error, CSP, no JavaScript error, axe 0; tile and refusal; `--width 360`).
+
