@@ -173,3 +173,13 @@ palettes and Stormy Teal are removed from DCM; users who had chosen a removed th
 (their mode is kept). Every Universal Theme component follows the theme (`ptl-ut` static file), the switcher (Theme and
 Mode Light/Dark/System) applies at once in the portal and every application. The Admin Console part of CR-02 (customizer,
 enable/disable, client themes) follows in module-v1 STEP 5.
+
+### module-v1 Admin Console (2026-12-09; D-148 to D-152, brings Phase 05 forward)
+
+The project lead's module-v1 brief brings the Admin Console of Phase 05 forward: core application `PTL-ADMIN`
+(ERP administrators only, tile on the portal) with branding, themes and the wireframe's theme customizer (closes the
+Admin Console part of CR-02), applications, menus with sync from APEX, categories, roles and access, users, parameters,
+feature switches, hooks (with check C-08, moved from 03c) and the change log viewer. Two additions to the wireframe:
+an application or menu may be registered before its APEX application or page exists and then opens a portal "Coming
+soon" page (D-150); the menu "Reset menu preferences" and the header search follow feature switches. Details:
+`docs/phases/module-v1/README.md` (STEP 5) and `core/docs/admin-guide.md`.

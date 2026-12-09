@@ -86,7 +86,7 @@ finish() {
 
 run_step gate_selftest python3 tools/test/suite_gate.py --selftest
 bash tools/test/counts.sh snapshot "suite-$label" > "$out/counts-snapshot.log" 2>&1 && counted=1
-for s in phase_01_tests phase_02_db_tests phase_03_db_tests phase_03b_core_tests; do run_step "$s" sql_script "$s"; done
+for s in phase_01_tests phase_02_db_tests phase_03_db_tests phase_03b_core_tests module_v1_admin_tests; do run_step "$s" sql_script "$s"; done
 run_step check_core   bash core/tools/check_core.sh --with-snapshots --with-apps
 [ "$proof" = 1 ] && run_step upgrade_proof bash core/tools/upgrade_proof.sh
 run_step upgrade_core bash tools/test/check_upgrade_core.sh
@@ -101,6 +101,10 @@ run_step login_error  node tools/test/check_login_error.js
 run_step identity     node tools/test/check_identity.js
 run_step css_defaults node tools/test/check_css_defaults.js
 [ "$lh" = 1 ] && run_step lighthouse node tools/test/check_lighthouse.js
+# module-v1: Admin Console (STEP 5), 7 themes x 2 modes (STEP 4), the demo users (DEV is also the demo system)
+run_step admin_console node tools/test/check_admin_console.js --crud
+run_step theme_coverage node tools/test/check_theme_coverage.js
+run_step demo         node tools/test/check_demo.js
 run_step new_app      python3 core/tools/test/test_new_app.py
 run_step sync_apps    python3 core/tools/test/test_sync_apps.py
 run_step sync_check   python3 core/tools/sync_apps.py --check

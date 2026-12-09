@@ -3,7 +3,7 @@
 # Usage: core/tools/check_core.sh [--with-snapshots] [--with-apps]
 #   (default)          the static checks and the read-only database checks:
 #                      C-01 static scan, C-02 dependencies, C-05 registry, C-06 lint, manifest, C-09 core clean, the self-test of
-#                      C-01 and C-06 (12 fixtures); C-08 hooks is not built yet (Phase 05, D-127) and is reported as SKIPPED
+#                      C-01 and C-06 (12 fixtures), C-08 hooks (enabled hooks valid, dynamic SQL only in ptl_hook_pkg; module-v1 STEP 5f)
 #   --with-snapshots   also C-03 and C-07: snapshot, runner (must find nothing pending), compare
 #   --with-apps        also C-04: export of the client applications before and after (SQLcl 26.x, several minutes)
 # Exit 1 when a check fails. Nothing is changed in the database.
@@ -25,7 +25,7 @@ run C-06 python3 "$here/check_c06_lint.py"
 run manifest python3 "$here/check_manifest.py"
 run C-09 bash "$here/check_core_clean.sh"
 run selftest python3 "$here/test/selftest_c01_c06.py"
-echo "SKIPPED C-08  hook allow-list: no hook registry yet (Phase 05, D-127)"
+run C-08 bash "$here/check_c08.sh"
 if [ $snap -eq 1 ]; then
    lbl="core$$"
    bash "$here/check_c03.sh" snapshot "$lbl" >/dev/null 2>&1; bash "$here/check_c07.sh" snapshot "$lbl" >/dev/null 2>&1

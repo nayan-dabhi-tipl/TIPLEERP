@@ -35,7 +35,8 @@ C-08 that were planned for 03c (tasks T15 to T20 of the 03c task list, marked MO
 | 04 | Application menu shell | FR-17 to FR-23 | **On hold** until 03c is done (draft plan exists); next after 03c (D-127) | |
 | 03d | Client configuration services: load, export/import, menu sync, change log | D-081, D-079 | Planned (after 06, D-127); **carries condition C1 of 03b: a guard in `core/tools/restore_client_data.py` (refuse when a client table holds a non-seed row) before it may run on TEST or PROD** | |
 | 03e | Pluggable authentication (own table, LDAP, Entra, Google, OIDC, SAML, header, database accounts) | D-088 | Planned (after 03d, D-127) | |
-| 05 | Admin Console (replaces "Theme and branding administration", proposed) | FR-04, FR-06, FR-26 to FR-31 and the console modules | Not started, proposal not approved; after 04 (D-127); **also takes the feature switches, hooks and check C-08 moved from 03c (T15 to T20)** | |
+| 05 | Admin Console (replaces "Theme and branding administration", proposed) | FR-04, FR-06, FR-26 to FR-31 and the console modules | **Built ahead in module-v1 STEP 5 (2026-12-09, `docs/phases/module-v1/`, D-148 to D-152, all PROPOSED (autonomous))**: `PTL-ADMIN` with branding, themes and customizer, applications, menus and sync, categories, roles, users, parameters, feature switches, hooks and C-08, change log; open: hook points not yet called by the core flows, NOTIFICATIONS reserved | |
+| module-v1 | Capture DEV, repair themes, 13 DCM applications, 7 themes, Admin Console (project lead's brief) | D-144 to D-152 | **Done 2026-12-09, tag `module-v1-ready`**, branch `module-v1` waits for the project lead's browser check (`docs/phases/module-v1/final-browser-checklist.md`) and merge | |
 | 06 | Responsive layout and report cards | FR-32 to FR-36 | Not started | |
 | 07 | Roll-out of the 30 application shells | FR-24, all FR inside each app | Not started | |
 | 08 | UAT, hardening, deployment, handover | all | Not started | |
