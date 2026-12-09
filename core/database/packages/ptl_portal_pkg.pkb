@@ -331,6 +331,7 @@ create or replace package body ptl_portal_pkg is
                                        where m.app_id = a.id
                                          and m.category_code = mc.category_code
                                          and m.is_active = co_yes
+                                         and ptl_hook_pkg.is_menu_hidden(p_user_name, a.app_code, m.menu_code) = co_no
                                    ) format json
                                    returning clob
                                 )
@@ -344,6 +345,7 @@ create or replace package body ptl_portal_pkg is
                                  where m2.app_id = a.id
                                    and m2.category_code = mc.category_code
                                    and m2.is_active = co_yes
+                                   and ptl_hook_pkg.is_menu_hidden(p_user_name, a.app_code, m2.menu_code) = co_no
                              )
                    ) format json
                    returning clob
@@ -682,6 +684,13 @@ create or replace package body ptl_portal_pkg is
    ) is
    begin
       log_page_visit(
+         p_user_name  => p_user_name,
+         p_app_code   => p_app_code,
+         p_page_alias => p_page_alias,
+         p_page_title => p_page_title
+      );
+      -- client hook AFTER_PAGE_VISIT (module-v2 PART C1): result ignored, never raises
+      ptl_hook_pkg.after_page_visit(
          p_user_name  => p_user_name,
          p_app_code   => p_app_code,
          p_page_alias => p_page_alias,

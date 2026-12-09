@@ -264,7 +264,16 @@ create or replace package body ptl_portal_ui_pkg is
       put(l_html, '<div class="greet"><div><h1>' || esc(get_greeting_text(p_user_name)) || '</h1><p>');
       put(l_html, esc(l_designation) || co_dot || esc(l_unit) || '</p></div><div class="stat">');
       put(l_html, '<div><b>' || l_apps || '</b>applications</div><div><b>' || l_menus || '</b>menus available</div>');
-      put(l_html, '<div><b>' || l_recent || '</b>recent pages</div></div></div>');
+      put(l_html, '<div><b>' || l_recent || '</b>recent pages</div>');
+      -- client hook GREETING_DATA (module-v2 PART C1): at most 3 figures, checked by ptl_hook_pkg, escaped here
+      for f in (
+         select g.label, g.value
+           from json_table(ptl_hook_pkg.get_greeting_figures(p_user_name), '$[*]'
+                   columns (label varchar2(100 char) path '$.label', value varchar2(100 char) path '$.value')) g
+      ) loop
+         put(l_html, '<div class="stat-hook"><b>' || esc(f.value) || '</b>' || esc(f.label) || '</div>');
+      end loop;
+      put(l_html, '</div></div>');
       return l_html;
    exception
       when others then
@@ -538,6 +547,8 @@ create or replace package body ptl_portal_ui_pkg is
       htp.p(co_hdr_cache_control);
       htp.p(co_hdr_nosniff);
       owa_util.http_header_close;
+      -- client hook BEFORE_MENU_BUILD (module-v2 PART C1): an Ajax call has no before-header process
+      ptl_hook_pkg.prepare_menu_filter(p_user_name => p_user_name, p_app_code => ptl_shell_pkg.get_app_code);
       -- GLOBAL_SEARCH off: the search service answers an empty list
       apex_util.prn(p_clob => case when feature_on(ptl_feature_pkg.co_global_search)
                                   then ptl_portal_pkg.get_user_apps_json(p_user_name) else '[]' end,

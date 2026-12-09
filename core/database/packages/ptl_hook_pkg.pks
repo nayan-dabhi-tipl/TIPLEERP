@@ -47,6 +47,49 @@ create or replace package ptl_hook_pkg is
       p_procedure_name  in ptl_hook.procedure_name%type
    ) return varchar2;
 
+   -- ------------------------------------------------------------- calls from the core flows (module-v2 PART C1)
+   -- Each one does nothing when HOOKS_ENABLED is off or no enabled hook is registered for its point (the core result is
+   -- then exactly the result without hooks). Context JSON is built here with json_object (escaped); results are checked.
+
+   -- POST_AUTH, from ptl_auth_pkg.authenticate after the password matched: 'Y' when a hook denied the sign-in
+   -- (result {"deny":true,"message":"..."}) or failed with DENY_ON_ERROR; p_message is the hook's message (may be null)
+   function post_auth_denied(
+      p_user_name in varchar2,
+      p_message   out varchar2
+   ) return varchar2;
+
+   -- BEFORE_MENU_BUILD, from the application process PTL_MENU_HOOK (before header, every page) and the menu search Ajax
+   -- callback: runs the hooks once and keeps the menus they hide (result {"hideMenus":["APP_CODE/MENU_CODE", ...]}) for
+   -- the user; a hook can only hide a menu the user may see, never add one. p_app_code null = the portal (all apps).
+   procedure prepare_menu_filter(
+      p_user_name in varchar2,
+      p_app_code  in varchar2 default null
+   );
+
+   -- 'Y' when a BEFORE_MENU_BUILD hook hid the menu for this user in the last co_filter_seconds (prepared above);
+   -- otherwise 'N'. Reads only the package cache (no DML, no hook call): safe inside a SQL query.
+   function is_menu_hidden(
+      p_user_name in varchar2,
+      p_app_code  in varchar2,
+      p_menu_code in varchar2
+   ) return varchar2;
+
+   -- GREETING_DATA, from ptl_portal_ui_pkg.get_greeting_html: at most co_max_figures figures as a JSON array
+   -- [{"label":"...","value":"..."}] (hook result {"figures":[...]}; label at most 40, value at most 20 characters; the
+   -- caller escapes them). '[]' when nothing applies.
+   function get_greeting_figures(p_user_name in varchar2) return clob;
+
+   -- AFTER_PAGE_VISIT, from ptl_portal_pkg.record_page_visit after the visit row is written (result ignored)
+   procedure after_page_visit(
+      p_user_name  in varchar2,
+      p_app_code   in varchar2,
+      p_page_alias in varchar2,
+      p_page_title in varchar2
+   );
+
+   co_filter_seconds constant pls_integer := 10;
+   co_max_figures    constant pls_integer := 3;
+
    -- check C-08: one line per enabled hook that is not valid ("<point> <procedure>: <reason>"); empty = PASS
    function check_enabled_hooks return sys.odcivarchar2list;
 end ptl_hook_pkg;

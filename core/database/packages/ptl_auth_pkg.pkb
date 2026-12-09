@@ -24,6 +24,7 @@ create or replace package body ptl_auth_pkg is
    co_interval_minute     constant varchar2(6 char)  := 'MINUTE';
    -- salt used only to spend the same hashing time when no real salt exists (unknown user); not a secret
    co_dummy_salt          constant varchar2(32 char) := '00112233445566778899AABBCCDDEEFF';
+   co_msg_hook_denied     constant varchar2(60 char) := 'Sign-in refused by a company rule.';
 
    -- one row of ptl_user as far as the login needs it
    type r_login_type is record (
@@ -171,6 +172,7 @@ create or replace package body ptl_auth_pkg is
       l_calculated varchar2(256 char);
       l_max_failed pls_integer;
       l_lock_min   pls_integer;
+      l_hook_message varchar2(400 char);
    begin
       begin
          select u.password_hash,
@@ -228,6 +230,12 @@ create or replace package body ptl_auth_pkg is
          -- cached authorization results of the earlier user must not carry over to this user (DEF-03b-01)
          if sys_context(co_apex_session_ctx, co_apex_app_id_attr) is not null then
             apex_util.reset_authorizations;
+         end if;
+         -- client hook POST_AUTH (module-v2 PART C1, D-152): may deny a sign-in whose password matched; it never counts
+         -- as a failed password. Nothing happens when HOOKS_ENABLED is off or no POST_AUTH hook is enabled.
+         if ptl_hook_pkg.post_auth_denied(p_user_name => l_user_name, p_message => l_hook_message) = co_yes then
+            apex_util.set_custom_auth_status(p_status => coalesce(l_hook_message, co_msg_hook_denied));
+            return false;
          end if;
          return true;
       end if;

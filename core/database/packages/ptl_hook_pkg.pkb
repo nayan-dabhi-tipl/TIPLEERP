@@ -11,6 +11,15 @@ create or replace package body ptl_hook_pkg is
    co_no                  constant varchar2(1 char) := 'N';
    co_name_pattern        constant varchar2(60 char) := '^[a-z][a-z0-9_]{0,127}\.[a-z][a-z0-9_]{0,127}$';
    co_ms_per_second       constant pls_integer := 1000;
+   co_menu_key_pattern    constant varchar2(60 char) := '^[A-Z0-9_]{1,30}/[A-Z0-9_]{1,60}$';
+   co_max_label           constant pls_integer := 40;
+   co_max_value           constant pls_integer := 20;
+
+   -- BEFORE_MENU_BUILD cache: the menus hidden for g_filter_user, prepared at g_filter_at (keys APP_CODE/MENU_CODE)
+   type t_hidden_type is table of varchar2(1 char) index by varchar2(100 char);
+   g_hidden      t_hidden_type;
+   g_filter_user varchar2(255 char);
+   g_filter_at   timestamp with time zone;
 
    procedure log_unexpected(p_routine in varchar2, p_context in varchar2 default null) is
    begin
@@ -265,6 +274,188 @@ create or replace package body ptl_hook_pkg is
          log_unexpected(p_routine => 'test_call', p_context => p_procedure_name);
          raise;
    end test_call;
+
+   -- ------------------------------------------------------------- calls from the core flows (module-v2 PART C1)
+   -- true when the switch is on and at least one hook of the point is enabled (cheap test before building a context)
+   function point_active(p_hook_point_code in varchar2) return boolean is
+      l_count pls_integer;
+   begin
+      if ptl_feature_pkg.is_enabled(p_feature_code => co_feature_hooks) = co_no then
+         return false;
+      end if;
+      select count(*)
+        into l_count
+        from ptl_hook h
+       where h.hook_point_code = p_hook_point_code
+         and h.is_enabled = co_yes;
+      return l_count > 0;
+   end point_active;
+
+   function post_auth_denied(
+      p_user_name in varchar2,
+      p_message   out varchar2
+   ) return varchar2 is
+      l_results clob;
+      l_denied  varchar2(1 char) := co_no;
+   begin
+      if not point_active(co_point_post_auth) then
+         return co_no;
+      end if;
+      l_results := run(
+                      p_hook_point_code => co_point_post_auth,
+                      p_user_name       => upper(p_user_name),
+                      p_context_json    => json_object('userName' value upper(p_user_name),
+                                                       'method' value 'OWN_TABLE'),
+                      p_denied          => l_denied,
+                      p_message         => p_message
+                   );
+      return coalesce(l_denied, co_no);
+   exception
+      when others then
+         -- fail open, as run itself (only a hook's own DENY_ON_ERROR can deny)
+         log_unexpected(p_routine => 'post_auth_denied', p_context => p_user_name);
+         return co_no;
+   end post_auth_denied;
+
+   procedure prepare_menu_filter(
+      p_user_name in varchar2,
+      p_app_code  in varchar2 default null
+   ) is
+      l_results clob;
+      l_denied  varchar2(1 char);
+      l_message varchar2(400 char);
+      l_array   json_array_t;
+      l_obj     json_object_t;
+      l_hide    json_array_t;
+      l_key     varchar2(4000 char);
+   begin
+      g_hidden.delete;
+      g_filter_user := upper(p_user_name);
+      g_filter_at := systimestamp;
+      if p_user_name is null or not point_active(co_point_before_menu_build) then
+         return;
+      end if;
+      l_results := run(
+                      p_hook_point_code => co_point_before_menu_build,
+                      p_user_name       => upper(p_user_name),
+                      p_context_json    => json_object('userName' value upper(p_user_name),
+                                                       'appCode' value upper(p_app_code)),
+                      p_denied          => l_denied,
+                      p_message         => l_message
+                   );
+      l_array := json_array_t.parse(l_results);
+      for i in 0 .. l_array.get_size - 1 loop
+         if l_array.get(i).is_object then
+            l_obj := treat(l_array.get(i) as json_object_t);
+            if l_obj.has('hideMenus') and l_obj.get('hideMenus').is_array then
+               l_hide := l_obj.get_array('hideMenus');
+               for j in 0 .. l_hide.get_size - 1 loop
+                  l_key := upper(trim(l_hide.get_string(j)));
+                  if l_key is not null and regexp_like(l_key, co_menu_key_pattern) then
+                     g_hidden(l_key) := co_yes;
+                  end if;
+               end loop;
+            end if;
+         end if;
+      end loop;
+   exception
+      when others then
+         -- fail open: no menu is hidden
+         g_hidden.delete;
+         log_unexpected(p_routine => 'prepare_menu_filter', p_context => p_user_name || ' / ' || p_app_code);
+   end prepare_menu_filter;
+
+   function is_menu_hidden(
+      p_user_name in varchar2,
+      p_app_code  in varchar2,
+      p_menu_code in varchar2
+   ) return varchar2 is
+   begin
+      if g_hidden.count = 0
+         or g_filter_user is null
+         or g_filter_user <> upper(p_user_name)
+         or g_filter_at < systimestamp - numtodsinterval(co_filter_seconds, 'SECOND') then
+         return co_no;
+      end if;
+      return case when g_hidden.exists(upper(p_app_code) || '/' || upper(p_menu_code)) then co_yes else co_no end;
+   end is_menu_hidden;
+
+   function get_greeting_figures(p_user_name in varchar2) return clob is
+      l_results clob;
+      l_denied  varchar2(1 char);
+      l_message varchar2(400 char);
+      l_array   json_array_t;
+      l_obj     json_object_t;
+      l_figs    json_array_t;
+      l_fig     json_object_t;
+      l_out     json_array_t := json_array_t();
+      l_item    json_object_t;
+      l_label   varchar2(4000 char);
+      l_value   varchar2(4000 char);
+   begin
+      if p_user_name is null or not point_active(co_point_greeting_data) then
+         return '[]';
+      end if;
+      l_results := run(
+                      p_hook_point_code => co_point_greeting_data,
+                      p_user_name       => upper(p_user_name),
+                      p_context_json    => json_object('userName' value upper(p_user_name)),
+                      p_denied          => l_denied,
+                      p_message         => l_message
+                   );
+      l_array := json_array_t.parse(l_results);
+      <<results>>
+      for i in 0 .. l_array.get_size - 1 loop
+         if l_array.get(i).is_object then
+            l_obj := treat(l_array.get(i) as json_object_t);
+            if l_obj.has('figures') and l_obj.get('figures').is_array then
+               l_figs := l_obj.get_array('figures');
+               for j in 0 .. l_figs.get_size - 1 loop
+                  exit results when l_out.get_size >= co_max_figures;
+                  if l_figs.get(j).is_object then
+                     l_fig := treat(l_figs.get(j) as json_object_t);
+                     l_label := substr(trim(l_fig.get_string('label')), 1, co_max_label);
+                     l_value := substr(trim(l_fig.get_string('value')), 1, co_max_value);
+                     if l_label is not null and l_value is not null then
+                        l_item := json_object_t();
+                        l_item.put('label', l_label);
+                        l_item.put('value', l_value);
+                        l_out.append(l_item);
+                     end if;
+                  end if;
+               end loop;
+            end if;
+         end if;
+      end loop results;
+      return l_out.to_clob;
+   exception
+      when others then
+         log_unexpected(p_routine => 'get_greeting_figures', p_context => p_user_name);
+         return '[]';
+   end get_greeting_figures;
+
+   procedure after_page_visit(
+      p_user_name  in varchar2,
+      p_app_code   in varchar2,
+      p_page_alias in varchar2,
+      p_page_title in varchar2
+   ) is
+   begin
+      if p_user_name is null or not point_active(co_point_after_page_visit) then
+         return;
+      end if;
+      run(
+         p_hook_point_code => co_point_after_page_visit,
+         p_user_name       => upper(p_user_name),
+         p_context_json    => json_object('userName' value upper(p_user_name),
+                                          'appCode' value upper(p_app_code),
+                                          'pageAlias' value p_page_alias,
+                                          'pageTitle' value p_page_title)
+      );
+   exception
+      when others then
+         log_unexpected(p_routine => 'after_page_visit', p_context => p_user_name || ' / ' || p_app_code);
+   end after_page_visit;
 
    function check_enabled_hooks return sys.odcivarchar2list is
       l_out    sys.odcivarchar2list := sys.odcivarchar2list();

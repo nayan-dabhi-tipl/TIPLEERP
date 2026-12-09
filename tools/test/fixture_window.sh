@@ -20,7 +20,10 @@ sqlcl="${PTL_SQLCL:-$HOME/oracle/dbhome/bin/sql}"
 apex_sqlcl="${PTL_SQLCL_APEX:-$(ls -d "$HOME"/.vscode/extensions/oracle.sql-developer-*/dbtools/sqlcl/bin/sql 2>/dev/null | tail -1)}"
 conn="${PTL_SQLCL_CONNECTION:-TIPLERP}"
 state="$(bash tools/test_scratch.sh dir)/fixture-window.state"
-fin_id=1138; inv_id=1139
+# the ids come from the sample ptl-app.json files (1138 and 1139 since module-v2 PART C2: they never collide with a
+# client application of the demo, which uses 1110 to 1122)
+json_id() { python3 -c 'import json,sys; print(int(json.load(open(sys.argv[1]))["id"]))' "$1"; }
+fin_id="$(json_id samples/demo/apex/demo-fin/ptl-app.json)"; inv_id="$(json_id samples/demo/apex/demo-inv/ptl-app.json)"
 
 sql() { printf '%s\nexit\n' "$1" | "$sqlcl" -S -name "$conn"; }
 query() {   # one value per line, no heading

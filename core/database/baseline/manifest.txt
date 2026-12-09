@@ -33,8 +33,6 @@ INSTALL	code	packages/ptl_auth_pkg.pks
 INSTALL	code	packages/ptl_log_pkg.pkb
 INSTALL	code	packages/ptl_session_pkg.pkb
 INSTALL	code	packages/ptl_config_pkg.pkb
-INSTALL	code	packages/ptl_portal_pkg.pkb
-INSTALL	code	packages/ptl_auth_pkg.pkb
 INSTALL	code	ddl/triggers/ptl_app_biu.sql
 INSTALL	code	ddl/triggers/ptl_brand_asset_biu.sql
 INSTALL	code	ddl/triggers/ptl_config_param_biu.sql
@@ -79,10 +77,13 @@ INSTALL	code	packages/ptl_change_pkg.pks
 INSTALL	code	packages/ptl_change_pkg.pkb
 INSTALL	code	packages/ptl_feature_pkg.pks
 INSTALL	code	packages/ptl_feature_pkg.pkb
-# ptl_portal_ui_pkg reads the feature switches (ptl_feature_pkg)
-INSTALL	code	packages/ptl_portal_ui_pkg.pkb
 INSTALL	code	packages/ptl_hook_pkg.pks
 INSTALL	code	packages/ptl_hook_pkg.pkb
+# module-v2 PART C1: the core flows call the hook points (ptl_hook_pkg), so these bodies come after it
+INSTALL	code	packages/ptl_portal_pkg.pkb
+# ptl_portal_ui_pkg reads the feature switches (ptl_feature_pkg) and the greeting hook (ptl_hook_pkg)
+INSTALL	code	packages/ptl_portal_ui_pkg.pkb
+INSTALL	code	packages/ptl_auth_pkg.pkb
 INSTALL	code	ddl/views/ptl_admin_app_v.sql
 INSTALL	code	ddl/views/ptl_admin_menu_v.sql
 INSTALL	code	ddl/views/ptl_admin_category_v.sql
