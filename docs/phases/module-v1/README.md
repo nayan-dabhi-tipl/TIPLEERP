@@ -20,3 +20,19 @@
 | 6 | Full regression, docs, tag `module-v1-ready`, `final-browser-checklist.md` |
 
 Results per step are added below by the steps.
+
+## STEP 1 - live DEV state captured (2026-12-09)
+Method: every application exported from DEV with SQLcl 26.3.2 (APEXlang, backup `20261209-102455`), compared (1) export
+against the other agent's last export (backup `20261207-155110`, taken after its last import) and (2) export against the
+repository with `tools/dev/apx_semantic_diff.py` (parses APEXlang into a sorted tree; ignores export noise: property order,
+quoting, `executionMappingIdentifier`, defaults the export omits, the export file name `p09998-change-password.apx`, the
+deployment id and subscription lines). Static files compared byte by byte, the CSS after whitespace normalisation.
+
+| Application | Difference DEV vs repository | Who | Taken into the source |
+|---|---|---|---|
+| 1101 PTL-PORTAL | static file `portal.1.4.0.min.css` edited in App Builder (pretty-printed) with 3 value changes: strip arrows `.arr` `top` 50% -> 40%; laptop fit mode (>= 961 x 600 px) greeting `min-height` 56 -> 50 px; tiles `height` 104 -> 120 px and `gap` 4 -> 5 px | project lead (App Builder; the application shows `last_updated_by NAYAN`; changed after the other agent's last backup 2026-12-07 15:51; no agent import of 1101 after that) | yes: in `core/assets/css/portal.css` (the editable source; a change made only in the minified file is lost at the next build, CLAUDE.md section 7), rebuilt `dist/portal.1.4.0.min.css` and the portal static file; the rebuilt file equals DEV after normalisation |
+| 1101 PTL-PORTAL | empty substitution `APP_NAME` and the default supporting-objects setting (App Builder side effect, no behaviour) | project lead (App Builder) | yes, exactly as exported (`core/apex/ptl-portal/supporting-objects/`) |
+| 1100, 1103, 1110 to 1139 | none (export noise only) | - | - |
+
+No other application changed in DEV since the other agent's last import. The other agent's own changes are all in the
+repository (committed as found in STEP 0a) and are audited in STEP 2.
