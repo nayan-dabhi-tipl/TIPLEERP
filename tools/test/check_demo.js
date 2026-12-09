@@ -6,6 +6,7 @@
 //   - every granted application opens with the shell: h1 = application name, one card per active menu entry;
 //   - every menu entry opens its page or the Coming soon page of its application with the menu name as h1;
 //   - an active application that is not granted is refused;
+//   - the Admin Console tile is shown exactly to the copies that hold the administrator role;
 //   - Sign out ends the session (the old session URL shows the sign-in page).
 // Users are labelled by their access role, never by name. Rows of the copies are removed at the end (counts rule: run
 // inside tools/test/counts.sh snapshot / compare). Usage: node tools/test/check_demo.js [--client DCM]
@@ -92,7 +93,11 @@ function linkedApps(page) {
       await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle2' }), page.click('button.t-Button--hot, button[type=submit]')]);
       const sid = new URL(page.url()).searchParams.get('session');
       check(tag + 'signs in to the portal', new URL(page.url()).pathname.toLowerCase().endsWith('/' + portal + '/home') && !!sid, '');
-      const linked = (await linkedApps(page)).filter((a) => a !== portal);
+      const linkedAll = await linkedApps(page);
+      const isAdmin = (await db.scalar(`select ptl_portal_pkg.is_admin(p_user_name => '${copy}') from dual;`)) === 'Y';
+      check(tag + (isAdmin ? 'the portal shows the Admin Console tile (administrator)' : 'the portal shows no Admin Console tile'),
+        linkedAll.includes('ptl-admin') === isAdmin, '');
+      const linked = linkedAll.filter((a) => a !== portal && a !== 'ptl-admin');
       const missing = granted.filter((a) => !linked.includes(a));
       const extra = linked.filter((a) => !granted.includes(a));
       check(tag + 'the portal links exactly the ' + granted.length + ' granted applications', !missing.length && !extra.length,
