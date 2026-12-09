@@ -3,6 +3,9 @@
 What to test by hand in Chrome before merging `module-v1`. Every item below was also run by the automated checks
 (results in [test-results.md](test-results.md)); this list is the human look: layout, colours, wording, keyboard.
 
+> **Rule (D-153, accepted with this condition):** never run suite R or `tools/test/fixture_window.sh` while a client
+> demo is running on DEV. Tell Claude Code before a demo; it then runs only read-only checks and the demo check.
+
 Sign in with the five demo users (their own passwords; nothing here changes them). Use a normal Chrome window at
 1366 x 768 or larger, then repeat the marked items at phone width 360 (DevTools > Toggle device toolbar > 360 x 740).
 
@@ -72,9 +75,9 @@ visible focus ring, nothing overflows at width 360.
       menu, the user) stay in DEV; tell Claude Code to remove them (ZZ test-data rule, CLAUDE.md section 9). Change log
       rows of your actions stay: they are the audit trail.
 
-## 4. PROPOSED decisions to review
+## 4. Decisions D-144 to D-154
 
-Each is in `docs/decision-log.md`, marked **PROPOSED (autonomous)**: accept, change or reject.
+Accepted by the project lead on 2026-12-09 (D-153 with the demo condition above).
 
 | Id | Topic |
 |---|---|

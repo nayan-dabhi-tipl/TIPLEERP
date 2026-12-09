@@ -147,6 +147,7 @@ File names are lowercase and equal to the object name.
 - **Row-count rule (D-102):** before any test that adds or removes rows, record the row counts of the affected tables (`bash tools/test/counts.sh snapshot <label>`); after the cleanup compare (`compare <label>`). Any difference is a failure. Cleanup runs also when the test failed.
 - Test users are temporary `ZZ...` users with roles copied from sample users; they and all their rows are removed afterwards.
 - The regression suite R (database scripts, smoke suite, checks C-01 to C-09, grep for old names, dictionary check of subscriptions, counts compare) runs before a phase is closed; a failing test is never skipped or weakened.
+- **Demo rule (D-153 condition):** DEV is also the client demo system. Never run suite R or `tools/test/fixture_window.sh` while the project lead is showing a client demo on DEV (the fixture window switches the client applications off); the project lead says when a demo runs. The demo check (`tools/test/check_demo.js`) runs after every database or application change, and a step that breaks it is undone.
 
 ## 10. Safety and working rules
 
