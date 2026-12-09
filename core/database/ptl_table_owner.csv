@@ -28,7 +28,7 @@ ptl_group_role_map,K,planned,,Phase 03e: group to role mapping
 ptl_feature,K,active,,feature switches; THEME_SWITCHER is seeded OFF
 ptl_hook,K,planned,,Phase 03c: the client's registered hooks
 ptl_change_log,L,planned,,Phase 03d: who changed what
-ptl_theme,K,active,,generic core rows are insert-only; client themes are preserved
-ptl_theme_variant,K,active,,generic core rows are insert-only; client themes are preserved
-ptl_theme_variant_token,K,active,,generic core rows are insert-only; client palettes are preserved
+ptl_theme,K,active,theme_name;is_active;display_seq,rows with theme_origin_code CORE are core reference (an upgrade may add or retire them; C-07 compares only CLIENT rows; D-147); CLIENT rows are client configuration
+ptl_theme_variant,K,active,logo_plate_code,rows of a CORE theme are core reference (D-147); rows of a CLIENT theme are client configuration
+ptl_theme_variant_token,K,active,token_value,rows of a CORE theme are core reference (an upgrade may correct a value; D-147); rows of a CLIENT theme are client configuration
 ptl_user_theme_pref,K,active,,one global theme choice per user; separate from menu preferences

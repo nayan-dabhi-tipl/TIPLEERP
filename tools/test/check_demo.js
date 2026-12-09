@@ -33,6 +33,7 @@ function scratchFile(name) {
 async function removeCopies() {
   const ids = "(select id from ptl_user where user_name like 'ZZDM\\_%' escape '\\')";
   await db.run(`delete from ptl_activity_log where user_id in ${ids};\ndelete from ptl_user_pref where user_id in ${ids};\n` +
+    `delete from ptl_user_theme_pref where user_name like 'ZZDM\\_%' escape '\\';\n` +
     `delete from ptl_user_role where user_id in ${ids};\ndelete from ptl_user where user_name like 'ZZDM\\_%' escape '\\';\ncommit;`);
 }
 

@@ -9,11 +9,6 @@
 /* BEGIN generated default theme (core/tools/gen_theme_defaults.py from ptl_theme_token_data.sql): do not edit */
 @layer ptl-default{:root{--ptl-hd:#1f2937;--ptl-hdink:#ffffff;--ptl-mark:#1d4ed8;--ptl-markink:#ffffff;--ptl-btn:#1d4ed8;--ptl-btnink:#ffffff;--ptl-btn2:#ffffff;--ptl-btn2ink:#1f2937;--ptl-ink:#1f2937;--ptl-mute:#4b5563;--ptl-acc:#1d4ed8;--ptl-accbg:#e5edff;--ptl-bg:#f3f4f6;--ptl-surf:#ffffff;--ptl-surf2:#f9fafb;--ptl-line:#d1d5db;--ptl-th:#f3f4f6;--ptl-side:#ffffff;--ptl-navink:#1f2937;--ptl-icon:#2563eb;--ptl-bar:#2563eb;--ptl-hero:#1d4ed8;--ptl-heroink:#ffffff;--ptl-ok:#15803d;--ptl-warn:#b45309;--ptl-bad:#b91c1c;}}
 /* END generated default theme */
-:root {
-   --ut-header-background-color: var(--ptl-hd);
-   --ut-header-text-color: var(--ptl-hdink);
-}
-
 .t-Header {
    background-color: var(--ptl-hd);
    color: var(--ptl-hdink);

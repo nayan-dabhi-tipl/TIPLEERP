@@ -1,18 +1,15 @@
 #!/usr/bin/env python3
 """Focused tests for generated theme reference SQL and the numbered upgrade."""
 
-import copy
-import json
 import pathlib
 import sys
-import tempfile
 import unittest
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 
 import c07
-import check_theme_variants
+import theme_tokens
 import upgrade_core
 import sqlscan
 
@@ -20,43 +17,31 @@ ROOT = HERE.parent.parent.parent
 
 
 class ThemeDataTests(unittest.TestCase):
-    def test_generic_and_client_variant_ownership(self):
-        generic, _ = check_theme_variants.generate_variants()
-        client_variants = []
-        for variant in generic[:2]:
-            client_variant = copy.deepcopy(variant)
-            client_variant.update(
-                theme_code="CLIENT_TEST",
-                theme_name="Client test",
-                theme_origin_code="CLIENT",
-                display_seq=5,
-            )
-            client_variants.append(client_variant)
-        with tempfile.TemporaryDirectory() as directory:
-            data_file = pathlib.Path(directory) / "client_variants.json"
-            data_file.write_text(json.dumps({"variants": client_variants, "adjustments": []}), encoding="utf-8")
-            client_rows, _ = check_theme_variants.load_extra_variants(data_file)
+    def test_five_seeded_themes_derive_and_pass_the_contrast_check(self):
+        """module-v1 STEP 4 (D-147): 5 seeds x Light/Dark, every token present, every listed pair reaches its minimum."""
+        variants, adjustments = theme_tokens.derive_all()
+        self.assertEqual(10, len(variants))
+        self.assertEqual({"MIDNIGHT_INDIGO", "MOCHA_MOUSSE", "CRIMSON_CHARCOAL", "NAVY_GOLD", "OLIVE_SAGE"},
+                         {v["theme_code"] for v in variants})
+        for v in variants:
+            self.assertEqual([], theme_tokens.check_variant(v["theme_code"], v["mode"], v["tokens"]))
+        self.assertTrue(adjustments)  # every colour change made for contrast is recorded
 
-        self.assertEqual(len(generic), 14)
-        self.assertTrue(all(variant["theme_origin_code"] == "CORE" for variant in generic))
-        self.assertEqual(len(client_rows), 2)
-        self.assertTrue(all(variant["theme_origin_code"] == "CLIENT" for variant in client_rows))
-        self.assertEqual(len(generic) + len(client_rows), 16)
+    def test_check_refuses_a_weak_pair(self):
+        variants, _ = theme_tokens.derive_all()
+        tokens = dict(variants[0]["tokens"])
+        tokens["TEXT_MAIN"] = tokens["PAGE_BG"]
+        self.assertTrue(theme_tokens.check_variant("X", "LIGHT", tokens))
 
-    def test_generated_reference_rows_are_insert_only(self):
-        variants, _ = check_theme_variants.generate_variants()
-        statements = sqlscan.statements(check_theme_variants.render_seed_sql(variants))
-        merges = [statement.text for statement in statements if statement.text.lstrip().startswith("merge into")]
-
-        self.assertEqual(
-            len(merges),
-            len(variants) // 2 + len(variants) + len(variants) * len(check_theme_variants.TOKEN_CODES),
-        )
+    def test_upgrade_0008_is_insert_only_for_rows_and_never_deletes(self):
+        text = (ROOT / "core" / "database" / "upgrade" / "0008_module_v1_themes.sql").read_text(encoding="utf-8")
+        merges = [st.text for st in sqlscan.statements(text) if st.text.lstrip().startswith("merge into")]
+        self.assertEqual(5 + 10 + 10, len(merges))
         for statement in merges:
             self.assertIn("when not matched then", statement)
             self.assertNotIn("when matched then", statement)
-            self.assertNotIn("delete", statement)
-            self.assertNotIn("update", statement)
+        self.assertNotIn("delete from", text.lower())
+        self.assertIn("theme_origin_code = 'CORE'", text)
 
     def test_code_after_upgrades_runs_after_the_numbered_scripts(self):
         """module-v1 STEP 2: the theme package and the portal UI body are plain source files run after the numbered

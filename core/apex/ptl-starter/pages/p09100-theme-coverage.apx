@@ -1,0 +1,834 @@
+page 9100 (
+    name: Theme coverage
+    alias: THEME-COVERAGE
+    title: Theme coverage
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+    comments {
+        comments: module-v1 STEP 4 (D-147). Test page of the theme coverage check (tools/test/check_theme_coverage.js): one of each Universal Theme component. Lives only in PTL-STARTER, which has no ptl_app row, so nobody can open it; new_app.py does not copy it. Read-only sample rows from dual, no business data.
+    }
+
+    region alert-warning (
+        name: Warning alert
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/alert
+            templateOptions: [
+            #DEFAULT#
+            t-Alert--horizontal
+            t-Alert--defaultIcons
+            t-Alert--warning
+        ]
+        }
+        source {
+            htmlCode:
+                ```html
+                Sample warning message of the theme coverage page.
+                ```
+        }
+    )
+
+    region alert-success (
+        name: Success alert
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/alert
+            templateOptions: [
+            #DEFAULT#
+            t-Alert--horizontal
+            t-Alert--defaultIcons
+            t-Alert--success
+        ]
+        }
+        source {
+            htmlCode:
+                ```html
+                Sample success message of the theme coverage page.
+                ```
+        }
+    )
+
+    region alert-danger (
+        name: Danger alert
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/alert
+            templateOptions: [
+            #DEFAULT#
+            t-Alert--horizontal
+            t-Alert--defaultIcons
+            t-Alert--danger
+        ]
+        }
+        source {
+            htmlCode:
+                ```html
+                Sample danger message of the theme coverage page.
+                ```
+        }
+    )
+
+    region alert-info (
+        name: Information alert
+        type: staticContent
+        layout {
+            sequence: 40
+            slot: body
+        }
+        appearance {
+            template: @/alert
+            templateOptions: [
+            #DEFAULT#
+            t-Alert--horizontal
+            t-Alert--defaultIcons
+            t-Alert--info
+        ]
+        }
+        source {
+            htmlCode:
+                ```html
+                Sample information message of the theme coverage page.
+                ```
+        }
+    )
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 50
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        source {
+            htmlCode:
+                ```html
+                Every button style of the Universal Theme.
+                ```
+        }
+    )
+
+    region form (
+        name: Form fields
+        type: staticContent
+        layout {
+            sequence: 60
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        source {
+            htmlCode:
+                ```html
+                Sample fields.
+                ```
+        }
+    )
+
+    region report (
+        name: Classic report
+        type: classicReport
+        layout {
+            sequence: 70
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select level as row_no,
+                       'Item ' || level as item_name,
+                       case mod(level, 3) when 0 then 'Open' when 1 then 'Approved' else 'Rejected' end as status,
+                       level * 125 as amount
+                  from dual
+               connect by level <= 8
+                ```
+        }
+        componentAppearance {
+            templateType: theme
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+
+        column ROW_NO (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            heading {
+                heading: Row
+            }
+            layout {
+                sequence: 1
+            }
+        )
+
+        column ITEM_NAME (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: Item
+            }
+            layout {
+                sequence: 2
+            }
+        )
+
+        column STATUS (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Status
+            }
+            layout {
+                sequence: 3
+            }
+        )
+
+        column AMOUNT (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            heading {
+                heading: Amount
+            }
+            layout {
+                sequence: 4
+            }
+        )
+    )
+
+    region badges (
+        name: Badge list
+        type: classicReport
+        layout {
+            sequence: 80
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 'Open' as label, 3 as value from dual
+                union all
+                select 'Approved' as label, 4 as value from dual
+                union all
+                select 'Rejected' as label, 1 as value from dual
+                ```
+        }
+        componentAppearance {
+            templateType: theme
+            template: @/badge-list
+            templateOptions: #DEFAULT#
+        }
+
+        column LABEL (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            heading {
+                heading: Label
+            }
+            layout {
+                sequence: 1
+            }
+        )
+
+        column VALUE (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: Value
+            }
+            layout {
+                sequence: 2
+            }
+        )
+    )
+
+    region cards (
+        name: Cards
+        type: cards
+        layout {
+            sequence: 90
+            slot: body
+        }
+        appearance {
+            template: @/cards-container
+            templateOptions: #DEFAULT#
+        }
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select level as row_no,
+                       'Item ' || level as item_name,
+                       case mod(level, 3) when 0 then 'Open' when 1 then 'Approved' else 'Rejected' end as status,
+                       level * 125 as amount
+                  from dual
+               connect by level <= 8
+                ```
+        }
+        title {
+            column: ITEM_NAME
+        }
+        body {
+            column: STATUS
+        }
+        iconAndBadge {
+            iconSource: initials
+            iconColumn: ITEM_NAME
+            badgeColumn: AMOUNT
+        }
+    )
+
+    region ir (
+        name: Interactive report
+        type: interactiveReport
+        layout {
+            sequence: 100
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select level as row_no,
+                       'Item ' || level as item_name,
+                       case mod(level, 3) when 0 then 'Open' when 1 then 'Approved' else 'Rejected' end as status,
+                       level * 125 as amount
+                  from dual
+               connect by level <= 8
+                ```
+        }
+
+        column ROW_NO (
+            type: plainText
+            heading {
+                heading: Row
+            }
+            layout {
+                sequence: 1
+            }
+            source {
+                dataType: NUMBER
+            }
+        )
+
+        column ITEM_NAME (
+            type: plainText
+            heading {
+                heading: Item
+            }
+            layout {
+                sequence: 2
+            }
+            source {
+                dataType: STRING
+            }
+        )
+
+        column STATUS (
+            type: plainText
+            heading {
+                heading: Status
+            }
+            layout {
+                sequence: 3
+            }
+            source {
+                dataType: STRING
+            }
+        )
+
+        column AMOUNT (
+            type: plainText
+            heading {
+                heading: Amount
+            }
+            layout {
+                sequence: 4
+            }
+            source {
+                dataType: NUMBER
+            }
+        )
+    )
+
+    region ig (
+        name: Interactive grid
+        type: interactiveGrid
+        layout {
+            sequence: 110
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select level as row_no,
+                       'Item ' || level as item_name,
+                       case mod(level, 3) when 0 then 'Open' when 1 then 'Approved' else 'Rejected' end as status,
+                       level * 125 as amount
+                  from dual
+               connect by level <= 8
+                ```
+        }
+
+        column ROW_NO (
+            type: displayOnly
+            heading {
+                heading: Row
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                databaseColumn: ROW_NO
+                dataType: number
+            }
+        )
+
+        column ITEM_NAME (
+            type: displayOnly
+            heading {
+                heading: Item
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                databaseColumn: ITEM_NAME
+                dataType: varchar2
+            }
+        )
+
+        column STATUS (
+            type: displayOnly
+            heading {
+                heading: Status
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                databaseColumn: STATUS
+                dataType: varchar2
+            }
+        )
+
+        column AMOUNT (
+            type: displayOnly
+            heading {
+                heading: Amount
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                databaseColumn: AMOUNT
+                dataType: number
+            }
+        )
+
+        savedReport primary (
+            visibility: primary
+            view {
+                default: grid
+                rowsPerPage: 10
+            }
+
+            displayColumn (
+                column: @ROW_NO
+                layout {
+                    sequence: 1
+                }
+            )
+
+            displayColumn (
+                column: @ITEM_NAME
+                layout {
+                    sequence: 2
+                }
+            )
+
+            displayColumn (
+                column: @STATUS
+                layout {
+                    sequence: 3
+                }
+            )
+
+            displayColumn (
+                column: @AMOUNT
+                layout {
+                    sequence: 4
+                }
+            )
+        )
+    )
+
+    region collapsible (
+        name: Collapsible region
+        type: staticContent
+        layout {
+            sequence: 120
+            slot: body
+        }
+        appearance {
+            template: @/collapsible
+            templateOptions: #DEFAULT#
+        }
+        source {
+            htmlCode:
+                ```html
+                Content of a collapsible region.
+                ```
+        }
+    )
+
+    button b_default (
+        buttonName: B_DEFAULT
+        label: Default
+        layout {
+            sequence: 10
+            region: @buttons
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button b_hot (
+        buttonName: B_HOT
+        label: Hot
+        layout {
+            sequence: 20
+            region: @buttons
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button b_primary (
+        buttonName: B_PRIMARY
+        label: Primary
+        layout {
+            sequence: 30
+            region: @buttons
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--primary
+            ]
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button b_success (
+        buttonName: B_SUCCESS
+        label: Success
+        layout {
+            sequence: 40
+            region: @buttons
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--success
+            ]
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button b_warning (
+        buttonName: B_WARNING
+        label: Warning
+        layout {
+            sequence: 50
+            region: @buttons
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--warning
+            ]
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button b_danger (
+        buttonName: B_DANGER
+        label: Danger
+        layout {
+            sequence: 60
+            region: @buttons
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--danger
+            ]
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button b_simple (
+        buttonName: B_SIMPLE
+        label: Simple hot
+        layout {
+            sequence: 70
+            region: @buttons
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--simple
+            ]
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button b_danger_simple (
+        buttonName: B_DANGER_SIMPLE
+        label: Simple danger
+        layout {
+            sequence: 80
+            region: @buttons
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--danger
+                t-Button--simple
+            ]
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    pageItem P9100_TEXT (
+        type: textField
+        label {
+            label: Text field
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @form
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P9100_SELECT (
+        type: selectList
+        label {
+            label: Select list
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:Open;OPEN,Approved;APPROVED,Rejected;REJECTED
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 20
+            region: @form
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P9100_RADIO (
+        type: radioGroup
+        label {
+            label: Radio group
+            alignment: left
+        }
+        settings {
+            noOfCols: 3
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:Light;LIGHT,Dark;DARK,System;SYSTEM
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 30
+            region: @form
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P9100_CHECK (
+        type: checkboxGroup
+        label {
+            label: Checkbox group
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:One;1,Two;2
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 40
+            region: @form
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P9100_SWITCH (
+        type: switch
+        label {
+            label: Switch
+            alignment: left
+        }
+        layout {
+            sequence: 50
+            region: @form
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P9100_DATE (
+        type: datePicker
+        label {
+            label: Date picker
+            alignment: left
+        }
+        layout {
+            sequence: 60
+            region: @form
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P9100_NOTES (
+        type: textarea
+        label {
+            label: Text area
+            alignment: left
+        }
+        layout {
+            sequence: 70
+            region: @form
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+    )
+)

@@ -144,7 +144,7 @@ body.ptl-portal main.t-Body-contentInner>span{position:absolute}
 .ptl-portal .bname{white-space: nowrap}
 @media(max-width:760px){.ptl-portal .srch{display: none}.ptl-portal .srch.open{display: block; position: fixed; top: 58px; left: 0; right: 0; width: auto; padding: 8px 10px; background: var(--ptl-hd); z-index: 45}.ptl-portal .srch.open>.i{left: 20px; top: 19px}.ptl-portal .srch.open .sres{top: 54px; left: 10px; right: 10px}.ptl-portal .sbtn{display: inline-flex}.ptl-portal .hlab{display: none}.ptl-portal .hdr{gap: 6px; padding: 0 10px}.ptl-portal .hbtn{padding: 0 9px}.ptl-portal .brand .logo{max-width: 96px}.ptl-portal .brand .logo img{max-width: 80px}.ptl-portal .ump{position: fixed; top: 58px; right: 8px}.ptl-portal .greet h1{font-size: 24px}.ptl-portal .mp-tools,.ptl-portal .mp-tools .inp{width: 100%}.ptl-portal .mp-tools .inp{flex: 1 1 100%}.ptl-portal .card-h{flex-wrap: wrap}.ptl-portal .strip{padding: 12px}.ptl-portal .arr{display: none}.ptl-portal .stat{display: none}}
 .ptl-portal .resume small{color:var(--ptl-heroink)}
-.ptl-portal .resume .chip{background:color-mix(in srgb,var(--ptl-hero) 80%,black);color:var(--ptl-heroink)}
+.ptl-portal .resume .chip{background:var(--ptl-hero);color:var(--ptl-heroink);border:1px solid color-mix(in srgb,var(--ptl-heroink) 45%,transparent)}
 .ptl-portal .brand .ptl-brand{display:inline-flex;align-items:center;gap:10px;color:var(--ptl-hdink)}
 .ptl-portal .brand .ptl-brand-badge{display:grid;place-items:center;width:34px;height:34px;padding:0;border-radius:8px;background:var(--ptl-mark);color:var(--ptl-markink);font:700 13px Montserrat,sans-serif}
 .ptl-portal .brand .ptl-brand-name{font:700 18px Montserrat,sans-serif;white-space:nowrap}

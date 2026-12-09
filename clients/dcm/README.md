@@ -47,25 +47,18 @@ What the core needs from DCM Shriram, as configuration (CLAUDE.md section 5.1: t
 7. Screens: every menu entry opens the "Coming soon" page of its application until the real page with the menu's page alias
    exists.
 
-## Ready-made themes (CR-02, D-142)
+## Themes (module-v1 STEP 4, D-147)
 
-The DCM picker offers 13 choices: DCM, Original Wireframe, and the 11 client-owned three-colour palettes in
-`data/ptl_theme_palette_dcm_data.json`. Each choice has Light and Dark variants. The palette generator derives the 26
-semantic tokens and records any contrast-driven colour adjustments in `data/ptl_theme_variant_dcm_data.json`. Core
-reference rows remain available to other clients; `THEME_ALLOWED_CODES` controls which choices DCM users see. DCM and
-Light remain the company defaults.
+DCM users choose from exactly 7 themes, each in Light and Dark (and System, which follows the device): **DCM** (the
+company default, client configuration in `data/ptl_theme_variant_dcm_data.sql`) and the six shipped core themes Original
+wireframe, Midnight Indigo, Mocha Mousse, Crimson Charcoal, Navy & Gold and Olive Sage (core upgrade 0008, read-only).
+`THEME_ALLOWED_CODES` lists the 7 codes; `DEFAULT_THEME_CODE` = DCM, `DEFAULT_THEME_MODE` = LIGHT.
 
-Regenerate the client-owned variant JSON and insert-only SQL from the approved palette source with
-`python3 clients/dcm/tools/build_theme_catalogue.py` from the repository root.
-
-For an existing DCM installation, apply the core numbered upgrade first, then run `install_client.sql`; it seeds the
-DCM configuration and variants and applies `migration/expand_theme_catalogue.sql`. That migration replaces only the
-previous default allow-list and preserves a custom value. Apply `migration/migrate_retired_theme_preferences.sql` only
-when the six retired generic themes have saved preferences; it retains each user's mode. The D-142 catalogue and
-allow-list were applied to DEV on 2026-12-07 after a verified backup. Only theme reference rows and the allow-list
-changed; no APEX imports were needed. The project lead will perform browser checks before any release commit. To roll
-back the visible catalogue without deleting reference data, restore the prior allow-list
-(`DCM,ORIGINAL_WIREFRAME,STORMY_TEAL`); turn `THEME_SWITCHER` off if the switcher itself causes an issue.
+For an existing installation: apply the core upgrade first (`core/tools/upgrade_core.py`), then
+`migration/themes_module_v1.sql` (also run by `install_client.sql`): it moves preferences for themes no longer offered to
+DCM (the mode is kept), deletes the 12 extra client themes of the earlier catalogue (D-142, superseded), sets the
+allow-list and corrects the DCM Light status colours for 4.5:1. Check the contrast of every active theme in the database
+with `python3 core/tools/theme_tokens.py check --db`.
 
 ## Applications kept for module-v1 (STEP 3, D-146, 2026-12-09)
 13 DCM applications (ids 1110 to 1122, aliases and menus unchanged): IDEA, HWD, CMIS, RNRSS, VMS, VEHMS, ILMS, TPMS, PAMA,

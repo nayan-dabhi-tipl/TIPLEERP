@@ -402,6 +402,7 @@ create or replace package body ptl_portal_ui_pkg is
                    count(m.menu_code) as menu_total
               from ptl_user_menu_v m
              where m.app_code = a.app_code
+               and m.menu_code is not null -- an application without menus has no category (module-v1 STEP 4)
              group by m.category_seq, m.category_name, m.category_icon
              order by m.category_seq
          ) loop
@@ -410,7 +411,7 @@ create or replace package body ptl_portal_ui_pkg is
             for n in (
                select m.menu_code, m.menu_name, m.page_alias, m.menu_icon
                  from ptl_user_menu_v m
-                where m.app_code = a.app_code and m.category_seq = c.category_seq
+                where m.app_code = a.app_code and m.category_seq = c.category_seq and m.menu_code is not null
                 order by m.menu_seq
             ) loop
                put(l_html, '<a class="mi" href="' || app_url(a.app_alias, n.page_alias, n.menu_code) || '">');

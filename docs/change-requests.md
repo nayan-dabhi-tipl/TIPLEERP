@@ -162,3 +162,14 @@ mode, with contrast adjustments recorded in the generated data. The client allow
 previous default list and preserves deliberate custom configuration. Do not remove any core reference rows. This expands
 the picker only; no theme customizer or Admin Console is included. The project lead later authorized a DEV data-only
 deployment under D-143; the browser test is still pending.
+
+### module-v1 theme set (2026-12-09; D-147, supersedes the D-142 expansion)
+
+The project lead's module-v1 brief replaces the 13-choice picker with exactly 7 themes, each with Light and Dark: DCM,
+Original wireframe, Midnight Indigo (`#1E1B4B`, `#6366F1`, `#EEF2FF`), Mocha Mousse (`#3B2A20`, `#A47864`, `#F7F1EC`),
+Crimson Charcoal (`#1F2937`, `#BE123C`, `#FFF1F2`), Navy & Gold (`#0F172A`, `#CA8A04`, `#F8FAFC`) and Olive Sage
+(`#2F3A23`, `#6B7F3A`, `#F4F7EE`). The five new ones are shipped core themes (read-only, upgrade 0008); the 11 D-142
+palettes and Stormy Teal are removed from DCM; users who had chosen a removed theme fall back to the company default
+(their mode is kept). Every Universal Theme component follows the theme (`ptl-ut` static file), the switcher (Theme and
+Mode Light/Dark/System) applies at once in the portal and every application. The Admin Console part of CR-02 (customizer,
+enable/disable, client themes) follows in module-v1 STEP 5.

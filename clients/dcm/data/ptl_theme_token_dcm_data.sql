@@ -332,7 +332,7 @@ merge into ptl_theme_token t
 using (
    select
           'STATUS_SUCCESS' as token_code,
-          '#1f8a4c' as token_value
+          '#1c7e45' as token_value
      from dual
 ) s
    on (t.token_code = s.token_code)
@@ -346,7 +346,7 @@ merge into ptl_theme_token t
 using (
    select
           'STATUS_WARNING' as token_code,
-          '#b86e00' as token_value
+          '#9e5f00' as token_value
      from dual
 ) s
    on (t.token_code = s.token_code)

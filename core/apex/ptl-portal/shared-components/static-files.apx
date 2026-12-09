@@ -24,22 +24,27 @@ file "icons/app-icon-512.png" (
 )
 
 
-file "portal.1.4.0.min.css" (
+file "portal.1.5.0.min.css" (
     mimeType: text/css
     charSet: utf-8
 )
 
-file "portal.1.4.0.min.js" (
+file "portal.1.5.0.min.js" (
     mimeType: text/javascript
     charSet: utf-8
 )
 
-file "ptl-theme-switcher.1.4.0.min.css" (
+file "ptl-ut.1.5.0.min.css" (
     mimeType: text/css
     charSet: utf-8
 )
 
-file "ptl-theme-switcher.1.4.0.min.js" (
+file "ptl-theme-switcher.1.5.0.min.css" (
+    mimeType: text/css
+    charSet: utf-8
+)
+
+file "ptl-theme-switcher.1.5.0.min.js" (
     mimeType: text/javascript
     charSet: utf-8
 )
@@ -62,7 +67,7 @@ file "Montserrat-OFL-LICENSE.txt" (
     charSet: utf-8
 )
 
-file "ptl-login.1.4.0.min.css" (
+file "ptl-login.1.5.0.min.css" (
     mimeType: text/css
     charSet: utf-8
 )

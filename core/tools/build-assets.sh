@@ -5,7 +5,7 @@
 # Usage (from the repository root):  core/tools/build-assets.sh
 # The default theme block of the css files is generated first (core/tools/gen_theme_defaults.py, D-087 H-05).
 # Output: core/assets/dist/portal.<VERSION>.min.css/js, ptl-login.<VERSION>.min.css and
-# ptl-theme-switcher.<VERSION>.min.css/js, then copies
+# ptl-theme-switcher.<VERSION>.min.css/js and ptl-ut.<VERSION>.min.css (Universal Theme mapping), then copies
 # into core/apex/ptl-portal/shared-components/static-files/ (the portal also gets the licences) and of the sign-in css and
 # the two fonts into the static files of ptl-master, ptl-starter (the reference of sync_apps.py, D-128), demo-fin and demo-inv
 # (static files cannot be subscribed).
@@ -18,12 +18,14 @@ mkdir -p core/assets/dist
 npx --yes esbuild@0.28.2 core/assets/css/portal.css --minify --outfile="core/assets/dist/portal.${version}.min.css"
 npx --yes esbuild@0.28.2 core/assets/css/ptl-login.css --minify --outfile="core/assets/dist/ptl-login.${version}.min.css"
 npx --yes esbuild@0.28.2 core/assets/js/portal.js --minify --target=es2018 --outfile="core/assets/dist/portal.${version}.min.js"
+npx --yes esbuild@0.28.2 core/assets/css/ptl-ut.css --minify --outfile="core/assets/dist/ptl-ut.${version}.min.css"
 npx --yes esbuild@0.28.2 core/assets/css/ptl-theme-switcher.css --minify --outfile="core/assets/dist/ptl-theme-switcher.${version}.min.css"
 npx --yes esbuild@0.28.2 core/assets/js/ptl-theme-switcher.js --minify --target=es2018 --outfile="core/assets/dist/ptl-theme-switcher.${version}.min.js"
 target="core/apex/ptl-portal/shared-components/static-files"
 mkdir -p "${target}"
 cp "core/assets/dist/portal.${version}.min.css" "core/assets/dist/portal.${version}.min.js" \
-   "core/assets/dist/ptl-theme-switcher.${version}.min.css" "core/assets/dist/ptl-theme-switcher.${version}.min.js" "${target}/"
+   "core/assets/dist/ptl-theme-switcher.${version}.min.css" "core/assets/dist/ptl-theme-switcher.${version}.min.js" \
+   "core/assets/dist/ptl-ut.${version}.min.css" "${target}/"
 cp core/assets/fonts/*.woff2 core/assets/fonts/*.txt "${target}/"
 for app in core/apex/ptl-portal core/apex/ptl-master core/apex/ptl-starter samples/demo/apex/demo-fin samples/demo/apex/demo-inv; do
    dir="${app}/shared-components/static-files"
@@ -31,7 +33,7 @@ for app in core/apex/ptl-portal core/apex/ptl-master core/apex/ptl-starter sampl
    cp "core/assets/dist/ptl-login.${version}.min.css" core/assets/fonts/*.woff2 "${dir}/"
    if [[ "${app}" == core/apex/* ]]; then
       cp "core/assets/dist/ptl-theme-switcher.${version}.min.css" \
-         "core/assets/dist/ptl-theme-switcher.${version}.min.js" "${dir}/"
+         "core/assets/dist/ptl-theme-switcher.${version}.min.js" "core/assets/dist/ptl-ut.${version}.min.css" "${dir}/"
    fi
    # the static theme rules are not versioned (ptl-theme.css); master and the sample applications carry a copy
    if [ -f "${dir}/ptl-theme.css" ]; then cp core/assets/css/ptl-theme.css "${dir}/ptl-theme.css"; fi

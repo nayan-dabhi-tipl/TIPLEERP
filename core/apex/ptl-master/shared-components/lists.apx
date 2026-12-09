@@ -87,11 +87,8 @@ list navigation-bar (
         link {
             target: {
                 type: url
-                url: #
+                url: #ptl-theme
             }
-        }
-        userDefinedAttributes {
-            1: data-ptl-theme-open
         }
         serverSideCondition {
             type: expression

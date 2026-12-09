@@ -36,16 +36,20 @@ declare
    type t_cols is table of varchar2(4000 char) index by varchar2(128 char);
    l_manifest t_cols;
    l_class    t_cols;
+   -- module-v1 (D-147): a table that holds core reference rows AND client rows is snapshot only for its client rows
+   l_filter   t_cols;
    l_tables   sys.odcivarchar2list := sys.odcivarchar2list();
 
    procedure add_table(
       p_table   in varchar2,
       p_columns in varchar2,
-      p_class   in varchar2
+      p_class   in varchar2,
+      p_filter  in varchar2 default null
    ) is
    begin
       l_manifest(p_table) := p_columns;
       l_class(p_table) := p_class;
+      l_filter(p_table) := coalesce(p_filter, '1 = 1');
       l_tables.extend;
       l_tables(l_tables.count) := p_table;
    end add_table;
@@ -123,7 +127,7 @@ declare
       elsif l_blob_col is null then
          -- class K: one ROW line per row (surrogate id and row hash), so that a later compare can tell which row changed
          open l_cur for 'select "ID", ora_hash(' || l_expr || ') from ' || dbms_assert.sql_object_name(p_table)
-                        || ' order by "ID"';
+                        || ' where ' || l_filter(p_table) || ' order by "ID"';
          loop
             fetch l_cur into l_id, l_row_hash;
             exit when l_cur%notfound;
@@ -212,17 +216,22 @@ begin
    add_table('PTL_ROLE_APP',
       'ID,ROLE_ID,APP_ID,CREATED_BY,CREATED_AT,UPDATED_BY,UPDATED_AT,ROW_VERSION',
       'K');
+   -- theme tables: rows of a CORE theme are core reference data (an upgrade may add, correct or retire them, D-147);
+   -- only the rows of CLIENT themes are client configuration and compared strictly
    add_table('PTL_THEME',
       'ID,THEME_CODE,THEME_NAME,THEME_ORIGIN_CODE,IS_ACTIVE,DISPLAY_SEQ,CREATED_BY,CREATED_AT,UPDATED_BY,'
       || 'UPDATED_AT,ROW_VERSION',
-      'K');
+      'K',
+      q'[theme_origin_code = 'CLIENT']');
    add_table('PTL_THEME_VARIANT',
       'ID,THEME_CODE,MODE_CODE,LOGO_PLATE_CODE,CREATED_BY,CREATED_AT,UPDATED_BY,UPDATED_AT,ROW_VERSION',
-      'K');
+      'K',
+      q'[theme_code in (select t.theme_code from ptl_theme t where t.theme_origin_code = 'CLIENT')]');
    add_table('PTL_THEME_VARIANT_TOKEN',
       'ID,THEME_CODE,MODE_CODE,TOKEN_CODE,TOKEN_VALUE,CREATED_BY,CREATED_AT,UPDATED_BY,UPDATED_AT,'
       || 'ROW_VERSION',
-      'K');
+      'K',
+      q'[theme_code in (select t.theme_code from ptl_theme t where t.theme_origin_code = 'CLIENT')]');
    add_table('PTL_THEME_TOKEN',
       'ID,TOKEN_CODE,TOKEN_NAME,TOKEN_GROUP,CSS_VARIABLE,TOKEN_VALUE,DEFAULT_VALUE,DISPLAY_SEQ,'
       || 'CREATED_BY,CREATED_AT,UPDATED_BY,UPDATED_AT,ROW_VERSION',

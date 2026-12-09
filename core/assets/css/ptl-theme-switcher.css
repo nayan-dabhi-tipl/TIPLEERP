@@ -9,12 +9,24 @@
 }
 
 .ptl-theme-dialog::backdrop {
-   background: black;
-   opacity: 0.55;
+   background: color-mix(in srgb, var(--ptl-ink) 55%, transparent);
+}
+
+.ptl-theme-head {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   gap: 1rem;
+   margin-bottom: 0.25rem;
+}
+
+.ptl-theme-hint {
+   margin: 0 0 1rem;
+   color: var(--ptl-mute);
 }
 
 .ptl-theme-dialog h2 {
-   margin: 0 0 1.25rem;
+   margin: 0;
    color: var(--ptl-ink);
    font-size: 1.25rem;
 }
@@ -37,7 +49,8 @@
    gap: 0.5rem;
 }
 
-.ptl-theme-choice {
+.ptl-theme-choice,
+.ptl-theme-mode {
    display: flex;
    min-height: 2.75rem;
    align-items: center;
@@ -49,12 +62,20 @@
    cursor: pointer;
 }
 
-.ptl-theme-choice:focus-within {
+.ptl-theme-choice:has(input:checked),
+.ptl-theme-mode:has(input:checked) {
+   background: var(--ptl-accbg);
+   border-color: var(--ptl-acc);
+}
+
+.ptl-theme-choice:focus-within,
+.ptl-theme-mode:focus-within {
    outline: 2px solid var(--ptl-acc);
    outline-offset: 2px;
 }
 
-.ptl-theme-choice input {
+.ptl-theme-choice input,
+.ptl-theme-mode input {
    flex: none;
    accent-color: var(--ptl-acc);
 }
@@ -62,8 +83,8 @@
 .ptl-theme-swatch {
    display: inline-block;
    flex: none;
-   width: 2.5rem;
-   height: 1.25rem;
+   width: 2.75rem;
+   height: 1.5rem;
    background: var(--ptl-surf2);
    border: 1px solid var(--ptl-line);
    border-radius: 0.25rem;
@@ -79,11 +100,8 @@
    flex-basis: 100%;
 }
 
-.ptl-theme-actions {
-   display: flex;
-   justify-content: flex-end;
-   gap: 0.5rem;
-   margin-top: 1.25rem;
+.ptl-theme-mode {
+   flex: 1 1 6rem;
 }
 
 .ptl-theme-button {
@@ -98,24 +116,24 @@
    cursor: pointer;
 }
 
-.ptl-theme-button-primary {
-   color: var(--ptl-btnink);
-   background: var(--ptl-btn);
-   border-color: var(--ptl-btn);
+.ptl-theme-button:hover {
+   background: color-mix(in srgb, var(--ptl-ink) 6%, var(--ptl-btn2));
 }
 
-.ptl-theme-button:disabled {
-   cursor: wait;
-   opacity: 0.65;
+.ptl-theme-button:focus-visible {
+   outline: 2px solid var(--ptl-acc);
+   outline-offset: 2px;
 }
 
-.ptl-theme-dialog-error,
+.ptl-theme-dialog-status {
+   min-height: 1.5em;
+   margin: 0.25rem 0 0;
+   color: var(--ptl-mute);
+}
+
+.ptl-theme-dialog-status.is-error,
 .ptl-theme-status {
    color: var(--ptl-bad);
-}
-
-.ptl-theme-dialog-error {
-   margin: 0.5rem 0;
 }
 
 .ptl-theme-status {

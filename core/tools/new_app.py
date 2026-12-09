@@ -125,7 +125,9 @@ def check_unique(a, out):
 def make_copy(a, out):
     if out.exists() and any(out.iterdir()):
         raise Refused('output folder %s exists and is not empty (client work is never overwritten)' % out)
-    shutil.copytree(L.STARTER, out, dirs_exist_ok=True, ignore=shutil.ignore_patterns('starter-manifest.json'))
+    # the theme coverage test page (module-v1 STEP 4) stays in the starter only
+    shutil.copytree(L.STARTER, out, dirs_exist_ok=True,
+                    ignore=shutil.ignore_patterns('starter-manifest.json', 'p09100-theme-coverage.apx'))
     apx = out / 'application.apx'
     _, items = L.split_application(apx.read_text(encoding='utf-8'))
     salt = secrets.token_hex(32).upper()

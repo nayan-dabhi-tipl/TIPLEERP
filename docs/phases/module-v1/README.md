@@ -66,3 +66,36 @@ New access (verified in DEV and by the demo check):
 Passwords unchanged. Loader tests: `core/tools/test/test_load_client_lists.py` 26 PASS (new: admin value refused when not
 Y/N, admin plan). Demo check: SUMMARY all PASS (5 access groups, each portal links exactly its granted applications);
 counts `mv1-s3-demo` unchanged.
+
+## STEP 4 - 7 themes, full Universal Theme coverage, switcher (2026-12-09, D-147)
+Themes: DCM (client) and the shipped core themes Original wireframe, Midnight Indigo, Mocha Mousse, Crimson Charcoal,
+Navy & Gold, Olive Sage - each Light and Dark. The five new ones are derived from the three seed colours
+(`core/tools/theme_seeds.json`) by `core/tools/theme_tokens.py` (26 tokens per mode, every listed pair checked, every
+adjustment recorded: [test-results.md](test-results.md)) and shipped by `core/database/upgrade/0008_module_v1_themes.sql`
+(core version 1.1.0: insert-only rows, the six earlier generic core themes switched off, Original wireframe Light status
+colours corrected). The DCM migration `clients/dcm/migration/themes_module_v1.sql` deletes the 12 extra client themes, moves
+their preferences to DCM (mode kept), sets `THEME_ALLOWED_CODES` to the 7 codes and corrects the DCM Light status colours.
+
+How the colours reach every component:
+- `ptl_theme_pkg.get_theme_css` (application process `PTL_THEME_CSS`, every page, `Cache-Control: no-cache`): `:root` holds
+  the signed-in user's choice (System gives two `prefers-color-scheme` blocks), so the first paint is right without script;
+  then one block per theme and mode for `html[data-ptl-theme][data-ptl-mode]`, and the swatch classes.
+- `core/assets/css/ptl-ut.css` (static file `ptl-ut.1.5.0.min.css`, after the theme style): maps the tokens onto every
+  Theme Roller colour variable of Iris and the APEX widgets (`--ut-*`, `--a-*`, `--u-color-1..45`, `--jui-*`) and overrides
+  the Iris/APEX rules that carry a colour literal (buttons, tree navigation, IR/IG/grid, classic reports, list view,
+  Customize dialog, calendar shell, rich text). No colour literal in the file.
+- Switcher (`ptl-theme-switcher.1.5.0.min.js/css`): "Theme" in the user menu of the portal and of every application opens
+  a dialog with the 7 themes (name + swatch) and Mode Light / Dark / System; a choice is applied at once by setting the two
+  attributes on `<html>` and saved (`PTL_THEME_SAVE` -> `ptl_theme_pkg.save_preference`); a failed save restores the look.
+  The sign-in page uses the company default (no user yet).
+- Static files are version 1.5.0 (old 1.4.0 files removed); `ptl-ut` is a core static file of the starter manifest and was
+  synced into the 13 DCM and the 2 demo applications (`sync_apps.py`).
+
+Coverage test: page 9100 `THEME-COVERAGE` of PTL-STARTER (alerts, all button styles, form fields, classic report, badge
+list, cards, Interactive Report, Interactive Grid, collapsible region); nobody can open it (the starter has no `ptl_app`
+row) and `new_app.py` does not copy it. `tools/test/check_theme_coverage.js` makes a temporary ZZTC user, role and
+`ptl_app` row, tests the switcher, then every variant on the coverage page (IR actions menu open too) and the portal: no
+colour of the Universal Theme default palette (read from the loaded UT style sheets, white and black excepted, the theme's
+own colours excepted), axe 0, one screenshot each; then removes its rows. Result: all PASS.
+Other repairs in this step: `check_demo.js` also removes the theme preferences of its temporary users; the portal no
+longer renders an empty menu link for an application without menus.

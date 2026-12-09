@@ -11,10 +11,10 @@ prompt brand parameters
 @@data/ptl_config_param_dcm_data.sql
 prompt theme colours
 @@data/ptl_theme_token_dcm_data.sql
-prompt DCM theme variants
+prompt DCM company theme (Light and Dark)
 @@data/ptl_theme_variant_dcm_data.sql
-prompt DCM theme catalogue expansion
-@@migration/expand_theme_catalogue.sql
+prompt the 7 themes of module-v1 (allow-list, retired themes, status colours); commits
+@@migration/themes_module_v1.sql
 prompt application icons (skips applications that are not loaded yet)
 @@data/ptl_app_icon_dcm_data.sql
 prompt ===== install_client finished =====
