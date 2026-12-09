@@ -1,0 +1,468 @@
+page 20 (
+    name: Themes
+    alias: THEMES
+    title: Themes
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+    comments {
+        comments: module-v1 STEP 5 (D-148). Admin Console page; every change goes through ptl_admin_pkg (validation, change log).
+    }
+
+    region page-title (
+        name: Themes
+        type: staticContent
+        layout {
+            sequence: 1
+            slot: body
+        }
+        appearance {
+            template: @/hero
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region themes (
+        name: Themes
+        type: interactiveReport
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select v.theme_code, v.theme_name, v.origin_text,
+                       case v.is_allowed when 'Y' then 'Yes' else 'No' end as is_allowed,
+                       case v.is_default when 'Y' then 'Yes' else 'No' end as is_default,
+                       v.user_count
+                  from ptl_admin_theme_v v
+                ```
+        }
+        link {
+            linkColumn: customTarget
+            target: {
+                page: 21
+                clearCache: 21
+                items: {
+                    P21_THEME: \#THEME_CODE#\
+                }
+            }
+            linkIcon: <span role="img" aria-label="Edit" class="fa fa-edit" title="Edit"></span>
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: No rows found.
+        }
+
+
+        column THEME_CODE (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Code
+            }
+            layout {
+                sequence: 1
+            }
+        )
+
+        column THEME_NAME (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Theme
+            }
+            layout {
+                sequence: 2
+            }
+        )
+
+        column ORIGIN_TEXT (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Origin
+            }
+            layout {
+                sequence: 3
+            }
+        )
+
+        column IS_ALLOWED (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Users may choose it
+            }
+            layout {
+                sequence: 4
+            }
+        )
+
+        column IS_DEFAULT (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Company default
+            }
+            layout {
+                sequence: 5
+            }
+        )
+
+        column USER_COUNT (
+            type: plainText
+            source {
+                dataType: NUMBER
+            }
+            heading {
+                heading: Users who chose it
+            }
+            layout {
+                sequence: 6
+            }
+        )
+
+    )
+
+    region company-default (
+        name: Company default and themes for users
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P20_DEFAULT_THEME (
+        type: selectList
+        label {
+            label: Company default theme
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select v.theme_name as d, v.theme_code as r
+                  from ptl_admin_theme_v v
+                 where v.is_allowed = 'Y'
+                 order by v.display_seq
+                ```
+            displayNullValue: false
+        }
+        layout {
+            sequence: 10
+            region: @company-default
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            type: expression
+            plsqlExpression: ptl_config_pkg.get_text(p_param_code => 'DEFAULT_THEME_CODE')
+        }
+    )
+
+    pageItem P20_DEFAULT_MODE (
+        type: radioGroup
+        label {
+            label: Company default mode
+            alignment: left
+        }
+        settings {
+            noOfCols: 3
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:Light;LIGHT,Dark;DARK,System;SYSTEM
+            displayNullValue: false
+        }
+        layout {
+            sequence: 20
+            region: @company-default
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            type: expression
+            plsqlExpression: ptl_config_pkg.get_text(p_param_code => 'DEFAULT_THEME_MODE')
+        }
+    )
+
+    pageItem P20_ALLOWED (
+        type: checkboxGroup
+        label {
+            label: Themes users may choose
+            alignment: left
+        }
+        settings {
+            noOfCols: 2
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select v.theme_name || ' (' || v.origin_text || ')' as d, v.theme_code as r
+                  from ptl_admin_theme_v v
+                 order by v.display_seq
+                ```
+        }
+        layout {
+            sequence: 30
+            region: @company-default
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional
+            templateOptions: #DEFAULT#
+        }
+        source {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                declare
+                   l_list varchar2(4000 char);
+                begin
+                   select listagg(v.theme_code, ':') within group (order by v.display_seq)
+                     into l_list
+                     from ptl_admin_theme_v v
+                    where v.is_allowed = 'Y';
+                   return l_list;
+                end;
+                ```
+        }
+        help {
+            inlineHelpText: The feature switch THEME_SWITCHER (Feature switches) decides whether users can choose at all.
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Save
+        layout {
+            sequence: 10
+            region: @company-default
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    region copy (
+        name: Copy a theme into a client theme
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P20_COPY_SOURCE (
+        type: selectList
+        label {
+            label: Theme to copy
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select v.theme_name || ' (' || v.origin_text || ')' as d, v.theme_code as r
+                  from ptl_admin_theme_v v
+                 order by v.display_seq, v.theme_name
+                ```
+            displayNullValue: true
+            nullDisplayValue: - Choose -
+        }
+        layout {
+            sequence: 10
+            region: @copy
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P20_COPY_CODE (
+        type: textField
+        label {
+            label: New theme code
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @copy
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 50
+        }
+        help {
+            inlineHelpText: Capital letters, digits and _, for example ACME_BLUE.
+        }
+    )
+
+    pageItem P20_COPY_NAME (
+        type: textField
+        label {
+            label: New theme name
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @copy
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 200
+        }
+    )
+
+    button copy (
+        buttonName: COPY
+        label: Copy theme
+        layout {
+            sequence: 10
+            region: @copy
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    process save-themes (
+        name: Save theme settings
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_admin_pkg.set_allowed_themes(p_theme_codes => :P20_ALLOWED);
+                   ptl_admin_pkg.set_company_theme(p_theme_code => :P20_DEFAULT_THEME, p_mode_code => :P20_DEFAULT_MODE);
+                end;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        successMessage {
+            successMessage: Theme settings saved.
+        }
+        serverSideCondition {
+            whenButtonPressed: @save
+        }
+    )
+
+    process copy-theme (
+        name: Copy theme
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_admin_pkg.copy_theme(
+                      p_source_code => :P20_COPY_SOURCE,
+                      p_theme_code  => :P20_COPY_CODE,
+                      p_theme_name  => :P20_COPY_NAME
+                   );
+                   :P21_THEME := upper(:P20_COPY_CODE);
+                end;
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        successMessage {
+            successMessage: Theme copied. Change its colours below and save.
+        }
+        serverSideCondition {
+            whenButtonPressed: @copy
+        }
+    )
+
+    branch (
+        name: To the customizer
+        execution {
+            sequence: 10
+        }
+        behavior {
+            target: {
+                page: 21
+            }
+        }
+        serverSideCondition {
+            whenButtonPressed: @copy
+        }
+    )
+
+)

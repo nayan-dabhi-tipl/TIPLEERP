@@ -1,0 +1,414 @@
+list navigation-bar (
+    name: Navigation Bar
+
+    entry all-apps (
+        label: All apps
+        icon {
+            imageIconCssClasses: fa-th-large
+        }
+        layout {
+            sequence: 5
+        }
+        link {
+            target: {
+                type: url
+                url: &PTL_PORTAL_URL.
+            }
+        }
+        serverSideCondition {
+            type: userIsAuthenticated
+        }
+    )
+
+    entry app-user (
+        label: &APP_USER.
+        icon {
+            imageIconCssClasses: fa-user
+        }
+        layout {
+            sequence: 10
+        }
+        link {
+            target: {
+                type: url
+                url: #
+            }
+        }
+        userDefinedAttributes {
+            2: has-username
+        }
+    )
+
+    entry list_item (
+        label: ---
+        layout {
+            sequence: 20
+            parentEntry: @app-user
+        }
+        link {
+            target: {
+                type: url
+                url: separator
+            }
+        }
+        serverSideCondition {
+            type: userIsAuthenticated
+        }
+    )
+
+    entry sign-out (
+        label: Sign Out
+        icon {
+            imageIconCssClasses: fa-sign-out
+        }
+        layout {
+            sequence: 30
+            parentEntry: @app-user
+        }
+        link {
+            target: {
+                page: LOGIN
+            }
+        }
+        serverSideCondition {
+            type: userIsAuthenticated
+        }
+    )
+
+    entry theme-switcher (
+        label: Theme
+        icon {
+            imageIconCssClasses: fa-adjust
+        }
+        layout {
+            sequence: 25
+            parentEntry: @app-user
+        }
+        link {
+            target: {
+                type: url
+                url: #ptl-theme
+            }
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: apex_authentication.is_authenticated and ptl_theme_pkg.is_switcher_enabled = 'Y'
+        }
+    )
+
+)
+
+list ptl-app-menu (
+    name: PTL Application Menu
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            select v.lvl, v.label, v.target, v.is_current, v.image
+              from ptl_app_menu_list_v v
+             order by v.sort_category, v.sort_menu, v.lvl
+            ```
+    }
+    subscription {
+        master: @/1100/ptl-app-menu
+    }
+)
+
+list navigation-menu (
+    name: Navigation Menu
+
+    entry home (
+        label: Home
+        icon {
+            imageIconCssClasses: fa-home
+        }
+        layout {
+            sequence: 10
+        }
+        link {
+            target: {
+                page: 1
+            }
+        }
+    )
+
+)
+
+
+list admin-menu (
+    name: Admin Console Menu
+
+    entry home (
+        label: Dashboard
+        icon {
+            imageIconCssClasses: fa-dashboard
+        }
+        layout {
+            sequence: 10
+        }
+        link {
+            target: {
+                page: 1
+            }
+        }
+        isCurrent {
+            type: pages
+            pages: 1
+        }
+    )
+
+    entry branding (
+        label: Branding
+        icon {
+            imageIconCssClasses: fa-image
+        }
+        layout {
+            sequence: 20
+        }
+        link {
+            target: {
+                page: 10
+            }
+        }
+        isCurrent {
+            type: pages
+            pages: 10
+        }
+    )
+
+    entry themes (
+        label: Themes
+        icon {
+            imageIconCssClasses: fa-paint-brush
+        }
+        layout {
+            sequence: 30
+        }
+        link {
+            target: {
+                page: 20
+            }
+        }
+        isCurrent {
+            type: pages
+            pages: 20
+        }
+    )
+
+    entry customizer (
+        label: Theme customizer
+        icon {
+            imageIconCssClasses: fa-palette
+        }
+        layout {
+            sequence: 40
+        }
+        link {
+            target: {
+                page: 21
+            }
+        }
+        isCurrent {
+            type: pages
+            pages: 21
+        }
+    )
+
+    entry applications (
+        label: Applications
+        icon {
+            imageIconCssClasses: fa-cubes
+        }
+        layout {
+            sequence: 50
+        }
+        link {
+            target: {
+                page: 30
+            }
+        }
+        isCurrent {
+            type: pages
+            pages: [
+                30
+                31
+            ]
+        }
+    )
+
+    entry menus (
+        label: Menus
+        icon {
+            imageIconCssClasses: fa-bars
+        }
+        layout {
+            sequence: 60
+        }
+        link {
+            target: {
+                page: 40
+            }
+        }
+        isCurrent {
+            type: pages
+            pages: [
+                40
+                41
+                42
+            ]
+        }
+    )
+
+    entry categories (
+        label: Menu categories
+        icon {
+            imageIconCssClasses: fa-tags
+        }
+        layout {
+            sequence: 70
+        }
+        link {
+            target: {
+                page: 50
+            }
+        }
+        isCurrent {
+            type: pages
+            pages: [
+                50
+                51
+            ]
+        }
+    )
+
+    entry roles (
+        label: Roles and access
+        icon {
+            imageIconCssClasses: fa-key
+        }
+        layout {
+            sequence: 80
+        }
+        link {
+            target: {
+                page: 60
+            }
+        }
+        isCurrent {
+            type: pages
+            pages: [
+                60
+                61
+            ]
+        }
+    )
+
+    entry users (
+        label: Users
+        icon {
+            imageIconCssClasses: fa-users
+        }
+        layout {
+            sequence: 90
+        }
+        link {
+            target: {
+                page: 70
+            }
+        }
+        isCurrent {
+            type: pages
+            pages: [
+                70
+                71
+                72
+            ]
+        }
+    )
+
+    entry parameters (
+        label: Parameters
+        icon {
+            imageIconCssClasses: fa-sliders
+        }
+        layout {
+            sequence: 100
+        }
+        link {
+            target: {
+                page: 80
+            }
+        }
+        isCurrent {
+            type: pages
+            pages: [
+                80
+                81
+            ]
+        }
+    )
+
+    entry features (
+        label: Feature switches
+        icon {
+            imageIconCssClasses: fa-toggle-on
+        }
+        layout {
+            sequence: 110
+        }
+        link {
+            target: {
+                page: 85
+            }
+        }
+        isCurrent {
+            type: pages
+            pages: [
+                85
+                86
+            ]
+        }
+    )
+
+    entry hooks (
+        label: Hooks
+        icon {
+            imageIconCssClasses: fa-plug
+        }
+        layout {
+            sequence: 120
+        }
+        link {
+            target: {
+                page: 87
+            }
+        }
+        isCurrent {
+            type: pages
+            pages: [
+                87
+                88
+            ]
+        }
+    )
+
+    entry change-log (
+        label: Change log
+        icon {
+            imageIconCssClasses: fa-history
+        }
+        layout {
+            sequence: 130
+        }
+        link {
+            target: {
+                page: 90
+            }
+        }
+        isCurrent {
+            type: pages
+            pages: 90
+        }
+    )
+
+)

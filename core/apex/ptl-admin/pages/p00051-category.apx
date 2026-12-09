@@ -1,0 +1,369 @@
+page 51 (
+    name: Category
+    alias: CATEGORY
+    title: Menu category
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        chained: false
+        resizable: false
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+    comments {
+        comments: module-v1 STEP 5 (D-148). Admin Console page; every change goes through ptl_admin_pkg (validation, change log).
+    }
+
+    region category (
+        name: Category
+        type: form
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select c.category_code, c.category_name, c.icon_class, c.display_seq, c.row_version, c.menu_count
+                  from ptl_admin_category_v c
+                ```
+        }
+        edit {
+            enabled: false
+        }
+    )
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 90
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P51_CATEGORY_CODE (
+        type: textField
+        label {
+            label: Code
+            alignment: left
+        }
+        readOnly {
+            type: itemIsNotNull
+            item: P51_ROW_VERSION
+        }
+        layout {
+            sequence: 10
+            region: @category
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+            maxLength: 30
+        }
+        source {
+            formRegion: @category
+            column: CATEGORY_CODE
+            dataType: varchar2
+            primaryKey: true
+        }
+    )
+
+    pageItem P51_CATEGORY_NAME (
+        type: textField
+        label {
+            label: Name
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @category
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+            maxLength: 100
+        }
+        source {
+            formRegion: @category
+            column: CATEGORY_NAME
+            dataType: varchar2
+        }
+    )
+
+    pageItem P51_ICON_CLASS (
+        type: textField
+        label {
+            label: Icon (Font APEX class)
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @category
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+            maxLength: 100
+        }
+        source {
+            formRegion: @category
+            column: ICON_CLASS
+            dataType: varchar2
+        }
+    )
+
+    pageItem P51_DISPLAY_SEQ (
+        type: numberField
+        label {
+            label: Order
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            region: @category
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @category
+            column: DISPLAY_SEQ
+            dataType: number
+        }
+    )
+
+    pageItem P51_MENU_COUNT (
+        type: displayOnly
+        label {
+            label: Menus using it
+            alignment: left
+        }
+        layout {
+            sequence: 50
+            region: @category
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @category
+            column: MENU_COUNT
+            dataType: number
+        }
+    )
+
+    pageItem P51_ROW_VERSION (
+        type: hidden
+        layout {
+            sequence: 60
+            region: @category
+            slot: regionBody
+        }
+        source {
+            formRegion: @category
+            column: ROW_VERSION
+            dataType: number
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            action: definedByDynamicAction
+            executeValidations: false
+        }
+    )
+
+    button delete (
+        buttonName: DELETE
+        label: Delete
+        layout {
+            sequence: 15
+            region: @buttons
+            slot: delete
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--danger
+            ]
+        }
+        behavior {
+            type: standard
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: Delete this category? Only a category that no menu uses can be deleted.
+            style: danger
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P51_ROW_VERSION
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Save
+        layout {
+            sequence: 20
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    process initialize-form (
+        name: Initialize form
+        type: formInitialization
+        formRegion: @category
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+    )
+
+    process save-category (
+        name: Save category
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_admin_pkg.save_category(
+                      p_category_code => :P51_CATEGORY_CODE,
+                      p_category_name => :P51_CATEGORY_NAME,
+                      p_icon_class    => :P51_ICON_CLASS,
+                      p_display_seq   => :P51_DISPLAY_SEQ,
+                      p_row_version   => :P51_ROW_VERSION
+                   );
+                end;
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        successMessage {
+            successMessage: Category saved.
+        }
+        serverSideCondition {
+            whenButtonPressed: @save
+        }
+    )
+
+    process delete-category (
+        name: Delete category
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_admin_pkg.delete_category(p_category_code => :P51_CATEGORY_CODE);
+                end;
+                ```
+        }
+        execution {
+            sequence: 30
+        }
+        successMessage {
+            successMessage: Category deleted.
+        }
+        serverSideCondition {
+            whenButtonPressed: @delete
+        }
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        execution {
+            sequence: 90
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: SAVE,CREATE,DELETE
+        }
+    )
+
+    dynamicAction cancel-dialog (
+        name: Cancel Dialog
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @cancel
+        }
+
+        action native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)

@@ -1,0 +1,350 @@
+page 42 (
+    name: Menu sync
+    alias: MENU-SYNC
+    title: Menu sync
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+    comments {
+        comments: module-v1 STEP 5 (D-148). Admin Console page; every change goes through ptl_admin_pkg (validation, change log).
+    }
+
+    region page-title (
+        name: Menu sync
+        type: staticContent
+        layout {
+            sequence: 1
+            slot: body
+        }
+        appearance {
+            template: @/hero
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region choose (
+        name: Application
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P42_APP (
+        type: selectList
+        label {
+            label: Application
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select v.app_name || ' (' || v.app_code || ')' as d, v.app_code as r
+                  from ptl_admin_app_v v
+                 where v.apex_app_id is not null
+                 order by v.display_seq
+                ```
+            displayNullValue: true
+            nullDisplayValue: - Choose -
+        }
+        layout {
+            sequence: 10
+            region: @choose
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            type: item
+            item: P40_APP
+            used: onlyWhenSessionStateIsNull
+        }
+    )
+
+    button preview (
+        buttonName: PREVIEW
+        label: Preview
+        layout {
+            sequence: 10
+            region: @choose
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    region preview-report (
+        name: Preview
+        type: classicReport
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select s.change_code, s.apex_page_alias, s.page_name, s.menu_code, s.menu_name, s.is_active
+                  from table(ptl_admin_pkg.sync_preview(:P42_APP)) s
+                 where s.change_code <> 'SAME'
+                ```
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P42_APP
+        }
+        componentAppearance {
+            templateType: theme
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+
+
+        column CHANGE_CODE (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            heading {
+                heading: Change
+            }
+            layout {
+                sequence: 1
+            }
+        )
+
+        column APEX_PAGE_ALIAS (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: Page alias
+            }
+            layout {
+                sequence: 2
+            }
+        )
+
+        column PAGE_NAME (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Page name
+            }
+            layout {
+                sequence: 3
+            }
+        )
+
+        column MENU_CODE (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            heading {
+                heading: Menu code
+            }
+            layout {
+                sequence: 4
+            }
+        )
+
+        column MENU_NAME (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            heading {
+                heading: Menu name
+            }
+            layout {
+                sequence: 5
+            }
+        )
+
+        column IS_ACTIVE (
+            reportColumnQueryId: 6
+            derivedColumn: N
+            heading {
+                heading: Menu active
+            }
+            layout {
+                sequence: 6
+            }
+        )
+
+    )
+
+    region apply (
+        name: Apply
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P42_APP
+        }
+    )
+
+    pageItem P42_SELECTED (
+        type: checkboxGroup
+        label {
+            label: Rows to apply
+            alignment: left
+        }
+        settings {
+            noOfCols: 1
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select s.change_code || ': ' || coalesce(s.page_name, s.menu_name) || ' (' || s.apex_page_alias || ')' as d,
+                       s.apex_page_alias as r
+                  from table(ptl_admin_pkg.sync_preview(:P42_APP)) s
+                 where s.change_code <> 'SAME'
+                ```
+        }
+        layout {
+            sequence: 10
+            region: @apply
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional
+            templateOptions: #DEFAULT#
+        }
+        help {
+            inlineHelpText: NEW adds a menu, CHANGED takes the page name, REMOVED deactivates the menu (it is never deleted).
+        }
+    )
+
+    pageItem P42_CATEGORY (
+        type: selectList
+        label {
+            label: Category of new menus
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select c.category_name as d, c.category_code as r
+                  from ptl_admin_category_v c
+                 order by c.display_seq
+                ```
+            displayNullValue: false
+        }
+        layout {
+            sequence: 20
+            region: @apply
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    button apply_sync (
+        buttonName: APPLY_SYNC
+        label: Apply selected rows
+        layout {
+            sequence: 10
+            region: @apply
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            warnOnUnsavedChanges: doNotCheck
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: Apply the selected rows to the menus?
+            style: information
+        }
+    )
+
+    button back (
+        buttonName: BACK
+        label: Back to menus
+        layout {
+            sequence: 20
+            region: @choose
+            slot: previous
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            action: redirectThisApp
+            target: {
+                page: 40
+                clearCache: 40
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    process apply-sync (
+        name: Apply sync
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                declare
+                   l_count pls_integer;
+                begin
+                   l_count := ptl_admin_pkg.sync_apply(
+                      p_app_code      => :P42_APP,
+                      p_page_aliases  => :P42_SELECTED,
+                      p_category_code => :P42_CATEGORY
+                   );
+                   :P42_SELECTED := null;
+                   apex_application.g_print_success_message := l_count || ' menu(s) changed.';
+                end;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        serverSideCondition {
+            whenButtonPressed: @apply_sync
+        }
+    )
+
+)

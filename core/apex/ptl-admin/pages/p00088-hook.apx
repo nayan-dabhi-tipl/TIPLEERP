@@ -1,0 +1,456 @@
+page 88 (
+    name: Hook
+    alias: HOOK
+    title: Client hook
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        chained: false
+        resizable: false
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+    comments {
+        comments: module-v1 STEP 5 (D-148). Admin Console page; every change goes through ptl_admin_pkg (validation, change log).
+    }
+
+    region hook (
+        name: Hook
+        type: form
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select h.hook_point_code, h.procedure_name, h.run_seq, h.is_enabled, h.on_error_code, h.row_version,
+                       h.failure_count, h.last_error
+                  from ptl_admin_hook_v h
+                ```
+        }
+        edit {
+            enabled: false
+        }
+    )
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 90
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P88_HOOK_POINT_CODE (
+        type: selectList
+        label {
+            label: Hook point
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select hp.hook_point_name as d, hp.hook_point_code as r
+                  from ptl_hook_point hp
+                 order by hp.display_seq
+                ```
+            displayNullValue: true
+            nullDisplayValue: - Choose -
+        }
+        layout {
+            sequence: 10
+            region: @hook
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @hook
+            column: HOOK_POINT_CODE
+            dataType: varchar2
+            primaryKey: true
+        }
+    )
+
+    pageItem P88_PROCEDURE_NAME (
+        type: textField
+        label {
+            label: Procedure (package.procedure)
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @hook
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+            maxLength: 261
+        }
+        source {
+            formRegion: @hook
+            column: PROCEDURE_NAME
+            dataType: varchar2
+            primaryKey: true
+        }
+    )
+
+    pageItem P88_RUN_SEQ (
+        type: numberField
+        label {
+            label: Order
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @hook
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @hook
+            column: RUN_SEQ
+            dataType: number
+        }
+    )
+
+    pageItem P88_IS_ENABLED (
+        type: switch
+        label {
+            label: On
+            alignment: left
+        }
+        settings {
+            useDefaults: false
+            onValue: Y
+            onLabel: Yes
+            offValue: N
+            offLabel: No
+        }
+        layout {
+            sequence: 40
+            region: @hook
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @hook
+            column: IS_ENABLED
+            dataType: varchar2
+        }
+    )
+
+    pageItem P88_ON_ERROR_CODE (
+        type: selectList
+        label {
+            label: On error
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:Continue (the portal goes on);CONTINUE,Deny sign-in (After sign-in only);DENY_ON_ERROR
+            displayNullValue: false
+        }
+        layout {
+            sequence: 50
+            region: @hook
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @hook
+            column: ON_ERROR_CODE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P88_FAILURE_COUNT (
+        type: displayOnly
+        label {
+            label: Failures in a row
+            alignment: left
+        }
+        layout {
+            sequence: 60
+            region: @hook
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @hook
+            column: FAILURE_COUNT
+            dataType: number
+        }
+    )
+
+    pageItem P88_LAST_ERROR (
+        type: displayOnly
+        label {
+            label: Last error
+            alignment: left
+        }
+        layout {
+            sequence: 70
+            region: @hook
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @hook
+            column: LAST_ERROR
+            dataType: varchar2
+        }
+    )
+
+    pageItem P88_TEST_RESULT (
+        type: displayOnly
+        label {
+            label: Test result
+            alignment: left
+        }
+        layout {
+            sequence: 80
+            region: @hook
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P88_ROW_VERSION (
+        type: hidden
+        layout {
+            sequence: 90
+            region: @hook
+            slot: regionBody
+        }
+        source {
+            formRegion: @hook
+            column: ROW_VERSION
+            dataType: number
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            action: definedByDynamicAction
+            executeValidations: false
+        }
+    )
+
+    button test (
+        buttonName: TEST
+        label: Test call
+        layout {
+            sequence: 15
+            region: @buttons
+            slot: previous
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Save
+        layout {
+            sequence: 20
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    process initialize-form (
+        name: Initialize form
+        type: formInitialization
+        formRegion: @hook
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+    )
+
+    process default-hook (
+        name: New hook defaults
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   if :P88_ROW_VERSION is null and :P88_RUN_SEQ is null then
+                      :P88_RUN_SEQ := 10;
+                      :P88_IS_ENABLED := 'N';
+                      :P88_ON_ERROR_CODE := 'CONTINUE';
+                   end if;
+                end;
+                ```
+        }
+        execution {
+            sequence: 20
+            point: beforeHeader
+        }
+    )
+
+    process save-hook (
+        name: Save hook
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_admin_pkg.save_hook(
+                      p_hook_point_code => :P88_HOOK_POINT_CODE,
+                      p_procedure_name  => :P88_PROCEDURE_NAME,
+                      p_run_seq         => :P88_RUN_SEQ,
+                      p_is_enabled      => :P88_IS_ENABLED,
+                      p_on_error_code   => :P88_ON_ERROR_CODE,
+                      p_row_version     => :P88_ROW_VERSION
+                   );
+                end;
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        successMessage {
+            successMessage: Hook saved.
+        }
+        serverSideCondition {
+            whenButtonPressed: @save
+        }
+    )
+
+    process test-hook (
+        name: Test hook
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   :P88_TEST_RESULT := ptl_admin_pkg.test_hook(p_hook_point_code => :P88_HOOK_POINT_CODE,
+                                                              p_procedure_name  => :P88_PROCEDURE_NAME);
+                end;
+                ```
+        }
+        execution {
+            sequence: 30
+        }
+        serverSideCondition {
+            whenButtonPressed: @test
+        }
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        execution {
+            sequence: 90
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: SAVE
+        }
+    )
+
+    dynamicAction cancel-dialog (
+        name: Cancel Dialog
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @cancel
+        }
+
+        action native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)

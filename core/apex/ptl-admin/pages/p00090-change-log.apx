@@ -1,0 +1,194 @@
+page 90 (
+    name: Change log
+    alias: CHANGE-LOG
+    title: Change log
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+    comments {
+        comments: module-v1 STEP 5 (D-148). Admin Console page; every change goes through ptl_admin_pkg (validation, change log). Read only.
+    }
+
+    region page-title (
+        name: Change log
+        type: staticContent
+        layout {
+            sequence: 1
+            slot: body
+        }
+        appearance {
+            template: @/hero
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region changes (
+        name: Change log
+        type: interactiveReport
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select c.change_id, c.changed_at, c.changed_by, c.source_code, c.table_name, c.business_key, c.action_code,
+                       c.column_name, c.old_value, c.new_value
+                  from ptl_admin_change_v c
+                ```
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: No rows found.
+        }
+
+
+        column CHANGE_ID (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: No.
+            }
+            layout {
+                sequence: 1
+            }
+        )
+
+        column CHANGED_AT (
+            type: plainText
+            source {
+                dataType: DATE
+            }
+            heading {
+                heading: When
+            }
+            layout {
+                sequence: 2
+            }
+        )
+
+        column CHANGED_BY (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Who
+            }
+            layout {
+                sequence: 3
+            }
+        )
+
+        column SOURCE_CODE (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Source
+            }
+            layout {
+                sequence: 4
+            }
+        )
+
+        column TABLE_NAME (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Table
+            }
+            layout {
+                sequence: 5
+            }
+        )
+
+        column BUSINESS_KEY (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Record
+            }
+            layout {
+                sequence: 6
+            }
+        )
+
+        column ACTION_CODE (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Action
+            }
+            layout {
+                sequence: 7
+            }
+        )
+
+        column COLUMN_NAME (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Column
+            }
+            layout {
+                sequence: 8
+            }
+        )
+
+        column OLD_VALUE (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Old value
+            }
+            layout {
+                sequence: 9
+            }
+        )
+
+        column NEW_VALUE (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: New value
+            }
+            layout {
+                sequence: 10
+            }
+        )
+
+    )
+
+)

@@ -1,0 +1,472 @@
+page 41 (
+    name: Menu
+    alias: MENU
+    title: Menu
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        chained: false
+        resizable: false
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+    comments {
+        comments: module-v1 STEP 5 (D-148). Admin Console page; every change goes through ptl_admin_pkg (validation, change log).
+    }
+
+    region menu (
+        name: Menu
+        type: form
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select v.app_code, v.menu_code, v.menu_name, v.category_code, v.apex_page_alias, v.icon_class,
+                       v.display_seq, v.is_active, v.row_version, v.page_status
+                  from ptl_admin_menu_v v
+                ```
+        }
+        edit {
+            enabled: false
+        }
+    )
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 90
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P41_APP_CODE (
+        type: displayOnly
+        label {
+            label: Application
+            alignment: left
+        }
+        layout {
+            sequence: 5
+            region: @menu
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @menu
+            column: APP_CODE
+            dataType: varchar2
+            primaryKey: true
+        }
+    )
+
+    pageItem P41_MENU_CODE (
+        type: textField
+        label {
+            label: Code
+            alignment: left
+        }
+        readOnly {
+            type: itemIsNotNull
+            item: P41_ROW_VERSION
+        }
+        layout {
+            sequence: 10
+            region: @menu
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+            maxLength: 60
+        }
+        source {
+            formRegion: @menu
+            column: MENU_CODE
+            dataType: varchar2
+            primaryKey: true
+        }
+        help {
+            inlineHelpText: Capital letters, digits and _. Cannot be changed later.
+        }
+    )
+
+    pageItem P41_MENU_NAME (
+        type: textField
+        label {
+            label: Name
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @menu
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+            maxLength: 200
+        }
+        source {
+            formRegion: @menu
+            column: MENU_NAME
+            dataType: varchar2
+        }
+    )
+
+    pageItem P41_CATEGORY_CODE (
+        type: selectList
+        label {
+            label: Category
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select c.category_name as d, c.category_code as r
+                  from ptl_admin_category_v c
+                 order by c.display_seq
+                ```
+            displayNullValue: true
+            nullDisplayValue: - Choose -
+        }
+        layout {
+            sequence: 30
+            region: @menu
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @menu
+            column: CATEGORY_CODE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P41_APEX_PAGE_ALIAS (
+        type: combobox
+        label {
+            label: Page
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select p.apex_page_alias as r
+                  from ptl_admin_apex_page_v p
+                 where p.app_code = :P41_APP_CODE
+                   and p.page_id between 2 and 8999
+                 order by p.page_id
+                ```
+        }
+        layout {
+            sequence: 40
+            region: @menu
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+            maxLength: 255
+        }
+        source {
+            formRegion: @menu
+            column: APEX_PAGE_ALIAS
+            dataType: varchar2
+        }
+        help {
+            inlineHelpText: Choose a page of the application, or type the alias of a page that is not built yet: the menu then opens the Coming soon page.
+        }
+    )
+
+    pageItem P41_PAGE_STATUS (
+        type: displayOnly
+        label {
+            label: Opens
+            alignment: left
+        }
+        layout {
+            sequence: 45
+            region: @menu
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @menu
+            column: PAGE_STATUS
+            dataType: varchar2
+        }
+    )
+
+    pageItem P41_ICON_CLASS (
+        type: textField
+        label {
+            label: Icon (Font APEX class)
+            alignment: left
+        }
+        layout {
+            sequence: 50
+            region: @menu
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+            maxLength: 100
+        }
+        source {
+            formRegion: @menu
+            column: ICON_CLASS
+            dataType: varchar2
+        }
+    )
+
+    pageItem P41_DISPLAY_SEQ (
+        type: numberField
+        label {
+            label: Order
+            alignment: left
+        }
+        layout {
+            sequence: 60
+            region: @menu
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @menu
+            column: DISPLAY_SEQ
+            dataType: number
+        }
+    )
+
+    pageItem P41_IS_ACTIVE (
+        type: switch
+        label {
+            label: Active
+            alignment: left
+        }
+        settings {
+            useDefaults: false
+            onValue: Y
+            onLabel: Yes
+            offValue: N
+            offLabel: No
+        }
+        layout {
+            sequence: 70
+            region: @menu
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @menu
+            column: IS_ACTIVE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P41_ROW_VERSION (
+        type: hidden
+        layout {
+            sequence: 80
+            region: @menu
+            slot: regionBody
+        }
+        source {
+            formRegion: @menu
+            column: ROW_VERSION
+            dataType: number
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            action: definedByDynamicAction
+            executeValidations: false
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Save
+        layout {
+            sequence: 20
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    process initialize-form (
+        name: Initialize form
+        type: formInitialization
+        formRegion: @menu
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+    )
+
+    process default-app (
+        name: Application of a new menu
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   if :P41_APP_CODE is null then
+                      :P41_APP_CODE := :P40_APP;
+                      :P41_IS_ACTIVE := 'Y';
+                   end if;
+                end;
+                ```
+        }
+        execution {
+            sequence: 20
+            point: beforeHeader
+        }
+    )
+
+    process save-menu (
+        name: Save menu
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_admin_pkg.save_menu(
+                      p_app_code        => :P41_APP_CODE,
+                      p_menu_code       => :P41_MENU_CODE,
+                      p_menu_name       => :P41_MENU_NAME,
+                      p_category_code   => :P41_CATEGORY_CODE,
+                      p_apex_page_alias => :P41_APEX_PAGE_ALIAS,
+                      p_icon_class      => :P41_ICON_CLASS,
+                      p_display_seq     => :P41_DISPLAY_SEQ,
+                      p_is_active       => :P41_IS_ACTIVE,
+                      p_row_version     => :P41_ROW_VERSION
+                   );
+                end;
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        successMessage {
+            successMessage: Menu saved.
+        }
+        serverSideCondition {
+            whenButtonPressed: @save
+        }
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        execution {
+            sequence: 90
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: SAVE,CREATE,DELETE
+        }
+    )
+
+    dynamicAction cancel-dialog (
+        name: Cancel Dialog
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @cancel
+        }
+
+        action native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)

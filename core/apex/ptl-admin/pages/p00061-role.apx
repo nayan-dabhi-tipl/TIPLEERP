@@ -1,0 +1,329 @@
+page 61 (
+    name: Role
+    alias: ROLE
+    title: Role
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        chained: false
+        resizable: false
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+    comments {
+        comments: module-v1 STEP 5 (D-148). Admin Console page; every change goes through ptl_admin_pkg (validation, change log).
+    }
+
+    region role (
+        name: Role
+        type: form
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select r.role_code, r.role_name, r.description, r.is_active, r.row_version, r.app_codes
+                  from ptl_admin_role_v r
+                ```
+        }
+        edit {
+            enabled: false
+        }
+    )
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 90
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P61_ROLE_CODE (
+        type: textField
+        label {
+            label: Code
+            alignment: left
+        }
+        readOnly {
+            type: itemIsNotNull
+            item: P61_ROW_VERSION
+        }
+        layout {
+            sequence: 10
+            region: @role
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+            maxLength: 60
+        }
+        source {
+            formRegion: @role
+            column: ROLE_CODE
+            dataType: varchar2
+            primaryKey: true
+        }
+    )
+
+    pageItem P61_ROLE_NAME (
+        type: textField
+        label {
+            label: Name
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @role
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+            maxLength: 200
+        }
+        source {
+            formRegion: @role
+            column: ROLE_NAME
+            dataType: varchar2
+        }
+    )
+
+    pageItem P61_DESCRIPTION (
+        type: textarea
+        label {
+            label: Description
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @role
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 1000
+        }
+        source {
+            formRegion: @role
+            column: DESCRIPTION
+            dataType: varchar2
+        }
+    )
+
+    pageItem P61_IS_ACTIVE (
+        type: switch
+        label {
+            label: Active
+            alignment: left
+        }
+        settings {
+            useDefaults: false
+            onValue: Y
+            onLabel: Yes
+            offValue: N
+            offLabel: No
+        }
+        layout {
+            sequence: 40
+            region: @role
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @role
+            column: IS_ACTIVE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P61_APP_CODES (
+        type: shuttle
+        label {
+            label: Applications this role grants
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select v.app_name || ' (' || v.app_code || ')' as d, v.app_code as r
+                  from ptl_admin_app_v v
+                 order by v.display_seq
+                ```
+        }
+        layout {
+            sequence: 50
+            region: @role
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @role
+            column: APP_CODES
+            dataType: varchar2
+        }
+    )
+
+    pageItem P61_ROW_VERSION (
+        type: hidden
+        layout {
+            sequence: 60
+            region: @role
+            slot: regionBody
+        }
+        source {
+            formRegion: @role
+            column: ROW_VERSION
+            dataType: number
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            action: definedByDynamicAction
+            executeValidations: false
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Save
+        layout {
+            sequence: 20
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    process initialize-form (
+        name: Initialize form
+        type: formInitialization
+        formRegion: @role
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+    )
+
+    process save-role (
+        name: Save role
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_admin_pkg.save_role(
+                      p_role_code   => :P61_ROLE_CODE,
+                      p_role_name   => :P61_ROLE_NAME,
+                      p_description => :P61_DESCRIPTION,
+                      p_is_active   => :P61_IS_ACTIVE,
+                      p_row_version => :P61_ROW_VERSION
+                   );
+                   ptl_admin_pkg.set_role_apps(p_role_code => :P61_ROLE_CODE, p_app_codes => :P61_APP_CODES);
+                end;
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        successMessage {
+            successMessage: Role saved.
+        }
+        serverSideCondition {
+            whenButtonPressed: @save
+        }
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        execution {
+            sequence: 90
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: SAVE,CREATE,DELETE
+        }
+    )
+
+    dynamicAction cancel-dialog (
+        name: Cancel Dialog
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @cancel
+        }
+
+        action native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)

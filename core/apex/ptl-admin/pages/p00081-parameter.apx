@@ -1,0 +1,419 @@
+page 81 (
+    name: Parameter
+    alias: PARAMETER
+    title: Configuration parameter
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        chained: false
+        resizable: false
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+    comments {
+        comments: module-v1 STEP 5 (D-148). Admin Console page; every change goes through ptl_admin_pkg (validation, change log).
+    }
+
+    region param (
+        name: Parameter
+        type: form
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select p.param_code, p.param_value, p.description, p.data_type, p.default_value, p.is_editable,
+                       p.min_value, p.max_value, p.allowed_values
+                  from ptl_admin_param_v p
+                ```
+        }
+        edit {
+            enabled: false
+        }
+    )
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 90
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P81_PARAM_CODE (
+        type: displayOnly
+        label {
+            label: Parameter
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @param
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @param
+            column: PARAM_CODE
+            dataType: varchar2
+            primaryKey: true
+        }
+    )
+
+    pageItem P81_DESCRIPTION (
+        type: displayOnly
+        label {
+            label: What it controls
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @param
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @param
+            column: DESCRIPTION
+            dataType: varchar2
+        }
+    )
+
+    pageItem P81_DATA_TYPE (
+        type: displayOnly
+        label {
+            label: Type
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @param
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @param
+            column: DATA_TYPE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P81_ALLOWED_VALUES (
+        type: displayOnly
+        label {
+            label: Allowed values
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            region: @param
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @param
+            column: ALLOWED_VALUES
+            dataType: varchar2
+        }
+    )
+
+    pageItem P81_MIN_VALUE (
+        type: displayOnly
+        label {
+            label: Smallest
+            alignment: left
+        }
+        layout {
+            sequence: 50
+            region: @param
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @param
+            column: MIN_VALUE
+            dataType: number
+        }
+    )
+
+    pageItem P81_MAX_VALUE (
+        type: displayOnly
+        label {
+            label: Largest
+            alignment: left
+        }
+        layout {
+            sequence: 60
+            region: @param
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @param
+            column: MAX_VALUE
+            dataType: number
+        }
+    )
+
+    pageItem P81_DEFAULT_VALUE (
+        type: displayOnly
+        label {
+            label: Core default
+            alignment: left
+        }
+        layout {
+            sequence: 70
+            region: @param
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @param
+            column: DEFAULT_VALUE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P81_IS_EDITABLE (
+        type: hidden
+        layout {
+            sequence: 75
+            region: @param
+            slot: regionBody
+        }
+        source {
+            formRegion: @param
+            column: IS_EDITABLE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P81_PARAM_VALUE (
+        type: textarea
+        label {
+            label: Value
+            alignment: left
+        }
+        layout {
+            sequence: 80
+            region: @param
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+            maxLength: 4000
+        }
+        source {
+            formRegion: @param
+            column: PARAM_VALUE
+            dataType: varchar2
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            action: definedByDynamicAction
+            executeValidations: false
+        }
+    )
+
+    button restore (
+        buttonName: RESTORE
+        label: Restore default
+        layout {
+            sequence: 15
+            region: @buttons
+            slot: previous
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: Set this parameter back to its core default?
+            style: information
+        }
+        serverSideCondition {
+            type: item=value
+            item: P81_IS_EDITABLE
+            value: Y
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Save
+        layout {
+            sequence: 20
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            warnOnUnsavedChanges: doNotCheck
+        }
+        serverSideCondition {
+            type: item=value
+            item: P81_IS_EDITABLE
+            value: Y
+        }
+    )
+
+    process initialize-form (
+        name: Initialize form
+        type: formInitialization
+        formRegion: @param
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+    )
+
+    process save-param (
+        name: Save parameter
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_admin_pkg.set_param(p_param_code => :P81_PARAM_CODE, p_param_value => :P81_PARAM_VALUE);
+                end;
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        successMessage {
+            successMessage: Parameter saved.
+        }
+        serverSideCondition {
+            whenButtonPressed: @save
+        }
+    )
+
+    process restore-param (
+        name: Restore default
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_admin_pkg.restore_param_default(p_param_code => :P81_PARAM_CODE);
+                end;
+                ```
+        }
+        execution {
+            sequence: 30
+        }
+        successMessage {
+            successMessage: Core default restored.
+        }
+        serverSideCondition {
+            whenButtonPressed: @restore
+        }
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        execution {
+            sequence: 90
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: SAVE,RESTORE
+        }
+    )
+
+    dynamicAction cancel-dialog (
+        name: Cancel Dialog
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @cancel
+        }
+
+        action native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)

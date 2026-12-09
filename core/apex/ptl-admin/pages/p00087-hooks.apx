@@ -1,0 +1,254 @@
+page 87 (
+    name: Hooks
+    alias: HOOKS
+    title: Client hooks
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+    comments {
+        comments: module-v1 STEP 5 (D-148). Admin Console page; every change goes through ptl_admin_pkg (validation, change log).
+    }
+
+    region page-title (
+        name: Client hooks
+        type: staticContent
+        layout {
+            sequence: 1
+            slot: body
+        }
+        appearance {
+            template: @/hero
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region hooks-help (
+        name: About hooks
+        type: staticContent
+        layout {
+            sequence: 5
+            slot: body
+        }
+        appearance {
+            template: @/alert
+            templateOptions: [
+                #DEFAULT#
+                t-Alert--horizontal
+                t-Alert--defaultIcons
+                t-Alert--info
+            ]
+        }
+        source {
+            htmlCode:
+                ```html
+                A hook is a client procedure package.procedure with the signature (p_hook_code in varchar2, p_user_name in varchar2, p_context_json in clob, p_result_json out clob). Its prefix must be listed in the parameter CLIENT_PREFIXES. A failing hook never stops the portal; after HOOK_MAX_FAILURES failures in a row it is switched off.
+                ```
+        }
+    )
+
+    region hooks (
+        name: Registered hooks
+        type: interactiveReport
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select h.hook_point_code, h.hook_point_name, h.procedure_name, h.run_seq,
+                       case h.is_enabled when 'Y' then 'On' else 'Off' end as is_enabled, h.on_error_code, h.failure_count,
+                       substr(h.last_error, 1, 200) as last_error
+                  from ptl_admin_hook_v h
+                ```
+        }
+        link {
+            linkColumn: customTarget
+            target: {
+                page: 88
+                clearCache: 88
+                items: {
+                    P88_HOOK_POINT_CODE: \#HOOK_POINT_CODE#\
+                    P88_PROCEDURE_NAME: \#PROCEDURE_NAME#\
+                }
+            }
+            linkIcon: <span role="img" aria-label="Edit" class="fa fa-edit" title="Edit"></span>
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: No rows found.
+        }
+
+
+        column HOOK_POINT_CODE (
+            type: hidden
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Point
+            }
+            layout {
+                sequence: 1
+            }
+        )
+
+        column HOOK_POINT_NAME (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Point
+            }
+            layout {
+                sequence: 2
+            }
+        )
+
+        column PROCEDURE_NAME (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Procedure
+            }
+            layout {
+                sequence: 3
+            }
+        )
+
+        column RUN_SEQ (
+            type: plainText
+            source {
+                dataType: NUMBER
+            }
+            heading {
+                heading: Order
+            }
+            layout {
+                sequence: 4
+            }
+        )
+
+        column IS_ENABLED (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: State
+            }
+            layout {
+                sequence: 5
+            }
+        )
+
+        column ON_ERROR_CODE (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: On error
+            }
+            layout {
+                sequence: 6
+            }
+        )
+
+        column FAILURE_COUNT (
+            type: plainText
+            source {
+                dataType: NUMBER
+            }
+            heading {
+                heading: Failures in a row
+            }
+            layout {
+                sequence: 7
+            }
+        )
+
+        column LAST_ERROR (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Last error
+            }
+            layout {
+                sequence: 8
+            }
+        )
+
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Register hook
+        layout {
+            sequence: 10
+            region: @hooks
+            slot: rightOfInteractiveReportSearchBar
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            action: redirectThisApp
+            target: {
+                page: 88
+                clearCache: 88
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    dynamicAction hooks-dialog-closed (
+        name: Refresh after dialog
+        execution {
+            sequence: 20
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @hooks
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @hooks
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)

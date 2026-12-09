@@ -1,0 +1,1404 @@
+page 21 (
+    name: Theme customizer
+    alias: THEME-CUSTOMIZER
+    title: Theme customizer
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+    comments {
+        comments: module-v1 STEP 5 (D-148). Admin Console page; every change goes through ptl_admin_pkg (validation, change log). 26 colour items P21_<TOKEN_CODE>; shipped themes read only.
+    }
+
+    region page-title (
+        name: Theme customizer
+        type: staticContent
+        layout {
+            sequence: 1
+            slot: body
+        }
+        appearance {
+            template: @/hero
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region choose (
+        name: Theme and mode
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P21_THEME (
+        type: selectList
+        label {
+            label: Theme
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select v.theme_name || ' (' || v.origin_text || ')' as d, v.theme_code as r
+                  from ptl_admin_theme_v v
+                 order by v.display_seq
+                ```
+            displayNullValue: false
+        }
+        layout {
+            sequence: 10
+            region: @choose
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P21_MODE (
+        type: radioGroup
+        label {
+            label: Mode
+            alignment: left
+        }
+        settings {
+            noOfCols: 2
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:Light;LIGHT,Dark;DARK
+            displayNullValue: false
+        }
+        layout {
+            sequence: 20
+            region: @choose
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P21_LOADED (
+        type: hidden
+        layout {
+            sequence: 30
+            region: @choose
+            slot: regionBody
+        }
+    )
+
+    pageItem P21_PRESET (
+        type: selectList
+        label {
+            label: Start from a preset
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select v.theme_name || ' (' || v.origin_text || ')' as d, v.theme_code as r
+                  from ptl_admin_theme_v v
+                 order by v.display_seq, v.theme_name
+                ```
+            displayNullValue: true
+            nullDisplayValue: - Choose a theme -
+        }
+        layout {
+            sequence: 40
+            region: @choose
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        help {
+            inlineHelpText: Loads the colours of another theme in the chosen mode. Nothing is saved until Save.
+        }
+    )
+
+    button load (
+        buttonName: LOAD
+        label: Open
+        layout {
+            sequence: 10
+            region: @choose
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button apply_preset (
+        buttonName: APPLY_PRESET
+        label: Apply preset
+        layout {
+            sequence: 20
+            region: @choose
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    region readonly-note (
+        name: Read only
+        type: staticContent
+        layout {
+            sequence: 15
+            slot: body
+        }
+        appearance {
+            template: @/alert
+            templateOptions: [
+                #DEFAULT#
+                t-Alert--horizontal
+                t-Alert--defaultIcons
+                t-Alert--info
+            ]
+        }
+        source {
+            htmlCode:
+                ```html
+                This is a shipped theme: it is read only and an upgrade may change it. Copy it into a client theme (Themes page) to change its colours.
+                ```
+        }
+        serverSideCondition {
+            type: noRowsReturned
+            sqlQuery:
+                ```sql
+                select 1
+                  from ptl_admin_theme_v v
+                 where v.theme_code = :P21_THEME
+                   and v.theme_origin_code = 'CLIENT'
+                ```
+        }
+    )
+
+    region off-note (
+        name: Customizer off
+        type: staticContent
+        layout {
+            sequence: 16
+            slot: body
+        }
+        appearance {
+            template: @/alert
+            templateOptions: [
+                #DEFAULT#
+                t-Alert--horizontal
+                t-Alert--defaultIcons
+                t-Alert--warning
+            ]
+        }
+        source {
+            htmlCode:
+                ```html
+                The theme customizer is switched off (Feature switches: THEME_CUSTOMIZER). Colours can be viewed but not saved.
+                ```
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: ptl_feature_pkg.is_enabled(p_feature_code => ptl_feature_pkg.co_theme_customizer) = 'N'
+        }
+    )
+
+    region preview (
+        name: Live preview
+        type: plSqlDynamicContent
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_admin_pkg.render_theme_preview(p_item_prefix => 'P21_');
+                end;
+                ```
+        }
+    )
+
+    region colours (
+        name: Colours
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region grp-header-logo (
+        name: Header & logo
+        type: staticContent
+        layout {
+            sequence: 10
+            parentRegion: @colours
+            slot: subRegions
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P21_HEADER_BG (
+        type: colorPicker
+        label {
+            label: Header background
+            alignment: left
+        }
+        settings {
+            useDefaults: false
+            displayAs: nativeColorPicker
+        }
+        layout {
+            sequence: 10
+            region: @grp-header-logo
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P21_HEADER_TEXT (
+        type: colorPicker
+        label {
+            label: Header text & icons
+            alignment: left
+        }
+        settings {
+            useDefaults: false
+            displayAs: nativeColorPicker
+        }
+        layout {
+            sequence: 20
+            region: @grp-header-logo
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P21_LOGO_BADGE_BG (
+        type: colorPicker
+        label {
+            label: Logo badge
+            alignment: left
+        }
+        settings {
+            useDefaults: false
+            displayAs: nativeColorPicker
+        }
+        layout {
+            sequence: 30
+            region: @grp-header-logo
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P21_LOGO_BADGE_TEXT (
+        type: colorPicker
+        label {
+            label: Logo badge text
+            alignment: left
+        }
+        settings {
+            useDefaults: false
+            displayAs: nativeColorPicker
+        }
+        layout {
+            sequence: 40
+            region: @grp-header-logo
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    region grp-buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 20
+            parentRegion: @colours
+            slot: subRegions
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P21_BUTTON_PRIMARY_BG (
+        type: colorPicker
+        label {
+            label: Primary button
+            alignment: left
+        }
+        settings {
+            useDefaults: false
+            displayAs: nativeColorPicker
+        }
+        layout {
+            sequence: 10
+            region: @grp-buttons
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P21_BUTTON_PRIMARY_TEXT (
+        type: colorPicker
+        label {
+            label: Primary button text
+            alignment: left
+        }
+        settings {
+            useDefaults: false
+            displayAs: nativeColorPicker
+        }
+        layout {
+            sequence: 20
+            region: @grp-buttons
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P21_BUTTON_SECONDARY_BG (
+        type: colorPicker
+        label {
+            label: Secondary button
+            alignment: left
+        }
+        settings {
+            useDefaults: false
+            displayAs: nativeColorPicker
+        }
+        layout {
+            sequence: 30
+            region: @grp-buttons
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P21_BUTTON_SECONDARY_TEXT (
+        type: colorPicker
+        label {
+            label: Secondary button text
+            alignment: left
+        }
+        settings {
+            useDefaults: false
+            displayAs: nativeColorPicker
+        }
+        layout {
+            sequence: 40
+            region: @grp-buttons
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    region grp-text-links (
+        name: Text & links
+        type: staticContent
+        layout {
+            sequence: 30
+            parentRegion: @colours
+            slot: subRegions
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P21_TEXT_MAIN (
+        type: colorPicker
+        label {
+            label: Main text
+            alignment: left
+        }
+        settings {
+            useDefaults: false
+            displayAs: nativeColorPicker
+        }
+        layout {
+            sequence: 10
+            region: @grp-text-links
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P21_TEXT_SECONDARY (
+        type: colorPicker
+        label {
+            label: Secondary text
+            alignment: left
+        }
+        settings {
+            useDefaults: false
+            displayAs: nativeColorPicker
+        }
+        layout {
+            sequence: 20
+            region: @grp-text-links
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P21_LINK_ACTIVE (
+        type: colorPicker
+        label {
+            label: Links & active items
+            alignment: left
+        }
+        settings {
+            useDefaults: false
+            displayAs: nativeColorPicker
+        }
+        layout {
+            sequence: 30
+            region: @grp-text-links
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P21_SELECTED_BG (
+        type: colorPicker
+        label {
+            label: Selected item background
+            alignment: left
+        }
+        settings {
+            useDefaults: false
+            displayAs: nativeColorPicker
+        }
+        layout {
+            sequence: 40
+            region: @grp-text-links
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    region grp-backgrounds (
+        name: Backgrounds
+        type: staticContent
+        layout {
+            sequence: 40
+            parentRegion: @colours
+            slot: subRegions
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P21_PAGE_BG (
+        type: colorPicker
+        label {
+            label: Page background
+            alignment: left
+        }
+        settings {
+            useDefaults: false
+            displayAs: nativeColorPicker
+        }
+        layout {
+            sequence: 10
+            region: @grp-backgrounds
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P21_CARD_BG (
+        type: colorPicker
+        label {
+            label: Cards & panels
+            alignment: left
+        }
+        settings {
+            useDefaults: false
+            displayAs: nativeColorPicker
+        }
+        layout {
+            sequence: 20
+            region: @grp-backgrounds
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P21_SOFT_PANEL_BG (
+        type: colorPicker
+        label {
+            label: Soft panels & hover
+            alignment: left
+        }
+        settings {
+            useDefaults: false
+            displayAs: nativeColorPicker
+        }
+        layout {
+            sequence: 30
+            region: @grp-backgrounds
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P21_BORDER (
+        type: colorPicker
+        label {
+            label: Borders & dividers
+            alignment: left
+        }
+        settings {
+            useDefaults: false
+            displayAs: nativeColorPicker
+        }
+        layout {
+            sequence: 40
+            region: @grp-backgrounds
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P21_TABLE_HEADER_BG (
+        type: colorPicker
+        label {
+            label: Table header
+            alignment: left
+        }
+        settings {
+            useDefaults: false
+            displayAs: nativeColorPicker
+        }
+        layout {
+            sequence: 50
+            region: @grp-backgrounds
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    region grp-menu-icons (
+        name: Menu & icons
+        type: staticContent
+        layout {
+            sequence: 50
+            parentRegion: @colours
+            slot: subRegions
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P21_MENU_BG (
+        type: colorPicker
+        label {
+            label: Menu bar / sidebar
+            alignment: left
+        }
+        settings {
+            useDefaults: false
+            displayAs: nativeColorPicker
+        }
+        layout {
+            sequence: 10
+            region: @grp-menu-icons
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P21_MENU_TEXT (
+        type: colorPicker
+        label {
+            label: Menu text
+            alignment: left
+        }
+        settings {
+            useDefaults: false
+            displayAs: nativeColorPicker
+        }
+        layout {
+            sequence: 20
+            region: @grp-menu-icons
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P21_ICON (
+        type: colorPicker
+        label {
+            label: Menu & app icons
+            alignment: left
+        }
+        settings {
+            useDefaults: false
+            displayAs: nativeColorPicker
+        }
+        layout {
+            sequence: 30
+            region: @grp-menu-icons
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P21_CHART_BAR (
+        type: colorPicker
+        label {
+            label: Charts & progress bars
+            alignment: left
+        }
+        settings {
+            useDefaults: false
+            displayAs: nativeColorPicker
+        }
+        layout {
+            sequence: 40
+            region: @grp-menu-icons
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    region grp-continue-card (
+        name: Continue card
+        type: staticContent
+        layout {
+            sequence: 60
+            parentRegion: @colours
+            slot: subRegions
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P21_CONTINUE_CARD_BG (
+        type: colorPicker
+        label {
+            label: Card background
+            alignment: left
+        }
+        settings {
+            useDefaults: false
+            displayAs: nativeColorPicker
+        }
+        layout {
+            sequence: 10
+            region: @grp-continue-card
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P21_CONTINUE_CARD_TEXT (
+        type: colorPicker
+        label {
+            label: Card text
+            alignment: left
+        }
+        settings {
+            useDefaults: false
+            displayAs: nativeColorPicker
+        }
+        layout {
+            sequence: 20
+            region: @grp-continue-card
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    region grp-status-colours (
+        name: Status colours
+        type: staticContent
+        layout {
+            sequence: 70
+            parentRegion: @colours
+            slot: subRegions
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P21_STATUS_SUCCESS (
+        type: colorPicker
+        label {
+            label: Approved / success
+            alignment: left
+        }
+        settings {
+            useDefaults: false
+            displayAs: nativeColorPicker
+        }
+        layout {
+            sequence: 10
+            region: @grp-status-colours
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P21_STATUS_WARNING (
+        type: colorPicker
+        label {
+            label: Pending / warning
+            alignment: left
+        }
+        settings {
+            useDefaults: false
+            displayAs: nativeColorPicker
+        }
+        layout {
+            sequence: 20
+            region: @grp-status-colours
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P21_STATUS_ERROR (
+        type: colorPicker
+        label {
+            label: Rejected / error
+            alignment: left
+        }
+        settings {
+            useDefaults: false
+            displayAs: nativeColorPicker
+        }
+        layout {
+            sequence: 30
+            region: @grp-status-colours
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P21_SINGLE_ICON (
+        type: switch
+        label {
+            label: Use one icon colour for all applications
+            alignment: left
+        }
+        settings {
+            useDefaults: false
+            onValue: Y
+            onLabel: Yes
+            offValue: N
+            offLabel: No
+        }
+        layout {
+            sequence: 900
+            region: @colours
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional
+            templateOptions: #DEFAULT#
+        }
+        source {
+            type: expression
+            plsqlExpression: ptl_config_pkg.get_text(p_param_code => 'APP_ICON_SINGLE_COLOUR')
+        }
+        help {
+            inlineHelpText: Off: every application keeps its own colour. On: all application icons use Menu & app icons.
+        }
+    )
+
+    region contrast (
+        name: Contrast check (WCAG AA)
+        type: classicReport
+        layout {
+            sequence: 40
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select c.pair_label, c.text_colour, c.back_colour, to_char(c.contrast_ratio, 'fm990.00') || ':1' as ratio,
+                       to_char(c.required_ratio, 'fm990.0') || ':1' as required, c.result_code
+                  from table(ptl_admin_pkg.contrast_report(ptl_admin_pkg.tokens_json_from_items('P21_'))) c
+                ```
+        }
+        componentAppearance {
+            templateType: theme
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+
+
+        column PAIR_LABEL (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            heading {
+                heading: Pair
+            }
+            layout {
+                sequence: 1
+            }
+        )
+
+        column TEXT_COLOUR (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: Colour
+            }
+            layout {
+                sequence: 2
+            }
+        )
+
+        column BACK_COLOUR (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: On
+            }
+            layout {
+                sequence: 3
+            }
+        )
+
+        column RATIO (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            heading {
+                heading: Contrast
+            }
+            layout {
+                sequence: 4
+            }
+        )
+
+        column REQUIRED (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            heading {
+                heading: Needed
+            }
+            layout {
+                sequence: 5
+            }
+        )
+
+        column RESULT_CODE (
+            reportColumnQueryId: 6
+            derivedColumn: N
+            heading {
+                heading: Result
+            }
+            layout {
+                sequence: 6
+            }
+        )
+
+    )
+
+    region css (
+        name: Theme CSS
+        type: staticContent
+        layout {
+            sequence: 50
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P21_CSS (
+        type: textarea
+        label {
+            label: CSS of these colours
+            alignment: left
+        }
+        advanced {
+            cssClasses: ptl-css-text
+        }
+        layout {
+            sequence: 10
+            region: @css
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional
+            templateOptions: #DEFAULT#
+        }
+        source {
+            type: expression
+            plsqlExpression: ptl_admin_pkg.get_tokens_css(ptl_admin_pkg.tokens_json_from_items('P21_'))
+        }
+        help {
+            inlineHelpText: Read only. Copy CSS copies this text.
+        }
+    )
+
+    region actions (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 5
+            slot: body
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Save
+        layout {
+            sequence: 40
+            region: @actions
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            warnOnUnsavedChanges: doNotCheck
+        }
+        serverSideCondition {
+            type: rowsReturned
+            sqlQuery:
+                ```sql
+                select 1
+                  from ptl_admin_theme_v v
+                 where v.theme_code = :P21_THEME
+                   and v.theme_origin_code = 'CLIENT'
+                   and ptl_feature_pkg.is_enabled(p_feature_code => 'THEME_CUSTOMIZER') = 'Y'
+                ```
+        }
+    )
+
+    button check (
+        buttonName: CHECK
+        label: Check contrast
+        layout {
+            sequence: 30
+            region: @actions
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button reset (
+        buttonName: RESET
+        label: Reset
+        layout {
+            sequence: 20
+            region: @actions
+            slot: previous
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button cancel_edit (
+        buttonName: CANCEL_EDIT
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @actions
+            slot: previous
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            action: redirectThisApp
+            target: {
+                page: 20
+                clearCache: 20
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button copy_css (
+        buttonName: COPY_CSS
+        label: Copy CSS
+        layout {
+            sequence: 25
+            region: @actions
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            action: definedByDynamicAction
+        }
+        advanced {
+            htmlDomId: ptl-copy-css
+        }
+    )
+
+    process default-theme (
+        name: Default theme and mode
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   if :P21_THEME is null then
+                      :P21_THEME := ptl_config_pkg.get_text(p_param_code => 'DEFAULT_THEME_CODE');
+                   end if;
+                   if :P21_MODE is null then
+                      :P21_MODE := 'LIGHT';
+                   end if;
+                end;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+    )
+
+    process load-colours (
+        name: Load the saved colours
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_admin_pkg.load_theme_items(p_theme_code => :P21_THEME, p_mode_code => :P21_MODE, p_item_prefix => 'P21_');
+                   :P21_LOADED := :P21_THEME || '/' || :P21_MODE;
+                end;
+                ```
+        }
+        execution {
+            sequence: 20
+            point: beforeHeader
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: :P21_LOADED is null or :P21_LOADED <> :P21_THEME || '/' || :P21_MODE
+        }
+    )
+
+    process save-colours (
+        name: Save colours
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_admin_pkg.save_theme_tokens(
+                      p_theme_code  => :P21_THEME,
+                      p_mode_code   => :P21_MODE,
+                      p_tokens_json => ptl_admin_pkg.tokens_json_from_items('P21_')
+                   );
+                   ptl_admin_pkg.set_single_icon_colour(p_is_single => :P21_SINGLE_ICON);
+                end;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        successMessage {
+            successMessage: Theme saved for all users.
+        }
+        serverSideCondition {
+            whenButtonPressed: @save
+        }
+    )
+
+    process reset-colours (
+        name: Reset to the saved colours
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   :P21_LOADED := null;
+                end;
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: RESET,LOAD
+        }
+    )
+
+    process apply-preset (
+        name: Apply a preset
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   if :P21_PRESET is not null then
+                      ptl_admin_pkg.load_theme_items(p_theme_code => :P21_PRESET, p_mode_code => :P21_MODE, p_item_prefix => 'P21_');
+                   end if;
+                end;
+                ```
+        }
+        execution {
+            sequence: 30
+        }
+        successMessage {
+            successMessage: Preset loaded. Save to keep it.
+        }
+        serverSideCondition {
+            whenButtonPressed: @apply_preset
+        }
+    )
+
+)

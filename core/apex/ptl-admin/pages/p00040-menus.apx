@@ -1,0 +1,335 @@
+page 40 (
+    name: Menus
+    alias: MENUS
+    title: Menus
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+    comments {
+        comments: module-v1 STEP 5 (D-148). Admin Console page; every change goes through ptl_admin_pkg (validation, change log).
+    }
+
+    region page-title (
+        name: Menus
+        type: staticContent
+        layout {
+            sequence: 1
+            slot: body
+        }
+        appearance {
+            template: @/hero
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region filter (
+        name: Application
+        type: staticContent
+        layout {
+            sequence: 5
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P40_APP (
+        type: selectList
+        label {
+            label: Application
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select v.app_name || ' (' || v.app_code || ')' as d, v.app_code as r
+                  from ptl_admin_app_v v
+                 order by v.display_seq
+                ```
+            displayNullValue: false
+        }
+        advanced {
+            warnOnUnsavedChanges: ignore
+        }
+        layout {
+            sequence: 10
+            region: @filter
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    button show (
+        buttonName: SHOW
+        label: Show
+        layout {
+            sequence: 10
+            region: @filter
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    region menus (
+        name: Menus
+        type: interactiveReport
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select v.app_code, v.menu_code, v.menu_name, v.category_name, v.apex_page_alias, v.page_status, v.icon_class,
+                       v.display_seq, case v.is_active when 'Y' then 'Active' else 'Inactive' end as status_text
+                  from ptl_admin_menu_v v
+                 where v.app_code = :P40_APP
+                ```
+        }
+        link {
+            linkColumn: customTarget
+            target: {
+                page: 41
+                clearCache: 41
+                items: {
+                    P41_APP_CODE: \#APP_CODE#\
+                    P41_MENU_CODE: \#MENU_CODE#\
+                }
+            }
+            linkIcon: <span role="img" aria-label="Edit" class="fa fa-edit" title="Edit"></span>
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: No rows found.
+        }
+
+
+        column APP_CODE (
+            type: hidden
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Application
+            }
+            layout {
+                sequence: 1
+            }
+        )
+
+        column MENU_CODE (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Code
+            }
+            layout {
+                sequence: 2
+            }
+        )
+
+        column MENU_NAME (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Name
+            }
+            layout {
+                sequence: 3
+            }
+        )
+
+        column CATEGORY_NAME (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Category
+            }
+            layout {
+                sequence: 4
+            }
+        )
+
+        column APEX_PAGE_ALIAS (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Page alias
+            }
+            layout {
+                sequence: 5
+            }
+        )
+
+        column PAGE_STATUS (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Opens
+            }
+            layout {
+                sequence: 6
+            }
+        )
+
+        column ICON_CLASS (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Icon
+            }
+            layout {
+                sequence: 7
+            }
+        )
+
+        column DISPLAY_SEQ (
+            type: plainText
+            source {
+                dataType: NUMBER
+            }
+            heading {
+                heading: Order
+            }
+            layout {
+                sequence: 8
+            }
+        )
+
+        column STATUS_TEXT (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Status
+            }
+            layout {
+                sequence: 9
+            }
+        )
+
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Add menu
+        layout {
+            sequence: 10
+            region: @menus
+            slot: rightOfInteractiveReportSearchBar
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            action: redirectThisApp
+            target: {
+                page: 41
+                clearCache: 41
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P40_APP
+        }
+    )
+
+    button sync (
+        buttonName: SYNC
+        label: Sync from APEX
+        layout {
+            sequence: 20
+            region: @menus
+            slot: rightOfInteractiveReportSearchBar
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            action: redirectThisApp
+            target: {
+                page: 42
+                clearCache: 42
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P40_APP
+        }
+    )
+
+    dynamicAction menus-dialog-closed (
+        name: Refresh after dialog
+        execution {
+            sequence: 20
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @menus
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @menus
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)

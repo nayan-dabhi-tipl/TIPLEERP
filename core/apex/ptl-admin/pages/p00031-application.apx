@@ -1,0 +1,501 @@
+page 31 (
+    name: Application
+    alias: APPLICATION
+    title: Application
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        chained: false
+        resizable: false
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+    comments {
+        comments: module-v1 STEP 5 (D-148). Admin Console page; every change goes through ptl_admin_pkg (validation, change log).
+    }
+
+    region app (
+        name: Application
+        type: form
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select v.app_code, v.app_name, v.description, v.app_group_name, v.apex_app_alias,
+                       v.home_page_alias, v.icon_class, v.color_hex, v.display_seq, v.is_active, v.row_version,
+                       v.link_status
+                  from ptl_admin_app_v v
+                ```
+        }
+        edit {
+            enabled: false
+        }
+    )
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 90
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P31_APP_CODE (
+        type: textField
+        label {
+            label: Code
+            alignment: left
+        }
+        readOnly {
+            type: itemIsNotNull
+            item: P31_ROW_VERSION
+        }
+        layout {
+            sequence: 10
+            region: @app
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+            maxLength: 30
+        }
+        source {
+            formRegion: @app
+            column: APP_CODE
+            dataType: varchar2
+            primaryKey: true
+        }
+        help {
+            inlineHelpText: Capital letters, digits and _. Cannot be changed later.
+        }
+    )
+
+    pageItem P31_APP_NAME (
+        type: textField
+        label {
+            label: Name
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @app
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+            maxLength: 200
+        }
+        source {
+            formRegion: @app
+            column: APP_NAME
+            dataType: varchar2
+        }
+    )
+
+    pageItem P31_DESCRIPTION (
+        type: textarea
+        label {
+            label: Description
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @app
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 1000
+        }
+        source {
+            formRegion: @app
+            column: DESCRIPTION
+            dataType: varchar2
+        }
+    )
+
+    pageItem P31_APP_GROUP_NAME (
+        type: textField
+        label {
+            label: Group (category)
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            region: @app
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 100
+        }
+        source {
+            formRegion: @app
+            column: APP_GROUP_NAME
+            dataType: varchar2
+        }
+    )
+
+    pageItem P31_APEX_APP_ALIAS (
+        type: combobox
+        label {
+            label: APEX application
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select x.apex_app_alias as r
+                  from ptl_admin_apex_app_v x
+                 order by x.apex_app_alias
+                ```
+        }
+        layout {
+            sequence: 50
+            region: @app
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+            maxLength: 255
+        }
+        source {
+            formRegion: @app
+            column: APEX_APP_ALIAS
+            dataType: varchar2
+        }
+        help {
+            inlineHelpText: Choose an application of the workspace, or type the alias of one that is not built yet: its tile and menus then open the Coming soon page. Real applications are created with new_app.py (Developer Guide).
+        }
+    )
+
+    pageItem P31_LINK_STATUS (
+        type: displayOnly
+        label {
+            label: APEX application state
+            alignment: left
+        }
+        layout {
+            sequence: 55
+            region: @app
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @app
+            column: LINK_STATUS
+            dataType: varchar2
+        }
+    )
+
+    pageItem P31_HOME_PAGE_ALIAS (
+        type: textField
+        label {
+            label: Home page alias
+            alignment: left
+        }
+        layout {
+            sequence: 60
+            region: @app
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @app
+            column: HOME_PAGE_ALIAS
+            dataType: varchar2
+        }
+    )
+
+    pageItem P31_ICON_CLASS (
+        type: textField
+        label {
+            label: Icon (Font APEX class)
+            alignment: left
+        }
+        layout {
+            sequence: 70
+            region: @app
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+            maxLength: 100
+        }
+        source {
+            formRegion: @app
+            column: ICON_CLASS
+            dataType: varchar2
+        }
+        help {
+            inlineHelpText: For example fa-folder or fa-truck.
+        }
+    )
+
+    pageItem P31_COLOR_HEX (
+        type: colorPicker
+        label {
+            label: Colour
+            alignment: left
+        }
+        settings {
+            useDefaults: false
+            displayAs: nativeColorPicker
+        }
+        layout {
+            sequence: 80
+            region: @app
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @app
+            column: COLOR_HEX
+            dataType: varchar2
+        }
+    )
+
+    pageItem P31_DISPLAY_SEQ (
+        type: numberField
+        label {
+            label: Order
+            alignment: left
+        }
+        layout {
+            sequence: 90
+            region: @app
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @app
+            column: DISPLAY_SEQ
+            dataType: number
+        }
+    )
+
+    pageItem P31_IS_ACTIVE (
+        type: switch
+        label {
+            label: Active
+            alignment: left
+        }
+        settings {
+            useDefaults: false
+            onValue: Y
+            onLabel: Yes
+            offValue: N
+            offLabel: No
+        }
+        layout {
+            sequence: 100
+            region: @app
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @app
+            column: IS_ACTIVE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P31_ROW_VERSION (
+        type: hidden
+        layout {
+            sequence: 110
+            region: @app
+            slot: regionBody
+        }
+        source {
+            formRegion: @app
+            column: ROW_VERSION
+            dataType: number
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            action: definedByDynamicAction
+            executeValidations: false
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Save
+        layout {
+            sequence: 20
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    process initialize-form (
+        name: Initialize form
+        type: formInitialization
+        formRegion: @app
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+    )
+
+    process save-app (
+        name: Save application
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_admin_pkg.save_app(
+                      p_app_code        => :P31_APP_CODE,
+                      p_app_name        => :P31_APP_NAME,
+                      p_description     => :P31_DESCRIPTION,
+                      p_app_group_name  => :P31_APP_GROUP_NAME,
+                      p_apex_app_alias  => :P31_APEX_APP_ALIAS,
+                      p_home_page_alias => :P31_HOME_PAGE_ALIAS,
+                      p_icon_class      => :P31_ICON_CLASS,
+                      p_color_hex       => :P31_COLOR_HEX,
+                      p_display_seq     => :P31_DISPLAY_SEQ,
+                      p_is_active       => :P31_IS_ACTIVE,
+                      p_row_version     => :P31_ROW_VERSION
+                   );
+                end;
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        successMessage {
+            successMessage: Application saved.
+        }
+        serverSideCondition {
+            whenButtonPressed: @save
+        }
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        execution {
+            sequence: 90
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: SAVE,CREATE,DELETE
+        }
+    )
+
+    dynamicAction cancel-dialog (
+        name: Cancel Dialog
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @cancel
+        }
+
+        action native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)

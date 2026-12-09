@@ -1,0 +1,64 @@
+/* ptl-admin.js - Admin Console PTL-ADMIN (module-v1 STEP 5, D-148). No inline code: loaded as a static file.
+   1. Theme customizer live preview: #ptl-tc-preview carries data-ptl-map {item name: CSS variable}; a change of a colour
+      item sets that variable on the preview only (nothing is saved until Save).
+   2. Copy CSS: the button with static id ptl-copy-css copies the text of the item P21_CSS to the clipboard. */
+(function () {
+   'use strict';
+   var HEX = /^#[0-9a-fA-F]{6}$/;
+
+   function preview() { return document.getElementById('ptl-tc-preview'); }
+
+   function readMap(el) {
+      try { return JSON.parse(el.getAttribute('data-ptl-map') || '{}'); } catch (e) { return {}; }
+   }
+
+   function applyAll() {
+      var el = preview();
+      if (!el) { return; }
+      var map = readMap(el);
+      Object.keys(map).forEach(function (item) {
+         var input = document.getElementById(item);
+         if (input && HEX.test(input.value)) { el.style.setProperty(map[item], input.value); }
+      });
+   }
+
+   function onChange(ev) {
+      var el = preview();
+      var t = ev.target;
+      if (!el || !t || !t.id) { return; }
+      var map = readMap(el);
+      var item = map[t.id] ? t.id : (t.id.replace(/_input$/, ''));
+      if (map[item] && HEX.test(t.value)) { el.style.setProperty(map[item], t.value); }
+   }
+
+   function message(text) {
+      if (window.apex && apex.message) {
+         apex.message.showPageSuccess(text);
+      }
+   }
+
+   function copyCss(ev) {
+      var btn = ev.target.closest ? ev.target.closest('#ptl-copy-css') : null;
+      if (!btn) { return; }
+      ev.preventDefault();
+      var src = document.getElementById('P21_CSS');
+      var text = src ? (src.value || src.textContent || '') : '';
+      if (navigator.clipboard && text) {
+         navigator.clipboard.writeText(text).then(function () {
+            message('Theme CSS copied.');
+         }, function () { message('The browser blocked the copy: select the text and copy it.'); });
+      } else {
+         message('Select the CSS text and copy it.');
+      }
+   }
+
+   document.addEventListener('input', onChange);
+   document.addEventListener('change', onChange);
+   document.addEventListener('click', copyCss);
+   if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', applyAll);
+   } else {
+      applyAll();
+   }
+   window.addEventListener('load', applyAll);
+})();

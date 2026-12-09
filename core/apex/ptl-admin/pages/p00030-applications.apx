@@ -1,0 +1,268 @@
+page 30 (
+    name: Applications
+    alias: APPLICATIONS
+    title: Applications
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+    comments {
+        comments: module-v1 STEP 5 (D-148). Admin Console page; every change goes through ptl_admin_pkg (validation, change log).
+    }
+
+    region page-title (
+        name: Applications
+        type: staticContent
+        layout {
+            sequence: 1
+            slot: body
+        }
+        appearance {
+            template: @/hero
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region apps (
+        name: Applications
+        type: interactiveReport
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select v.app_code, v.app_name, v.app_group_name, v.apex_app_alias, v.link_status, v.icon_class, v.color_hex,
+                       v.display_seq, case v.is_active when 'Y' then 'Active' else 'Inactive' end as status_text,
+                       v.active_menu_count, v.role_count
+                  from ptl_admin_app_v v
+                ```
+        }
+        link {
+            linkColumn: customTarget
+            target: {
+                page: 31
+                clearCache: 31
+                items: {
+                    P31_APP_CODE: \#APP_CODE#\
+                }
+            }
+            linkIcon: <span role="img" aria-label="Edit" class="fa fa-edit" title="Edit"></span>
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: No rows found.
+        }
+
+
+        column APP_CODE (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Code
+            }
+            layout {
+                sequence: 1
+            }
+        )
+
+        column APP_NAME (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Name
+            }
+            layout {
+                sequence: 2
+            }
+        )
+
+        column APP_GROUP_NAME (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Group
+            }
+            layout {
+                sequence: 3
+            }
+        )
+
+        column APEX_APP_ALIAS (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: APEX alias
+            }
+            layout {
+                sequence: 4
+            }
+        )
+
+        column LINK_STATUS (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: APEX application
+            }
+            layout {
+                sequence: 5
+            }
+        )
+
+        column ICON_CLASS (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Icon
+            }
+            layout {
+                sequence: 6
+            }
+        )
+
+        column COLOR_HEX (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Colour
+            }
+            layout {
+                sequence: 7
+            }
+        )
+
+        column DISPLAY_SEQ (
+            type: plainText
+            source {
+                dataType: NUMBER
+            }
+            heading {
+                heading: Order
+            }
+            layout {
+                sequence: 8
+            }
+        )
+
+        column STATUS_TEXT (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Status
+            }
+            layout {
+                sequence: 9
+            }
+        )
+
+        column ACTIVE_MENU_COUNT (
+            type: plainText
+            source {
+                dataType: NUMBER
+            }
+            heading {
+                heading: Active menus
+            }
+            layout {
+                sequence: 10
+            }
+        )
+
+        column ROLE_COUNT (
+            type: plainText
+            source {
+                dataType: NUMBER
+            }
+            heading {
+                heading: Roles
+            }
+            layout {
+                sequence: 11
+            }
+        )
+
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Add application
+        layout {
+            sequence: 10
+            region: @apps
+            slot: rightOfInteractiveReportSearchBar
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            action: redirectThisApp
+            target: {
+                page: 31
+                clearCache: 31
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    dynamicAction apps-dialog-closed (
+        name: Refresh after dialog
+        execution {
+            sequence: 20
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @apps
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @apps
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)

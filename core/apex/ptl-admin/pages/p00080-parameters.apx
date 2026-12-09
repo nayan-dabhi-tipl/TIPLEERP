@@ -1,0 +1,218 @@
+page 80 (
+    name: Parameters
+    alias: PARAMETERS
+    title: Configuration parameters
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+    comments {
+        comments: module-v1 STEP 5 (D-148). Admin Console page; every change goes through ptl_admin_pkg (validation, change log).
+    }
+
+    region page-title (
+        name: Configuration parameters
+        type: staticContent
+        layout {
+            sequence: 1
+            slot: body
+        }
+        appearance {
+            template: @/hero
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region params (
+        name: Configuration parameters
+        type: interactiveReport
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select p.param_group, p.param_code, p.param_value, p.data_type, p.description,
+                       case p.is_editable when 'Y' then 'Yes' else 'On its own screen' end as is_editable,
+                       p.default_value, p.updated_by, to_char(p.updated_at, 'YYYY-MM-DD HH24:MI') as updated_at
+                  from ptl_admin_param_v p
+                ```
+        }
+        link {
+            linkColumn: customTarget
+            target: {
+                page: 81
+                clearCache: 81
+                items: {
+                    P81_PARAM_CODE: \#PARAM_CODE#\
+                }
+            }
+            linkIcon: <span role="img" aria-label="Edit" class="fa fa-edit" title="Edit"></span>
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: No rows found.
+        }
+
+
+        column PARAM_GROUP (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Group
+            }
+            layout {
+                sequence: 1
+            }
+        )
+
+        column PARAM_CODE (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Parameter
+            }
+            layout {
+                sequence: 2
+            }
+        )
+
+        column PARAM_VALUE (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Value
+            }
+            layout {
+                sequence: 3
+            }
+        )
+
+        column DATA_TYPE (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Type
+            }
+            layout {
+                sequence: 4
+            }
+        )
+
+        column DESCRIPTION (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Description
+            }
+            layout {
+                sequence: 5
+            }
+        )
+
+        column IS_EDITABLE (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Editable here
+            }
+            layout {
+                sequence: 6
+            }
+        )
+
+        column DEFAULT_VALUE (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Core default
+            }
+            layout {
+                sequence: 7
+            }
+        )
+
+        column UPDATED_BY (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Changed by
+            }
+            layout {
+                sequence: 8
+            }
+        )
+
+        column UPDATED_AT (
+            type: plainText
+            source {
+                dataType: DATE
+            }
+            heading {
+                heading: Changed
+            }
+            layout {
+                sequence: 9
+            }
+        )
+
+    )
+
+    dynamicAction params-dialog-closed (
+        name: Refresh after dialog
+        execution {
+            sequence: 20
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @params
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @params
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)

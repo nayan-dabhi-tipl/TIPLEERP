@@ -1,0 +1,248 @@
+page 1 (
+    name: Dashboard
+    alias: HOME
+    title: Admin Console
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+    comments {
+        comments: module-v1 STEP 5 (D-148). Admin Console page; every change goes through ptl_admin_pkg (validation, change log).
+    }
+
+    region page-title (
+        name: Admin Console
+        type: staticContent
+        layout {
+            sequence: 1
+            slot: body
+        }
+        appearance {
+            template: @/hero
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region summary (
+        name: Overview
+        type: classicReport
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select s.summary_label, s.summary_value
+                  from ptl_admin_summary_v s
+                 order by s.display_seq
+                ```
+        }
+        componentAppearance {
+            templateType: theme
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+
+
+        column SUMMARY_LABEL (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            heading {
+                heading: Figure
+            }
+            layout {
+                sequence: 1
+            }
+        )
+
+        column SUMMARY_VALUE (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: Value
+            }
+            layout {
+                sequence: 2
+            }
+        )
+
+    )
+
+    region latest-changes (
+        name: Latest changes
+        type: classicReport
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select to_char(c.changed_at, 'YYYY-MM-DD HH24:MI') as changed_at, c.changed_by, c.table_name,
+                       c.business_key, c.action_code, c.column_name
+                  from ptl_admin_change_v c
+                 order by c.change_id desc
+                 fetch first 10 rows only
+                ```
+        }
+        componentAppearance {
+            templateType: theme
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+
+
+        column CHANGED_AT (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            heading {
+                heading: When
+            }
+            layout {
+                sequence: 1
+            }
+        )
+
+        column CHANGED_BY (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: Who
+            }
+            layout {
+                sequence: 2
+            }
+        )
+
+        column TABLE_NAME (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Table
+            }
+            layout {
+                sequence: 3
+            }
+        )
+
+        column BUSINESS_KEY (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            heading {
+                heading: Record
+            }
+            layout {
+                sequence: 4
+            }
+        )
+
+        column ACTION_CODE (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            heading {
+                heading: Action
+            }
+            layout {
+                sequence: 5
+            }
+        )
+
+        column COLUMN_NAME (
+            reportColumnQueryId: 6
+            derivedColumn: N
+            heading {
+                heading: Column
+            }
+            layout {
+                sequence: 6
+            }
+        )
+
+    )
+
+    region latest-errors (
+        name: Latest errors
+        type: classicReport
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select to_char(e.logged_at, 'YYYY-MM-DD HH24:MI') as logged_at, e.module_name,
+                       substr(e.error_message, 1, 200) as error_message
+                  from ptl_error_log e
+                 order by e.id desc
+                 fetch first 10 rows only
+                ```
+        }
+        componentAppearance {
+            templateType: theme
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+
+
+        column LOGGED_AT (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            heading {
+                heading: When
+            }
+            layout {
+                sequence: 1
+            }
+        )
+
+        column MODULE_NAME (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: Where
+            }
+            layout {
+                sequence: 2
+            }
+        )
+
+        column ERROR_MESSAGE (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Message
+            }
+            layout {
+                sequence: 3
+            }
+        )
+
+    )
+
+)

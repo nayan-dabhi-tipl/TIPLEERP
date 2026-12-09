@@ -1,0 +1,564 @@
+page 71 (
+    name: User
+    alias: USER
+    title: User
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        chained: false
+        resizable: false
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+    comments {
+        comments: module-v1 STEP 5 (D-148). Admin Console page; every change goes through ptl_admin_pkg (validation, change log).
+    }
+
+    region user (
+        name: User
+        type: form
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select u.user_name, u.full_name, u.email, u.designation, u.unit_name, u.is_active, u.row_version,
+                       u.role_codes, u.status_text, u.is_locked
+                  from ptl_admin_user_v u
+                ```
+        }
+        edit {
+            enabled: false
+        }
+    )
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 90
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P71_USER_NAME (
+        type: textField
+        label {
+            label: User name
+            alignment: left
+        }
+        readOnly {
+            type: itemIsNotNull
+            item: P71_ROW_VERSION
+        }
+        layout {
+            sequence: 10
+            region: @user
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+            maxLength: 255
+        }
+        source {
+            formRegion: @user
+            column: USER_NAME
+            dataType: varchar2
+            primaryKey: true
+        }
+        help {
+            inlineHelpText: The sign-in name, in capital letters. Cannot be changed later.
+        }
+    )
+
+    pageItem P71_STATUS_TEXT (
+        type: displayOnly
+        label {
+            label: Status
+            alignment: left
+        }
+        layout {
+            sequence: 15
+            region: @user
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @user
+            column: STATUS_TEXT
+            dataType: varchar2
+        }
+    )
+
+    pageItem P71_FULL_NAME (
+        type: textField
+        label {
+            label: Full name
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @user
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+            maxLength: 200
+        }
+        source {
+            formRegion: @user
+            column: FULL_NAME
+            dataType: varchar2
+        }
+    )
+
+    pageItem P71_EMAIL (
+        type: textField
+        label {
+            label: E-mail
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @user
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 320
+        }
+        source {
+            formRegion: @user
+            column: EMAIL
+            dataType: varchar2
+        }
+    )
+
+    pageItem P71_DESIGNATION (
+        type: textField
+        label {
+            label: Designation
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            region: @user
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 200
+        }
+        source {
+            formRegion: @user
+            column: DESIGNATION
+            dataType: varchar2
+        }
+    )
+
+    pageItem P71_UNIT_NAME (
+        type: textField
+        label {
+            label: Unit
+            alignment: left
+        }
+        layout {
+            sequence: 50
+            region: @user
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 200
+        }
+        source {
+            formRegion: @user
+            column: UNIT_NAME
+            dataType: varchar2
+        }
+    )
+
+    pageItem P71_IS_ACTIVE (
+        type: switch
+        label {
+            label: Active
+            alignment: left
+        }
+        settings {
+            useDefaults: false
+            onValue: Y
+            onLabel: Yes
+            offValue: N
+            offLabel: No
+        }
+        layout {
+            sequence: 60
+            region: @user
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @user
+            column: IS_ACTIVE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P71_ROLE_CODES (
+        type: shuttle
+        label {
+            label: Roles
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select r.role_name || ' (' || r.role_code || ')' as d, r.role_code as r
+                  from ptl_admin_role_v r
+                 order by r.role_name
+                ```
+        }
+        layout {
+            sequence: 70
+            region: @user
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @user
+            column: ROLE_CODES
+            dataType: varchar2
+        }
+    )
+
+    pageItem P71_IS_LOCKED (
+        type: hidden
+        layout {
+            sequence: 80
+            region: @user
+            slot: regionBody
+        }
+        source {
+            formRegion: @user
+            column: IS_LOCKED
+            dataType: varchar2
+        }
+    )
+
+    pageItem P71_ROW_VERSION (
+        type: hidden
+        layout {
+            sequence: 90
+            region: @user
+            slot: regionBody
+        }
+        source {
+            formRegion: @user
+            column: ROW_VERSION
+            dataType: number
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            action: definedByDynamicAction
+            executeValidations: false
+        }
+    )
+
+    button lock (
+        buttonName: LOCK
+        label: Lock
+        layout {
+            sequence: 12
+            region: @buttons
+            slot: previous
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: Lock this user? They cannot sign in until an administrator unlocks them.
+            style: information
+        }
+        serverSideCondition {
+            type: item=value
+            item: P71_IS_LOCKED
+            value: N
+        }
+    )
+
+    button unlock (
+        buttonName: UNLOCK
+        label: Unlock
+        layout {
+            sequence: 13
+            region: @buttons
+            slot: previous
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+        }
+        serverSideCondition {
+            type: item=value
+            item: P71_IS_LOCKED
+            value: Y
+        }
+    )
+
+    button password (
+        buttonName: PASSWORD
+        label: Reset password
+        layout {
+            sequence: 14
+            region: @buttons
+            slot: previous
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            action: redirectThisApp
+            target: {
+                page: 72
+                clearCache: 72
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P71_ROW_VERSION
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Save
+        layout {
+            sequence: 20
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    process initialize-form (
+        name: Initialize form
+        type: formInitialization
+        formRegion: @user
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+    )
+
+    process default-user (
+        name: New user defaults
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   if :P71_ROW_VERSION is null and :P71_IS_ACTIVE is null then
+                      :P71_IS_ACTIVE := 'Y';
+                   end if;
+                end;
+                ```
+        }
+        execution {
+            sequence: 20
+            point: beforeHeader
+        }
+    )
+
+    process save-user (
+        name: Save user
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_admin_pkg.save_user(
+                      p_user_name   => :P71_USER_NAME,
+                      p_full_name   => :P71_FULL_NAME,
+                      p_email       => :P71_EMAIL,
+                      p_designation => :P71_DESIGNATION,
+                      p_unit_name   => :P71_UNIT_NAME,
+                      p_is_active   => :P71_IS_ACTIVE,
+                      p_row_version => :P71_ROW_VERSION
+                   );
+                   ptl_admin_pkg.set_user_roles(p_user_name => :P71_USER_NAME, p_role_codes => :P71_ROLE_CODES);
+                end;
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        successMessage {
+            successMessage: User saved. A new user signs in after an administrator sets a password.
+        }
+        serverSideCondition {
+            whenButtonPressed: @save
+        }
+    )
+
+    process lock-user (
+        name: Lock user
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_admin_pkg.lock_user(p_user_name => :P71_USER_NAME);
+                end;
+                ```
+        }
+        execution {
+            sequence: 30
+        }
+        successMessage {
+            successMessage: User locked.
+        }
+        serverSideCondition {
+            whenButtonPressed: @lock
+        }
+    )
+
+    process unlock-user (
+        name: Unlock user
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_admin_pkg.unlock_user(p_user_name => :P71_USER_NAME);
+                end;
+                ```
+        }
+        execution {
+            sequence: 40
+        }
+        successMessage {
+            successMessage: User unlocked.
+        }
+        serverSideCondition {
+            whenButtonPressed: @unlock
+        }
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        execution {
+            sequence: 90
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: SAVE,LOCK,UNLOCK
+        }
+    )
+
+    dynamicAction cancel-dialog (
+        name: Cancel Dialog
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @cancel
+        }
+
+        action native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)

@@ -1,0 +1,13 @@
+authorization ptl-admin-console (
+    name: PTL Admin Console
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody: return ptl_admin_pkg.is_console_user = 'Y';
+    }
+    advanced {
+        evaluationType: perPageView
+    }
+    error {
+        errorMessage: The Admin Console is only for ERP administrators.
+    }
+)

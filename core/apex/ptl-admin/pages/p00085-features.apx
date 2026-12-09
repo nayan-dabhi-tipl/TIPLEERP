@@ -1,0 +1,178 @@
+page 85 (
+    name: Feature switches
+    alias: FEATURES
+    title: Feature switches
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+    comments {
+        comments: module-v1 STEP 5 (D-148). Admin Console page; every change goes through ptl_admin_pkg (validation, change log).
+    }
+
+    region page-title (
+        name: Feature switches
+        type: staticContent
+        layout {
+            sequence: 1
+            slot: body
+        }
+        appearance {
+            template: @/hero
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region features (
+        name: Feature switches
+        type: interactiveReport
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select f.feature_code, f.feature_name, case f.is_enabled when 'Y' then 'On' else 'Off' end as is_enabled,
+                       f.description, f.updated_by, to_char(f.updated_at, 'YYYY-MM-DD HH24:MI') as updated_at
+                  from ptl_feature f
+                ```
+        }
+        link {
+            linkColumn: customTarget
+            target: {
+                page: 86
+                clearCache: 86
+                items: {
+                    P86_FEATURE_CODE: \#FEATURE_CODE#\
+                }
+            }
+            linkIcon: <span role="img" aria-label="Edit" class="fa fa-edit" title="Edit"></span>
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: No rows found.
+        }
+
+
+        column FEATURE_CODE (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Code
+            }
+            layout {
+                sequence: 1
+            }
+        )
+
+        column FEATURE_NAME (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Feature
+            }
+            layout {
+                sequence: 2
+            }
+        )
+
+        column IS_ENABLED (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: State
+            }
+            layout {
+                sequence: 3
+            }
+        )
+
+        column DESCRIPTION (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: What disappears when off
+            }
+            layout {
+                sequence: 4
+            }
+        )
+
+        column UPDATED_BY (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Changed by
+            }
+            layout {
+                sequence: 5
+            }
+        )
+
+        column UPDATED_AT (
+            type: plainText
+            source {
+                dataType: DATE
+            }
+            heading {
+                heading: Changed
+            }
+            layout {
+                sequence: 6
+            }
+        )
+
+    )
+
+    dynamicAction features-dialog-closed (
+        name: Refresh after dialog
+        execution {
+            sequence: 20
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @features
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @features
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)

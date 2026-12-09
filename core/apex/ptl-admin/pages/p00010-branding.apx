@@ -1,0 +1,328 @@
+page 10 (
+    name: Branding
+    alias: BRANDING
+    title: Branding
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+    comments {
+        comments: module-v1 STEP 5 (D-148). Admin Console page; every change goes through ptl_admin_pkg (validation, change log).
+    }
+
+    region page-title (
+        name: Branding
+        type: staticContent
+        layout {
+            sequence: 1
+            slot: body
+        }
+        appearance {
+            template: @/hero
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region preview (
+        name: Header preview
+        type: plSqlDynamicContent
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_admin_pkg.render_brand_preview(p_logo_url => apex_page.get_url(
+                      p_request => 'APPLICATION_PROCESS=PTL_BRAND_LOGO', p_plain_url => true));
+                end;
+                ```
+        }
+    )
+
+    region company (
+        name: Company
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region logo (
+        name: Logo
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P10_COMPANY_NAME (
+        type: textField
+        label {
+            label: Company name
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @company
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+            maxLength: 40
+        }
+        source {
+            type: expression
+            plsqlExpression: ptl_config_pkg.get_text(p_param_code => 'COMPANY_NAME')
+        }
+    )
+
+    pageItem P10_SHORT_NAME (
+        type: textField
+        label {
+            label: Short name (shown when there is no logo)
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @company
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+            maxLength: 5
+        }
+        source {
+            type: expression
+            plsqlExpression: ptl_config_pkg.get_text(p_param_code => 'COMPANY_SHORT_NAME')
+        }
+        help {
+            inlineHelpText: 1 to 5 letters or digits, for example ERP.
+        }
+    )
+
+    pageItem P10_SHOW_ON_PLATE (
+        type: switch
+        label {
+            label: Show the logo on a white plate (for dark headers)
+            alignment: left
+        }
+        settings {
+            useDefaults: false
+            onValue: Y
+            onLabel: Yes
+            offValue: N
+            offLabel: No
+        }
+        layout {
+            sequence: 30
+            region: @company
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional
+            templateOptions: #DEFAULT#
+        }
+        source {
+            type: sqlQuerySingleValue
+            sqlQuery:
+                ```sql
+                select json_value(ptl_portal_pkg.get_branding_json, '$.showOnPlate') from dual
+                ```
+        }
+    )
+
+    pageItem P10_LOGO (
+        type: fileUpload
+        label {
+            label: Logo file
+            alignment: left
+        }
+        display {
+            displayAs: blockDropzone
+            dropzoneDesc: PNG, SVG, JPG or WebP up to 500 KB
+        }
+        storage {
+            type: appTempFiles
+            maxFileSize: 500
+        }
+        layout {
+            sequence: 10
+            region: @logo
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional
+            templateOptions: #DEFAULT#
+        }
+        help {
+            inlineHelpText: PNG, SVG, JPG or WebP, at most the size of the parameter LOGO_MAX_SIZE_KB. Shown in the header of every page.
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Save
+        layout {
+            sequence: 10
+            region: @company
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button upload (
+        buttonName: UPLOAD
+        label: Upload logo
+        layout {
+            sequence: 10
+            region: @logo
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button remove_logo (
+        buttonName: REMOVE_LOGO
+        label: Remove logo
+        layout {
+            sequence: 20
+            region: @logo
+            slot: previous
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--danger
+            ]
+        }
+        behavior {
+            type: standard
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: Remove the logo? The short name badge is shown instead.
+            style: danger
+        }
+    )
+
+    process save-branding (
+        name: Save branding
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_admin_pkg.save_branding(
+                      p_company_name  => :P10_COMPANY_NAME,
+                      p_short_name    => :P10_SHORT_NAME,
+                      p_show_on_plate => :P10_SHOW_ON_PLATE
+                   );
+                end;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        successMessage {
+            successMessage: Branding saved.
+        }
+        serverSideCondition {
+            whenButtonPressed: @save
+        }
+    )
+
+    process upload-logo (
+        name: Upload logo
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_admin_pkg.save_logo_upload(p_upload_name => :P10_LOGO);
+                end;
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        successMessage {
+            successMessage: Logo saved.
+        }
+        serverSideCondition {
+            whenButtonPressed: @upload
+        }
+    )
+
+    process remove-logo (
+        name: Remove logo
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_admin_pkg.remove_logo;
+                end;
+                ```
+        }
+        execution {
+            sequence: 30
+        }
+        successMessage {
+            successMessage: Logo removed.
+        }
+        serverSideCondition {
+            whenButtonPressed: @remove_logo
+        }
+    )
+
+)

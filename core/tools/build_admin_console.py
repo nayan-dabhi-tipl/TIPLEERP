@@ -1,0 +1,1063 @@
+#!/usr/bin/env python3
+"""Generates core/apex/ptl-admin (PTL-ADMIN, module-v1 STEP 5) from the starter shell plus the console pages.
+The generated APEXlang files are the committed source; rerun this tool (then core/tools/build-assets.sh) to
+rebuild them from the starter. Every run writes a new checksum salt. Usage: python3 core/tools/build_admin_console.py"""
+import pathlib, re, secrets, shutil, sys, textwrap
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+SRC = ROOT / 'core/apex/ptl-starter'
+DST = ROOT / 'core/apex/ptl-admin'
+VERSION = (ROOT / 'core/assets/VERSION').read_text().strip()
+
+
+def ind(text, n):
+    pad = ' ' * n
+    return '\n'.join((pad + l) if l.strip() else l for l in text.split('\n'))
+
+
+def block(name, body):
+    return name + ' {\n' + ind(body.strip('\n'), 4) + '\n}'
+
+
+def code(kind, text):
+    """a fenced code property value"""
+    return '\n' + ind('```' + kind + '\n' + textwrap.dedent(text).strip('\n') + '\n```', 4)
+
+
+# ------------------------------------------------------------------ components
+def region(rid, name, rtype, seq, slot='body', template='@/standard', extra='', parent=None, tmpl_opts='#DEFAULT#'):
+    lay = f'sequence: {seq}\n' + (f'parentRegion: @{parent}\nslot: subRegions' if parent else f'slot: {slot}')
+    out = [f'region {rid} (', f'    name: {name}', f'    type: {rtype}',
+           ind(block('layout', lay), 4),
+           ind(block('appearance', f'template: {template}\ntemplateOptions: {tmpl_opts}'), 4)]
+    if extra:
+        out.append(ind(extra.strip('\n'), 4))
+    out.append(')')
+    return '\n'.join(out)
+
+
+def plsql_region(rid, name, seq, plsql, slot='body', template='@/standard', parent=None, cond=None):
+    extra = block('source', 'plsqlCode:' + code('plsql', plsql))
+    if cond:
+        extra += '\n' + cond
+    return region(rid, name, 'plSqlDynamicContent', seq, slot, template, extra, parent)
+
+
+def static_region(rid, name, seq, html, slot='body', template='@/standard', parent=None, cond=None, opts='#DEFAULT#'):
+    extra = block('source', 'htmlCode:' + code('html', html))
+    if cond:
+        extra += '\n' + cond
+    return region(rid, name, 'staticContent', seq, slot, template, extra, parent, opts)
+
+
+def buttons_region(rid='buttons', seq=90, slot='dialogFooter'):
+    return region(rid, 'Buttons', 'staticContent', seq, slot, '@/buttons-container')
+
+
+COLOR_SETTINGS = block('settings', 'useDefaults: false\ndisplayAs: nativeColorPicker')
+
+
+def read_only_when_saved():
+    # the business key can not change after the first save (the row version exists only for a saved row)
+    return block('readOnly', f'type: itemIsNotNull\nitem: {P}ROW_VERSION')
+
+
+def item(name, itype, label, reg, seq, *blocks, template='@/optional-floating', width=None, maxlen=None,
+         required=False, source=None, start_new_row=True, help_text=None):
+    out = [f'pageItem {name} (', f'    type: {itype}']
+    if label is not None:
+        out.append(ind(block('label', f'label: {label}\nalignment: left'), 4))
+    for b in blocks:
+        if b:
+            if itype in ('checkboxGroup', 'shuttle', 'combobox'):
+                b = '\n'.join(x for x in b.split('\n') if not x.strip().startswith(('displayNullValue', 'nullDisplayValue')))
+            out.append(ind(b.strip('\n'), 4))
+    lay = f'sequence: {seq}\nregion: @{reg}\nslot: regionBody'
+    if not start_new_row:
+        lay += '\nstartNewRow: false'
+    out.append(ind(block('layout', lay), 4))
+    if itype != 'hidden':
+        app = f'template: {"@/required-floating" if required and template == "@/optional-floating" else template}\n' \
+              f'templateOptions: #DEFAULT#'
+        if width:
+            app += f'\nwidth: {width}'
+        out.append(ind(block('appearance', app), 4))
+    val = []
+    if required:
+        val.append('valueRequired: true')
+    if maxlen:
+        val.append(f'maxLength: {maxlen}')
+    if val:
+        out.append(ind(block('validation', '\n'.join(val)), 4))
+    if source:
+        out.append(ind(source.strip('\n'), 4))
+    if help_text:
+        out.append(ind(block('help', f'inlineHelpText: {help_text}'), 4))
+    out.append(')')
+    return '\n'.join(out)
+
+
+def form_src(form, column, dtype='varchar2', pk=False):
+    s = f'formRegion: @{form}\ncolumn: {column}\ndataType: {dtype}'
+    if pk:
+        s += '\nprimaryKey: true'
+    return block('source', s)
+
+
+def fn_src(plsql_expr):
+    return block('source', f'type: expression\nplsqlExpression: {plsql_expr}')
+
+
+def lov_sql(sql, null_display=None):
+    s = 'type: sqlQuery\nsqlQuery:' + code('sql', sql)
+    if null_display:
+        s += f'\ndisplayNullValue: true\nnullDisplayValue: {null_display}'
+    else:
+        s += '\ndisplayNullValue: false'
+    return block('lov', s)
+
+
+def lov_static(pairs, null_display=None):
+    vals = ','.join(f'{d};{r}' for d, r in pairs)
+    s = f'type: staticValues\nstaticValues: STATIC:{vals}'
+    if null_display:
+        s += f'\ndisplayNullValue: true\nnullDisplayValue: {null_display}'
+    else:
+        s += '\ndisplayNullValue: false'
+    return block('lov', s)
+
+
+def button(bid, label, reg, seq, slot='next', hot=False, action=None, cond=None, confirm=None, danger=False,
+           static_id=None, validate=True, target_page=None):
+    beh = ['type: standard']
+    if action == 'redirect':
+        beh.append('action: redirectThisApp')
+        beh.append(block('target: ', '').replace(' {\n\n}', '') if False else f'target: {{\n    page: {target_page}\n    clearCache: {target_page}\n}}')
+    elif action == 'da':
+        beh.append('action: definedByDynamicAction')
+    if not validate and action != 'redirect':
+        beh.append('executeValidations: false')
+    if action != 'da':
+        beh.append('warnOnUnsavedChanges: doNotCheck')
+    if confirm:
+        beh.append('requiresConfirmation: true')
+    out = [f'button {bid} (', f'    buttonName: {bid.upper().replace("-", "_")}', f'    label: {label}',
+           ind(block('layout', f'sequence: {seq}\nregion: @{reg}\nslot: {slot}'), 4)]
+    app = 'buttonTemplate: @/text\n'
+    if hot:
+        app += 'hot: true\n'
+    app += ('templateOptions: [\n    #DEFAULT#\n    t-Button--danger\n]' if danger else 'templateOptions: #DEFAULT#')
+    out.append(ind(block('appearance', app), 4))
+    out.append(ind(block('behavior', '\n'.join(beh)), 4))
+    if confirm:
+        out.append(ind(block('confirmation', f'message: {confirm}\nstyle: {"danger" if danger else "information"}'), 4))
+    if static_id:
+        out.append(ind(block('advanced', f'htmlDomId: {static_id}'), 4))
+    if cond:
+        out.append(ind(cond.strip('\n'), 4))
+    out.append(')')
+    return '\n'.join(out)
+
+
+def cond_expr(expr):
+    return block('serverSideCondition', f'type: expression\nplsqlExpression: {expr}')
+
+
+def cond_item_null(itemname, null=True):
+    return block('serverSideCondition', f'type: {"itemIsNull" if null else "itemIsNotNull"}\nitem: {itemname}')
+
+
+def process(pid, name, plsql, seq, when_button=None, when_request=None, success=None, point=None, cond=None):
+    out = [f'process {pid} (', f'    name: {name}', '    type: executeCode',
+           ind(block('source', 'plsqlCode:' + code('plsql', plsql)), 4)]
+    ex = f'sequence: {seq}' + (f'\npoint: {point}' if point else '')
+    out.append(ind(block('execution', ex), 4))
+    if success:
+        out.append(ind(block('successMessage', f'successMessage: {success}'), 4))
+    if when_button:
+        out.append(ind(block('serverSideCondition', f'whenButtonPressed: @{when_button}'), 4))
+    elif when_request:
+        out.append(ind(block('serverSideCondition', f'type: requestIsContainedInValue\nvalue: {when_request}'), 4))
+    elif cond:
+        out.append(ind(cond.strip('\n'), 4))
+    out.append(')')
+    return '\n'.join(out)
+
+
+def close_dialog(seq=90, requests='SAVE,CREATE,DELETE'):
+    return '\n'.join(['process close-dialog (', '    name: Close Dialog', '    type: closeDialog',
+                      ind(block('execution', f'sequence: {seq}'), 4),
+                      ind(block('serverSideCondition', f'type: requestIsContainedInValue\nvalue: {requests}'), 4),
+                      ')'])
+
+
+def form_init(form, seq=10):
+    return '\n'.join([f'process initialize-form (', f'    name: Initialize form', '    type: formInitialization',
+                      f'    formRegion: @{form}', ind(block('execution', f'sequence: {seq}\npoint: beforeHeader'), 4),
+                      ')'])
+
+
+def cancel_da():
+    return textwrap.dedent('''\
+    dynamicAction cancel-dialog (
+        name: Cancel Dialog
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @cancel
+        }
+
+        action native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )''')
+
+
+def refresh_da(reg):
+    return textwrap.dedent(f'''\
+    dynamicAction {reg}-dialog-closed (
+        name: Refresh after dialog
+        execution {{
+            sequence: 20
+        }}
+        when {{
+            event: apexafterclosedialog
+            selectionType: region
+            region: @{reg}
+        }}
+
+        action native-refresh (
+            action: refresh
+            affectedElements {{
+                selectionType: region
+                region: @{reg}
+            }}
+            execution {{
+                sequence: 10
+                fireOnInit: false
+            }}
+        )
+
+    )''')
+
+
+def branch(seq, page, name='Branch back', when_button=None):
+    out = ['branch (', f'    name: {name}', ind(block('execution', f'sequence: {seq}'), 4),
+           ind(block('behavior', f'target: {{\n    page: {page}\n}}'), 4)]
+    if when_button:
+        out.append(ind(block('serverSideCondition', f'whenButtonPressed: @{when_button}'), 4))
+    out.append(')')
+    return '\n'.join(out)
+
+
+def ir(rid, name, seq, sql, cols, link=None, slot='body'):
+    """cols: list of (COLUMN, heading, kind) kind: text | hidden | html"""
+    extra = block('source', 'location: localDatabase\ntype: sqlQuery\nsqlQuery:' + code('sql', sql))
+    if link:
+        page, items = link
+        it = '\n'.join(f'{k}: \\#{v}#\\' for k, v in items.items())
+        extra += '\n' + block('link', 'linkColumn: customTarget\ntarget: {\n    page: %s\n    clearCache: %s\n    items: {\n%s\n    }\n}\nlinkIcon: <span role="img" aria-label="Edit" class="fa fa-edit" title="Edit"></span>' % (page, page, ind(it, 8)))
+    extra += '\n' + block('pagination', 'type: rowRangesXToY')
+    extra += '\n' + block('messages', 'whenNoDataFound: No rows found.')
+    out = [region(rid, name, 'interactiveReport', seq, slot, '@/standard', extra)[:-1]]
+    for i, (col, head, kind) in enumerate(cols, 1):
+        ctype = 'hidden' if kind == 'hidden' else 'plainText'
+        dtype = ('DATE' if col.endswith(('_AT', '_ON')) else
+                 'NUMBER' if col.endswith(('_SEQ', '_COUNT', '_MS', '_KB')) else 'STRING')
+        c = [f'    column {col} (', f'        type: {ctype}', ind(block('source', f'dataType: {dtype}'), 8),
+             ind(block('heading', f'heading: {head}'), 8), ind(block('layout', f'sequence: {i}'), 8)]
+        if kind == 'html':
+            c.append(ind(block('security', 'escapeSpecialChars: true'), 8))
+        c.append('    )')
+        out.append('\n'.join(c))
+    out.append(')')
+    return '\n\n'.join(out)
+
+
+def classic(rid, name, seq, sql, cols, slot='body', parent=None, cond=None, items_submit=None):
+    extra = block('source', 'location: localDatabase\ntype: sqlQuery\nsqlQuery:' + code('sql', sql)
+                  + (f'\npageItemsToSubmit: {items_submit}' if items_submit else ''))
+    if cond:
+        extra += '\n' + cond
+    extra += '\n' + block('componentAppearance', 'templateType: theme\ntemplate: @/standard\ntemplateOptions: #DEFAULT#')
+    out = [region(rid, name, 'classicReport', seq, slot, '@/standard', extra, parent)[:-1]]
+    for i, (col, head, kind) in enumerate(cols, 1):
+        c = [f'    column {col} (', f'        reportColumnQueryId: {i}', '        derivedColumn: N',
+             ind(block('heading', f'heading: {head}'), 8), ind(block('layout', f'sequence: {i}'), 8)]
+        if kind == 'hidden':
+            c.insert(1, '        type: hidden')
+        if kind.startswith('css:'):
+            c.append(ind(block('columnFormatting', f'cssClasses: {kind[4:]}'), 8))
+        c.append('    )')
+        out.append('\n'.join(c))
+    out.append(')')
+    return '\n\n'.join(out)
+
+
+# pages that only preview or filter: leaving them never loses work (menu sync preview selections)
+NO_UNSAVED_WARNING = {42}
+
+
+def page(pid, name, alias, title, comps, modal=False, comment=None, extra_props=''):
+    head = [f'page {pid} (', f'    name: {name}', f'    alias: {alias}', f'    title: {title}']
+    if modal:
+        head.append(ind(block('appearance', 'pageMode: modalDialog\ndialogTemplate: @/modal-dialog\n'
+                                            'templateOptions: #DEFAULT#'), 4))
+        head.append(ind(block('dialog', 'chained: false\nresizable: false'), 4))
+    else:
+        head.append(ind(block('appearance', 'pageTemplate: @/standard\ntemplateOptions: #DEFAULT#'), 4))
+    nav = 'cursorFocus: doNotFocusCursor'
+    if pid in NO_UNSAVED_WARNING:
+        nav += '\nwarnOnUnsavedChanges: false'
+    head.append(ind(block('navigation', nav), 4))
+    head.append(ind(block('security', 'pageAccessProtection: argumentsMustHaveChecksum\nformAutoComplete: false'), 4))
+    if comment:
+        head.append(ind(block('comments', f'comments: {comment}'), 4))
+    if extra_props:
+        head.append(ind(extra_props, 4))
+    if not modal:
+        # page heading (h1): native Hero region, title = page title
+        comps = [region('page-title', title, 'staticContent', 1, 'body', '@/hero')] + list(comps)
+    body = '\n\n'.join(ind(c, 4) for c in comps)
+    return '\n'.join(head) + '\n\n' + body + '\n\n)\n'
+
+
+YN = [('Yes', 'Y'), ('No', 'N')]
+
+
+def switch(name, label, reg, seq, src=None, help_text=None):
+    return item(name, 'switch', label, reg, seq, block('settings', 'useDefaults: false\nonValue: Y\nonLabel: Yes\noffValue: N\noffLabel: No'),
+                template='@/optional', source=src, help_text=help_text)
+
+
+# ------------------------------------------------------------------ pages
+pages = {}  # p09000 (Coming soon) is removed from the copy: the console has no menus of a business application
+CMT = 'module-v1 STEP 5 (D-148). Admin Console page; every change goes through ptl_admin_pkg (validation, change log).'
+
+# 1 Dashboard
+pages['p00001-home.apx'] = page(1, 'Dashboard', 'HOME', 'Admin Console', [
+    classic('summary', 'Overview', 10,
+            'select s.summary_label, s.summary_value\n  from ptl_admin_summary_v s\n order by s.display_seq',
+            [('SUMMARY_LABEL', 'Figure', 'text'), ('SUMMARY_VALUE', 'Value', 'text')]),
+    classic('latest-changes', 'Latest changes', 20,
+            'select to_char(c.changed_at, \'YYYY-MM-DD HH24:MI\') as changed_at, c.changed_by, c.table_name,\n'
+            '       c.business_key, c.action_code, c.column_name\n  from ptl_admin_change_v c\n'
+            ' order by c.change_id desc\n fetch first 10 rows only',
+            [('CHANGED_AT', 'When', 'text'), ('CHANGED_BY', 'Who', 'text'), ('TABLE_NAME', 'Table', 'text'),
+             ('BUSINESS_KEY', 'Record', 'text'), ('ACTION_CODE', 'Action', 'text'), ('COLUMN_NAME', 'Column', 'text')]),
+    classic('latest-errors', 'Latest errors', 30,
+            'select to_char(e.logged_at, \'YYYY-MM-DD HH24:MI\') as logged_at, e.module_name,\n'
+            '       substr(e.error_message, 1, 200) as error_message\n  from ptl_error_log e\n'
+            ' order by e.id desc\n fetch first 10 rows only',
+            [('LOGGED_AT', 'When', 'text'), ('MODULE_NAME', 'Where', 'text'), ('ERROR_MESSAGE', 'Message', 'text')]),
+], comment=CMT)
+
+# 10 Branding (5a)
+P = 'P10_'
+pages['p00010-branding.apx'] = page(10, 'Branding', 'BRANDING', 'Branding', [
+    plsql_region('preview', 'Header preview', 10,
+                 "begin\n   ptl_admin_pkg.render_brand_preview(p_logo_url => apex_page.get_url(\n"
+                 "      p_request => 'APPLICATION_PROCESS=PTL_BRAND_LOGO', p_plain_url => true));\nend;"),
+    region('company', 'Company', 'staticContent', 20),
+    region('logo', 'Logo', 'staticContent', 30),
+    item(P + 'COMPANY_NAME', 'textField', 'Company name', 'company', 10, required=True, maxlen=40,
+         source=fn_src("ptl_config_pkg.get_text(p_param_code => 'COMPANY_NAME')")),
+    item(P + 'SHORT_NAME', 'textField', 'Short name (shown when there is no logo)', 'company', 20, required=True,
+         maxlen=5, source=fn_src("ptl_config_pkg.get_text(p_param_code => 'COMPANY_SHORT_NAME')"),
+         help_text='1 to 5 letters or digits, for example ERP.'),
+    switch(P + 'SHOW_ON_PLATE', 'Show the logo on a white plate (for dark headers)', 'company', 30,
+           src=block("source", "type: sqlQuerySingleValue\nsqlQuery:" + code("sql", "select json_value(ptl_portal_pkg.get_branding_json, '$.showOnPlate') from dual"))),
+    item(P + 'LOGO', 'fileUpload', 'Logo file', 'logo', 10,
+         block('display', 'displayAs: blockDropzone\ndropzoneDesc: PNG, SVG, JPG or WebP up to 500 KB'),
+         block('storage', 'type: appTempFiles\nmaxFileSize: 500'), template='@/optional',
+         help_text='PNG, SVG, JPG or WebP, at most the size of the parameter LOGO_MAX_SIZE_KB. Shown in the header of every page.'),
+    button('save', 'Save', 'company', 10, slot='next', hot=True),
+    button('upload', 'Upload logo', 'logo', 10, slot='next', hot=True),
+    button('remove_logo', 'Remove logo', 'logo', 20, slot='previous', confirm='Remove the logo? The short name badge is shown instead.',
+           danger=True, validate=False),
+    process('save-branding', 'Save branding', f"begin\n   ptl_admin_pkg.save_branding(\n      p_company_name  => :{P}COMPANY_NAME,\n"
+            f"      p_short_name    => :{P}SHORT_NAME,\n      p_show_on_plate => :{P}SHOW_ON_PLATE\n   );\nend;",
+            10, when_button='save', success='Branding saved.'),
+    process('upload-logo', 'Upload logo', f"begin\n   ptl_admin_pkg.save_logo_upload(p_upload_name => :{P}LOGO);\nend;",
+            20, when_button='upload', success='Logo saved.'),
+    process('remove-logo', 'Remove logo', "begin\n   ptl_admin_pkg.remove_logo;\nend;", 30,
+            when_button='remove_logo', success='Logo removed.'),
+], comment=CMT)
+
+# 20 Themes (5b)
+P = 'P20_'
+THEME_LOV = 'select v.theme_name || \' (\' || v.origin_text || \')\' as d, v.theme_code as r\n  from ptl_admin_theme_v v\n order by v.display_seq, v.theme_name'
+pages['p00020-themes.apx'] = page(20, 'Themes', 'THEMES', 'Themes', [
+    ir('themes', 'Themes', 10,
+       'select v.theme_code, v.theme_name, v.origin_text,\n'
+       '       case v.is_allowed when \'Y\' then \'Yes\' else \'No\' end as is_allowed,\n'
+       '       case v.is_default when \'Y\' then \'Yes\' else \'No\' end as is_default,\n'
+       '       v.user_count\n  from ptl_admin_theme_v v',
+       [('THEME_CODE', 'Code', 'text'), ('THEME_NAME', 'Theme', 'text'), ('ORIGIN_TEXT', 'Origin', 'text'),
+        ('IS_ALLOWED', 'Users may choose it', 'text'), ('IS_DEFAULT', 'Company default', 'text'),
+        ('USER_COUNT', 'Users who chose it', 'text')],
+       link=(21, {'P21_THEME': 'THEME_CODE'})),
+    region('company-default', 'Company default and themes for users', 'staticContent', 20),
+    item(P + 'DEFAULT_THEME', 'selectList', 'Company default theme', 'company-default', 10,
+         lov_sql('select v.theme_name as d, v.theme_code as r\n  from ptl_admin_theme_v v\n where v.is_allowed = \'Y\'\n order by v.display_seq'),
+         required=True, source=fn_src("ptl_config_pkg.get_text(p_param_code => 'DEFAULT_THEME_CODE')")),
+    item(P + 'DEFAULT_MODE', 'radioGroup', 'Company default mode', 'company-default', 20,
+         block('settings', 'noOfCols: 3'), lov_static([('Light', 'LIGHT'), ('Dark', 'DARK'), ('System', 'SYSTEM')]),
+         template='@/optional', required=True,
+         source=fn_src("ptl_config_pkg.get_text(p_param_code => 'DEFAULT_THEME_MODE')")),
+    item(P + 'ALLOWED', 'checkboxGroup', 'Themes users may choose', 'company-default', 30,
+         block('settings', 'noOfCols: 2'),
+         lov_sql('select v.theme_name || \' (\' || v.origin_text || \')\' as d, v.theme_code as r\n  from ptl_admin_theme_v v\n order by v.display_seq'),
+         template='@/optional',
+         source=block('source', "type: functionBody\nplsqlFunctionBody:" + code('plsql', "declare\n   l_list varchar2(4000 char);\nbegin\n   select listagg(v.theme_code, ':') within group (order by v.display_seq)\n     into l_list\n     from ptl_admin_theme_v v\n    where v.is_allowed = 'Y';\n   return l_list;\nend;")),
+         help_text='The feature switch THEME_SWITCHER (Feature switches) decides whether users can choose at all.'),
+    button('save', 'Save', 'company-default', 10, hot=True),
+    region('copy', 'Copy a theme into a client theme', 'staticContent', 30),
+    item(P + 'COPY_SOURCE', 'selectList', 'Theme to copy', 'copy', 10, lov_sql(THEME_LOV, '- Choose -')),
+    item(P + 'COPY_CODE', 'textField', 'New theme code', 'copy', 20, maxlen=50,
+         help_text='Capital letters, digits and _, for example ACME_BLUE.'),
+    item(P + 'COPY_NAME', 'textField', 'New theme name', 'copy', 30, maxlen=200),
+    button('copy', 'Copy theme', 'copy', 10),
+    process('save-themes', 'Save theme settings',
+            f"begin\n   ptl_admin_pkg.set_allowed_themes(p_theme_codes => :{P}ALLOWED);\n"
+            f"   ptl_admin_pkg.set_company_theme(p_theme_code => :{P}DEFAULT_THEME, p_mode_code => :{P}DEFAULT_MODE);\nend;",
+            10, when_button='save', success='Theme settings saved.'),
+    process('copy-theme', 'Copy theme',
+            f"begin\n   ptl_admin_pkg.copy_theme(\n      p_source_code => :{P}COPY_SOURCE,\n      p_theme_code  => :{P}COPY_CODE,\n"
+            f"      p_theme_name  => :{P}COPY_NAME\n   );\n   :P21_THEME := upper(:{P}COPY_CODE);\nend;",
+            20, when_button='copy', success='Theme copied. Change its colours below and save.'),
+    branch(10, 21, 'To the customizer', when_button='copy'),
+], comment=CMT)
+
+# 21 Theme customizer (5b)
+P = 'P21_'
+TOKENS = [
+    ('Header & logo', [('HEADER_BG', 'Header background'), ('HEADER_TEXT', 'Header text & icons'),
+                       ('LOGO_BADGE_BG', 'Logo badge'), ('LOGO_BADGE_TEXT', 'Logo badge text')]),
+    ('Buttons', [('BUTTON_PRIMARY_BG', 'Primary button'), ('BUTTON_PRIMARY_TEXT', 'Primary button text'),
+                 ('BUTTON_SECONDARY_BG', 'Secondary button'), ('BUTTON_SECONDARY_TEXT', 'Secondary button text')]),
+    ('Text & links', [('TEXT_MAIN', 'Main text'), ('TEXT_SECONDARY', 'Secondary text'),
+                      ('LINK_ACTIVE', 'Links & active items'), ('SELECTED_BG', 'Selected item background')]),
+    ('Backgrounds', [('PAGE_BG', 'Page background'), ('CARD_BG', 'Cards & panels'), ('SOFT_PANEL_BG', 'Soft panels & hover'),
+                     ('BORDER', 'Borders & dividers'), ('TABLE_HEADER_BG', 'Table header')]),
+    ('Menu & icons', [('MENU_BG', 'Menu bar / sidebar'), ('MENU_TEXT', 'Menu text'), ('ICON', 'Menu & app icons'),
+                      ('CHART_BAR', 'Charts & progress bars')]),
+    ('Continue card', [('CONTINUE_CARD_BG', 'Card background'), ('CONTINUE_CARD_TEXT', 'Card text')]),
+    ('Status colours', [('STATUS_SUCCESS', 'Approved / success'), ('STATUS_WARNING', 'Pending / warning'),
+                        ('STATUS_ERROR', 'Rejected / error')]),
+]
+assert sum(len(t) for _, t in TOKENS) == 26
+IS_CLIENT = f"(select v.theme_code from ptl_admin_theme_v v where v.theme_code = :{P}THEME and v.theme_origin_code = 'CLIENT')"
+client_cond = block('serverSideCondition', 'type: rowsReturned\nsqlQuery:' + code('sql', f"select 1\n  from ptl_admin_theme_v v\n where v.theme_code = :{P}THEME\n   and v.theme_origin_code = 'CLIENT'"))
+core_cond = block('serverSideCondition', 'type: noRowsReturned\nsqlQuery:' + code('sql', f"select 1\n  from ptl_admin_theme_v v\n where v.theme_code = :{P}THEME\n   and v.theme_origin_code = 'CLIENT'"))
+feat_on = "ptl_feature_pkg.is_enabled(p_feature_code => ptl_feature_pkg.co_theme_customizer) = 'Y'"
+feat_off = "ptl_feature_pkg.is_enabled(p_feature_code => ptl_feature_pkg.co_theme_customizer) = 'N'"
+comps = [
+    region('choose', 'Theme and mode', 'staticContent', 10),
+    item(P + 'THEME', 'selectList', 'Theme', 'choose', 10,
+         lov_sql('select v.theme_name || \' (\' || v.origin_text || \')\' as d, v.theme_code as r\n  from ptl_admin_theme_v v\n order by v.display_seq'),
+         required=True),
+    item(P + 'MODE', 'radioGroup', 'Mode', 'choose', 20, block('settings', 'noOfCols: 2'),
+         lov_static([('Light', 'LIGHT'), ('Dark', 'DARK')]), template='@/optional', start_new_row=False),
+    item(P + 'LOADED', 'hidden', None, 'choose', 30),
+    item(P + 'PRESET', 'selectList', 'Start from a preset', 'choose', 40, lov_sql(THEME_LOV, '- Choose a theme -'),
+         help_text='Loads the colours of another theme in the chosen mode. Nothing is saved until Save.'),
+    button('load', 'Open', 'choose', 10, validate=False),
+    button('apply_preset', 'Apply preset', 'choose', 20, validate=False),
+    static_region('readonly-note', 'Read only', 15,
+                  'This is a shipped theme: it is read only and an upgrade may change it. Copy it into a client theme '
+                  '(Themes page) to change its colours.', cond=core_cond, template='@/alert',
+                  opts='[\n    #DEFAULT#\n    t-Alert--horizontal\n    t-Alert--defaultIcons\n    t-Alert--info\n]'),
+    static_region('off-note', 'Customizer off', 16,
+                  'The theme customizer is switched off (Feature switches: THEME_CUSTOMIZER). Colours can be viewed but not saved.',
+                  cond=cond_expr(feat_off), template='@/alert',
+                  opts='[\n    #DEFAULT#\n    t-Alert--horizontal\n    t-Alert--defaultIcons\n    t-Alert--warning\n]'),
+    plsql_region('preview', 'Live preview', 20, f"begin\n   ptl_admin_pkg.render_theme_preview(p_item_prefix => '{P}');\nend;"),
+    region('colours', 'Colours', 'staticContent', 30),
+]
+seq = 10
+for gi, (group, toks) in enumerate(TOKENS, 1):
+    rid = 'grp-' + re.sub(r'[^a-z]+', '-', group.lower()).strip('-')
+    comps.append(region(rid, group, 'staticContent', gi * 10, parent='colours'))
+    for ti, (tok, label) in enumerate(toks, 1):
+        comps.append(item(P + tok, 'colorPicker', label, rid, ti * 10, COLOR_SETTINGS, template='@/optional-floating',
+                          required=True))
+comps += [
+    switch(P + 'SINGLE_ICON', 'Use one icon colour for all applications', 'colours', 900,
+           src=fn_src("ptl_config_pkg.get_text(p_param_code => 'APP_ICON_SINGLE_COLOUR')"),
+           help_text='Off: every application keeps its own colour. On: all application icons use Menu & app icons.'),
+    classic('contrast', 'Contrast check (WCAG AA)', 40,
+            f"select c.pair_label, c.text_colour, c.back_colour, to_char(c.contrast_ratio, 'fm990.00') || ':1' as ratio,\n"
+            f"       to_char(c.required_ratio, 'fm990.0') || ':1' as required, c.result_code\n"
+            f"  from table(ptl_admin_pkg.contrast_report(ptl_admin_pkg.tokens_json_from_items('{P}'))) c",
+            [('PAIR_LABEL', 'Pair', 'text'), ('TEXT_COLOUR', 'Colour', 'text'), ('BACK_COLOUR', 'On', 'text'),
+             ('RATIO', 'Contrast', 'text'), ('REQUIRED', 'Needed', 'text'), ('RESULT_CODE', 'Result', 'text')]),
+    region('css', 'Theme CSS', 'staticContent', 50),
+    item(P + 'CSS', 'textarea', 'CSS of these colours', 'css', 10, block('advanced', 'cssClasses: ptl-css-text'),
+         template='@/optional', source=fn_src(f"ptl_admin_pkg.get_tokens_css(ptl_admin_pkg.tokens_json_from_items('{P}'))"),
+         help_text='Read only. Copy CSS copies this text.'),
+    buttons_region('actions', 5, 'body'),
+    button('save', 'Save', 'actions', 40, hot=True, cond=block('serverSideCondition', 'type: rowsReturned\nsqlQuery:' + code('sql', f"select 1\n  from ptl_admin_theme_v v\n where v.theme_code = :{P}THEME\n   and v.theme_origin_code = 'CLIENT'\n   and ptl_feature_pkg.is_enabled(p_feature_code => 'THEME_CUSTOMIZER') = 'Y'"))),
+    button('check', 'Check contrast', 'actions', 30),
+    button('reset', 'Reset', 'actions', 20, slot='previous', validate=False),
+    button('cancel_edit', 'Cancel', 'actions', 10, slot='previous', validate=False, action='redirect', target_page=20),
+    button('copy_css', 'Copy CSS', 'actions', 25, action='da', static_id='ptl-copy-css'),
+    process('default-theme', 'Default theme and mode',
+            f"begin\n   if :{P}THEME is null then\n      :{P}THEME := ptl_config_pkg.get_text(p_param_code => 'DEFAULT_THEME_CODE');\n   end if;\n"
+            f"   if :{P}MODE is null then\n      :{P}MODE := 'LIGHT';\n   end if;\nend;", 10, point='beforeHeader'),
+    process('load-colours', 'Load the saved colours',
+            f"begin\n   ptl_admin_pkg.load_theme_items(p_theme_code => :{P}THEME, p_mode_code => :{P}MODE, p_item_prefix => '{P}');\n"
+            f"   :{P}LOADED := :{P}THEME || '/' || :{P}MODE;\nend;", 20, point='beforeHeader',
+            cond=cond_expr(f":{P}LOADED is null or :{P}LOADED <> :{P}THEME || '/' || :{P}MODE")),
+    process('save-colours', 'Save colours',
+            f"begin\n   ptl_admin_pkg.save_theme_tokens(\n      p_theme_code  => :{P}THEME,\n      p_mode_code   => :{P}MODE,\n"
+            f"      p_tokens_json => ptl_admin_pkg.tokens_json_from_items('{P}')\n   );\n"
+            f"   ptl_admin_pkg.set_single_icon_colour(p_is_single => :{P}SINGLE_ICON);\nend;", 10, when_button='save',
+            success='Theme saved for all users.'),
+    process('reset-colours', 'Reset to the saved colours',
+            f"begin\n   :{P}LOADED := null;\nend;", 20, when_request='RESET,LOAD'),
+    process('apply-preset', 'Apply a preset',
+            f"begin\n   if :{P}PRESET is not null then\n      ptl_admin_pkg.load_theme_items(p_theme_code => :{P}PRESET, p_mode_code => :{P}MODE, p_item_prefix => '{P}');\n"
+            f"   end if;\nend;", 30, when_button='apply_preset', success='Preset loaded. Save to keep it.'),
+]
+pages['p00021-theme-customizer.apx'] = page(21, 'Theme customizer', 'THEME-CUSTOMIZER', 'Theme customizer', comps,
+                                            comment=CMT + ' 26 colour items P21_<TOKEN_CODE>; shipped themes read only.')
+
+# 30 Applications (5c)
+pages['p00030-applications.apx'] = page(30, 'Applications', 'APPLICATIONS', 'Applications', [
+    ir('apps', 'Applications', 10,
+       'select v.app_code, v.app_name, v.app_group_name, v.apex_app_alias, v.link_status, v.icon_class, v.color_hex,\n'
+       '       v.display_seq, case v.is_active when \'Y\' then \'Active\' else \'Inactive\' end as status_text,\n'
+       '       v.active_menu_count, v.role_count\n  from ptl_admin_app_v v',
+       [('APP_CODE', 'Code', 'text'), ('APP_NAME', 'Name', 'text'), ('APP_GROUP_NAME', 'Group', 'text'),
+        ('APEX_APP_ALIAS', 'APEX alias', 'text'), ('LINK_STATUS', 'APEX application', 'text'),
+        ('ICON_CLASS', 'Icon', 'text'), ('COLOR_HEX', 'Colour', 'text'), ('DISPLAY_SEQ', 'Order', 'text'),
+        ('STATUS_TEXT', 'Status', 'text'), ('ACTIVE_MENU_COUNT', 'Active menus', 'text'), ('ROLE_COUNT', 'Roles', 'text')],
+       link=(31, {'P31_APP_CODE': 'APP_CODE'})),
+    button('create', 'Add application', 'apps', 10, slot='rightOfInteractiveReportSearchBar', hot=True,
+           action='redirect', target_page=31),
+    refresh_da('apps'),
+], comment=CMT)
+
+P = 'P31_'
+pages['p00031-application.apx'] = page(31, 'Application', 'APPLICATION', 'Application', [
+    region('app', 'Application', 'form', 10, 'contentBody', '@/blank-with-attributes',
+           block('source', 'location: localDatabase\ntype: sqlQuery\nsqlQuery:' + code('sql', 'select v.app_code, v.app_name, v.description, v.app_group_name, v.apex_app_alias,\n       v.home_page_alias, v.icon_class, v.color_hex, v.display_seq, v.is_active, v.row_version,\n       v.link_status\n  from ptl_admin_app_v v')) + '\n' + block('edit', 'enabled: false')),
+    buttons_region(),
+    item(P + 'APP_CODE', 'textField', 'Code', 'app', 10, read_only_when_saved(), required=True, maxlen=30, source=form_src('app', 'APP_CODE', pk=True),
+         help_text='Capital letters, digits and _. Cannot be changed later.'),
+    item(P + 'APP_NAME', 'textField', 'Name', 'app', 20, required=True, maxlen=200, source=form_src('app', 'APP_NAME')),
+    item(P + 'DESCRIPTION', 'textarea', 'Description', 'app', 30, maxlen=1000, source=form_src('app', 'DESCRIPTION')),
+    item(P + 'APP_GROUP_NAME', 'textField', 'Group (category)', 'app', 40, maxlen=100, source=form_src('app', 'APP_GROUP_NAME')),
+    item(P + 'APEX_APP_ALIAS', 'combobox', 'APEX application', 'app', 50,
+         None,
+         lov_sql('select x.apex_app_alias as r\n  from ptl_admin_apex_app_v x\n order by x.apex_app_alias'),
+         required=True, maxlen=255, source=form_src('app', 'APEX_APP_ALIAS'),
+         help_text='Choose an application of the workspace, or type the alias of one that is not built yet: its tile and menus then open the Coming soon page. Real applications are created with new_app.py (Developer Guide).'),
+    item(P + 'LINK_STATUS', 'displayOnly', 'APEX application state', 'app', 55, source=form_src('app', 'LINK_STATUS')),
+    item(P + 'HOME_PAGE_ALIAS', 'textField', 'Home page alias', 'app', 60, maxlen=255, source=form_src('app', 'HOME_PAGE_ALIAS')),
+    item(P + 'ICON_CLASS', 'textField', 'Icon (Font APEX class)', 'app', 70, required=True, maxlen=100,
+         source=form_src('app', 'ICON_CLASS'), help_text='For example fa-folder or fa-truck.'),
+    item(P + 'COLOR_HEX', 'colorPicker', 'Colour', 'app', 80, COLOR_SETTINGS, required=True, source=form_src('app', 'COLOR_HEX')),
+    item(P + 'DISPLAY_SEQ', 'numberField', 'Order', 'app', 90, required=True, source=form_src('app', 'DISPLAY_SEQ', 'number')),
+    switch(P + 'IS_ACTIVE', 'Active', 'app', 100, src=form_src('app', 'IS_ACTIVE')),
+    item(P + 'ROW_VERSION', 'hidden', None, 'app', 110, source=form_src('app', 'ROW_VERSION', 'number')),
+    button('cancel', 'Cancel', 'buttons', 10, slot='close', action='da', validate=False),
+    button('save', 'Save', 'buttons', 20, hot=True),
+    form_init('app'),
+    process('save-app', 'Save application',
+            "begin\n   ptl_admin_pkg.save_app(\n" + ",\n".join(
+                f"      p_{c.lower():<15} => :{P}{c}" for c in
+                ['APP_CODE', 'APP_NAME', 'DESCRIPTION', 'APP_GROUP_NAME', 'APEX_APP_ALIAS', 'HOME_PAGE_ALIAS', 'ICON_CLASS',
+                 'COLOR_HEX', 'DISPLAY_SEQ', 'IS_ACTIVE', 'ROW_VERSION']) + "\n   );\nend;",
+            20, when_button='save', success='Application saved.'),
+    close_dialog(),
+    cancel_da(),
+], modal=True, comment=CMT)
+
+# 40 Menus (5d)
+P = 'P40_'
+pages['p00040-menus.apx'] = page(40, 'Menus', 'MENUS', 'Menus', [
+    region('filter', 'Application', 'staticContent', 5),
+    item(P + 'APP', 'selectList', 'Application', 'filter', 10,
+         lov_sql('select v.app_name || \' (\' || v.app_code || \')\' as d, v.app_code as r\n  from ptl_admin_app_v v\n order by v.display_seq'),
+         block('advanced', 'warnOnUnsavedChanges: ignore')),
+    button('show', 'Show', 'filter', 10),
+    ir('menus', 'Menus', 10,
+       'select v.app_code, v.menu_code, v.menu_name, v.category_name, v.apex_page_alias, v.page_status, v.icon_class,\n'
+       '       v.display_seq, case v.is_active when \'Y\' then \'Active\' else \'Inactive\' end as status_text\n'
+       '  from ptl_admin_menu_v v\n where v.app_code = :P40_APP',
+       [('APP_CODE', 'Application', 'hidden'), ('MENU_CODE', 'Code', 'text'), ('MENU_NAME', 'Name', 'text'),
+        ('CATEGORY_NAME', 'Category', 'text'), ('APEX_PAGE_ALIAS', 'Page alias', 'text'),
+        ('PAGE_STATUS', 'Opens', 'text'), ('ICON_CLASS', 'Icon', 'text'), ('DISPLAY_SEQ', 'Order', 'text'),
+        ('STATUS_TEXT', 'Status', 'text')],
+       link=(41, {'P41_APP_CODE': 'APP_CODE', 'P41_MENU_CODE': 'MENU_CODE'})),
+    button('create', 'Add menu', 'menus', 10, slot='rightOfInteractiveReportSearchBar', hot=True,
+           cond=cond_item_null('P40_APP', null=False), action='redirect', target_page=41),
+    button('sync', 'Sync from APEX', 'menus', 20, slot='rightOfInteractiveReportSearchBar',
+           cond=cond_item_null('P40_APP', null=False), action='redirect', target_page=42),
+    refresh_da('menus'),
+], comment=CMT).replace('''    region menus (''', '''    region menus (''')
+
+P = 'P41_'
+pages['p00041-menu.apx'] = page(41, 'Menu', 'MENU', 'Menu', [
+    region('menu', 'Menu', 'form', 10, 'contentBody', '@/blank-with-attributes',
+           block('source', 'location: localDatabase\ntype: sqlQuery\nsqlQuery:' + code('sql', 'select v.app_code, v.menu_code, v.menu_name, v.category_code, v.apex_page_alias, v.icon_class,\n       v.display_seq, v.is_active, v.row_version, v.page_status\n  from ptl_admin_menu_v v')) + '\n' + block('edit', 'enabled: false')),
+    buttons_region(),
+    item(P + 'APP_CODE', 'displayOnly', 'Application', 'menu', 5, source=form_src('app' if False else 'menu', 'APP_CODE', pk=True)),
+    item(P + 'MENU_CODE', 'textField', 'Code', 'menu', 10, read_only_when_saved(), required=True, maxlen=60, source=form_src('menu', 'MENU_CODE', pk=True),
+         help_text='Capital letters, digits and _. Cannot be changed later.'),
+    item(P + 'MENU_NAME', 'textField', 'Name', 'menu', 20, required=True, maxlen=200, source=form_src('menu', 'MENU_NAME')),
+    item(P + 'CATEGORY_CODE', 'selectList', 'Category', 'menu', 30,
+         lov_sql('select c.category_name as d, c.category_code as r\n  from ptl_admin_category_v c\n order by c.display_seq', '- Choose -'),
+         required=True, source=form_src('menu', 'CATEGORY_CODE')),
+    item(P + 'APEX_PAGE_ALIAS', 'combobox', 'Page', 'menu', 40, None,
+         lov_sql(f'select p.apex_page_alias as r\n  from ptl_admin_apex_page_v p\n where p.app_code = :{P}APP_CODE\n   and p.page_id between 2 and 8999\n order by p.page_id'),
+         required=True, maxlen=255, source=form_src('menu', 'APEX_PAGE_ALIAS'),
+         help_text='Choose a page of the application, or type the alias of a page that is not built yet: the menu then opens the Coming soon page.'),
+    item(P + 'PAGE_STATUS', 'displayOnly', 'Opens', 'menu', 45, source=form_src('menu', 'PAGE_STATUS')),
+    item(P + 'ICON_CLASS', 'textField', 'Icon (Font APEX class)', 'menu', 50, required=True, maxlen=100, source=form_src('menu', 'ICON_CLASS')),
+    item(P + 'DISPLAY_SEQ', 'numberField', 'Order', 'menu', 60, required=True, source=form_src('menu', 'DISPLAY_SEQ', 'number')),
+    switch(P + 'IS_ACTIVE', 'Active', 'menu', 70, src=form_src('menu', 'IS_ACTIVE')),
+    item(P + 'ROW_VERSION', 'hidden', None, 'menu', 80, source=form_src('menu', 'ROW_VERSION', 'number')),
+    button('cancel', 'Cancel', 'buttons', 10, slot='close', action='da', validate=False),
+    button('save', 'Save', 'buttons', 20, hot=True),
+    form_init('menu'),
+    process('default-app', 'Application of a new menu',
+            f"begin\n   if :{P}APP_CODE is null then\n      :{P}APP_CODE := :P40_APP;\n      :{P}IS_ACTIVE := 'Y';\n   end if;\nend;",
+            20, point='beforeHeader'),
+    process('save-menu', 'Save menu',
+            "begin\n   ptl_admin_pkg.save_menu(\n" + ",\n".join(
+                f"      p_{c.lower():<15} => :{P}{c}" for c in
+                ['APP_CODE', 'MENU_CODE', 'MENU_NAME', 'CATEGORY_CODE', 'APEX_PAGE_ALIAS', 'ICON_CLASS', 'DISPLAY_SEQ',
+                 'IS_ACTIVE', 'ROW_VERSION']) + "\n   );\nend;",
+            20, when_button='save', success='Menu saved.'),
+    close_dialog(),
+    cancel_da(),
+], modal=True, comment=CMT)
+
+P = 'P42_'
+pages['p00042-menu-sync.apx'] = page(42, 'Menu sync', 'MENU-SYNC', 'Menu sync', [
+    region('choose', 'Application', 'staticContent', 10),
+    item(P + 'APP', 'selectList', 'Application', 'choose', 10,
+         lov_sql('select v.app_name || \' (\' || v.app_code || \')\' as d, v.app_code as r\n  from ptl_admin_app_v v\n where v.apex_app_id is not null\n order by v.display_seq', '- Choose -'),
+         source=block('source', 'type: item\nitem: P40_APP\nused: onlyWhenSessionStateIsNull')),
+    button('preview', 'Preview', 'choose', 10),
+    classic('preview-report', 'Preview', 20,
+            f"select s.change_code, s.apex_page_alias, s.page_name, s.menu_code, s.menu_name, s.is_active\n"
+            f"  from table(ptl_admin_pkg.sync_preview(:{P}APP)) s\n where s.change_code <> 'SAME'",
+            [('CHANGE_CODE', 'Change', 'text'), ('APEX_PAGE_ALIAS', 'Page alias', 'text'), ('PAGE_NAME', 'Page name', 'text'),
+             ('MENU_CODE', 'Menu code', 'text'), ('MENU_NAME', 'Menu name', 'text'), ('IS_ACTIVE', 'Menu active', 'text')],
+            cond=cond_item_null(P + 'APP', null=False)),
+    region('apply', 'Apply', 'staticContent', 30, extra=cond_item_null(P + 'APP', null=False)),
+    item(P + 'SELECTED', 'checkboxGroup', 'Rows to apply', 'apply', 10, block('settings', 'noOfCols: 1'),
+         lov_sql(f"select s.change_code || ': ' || coalesce(s.page_name, s.menu_name) || ' (' || s.apex_page_alias || ')' as d,\n"
+                 f"       s.apex_page_alias as r\n  from table(ptl_admin_pkg.sync_preview(:{P}APP)) s\n where s.change_code <> 'SAME'"),
+         template='@/optional',
+         help_text='NEW adds a menu, CHANGED takes the page name, REMOVED deactivates the menu (it is never deleted).'),
+    item(P + 'CATEGORY', 'selectList', 'Category of new menus', 'apply', 20,
+         lov_sql('select c.category_name as d, c.category_code as r\n  from ptl_admin_category_v c\n order by c.display_seq')),
+    button('apply_sync', 'Apply selected rows', 'apply', 10, hot=True, confirm='Apply the selected rows to the menus?'),
+    button('back', 'Back to menus', 'choose', 20, slot='previous', action='redirect', target_page=40, validate=False),
+    process('apply-sync', 'Apply sync',
+            f"declare\n   l_count pls_integer;\nbegin\n   l_count := ptl_admin_pkg.sync_apply(\n      p_app_code      => :{P}APP,\n"
+            f"      p_page_aliases  => :{P}SELECTED,\n      p_category_code => :{P}CATEGORY\n   );\n   :{P}SELECTED := null;\n"
+            f"   apex_application.g_print_success_message := l_count || ' menu(s) changed.';\nend;",
+            10, when_button='apply_sync'),
+], comment=CMT)
+
+# 50 Categories (5e)
+pages['p00050-categories.apx'] = page(50, 'Categories', 'CATEGORIES', 'Menu categories', [
+    ir('categories', 'Menu categories', 10,
+       'select c.category_code, c.category_name, c.icon_class, c.display_seq, c.menu_count\n  from ptl_admin_category_v c',
+       [('CATEGORY_CODE', 'Code', 'text'), ('CATEGORY_NAME', 'Name', 'text'), ('ICON_CLASS', 'Icon', 'text'),
+        ('DISPLAY_SEQ', 'Order', 'text'), ('MENU_COUNT', 'Menus', 'text')],
+       link=(51, {'P51_CATEGORY_CODE': 'CATEGORY_CODE'})),
+    button('create', 'Add category', 'categories', 10, slot='rightOfInteractiveReportSearchBar', hot=True,
+           action='redirect', target_page=51),
+    refresh_da('categories'),
+], comment=CMT)
+P = 'P51_'
+pages['p00051-category.apx'] = page(51, 'Category', 'CATEGORY', 'Menu category', [
+    region('category', 'Category', 'form', 10, 'contentBody', '@/blank-with-attributes',
+           block('source', 'location: localDatabase\ntype: sqlQuery\nsqlQuery:' + code('sql', 'select c.category_code, c.category_name, c.icon_class, c.display_seq, c.row_version, c.menu_count\n  from ptl_admin_category_v c')) + '\n' + block('edit', 'enabled: false')),
+    buttons_region(),
+    item(P + 'CATEGORY_CODE', 'textField', 'Code', 'category', 10, read_only_when_saved(), required=True, maxlen=30, source=form_src('category', 'CATEGORY_CODE', pk=True)),
+    item(P + 'CATEGORY_NAME', 'textField', 'Name', 'category', 20, required=True, maxlen=100, source=form_src('category', 'CATEGORY_NAME')),
+    item(P + 'ICON_CLASS', 'textField', 'Icon (Font APEX class)', 'category', 30, required=True, maxlen=100, source=form_src('category', 'ICON_CLASS')),
+    item(P + 'DISPLAY_SEQ', 'numberField', 'Order', 'category', 40, required=True, source=form_src('category', 'DISPLAY_SEQ', 'number')),
+    item(P + 'MENU_COUNT', 'displayOnly', 'Menus using it', 'category', 50, source=form_src('category', 'MENU_COUNT', 'number')),
+    item(P + 'ROW_VERSION', 'hidden', None, 'category', 60, source=form_src('category', 'ROW_VERSION', 'number')),
+    button('cancel', 'Cancel', 'buttons', 10, slot='close', action='da', validate=False),
+    button('delete', 'Delete', 'buttons', 15, slot='delete', danger=True, validate=False,
+           confirm='Delete this category? Only a category that no menu uses can be deleted.',
+           cond=cond_item_null(P + 'ROW_VERSION', null=False)),
+    button('save', 'Save', 'buttons', 20, hot=True),
+    form_init('category'),
+    process('save-category', 'Save category',
+            "begin\n   ptl_admin_pkg.save_category(\n" + ",\n".join(
+                f"      p_{c.lower():<13} => :{P}{c}" for c in
+                ['CATEGORY_CODE', 'CATEGORY_NAME', 'ICON_CLASS', 'DISPLAY_SEQ', 'ROW_VERSION']) + "\n   );\nend;",
+            20, when_button='save', success='Category saved.'),
+    process('delete-category', 'Delete category', f"begin\n   ptl_admin_pkg.delete_category(p_category_code => :{P}CATEGORY_CODE);\nend;",
+            30, when_button='delete', success='Category deleted.'),
+    close_dialog(),
+    cancel_da(),
+], modal=True, comment=CMT)
+
+# 60 Roles (5e)
+pages['p00060-roles.apx'] = page(60, 'Roles', 'ROLES', 'Roles and application access', [
+    ir('roles', 'Roles', 10,
+       'select r.role_code, r.role_name, r.description, case r.is_active when \'Y\' then \'Active\' else \'Inactive\' end as status_text,\n'
+       '       r.app_count, r.user_count\n  from ptl_admin_role_v r',
+       [('ROLE_CODE', 'Code', 'text'), ('ROLE_NAME', 'Name', 'text'), ('DESCRIPTION', 'Description', 'text'),
+        ('STATUS_TEXT', 'Status', 'text'), ('APP_COUNT', 'Applications', 'text'), ('USER_COUNT', 'Users', 'text')],
+       link=(61, {'P61_ROLE_CODE': 'ROLE_CODE'})),
+    button('create', 'Add role', 'roles', 10, slot='rightOfInteractiveReportSearchBar', hot=True,
+           action='redirect', target_page=61),
+    refresh_da('roles'),
+], comment=CMT)
+P = 'P61_'
+pages['p00061-role.apx'] = page(61, 'Role', 'ROLE', 'Role', [
+    region('role', 'Role', 'form', 10, 'contentBody', '@/blank-with-attributes',
+           block('source', 'location: localDatabase\ntype: sqlQuery\nsqlQuery:' + code('sql', 'select r.role_code, r.role_name, r.description, r.is_active, r.row_version, r.app_codes\n  from ptl_admin_role_v r')) + '\n' + block('edit', 'enabled: false')),
+    buttons_region(),
+    item(P + 'ROLE_CODE', 'textField', 'Code', 'role', 10, read_only_when_saved(), required=True, maxlen=60, source=form_src('role', 'ROLE_CODE', pk=True)),
+    item(P + 'ROLE_NAME', 'textField', 'Name', 'role', 20, required=True, maxlen=200, source=form_src('role', 'ROLE_NAME')),
+    item(P + 'DESCRIPTION', 'textarea', 'Description', 'role', 30, maxlen=1000, source=form_src('role', 'DESCRIPTION')),
+    switch(P + 'IS_ACTIVE', 'Active', 'role', 40, src=form_src('role', 'IS_ACTIVE')),
+    item(P + 'APP_CODES', 'shuttle', 'Applications this role grants', 'role', 50,
+         lov_sql('select v.app_name || \' (\' || v.app_code || \')\' as d, v.app_code as r\n  from ptl_admin_app_v v\n order by v.display_seq'),
+         template='@/optional', source=form_src('role', 'APP_CODES')),
+    item(P + 'ROW_VERSION', 'hidden', None, 'role', 60, source=form_src('role', 'ROW_VERSION', 'number')),
+    button('cancel', 'Cancel', 'buttons', 10, slot='close', action='da', validate=False),
+    button('save', 'Save', 'buttons', 20, hot=True),
+    form_init('role'),
+    process('save-role', 'Save role',
+            "begin\n   ptl_admin_pkg.save_role(\n" + ",\n".join(
+                f"      p_{c.lower():<11} => :{P}{c}" for c in ['ROLE_CODE', 'ROLE_NAME', 'DESCRIPTION', 'IS_ACTIVE', 'ROW_VERSION'])
+            + f"\n   );\n   ptl_admin_pkg.set_role_apps(p_role_code => :{P}ROLE_CODE, p_app_codes => :{P}APP_CODES);\nend;",
+            20, when_button='save', success='Role saved.'),
+    close_dialog(),
+    cancel_da(),
+], modal=True, comment=CMT)
+
+# 70 Users (5e)
+pages['p00070-users.apx'] = page(70, 'Users', 'USERS', 'Users', [
+    ir('users', 'Users', 10,
+       'select u.user_name, u.full_name, u.email, u.designation, u.unit_name, u.status_text, u.role_names,\n'
+       '       u.must_change_password\n  from ptl_admin_user_v u',
+       [('USER_NAME', 'User name', 'text'), ('FULL_NAME', 'Full name', 'text'), ('EMAIL', 'E-mail', 'text'),
+        ('DESIGNATION', 'Designation', 'text'), ('UNIT_NAME', 'Unit', 'text'), ('STATUS_TEXT', 'Status', 'text'),
+        ('ROLE_NAMES', 'Roles', 'text'), ('MUST_CHANGE_PASSWORD', 'Must change password', 'text')],
+       link=(71, {'P71_USER_NAME': 'USER_NAME'})),
+    button('create', 'Add user', 'users', 10, slot='rightOfInteractiveReportSearchBar', hot=True,
+           action='redirect', target_page=71),
+    refresh_da('users'),
+], comment=CMT)
+P = 'P71_'
+pages['p00071-user.apx'] = page(71, 'User', 'USER', 'User', [
+    region('user', 'User', 'form', 10, 'contentBody', '@/blank-with-attributes',
+           block('source', 'location: localDatabase\ntype: sqlQuery\nsqlQuery:' + code('sql', 'select u.user_name, u.full_name, u.email, u.designation, u.unit_name, u.is_active, u.row_version,\n       u.role_codes, u.status_text, u.is_locked\n  from ptl_admin_user_v u')) + '\n' + block('edit', 'enabled: false')),
+    buttons_region(),
+    item(P + 'USER_NAME', 'textField', 'User name', 'user', 10, read_only_when_saved(), required=True, maxlen=255, source=form_src('user', 'USER_NAME', pk=True),
+         help_text='The sign-in name, in capital letters. Cannot be changed later.'),
+    item(P + 'STATUS_TEXT', 'displayOnly', 'Status', 'user', 15, source=form_src('user', 'STATUS_TEXT')),
+    item(P + 'FULL_NAME', 'textField', 'Full name', 'user', 20, required=True, maxlen=200, source=form_src('user', 'FULL_NAME')),
+    item(P + 'EMAIL', 'textField', 'E-mail', 'user', 30, maxlen=320, source=form_src('user', 'EMAIL')),
+    item(P + 'DESIGNATION', 'textField', 'Designation', 'user', 40, maxlen=200, source=form_src('user', 'DESIGNATION')),
+    item(P + 'UNIT_NAME', 'textField', 'Unit', 'user', 50, maxlen=200, source=form_src('user', 'UNIT_NAME')),
+    switch(P + 'IS_ACTIVE', 'Active', 'user', 60, src=form_src('user', 'IS_ACTIVE')),
+    item(P + 'ROLE_CODES', 'shuttle', 'Roles', 'user', 70,
+         lov_sql('select r.role_name || \' (\' || r.role_code || \')\' as d, r.role_code as r\n  from ptl_admin_role_v r\n order by r.role_name'),
+         template='@/optional', source=form_src('user', 'ROLE_CODES')),
+    item(P + 'IS_LOCKED', 'hidden', None, 'user', 80, source=form_src('user', 'IS_LOCKED')),
+    item(P + 'ROW_VERSION', 'hidden', None, 'user', 90, source=form_src('user', 'ROW_VERSION', 'number')),
+    button('cancel', 'Cancel', 'buttons', 10, slot='close', action='da', validate=False),
+    button('lock', 'Lock', 'buttons', 12, slot='previous', validate=False, confirm='Lock this user? They cannot sign in until an administrator unlocks them.',
+           cond=block('serverSideCondition', f'type: item=value\nitem: {P}IS_LOCKED\nvalue: N')),
+    button('unlock', 'Unlock', 'buttons', 13, slot='previous', validate=False,
+           cond=block('serverSideCondition', f'type: item=value\nitem: {P}IS_LOCKED\nvalue: Y')),
+    button('password', 'Reset password', 'buttons', 14, slot='previous', validate=False, action='redirect', target_page=72,
+           cond=cond_item_null(P + 'ROW_VERSION', null=False)),
+    button('save', 'Save', 'buttons', 20, hot=True),
+    form_init('user'),
+    process('default-user', 'New user defaults', f"begin\n   if :{P}ROW_VERSION is null and :{P}IS_ACTIVE is null then\n      :{P}IS_ACTIVE := 'Y';\n   end if;\nend;",
+            20, point='beforeHeader'),
+    process('save-user', 'Save user',
+            "begin\n   ptl_admin_pkg.save_user(\n" + ",\n".join(
+                f"      p_{c.lower():<11} => :{P}{c}" for c in
+                ['USER_NAME', 'FULL_NAME', 'EMAIL', 'DESIGNATION', 'UNIT_NAME', 'IS_ACTIVE', 'ROW_VERSION'])
+            + f"\n   );\n   ptl_admin_pkg.set_user_roles(p_user_name => :{P}USER_NAME, p_role_codes => :{P}ROLE_CODES);\nend;",
+            20, when_button='save', success='User saved. A new user signs in after an administrator sets a password.'),
+    process('lock-user', 'Lock user', f"begin\n   ptl_admin_pkg.lock_user(p_user_name => :{P}USER_NAME);\nend;", 30,
+            when_button='lock', success='User locked.'),
+    process('unlock-user', 'Unlock user', f"begin\n   ptl_admin_pkg.unlock_user(p_user_name => :{P}USER_NAME);\nend;", 40,
+            when_button='unlock', success='User unlocked.'),
+    close_dialog(requests='SAVE,LOCK,UNLOCK'),
+    cancel_da(),
+], modal=True, comment=CMT)
+P = 'P72_'
+pages['p00072-reset-password.apx'] = page(72, 'Reset password', 'RESET-PASSWORD', 'Reset password', [
+    region('reset', 'Reset password', 'staticContent', 10, 'contentBody', '@/blank-with-attributes'),
+    buttons_region(),
+    item(P + 'USER_NAME', 'displayOnly', 'User', 'reset', 10,
+         source=block('source', 'type: item\nitem: P71_USER_NAME')),
+    item(P + 'NEW_PASSWORD', 'password', 'New password', 'reset', 20, block('sessionState', 'storage: request'),
+         required=True, maxlen=128, help_text='Typed by you; never shown, stored or logged. The user must change it at the next sign-in.'),
+    item(P + 'CONFIRM', 'password', 'New password again', 'reset', 30, block('sessionState', 'storage: request'),
+         required=True, maxlen=128),
+    button('cancel', 'Cancel', 'buttons', 10, slot='close', action='da', validate=False),
+    button('save', 'Set password', 'buttons', 20, hot=True),
+    process('reset-password', 'Reset password',
+            f"begin\n   ptl_admin_pkg.reset_password(\n      p_user_name    => :P71_USER_NAME,\n      p_new_password => :{P}NEW_PASSWORD,\n"
+            f"      p_confirmation => :{P}CONFIRM\n   );\nend;", 10, when_button='save', success='Password set. The user must change it at the next sign-in.'),
+    close_dialog(requests='SAVE'),
+    cancel_da(),
+], modal=True, comment=CMT + ' Password items are not saved in session state (request only).')
+
+# 80 Parameters (5f)
+pages['p00080-parameters.apx'] = page(80, 'Parameters', 'PARAMETERS', 'Configuration parameters', [
+    ir('params', 'Configuration parameters', 10,
+       'select p.param_group, p.param_code, p.param_value, p.data_type, p.description,\n'
+       '       case p.is_editable when \'Y\' then \'Yes\' else \'On its own screen\' end as is_editable,\n'
+       '       p.default_value, p.updated_by, to_char(p.updated_at, \'YYYY-MM-DD HH24:MI\') as updated_at\n'
+       '  from ptl_admin_param_v p',
+       [('PARAM_GROUP', 'Group', 'text'), ('PARAM_CODE', 'Parameter', 'text'), ('PARAM_VALUE', 'Value', 'text'),
+        ('DATA_TYPE', 'Type', 'text'), ('DESCRIPTION', 'Description', 'text'), ('IS_EDITABLE', 'Editable here', 'text'),
+        ('DEFAULT_VALUE', 'Core default', 'text'), ('UPDATED_BY', 'Changed by', 'text'), ('UPDATED_AT', 'Changed', 'text')],
+       link=(81, {'P81_PARAM_CODE': 'PARAM_CODE'})),
+    refresh_da('params'),
+], comment=CMT)
+P = 'P81_'
+pages['p00081-parameter.apx'] = page(81, 'Parameter', 'PARAMETER', 'Configuration parameter', [
+    region('param', 'Parameter', 'form', 10, 'contentBody', '@/blank-with-attributes',
+           block('source', 'location: localDatabase\ntype: sqlQuery\nsqlQuery:' + code('sql', 'select p.param_code, p.param_value, p.description, p.data_type, p.default_value, p.is_editable,\n       p.min_value, p.max_value, p.allowed_values\n  from ptl_admin_param_v p')) + '\n' + block('edit', 'enabled: false')),
+    buttons_region(),
+    item(P + 'PARAM_CODE', 'displayOnly', 'Parameter', 'param', 10, source=form_src('param', 'PARAM_CODE', pk=True)),
+    item(P + 'DESCRIPTION', 'displayOnly', 'What it controls', 'param', 20, source=form_src('param', 'DESCRIPTION')),
+    item(P + 'DATA_TYPE', 'displayOnly', 'Type', 'param', 30, source=form_src('param', 'DATA_TYPE')),
+    item(P + 'ALLOWED_VALUES', 'displayOnly', 'Allowed values', 'param', 40, source=form_src('param', 'ALLOWED_VALUES')),
+    item(P + 'MIN_VALUE', 'displayOnly', 'Smallest', 'param', 50, source=form_src('param', 'MIN_VALUE', 'number')),
+    item(P + 'MAX_VALUE', 'displayOnly', 'Largest', 'param', 60, source=form_src('param', 'MAX_VALUE', 'number'), start_new_row=False),
+    item(P + 'DEFAULT_VALUE', 'displayOnly', 'Core default', 'param', 70, source=form_src('param', 'DEFAULT_VALUE')),
+    item(P + 'IS_EDITABLE', 'hidden', None, 'param', 75, source=form_src('param', 'IS_EDITABLE')),
+    item(P + 'PARAM_VALUE', 'textarea', 'Value', 'param', 80, required=True, maxlen=4000, source=form_src('param', 'PARAM_VALUE')),
+    button('cancel', 'Cancel', 'buttons', 10, slot='close', action='da', validate=False),
+    button('restore', 'Restore default', 'buttons', 15, slot='previous', validate=False,
+           confirm='Set this parameter back to its core default?',
+           cond=block('serverSideCondition', f'type: item=value\nitem: {P}IS_EDITABLE\nvalue: Y')),
+    button('save', 'Save', 'buttons', 20, hot=True,
+           cond=block('serverSideCondition', f'type: item=value\nitem: {P}IS_EDITABLE\nvalue: Y')),
+    form_init('param'),
+    process('save-param', 'Save parameter',
+            f"begin\n   ptl_admin_pkg.set_param(p_param_code => :{P}PARAM_CODE, p_param_value => :{P}PARAM_VALUE);\nend;",
+            20, when_button='save', success='Parameter saved.'),
+    process('restore-param', 'Restore default',
+            f"begin\n   ptl_admin_pkg.restore_param_default(p_param_code => :{P}PARAM_CODE);\nend;",
+            30, when_button='restore', success='Core default restored.'),
+    close_dialog(requests='SAVE,RESTORE'),
+    cancel_da(),
+], modal=True, comment=CMT)
+
+# 85 Feature switches (5f)
+pages['p00085-features.apx'] = page(85, 'Feature switches', 'FEATURES', 'Feature switches', [
+    ir('features', 'Feature switches', 10,
+       'select f.feature_code, f.feature_name, case f.is_enabled when \'Y\' then \'On\' else \'Off\' end as is_enabled,\n'
+       '       f.description, f.updated_by, to_char(f.updated_at, \'YYYY-MM-DD HH24:MI\') as updated_at\n  from ptl_feature f',
+       [('FEATURE_CODE', 'Code', 'text'), ('FEATURE_NAME', 'Feature', 'text'), ('IS_ENABLED', 'State', 'text'),
+        ('DESCRIPTION', 'What disappears when off', 'text'), ('UPDATED_BY', 'Changed by', 'text'),
+        ('UPDATED_AT', 'Changed', 'text')],
+       link=(86, {'P86_FEATURE_CODE': 'FEATURE_CODE'})),
+    refresh_da('features'),
+], comment=CMT)
+P = 'P86_'
+pages['p00086-feature.apx'] = page(86, 'Feature switch', 'FEATURE', 'Feature switch', [
+    region('feature', 'Feature', 'form', 10, 'contentBody', '@/blank-with-attributes',
+           block('source', 'location: localDatabase\ntype: sqlQuery\nsqlQuery:' + code('sql', 'select f.feature_code, f.feature_name, f.description, f.is_enabled\n  from ptl_feature f')) + '\n' + block('edit', 'enabled: false')),
+    buttons_region(),
+    item(P + 'FEATURE_CODE', 'displayOnly', 'Code', 'feature', 10, source=form_src('feature', 'FEATURE_CODE', pk=True)),
+    item(P + 'FEATURE_NAME', 'displayOnly', 'Feature', 'feature', 20, source=form_src('feature', 'FEATURE_NAME')),
+    item(P + 'DESCRIPTION', 'displayOnly', 'What it controls', 'feature', 30, source=form_src('feature', 'DESCRIPTION')),
+    switch(P + 'IS_ENABLED', 'On', 'feature', 40, src=form_src('feature', 'IS_ENABLED')),
+    button('cancel', 'Cancel', 'buttons', 10, slot='close', action='da', validate=False),
+    button('save', 'Save', 'buttons', 20, hot=True),
+    form_init('feature'),
+    process('save-feature', 'Save feature switch',
+            f"begin\n   ptl_admin_pkg.set_feature(p_feature_code => :{P}FEATURE_CODE, p_is_enabled => :{P}IS_ENABLED);\nend;",
+            20, when_button='save', success='Feature switch saved.'),
+    close_dialog(requests='SAVE'),
+    cancel_da(),
+], modal=True, comment=CMT)
+
+# 87 Hooks (5f)
+pages['p00087-hooks.apx'] = page(87, 'Hooks', 'HOOKS', 'Client hooks', [
+    static_region('hooks-help', 'About hooks', 5,
+                  'A hook is a client procedure package.procedure with the signature (p_hook_code in varchar2, '
+                  'p_user_name in varchar2, p_context_json in clob, p_result_json out clob). Its prefix must be listed '
+                  'in the parameter CLIENT_PREFIXES. A failing hook never stops the portal; after HOOK_MAX_FAILURES '
+                  'failures in a row it is switched off.', template='@/alert',
+                  opts='[\n    #DEFAULT#\n    t-Alert--horizontal\n    t-Alert--defaultIcons\n    t-Alert--info\n]'),
+    ir('hooks', 'Registered hooks', 10,
+       'select h.hook_point_code, h.hook_point_name, h.procedure_name, h.run_seq,\n'
+       '       case h.is_enabled when \'Y\' then \'On\' else \'Off\' end as is_enabled, h.on_error_code, h.failure_count,\n'
+       '       substr(h.last_error, 1, 200) as last_error\n  from ptl_admin_hook_v h',
+       [('HOOK_POINT_CODE', 'Point', 'hidden'), ('HOOK_POINT_NAME', 'Point', 'text'), ('PROCEDURE_NAME', 'Procedure', 'text'),
+        ('RUN_SEQ', 'Order', 'text'), ('IS_ENABLED', 'State', 'text'), ('ON_ERROR_CODE', 'On error', 'text'),
+        ('FAILURE_COUNT', 'Failures in a row', 'text'), ('LAST_ERROR', 'Last error', 'text')],
+       link=(88, {'P88_HOOK_POINT_CODE': 'HOOK_POINT_CODE', 'P88_PROCEDURE_NAME': 'PROCEDURE_NAME'})),
+    button('create', 'Register hook', 'hooks', 10, slot='rightOfInteractiveReportSearchBar', hot=True,
+           action='redirect', target_page=88),
+    refresh_da('hooks'),
+], comment=CMT)
+P = 'P88_'
+pages['p00088-hook.apx'] = page(88, 'Hook', 'HOOK', 'Client hook', [
+    region('hook', 'Hook', 'form', 10, 'contentBody', '@/blank-with-attributes',
+           block('source', 'location: localDatabase\ntype: sqlQuery\nsqlQuery:' + code('sql', 'select h.hook_point_code, h.procedure_name, h.run_seq, h.is_enabled, h.on_error_code, h.row_version,\n       h.failure_count, h.last_error\n  from ptl_admin_hook_v h')) + '\n' + block('edit', 'enabled: false')),
+    buttons_region(),
+    item(P + 'HOOK_POINT_CODE', 'selectList', 'Hook point', 'hook', 10,
+         lov_sql('select hp.hook_point_name as d, hp.hook_point_code as r\n  from ptl_hook_point hp\n order by hp.display_seq', '- Choose -'),
+         required=True, source=form_src('hook', 'HOOK_POINT_CODE', pk=True)),
+    item(P + 'PROCEDURE_NAME', 'textField', 'Procedure (package.procedure)', 'hook', 20, required=True, maxlen=261,
+         source=form_src('hook', 'PROCEDURE_NAME', pk=True)),
+    item(P + 'RUN_SEQ', 'numberField', 'Order', 'hook', 30, required=True, source=form_src('hook', 'RUN_SEQ', 'number')),
+    switch(P + 'IS_ENABLED', 'On', 'hook', 40, src=form_src('hook', 'IS_ENABLED')),
+    item(P + 'ON_ERROR_CODE', 'selectList', 'On error', 'hook', 50,
+         lov_static([('Continue (the portal goes on)', 'CONTINUE'), ('Deny sign-in (After sign-in only)', 'DENY_ON_ERROR')]),
+         required=True, source=form_src('hook', 'ON_ERROR_CODE')),
+    item(P + 'FAILURE_COUNT', 'displayOnly', 'Failures in a row', 'hook', 60, source=form_src('hook', 'FAILURE_COUNT', 'number')),
+    item(P + 'LAST_ERROR', 'displayOnly', 'Last error', 'hook', 70, source=form_src('hook', 'LAST_ERROR')),
+    item(P + 'TEST_RESULT', 'displayOnly', 'Test result', 'hook', 80),
+    item(P + 'ROW_VERSION', 'hidden', None, 'hook', 90, source=form_src('hook', 'ROW_VERSION', 'number')),
+    button('cancel', 'Cancel', 'buttons', 10, slot='close', action='da', validate=False),
+    button('test', 'Test call', 'buttons', 15, slot='previous'),
+    button('save', 'Save', 'buttons', 20, hot=True),
+    form_init('hook'),
+    process('default-hook', 'New hook defaults', f"begin\n   if :{P}ROW_VERSION is null and :{P}RUN_SEQ is null then\n      :{P}RUN_SEQ := 10;\n      :{P}IS_ENABLED := 'N';\n      :{P}ON_ERROR_CODE := 'CONTINUE';\n   end if;\nend;",
+            20, point='beforeHeader'),
+    process('save-hook', 'Save hook',
+            "begin\n   ptl_admin_pkg.save_hook(\n" + ",\n".join(
+                f"      p_{c.lower():<15} => :{P}{c}" for c in
+                ['HOOK_POINT_CODE', 'PROCEDURE_NAME', 'RUN_SEQ', 'IS_ENABLED', 'ON_ERROR_CODE', 'ROW_VERSION']) + "\n   );\nend;",
+            20, when_button='save', success='Hook saved.'),
+    process('test-hook', 'Test hook',
+            f"begin\n   :{P}TEST_RESULT := ptl_admin_pkg.test_hook(p_hook_point_code => :{P}HOOK_POINT_CODE,\n"
+            f"                                              p_procedure_name  => :{P}PROCEDURE_NAME);\nend;",
+            30, when_button='test'),
+    close_dialog(requests='SAVE'),
+    cancel_da(),
+], modal=True, comment=CMT)
+
+# 90 Change log (5f)
+pages['p00090-change-log.apx'] = page(90, 'Change log', 'CHANGE-LOG', 'Change log', [
+    ir('changes', 'Change log', 10,
+       'select c.change_id, c.changed_at, c.changed_by, c.source_code, c.table_name, c.business_key, c.action_code,\n'
+       '       c.column_name, c.old_value, c.new_value\n  from ptl_admin_change_v c',
+       [('CHANGE_ID', 'No.', 'text'), ('CHANGED_AT', 'When', 'text'), ('CHANGED_BY', 'Who', 'text'),
+        ('SOURCE_CODE', 'Source', 'text'), ('TABLE_NAME', 'Table', 'text'), ('BUSINESS_KEY', 'Record', 'text'),
+        ('ACTION_CODE', 'Action', 'text'), ('COLUMN_NAME', 'Column', 'text'), ('OLD_VALUE', 'Old value', 'text'),
+        ('NEW_VALUE', 'New value', 'text')]),
+], comment=CMT + ' Read only.')
+
+# ------------------------------------------------------------------ write the application
+NAV = [('home', 'Dashboard', 'fa-dashboard', 1), ('branding', 'Branding', 'fa-image', 10), ('themes', 'Themes', 'fa-paint-brush', 20),
+       ('customizer', 'Theme customizer', 'fa-palette', 21), ('applications', 'Applications', 'fa-cubes', 30),
+       ('menus', 'Menus', 'fa-bars', 40), ('categories', 'Menu categories', 'fa-tags', 50),
+       ('roles', 'Roles and access', 'fa-key', 60), ('users', 'Users', 'fa-users', 70),
+       ('parameters', 'Parameters', 'fa-sliders', 80), ('features', 'Feature switches', 'fa-toggle-on', 85),
+       ('hooks', 'Hooks', 'fa-plug', 87), ('change-log', 'Change log', 'fa-history', 90)]
+
+
+EXTRA_CURRENT = {30: [31], 40: [41, 42], 50: [51], 60: [61], 70: [71, 72], 80: [81], 85: [86], 87: [88]}
+
+
+def pages_arr(pg):
+    extra = EXTRA_CURRENT.get(pg, [])
+    if not extra:
+        return str(pg)
+    return '[\n' + '\n'.join(f'                        {x}' for x in [pg] + extra) + '\n                    ]'
+
+
+def main():
+    if DST.exists():
+        shutil.rmtree(DST)
+    shutil.copytree(SRC, DST)
+    (DST / 'starter-manifest.json').unlink()
+    for f in ['p09100-theme-coverage.apx', 'p00001-home.apx', 'p09000-coming-soon.apx']:
+        (DST / 'pages' / f).unlink()
+    for name, text in pages.items():
+        (DST / 'pages' / name).write_text(text, encoding='utf-8')
+    # application
+    app = (DST / 'application.apx').read_text()
+    app = app.replace('app PTL-STARTER (\n    name: PTL Starter', 'app PTL-ADMIN (\n    name: PTL Admin Console')
+    app = app.replace('        list: @ptl-app-menu', '        list: @admin-menu')
+    app = app.replace('            t-TreeNav--styleA\n            js-navCollapsed--hidden\n', '            t-TreeNav--styleA\n')
+    app = app.replace('        scheme: @ptl-has-app-access', '        scheme: @ptl-admin-console')
+    app = app.replace('            #APP_FILES#ptl-login.1.5.0.min.css\n',
+                      f'            #APP_FILES#ptl-login.1.5.0.min.css\n            #APP_FILES#ptl-admin.{VERSION}.min.css\n')
+    app = app.replace('        fileUrls: #APP_FILES#ptl-theme-switcher.1.5.0.min.js',
+                      f'        fileUrls: [\n            #APP_FILES#ptl-theme-switcher.1.5.0.min.js\n            #APP_FILES#ptl-admin.{VERSION}.min.js\n        ]')
+    app = re.sub(r'checksumSalt: [0-9A-F]+', 'checksumSalt: ' + secrets.token_hex(32).upper(), app)
+    app = app.replace('            staticValue: PTL Starter', '            staticValue: Admin Console')
+    app = re.sub(r'    appSetting APP_CODE \(.*?\n    \)\n', '    appSetting APP_CODE (\n        value {\n            onUpgradeKeepValue: true\n        }\n    )\n', app, flags=re.S)
+    app = re.sub(r'\n    appSetting PTL_STARTER_VERSION \(.*?\n    \)\n', '\n', app, flags=re.S)
+    (DST / 'application.apx').write_text(app)
+    # authorization: own scheme, evaluated on every page view (a revoked administrator is refused at once)
+    (DST / 'shared-components/authorizations.apx').write_text(textwrap.dedent('''\
+    authorization ptl-admin-console (
+        name: PTL Admin Console
+        type: plSqlFunctionBody
+        settings {
+            plsqlFunctionBody: return ptl_admin_pkg.is_console_user = 'Y';
+        }
+        advanced {
+            evaluationType: perPageView
+        }
+        error {
+            errorMessage: The Admin Console is only for ERP administrators.
+        }
+    )
+    '''))
+    # navigation list
+    lists = (DST / 'shared-components/lists.apx').read_text()
+    entries = []
+    for i, (eid, label, icon, pg) in enumerate(NAV, 1):
+        entries.append(textwrap.dedent(f'''\
+            entry {eid} (
+                label: {label}
+                icon {{
+                    imageIconCssClasses: {icon}
+                }}
+                layout {{
+                    sequence: {i * 10}
+                }}
+                link {{
+                    target: {{
+                        page: {pg}
+                    }}
+                }}
+                isCurrent {{
+                    type: pages
+                    pages: {pages_arr(pg)}
+                }}
+            )
+        '''))
+    lists += '\nlist admin-menu (\n    name: Admin Console Menu\n\n' + '\n'.join(ind(e, 4) for e in entries) + '\n)\n'
+    (DST / 'shared-components/lists.apx').write_text(lists)
+    # static files: admin css/js
+    sf = (DST / 'shared-components/static-files.apx').read_text()
+    for f, mime in ((f'ptl-admin.{VERSION}.min.css', 'text/css'), (f'ptl-admin.{VERSION}.min.js', 'application/javascript')):
+        sf += f'\nfile "{f}" (\n    mimeType: {mime}\n    charSet: utf-8\n)\n'
+    (DST / 'shared-components/static-files.apx').write_text(sf)
+    print('generated', len(pages), 'pages into', DST)
+
+
+main()
