@@ -64,6 +64,12 @@ create or replace package body ptl_portal_ui_pkg is
       return apex_escape.html(p_text);
    end esc;
 
+   -- a feature switch of ptl_feature (Admin Console, module-v1 STEP 5f)
+   function feature_on(p_feature_code in ptl_feature.feature_code%type) return boolean is
+   begin
+      return ptl_feature_pkg.is_enabled(p_feature_code => p_feature_code) = 'Y';
+   end feature_on;
+
    function attr(p_text in varchar2) return varchar2 is
    begin
       return apex_escape.html_attribute(p_text);
@@ -180,15 +186,17 @@ create or replace package body ptl_portal_ui_pkg is
       dbms_lob.createtemporary(l_html, true);
       put(l_html, '<a class="skip" href="#main">Skip to main content</a>');
       put(l_html, '<header class="hdr"><div class="brand">' || p_brand_html || '</div><div class="sp"></div>');
-      put(l_html, '<div class="srch" id="ptl-srch" role="search">' || icon('fa-search', ' s'));
-      put(l_html, '<input id="ptl-search" type="text" autocomplete="off" role="combobox" aria-expanded="false"');
-      put(l_html, ' aria-autocomplete="list" aria-controls="ptl-sres" aria-label="Search menus"');
-      put(l_html, ' placeholder="Search any menu across your applications" data-search-url="' || attr(p_search_url));
-      put(l_html, '" data-max-results="' || ptl_config_pkg.get_number(p_param_code => co_param_max_hits));
-      put(l_html, '" data-min-chars="' || ptl_config_pkg.get_number(p_param_code => co_param_min_chars) || '">');
-      put(l_html, '<div class="sres" id="ptl-sres" role="listbox" aria-label="Search results" hidden></div></div>');
-      put(l_html, '<button class="hbtn sbtn" type="button" id="ptl-sbtn" aria-label="Search menus"');
-      put(l_html, ' aria-controls="ptl-srch" aria-expanded="false">' || icon('fa-search') || '</button>');
+      if feature_on(ptl_feature_pkg.co_global_search) then
+         put(l_html, '<div class="srch" id="ptl-srch" role="search">' || icon('fa-search', ' s'));
+         put(l_html, '<input id="ptl-search" type="text" autocomplete="off" role="combobox" aria-expanded="false"');
+         put(l_html, ' aria-autocomplete="list" aria-controls="ptl-sres" aria-label="Search menus"');
+         put(l_html, ' placeholder="Search any menu across your applications" data-search-url="' || attr(p_search_url));
+         put(l_html, '" data-max-results="' || ptl_config_pkg.get_number(p_param_code => co_param_max_hits));
+         put(l_html, '" data-min-chars="' || ptl_config_pkg.get_number(p_param_code => co_param_min_chars) || '">');
+         put(l_html, '<div class="sres" id="ptl-sres" role="listbox" aria-label="Search results" hidden></div></div>');
+         put(l_html, '<button class="hbtn sbtn" type="button" id="ptl-sbtn" aria-label="Search menus"');
+         put(l_html, ' aria-controls="ptl-srch" aria-expanded="false">' || icon('fa-search') || '</button>');
+      end if;
       put(l_html, '<button class="hbtn" type="button" id="ptl-bell" aria-label="Notifications" aria-disabled="true"');
       put(l_html, ' title="Notifications">' || icon('fa-bell-o') || '</button>');
       put(l_html, '<div class="um"><button class="hav" type="button" id="ptl-hav" aria-haspopup="true"');
@@ -200,8 +208,11 @@ create or replace package body ptl_portal_ui_pkg is
          put(l_html, '<button class="umi" type="button" data-ptl-theme-open aria-haspopup="dialog">');
          put(l_html, icon('fa-adjust', ' s') || 'Theme</button>');
       end if;
-      put(l_html, '<a class="umi" href="' || attr(p_reset_url) || '">' || icon('fa-refresh', ' s'));
-      put(l_html, 'Reset menu preferences</a><a class="umi" href="' || attr(p_logout_url) || '">');
+      if feature_on(ptl_feature_pkg.co_menu_customize_dialog) then
+         put(l_html, '<a class="umi" href="' || attr(p_reset_url) || '">' || icon('fa-refresh', ' s'));
+         put(l_html, 'Reset menu preferences</a>');
+      end if;
+      put(l_html, '<a class="umi" href="' || attr(p_logout_url) || '">');
       put(l_html, icon('fa-sign-out', ' s') || 'Sign out</a></div></div></header>');
       return l_html;
    exception
@@ -266,8 +277,9 @@ create or replace package body ptl_portal_ui_pkg is
       l_selected_app ptl_app.app_code%type := get_selected_app_code;
       l_apps  pls_integer;
       l_total pls_integer;
+      l_admin varchar2(1 char) := ptl_portal_pkg.is_admin(p_user_name => ptl_session_pkg.get_user_name);
    begin
-      if l_selected_app is null then
+      if l_selected_app is null and l_admin = ptl_portal_pkg.co_no then
          return null;
       end if;
       dbms_lob.createtemporary(l_html, true);
@@ -290,6 +302,13 @@ create or replace package body ptl_portal_ui_pkg is
          put(l_html, icon(r.icon_class) || '</span><b>' || esc(r.app_name) || '</b><small>' || r.menu_count);
          put(l_html, ' menus</small></a>');
       end loop;
+      -- administrators: a tile to the Admin Console (a plain link, it has no menu panel)
+      if l_admin = ptl_portal_pkg.co_yes then
+         put(l_html, '<a class="tile ptl-admin-tile" href="' || attr(apex_page.get_url(
+                        p_application => ptl_shell_pkg.co_admin_alias, p_page => ptl_shell_pkg.co_home_page_alias)));
+         put(l_html, '"><span class="aic">' || icon('fa-cogs') || '</span><b>Admin Console</b>');
+         put(l_html, '<small>Settings</small></a>');
+      end if;
       put(l_html, '</div><button class="arr r" type="button" id="ptl-ar" aria-label="Next applications"');
       put(l_html, ' aria-controls="ptl-track">' || icon('fa-angle-right') || '</button></div>');
       return l_html;
@@ -304,7 +323,12 @@ create or replace package body ptl_portal_ui_pkg is
       l_max_visits number := 0;
       l_width      pls_integer;
       l_any        boolean := false;
+      l_recent     boolean := feature_on(ptl_feature_pkg.co_recent_pages);
+      l_recent_yn  varchar2(1 char) := case when l_recent then 'Y' else 'N' end;
    begin
+      if not feature_on(ptl_feature_pkg.co_quick_access) then
+         return null;
+      end if;
       dbms_lob.createtemporary(l_html, true);
       put(l_html, '<aside class="card qa" aria-label="Quick access" tabindex="0"><div class="card-h">');
       put(l_html, icon('fa-history'));
@@ -313,6 +337,7 @@ create or replace package body ptl_portal_ui_pkg is
          select r.app_name, r.app_alias, r.icon_class, r.page_alias, r.page_title, r.category_name, r.visited_at
            from ptl_recent_page_v r
           where r.recent_seq = 1
+            and l_recent_yn = 'Y'
       ) loop
          put(l_html, '<div class="resume"><small>Continue where you left off</small><h3>' || esc(r.page_title));
          put(l_html, '</h3><div class="row"><span class="chip">' || icon(r.icon_class, ' s') || esc(r.app_name));
@@ -322,45 +347,52 @@ create or replace package body ptl_portal_ui_pkg is
          put(l_html, icon('fa-arrow-right', ' s') || '</a></div>');
          l_any := true;
       end loop;
-      if not l_any then
+      if not l_any and l_recent then
          put(l_html, '<div class="empty">No recent pages yet.</div>');
       end if;
-      put(l_html, '<div class="sub">Recent pages</div><ul class="rl">');
-      l_any := false;
-      for r in (
-         select r.app_code, r.app_name, r.app_alias, r.icon_class, r.page_alias, r.page_title, r.visited_at
-           from ptl_recent_page_v r
-          where r.recent_seq > 1
-          order by r.recent_seq
-      ) loop
-         put(l_html, '<li><a href="' || app_url(r.app_alias, r.page_alias) || '"><span class="dot ptl-app-');
-         put(l_html, attr(r.app_code) || '">' || icon(r.icon_class, ' s') || '</span><span class="t"><b>');
-         put(l_html, esc(r.page_title) || '</b><small>' || esc(r.app_name) || '</small></span><time>');
-         put(l_html, esc(get_relative_time_text(r.visited_at)) || '</time></a></li>');
-         l_any := true;
-      end loop;
-      if not l_any then
-         put(l_html, '<li class="empty">Pages you open will appear here.</li>');
+      if l_recent then
+         put(l_html, '<div class="sub">Recent pages</div><ul class="rl">');
+         l_any := false;
+         for r in (
+            select r.app_code, r.app_name, r.app_alias, r.icon_class, r.page_alias, r.page_title, r.visited_at
+              from ptl_recent_page_v r
+             where r.recent_seq > 1
+             order by r.recent_seq
+         ) loop
+            put(l_html, '<li><a href="' || app_url(r.app_alias, r.page_alias) || '"><span class="dot ptl-app-');
+            put(l_html, attr(r.app_code) || '">' || icon(r.icon_class, ' s') || '</span><span class="t"><b>');
+            put(l_html, esc(r.page_title) || '</b><small>' || esc(r.app_name) || '</small></span><time>');
+            put(l_html, esc(get_relative_time_text(r.visited_at)) || '</time></a></li>');
+            l_any := true;
+         end loop;
+         if not l_any then
+            put(l_html, '<li class="empty">Pages you open will appear here.</li>');
+         end if;
+         put(l_html, '</ul>');
       end if;
-      put(l_html, '</ul><div class="sub">Most used applications</div><div class="mu">');
-      select coalesce(max(u.visit_count), 0) into l_max_visits from ptl_most_used_app_v u;
-      for r in (
-         select u.app_code, u.app_name, u.visit_count, a.app_alias, a.home_page_alias
-           from ptl_most_used_app_v u
-           join ptl_user_app_v a
-             on a.app_code = u.app_code
-          order by u.usage_seq
-      ) loop
-         l_width := least(
-                       co_bar_steps_total * co_bar_step,
-                       greatest(co_bar_step, ceil(r.visit_count / l_max_visits * co_bar_steps_total) * co_bar_step)
-                    );
-         put(l_html, '<a href="' || app_url(r.app_alias, r.home_page_alias) || '" class="ptl-app-' || attr(r.app_code));
-         put(l_html, '" data-prev="');
-         put(l_html, attr(r.app_code) || '"><span>' || esc(r.app_name) || '</span><em>' || r.visit_count);
-         put(l_html, ' visits</em><span class="bar"><i class="ptl-w-' || l_width || '"></i></span></a>');
-      end loop;
-      put(l_html, '</div></aside>');
+      if feature_on(ptl_feature_pkg.co_most_used) then
+         put(l_html, '<div class="sub">Most used applications</div><div class="mu">');
+         select coalesce(max(u.visit_count), 0) into l_max_visits from ptl_most_used_app_v u;
+         for r in (
+            select u.app_code, u.app_name, u.visit_count, a.app_alias, a.home_page_alias
+              from ptl_most_used_app_v u
+              join ptl_user_app_v a
+                on a.app_code = u.app_code
+             order by u.usage_seq
+         ) loop
+            l_width := least(
+                          co_bar_steps_total * co_bar_step,
+                          greatest(co_bar_step, ceil(r.visit_count / l_max_visits * co_bar_steps_total) * co_bar_step)
+                       );
+            put(l_html, '<a href="' || app_url(r.app_alias, r.home_page_alias) || '" class="ptl-app-'
+                        || attr(r.app_code));
+            put(l_html, '" data-prev="');
+            put(l_html, attr(r.app_code) || '"><span>' || esc(r.app_name) || '</span><em>' || r.visit_count);
+            put(l_html, ' visits</em><span class="bar"><i class="ptl-w-' || l_width || '"></i></span></a>');
+         end loop;
+         put(l_html, '</div>');
+      end if;
+      put(l_html, '</aside>');
       return l_html;
    exception
       when others then
@@ -506,7 +538,10 @@ create or replace package body ptl_portal_ui_pkg is
       htp.p(co_hdr_cache_control);
       htp.p(co_hdr_nosniff);
       owa_util.http_header_close;
-      apex_util.prn(p_clob => ptl_portal_pkg.get_user_apps_json(p_user_name), p_escape => false);
+      -- GLOBAL_SEARCH off: the search service answers an empty list
+      apex_util.prn(p_clob => case when feature_on(ptl_feature_pkg.co_global_search)
+                                  then ptl_portal_pkg.get_user_apps_json(p_user_name) else '[]' end,
+                    p_escape => false);
    exception
       when others then
          log_unexpected(p_routine => 'serve_menu_search_json', p_context => p_user_name);
