@@ -55,7 +55,6 @@ INSTALL	code	ddl/views/ptl_recent_page_v.sql
 INSTALL	code	ddl/views/ptl_most_used_app_v.sql
 INSTALL	code	packages/ptl_shell_pkg.pks
 INSTALL	code	packages/ptl_portal_ui_pkg.pks
-INSTALL	code	packages/ptl_portal_ui_pkg.pkb
 INSTALL	code	packages/ptl_shell_pkg.pkb
 INSTALL	code	packages/ptl_loader_pkg.pks
 INSTALL	code	packages/ptl_loader_pkg.pkb
@@ -71,3 +70,8 @@ SEED	once	data/ptl_config_param_phase_02_data.sql
 SEED	once	data/ptl_config_param_phase_03_data.sql
 SEED	once	data/ptl_theme_token_data.sql
 SEED	once	data/ptl_brand_asset_data.sql
+# after_upgrades
+# Class code that uses objects made by the numbered scripts (module-v1 STEP 2): run after core/database/upgrade/.
+INSTALL	code	packages/ptl_theme_pkg.pks
+INSTALL	code	packages/ptl_theme_pkg.pkb
+INSTALL	code	packages/ptl_portal_ui_pkg.pkb

@@ -14,8 +14,14 @@ ok() { echo "PASS $1"; }
 bad() { echo "FAIL $1"; fail=1; }
 run() { python3 "$repo/core/tools/upgrade_core.py" "$@"; }
 
-out=$(run --status | tail -1); echo "$out" | grep -q ", 0 pending, 0 refused" && ok "status: no pending, no refused ($out)" || bad "status: $out"
-for i in 1 2; do out=$(run); rc=$?; [ $rc -eq 0 ] && echo "$out" | grep -q "nothing pending" && ok "run $i: PASS nothing pending" || bad "run $i: rc=$rc $out"; done
+out=$(run --status | tail -1)
+if echo "$out" | grep -q ", 0 pending, 0 refused"; then
+   ok "status: no pending, no refused ($out)"
+   for i in 1 2; do out=$(run); rc=$?; [ $rc -eq 0 ] && echo "$out" | grep -q "nothing pending" && ok "run $i: PASS nothing pending" || bad "run $i: rc=$rc $out"; done
+else
+   # module-v1 STEP 2: never run the real runner here when something is pending (that would apply it to the database)
+   bad "status: $out (pending scripts: apply them with upgrade_core.py first; the two real runs were skipped)"
+fi
 mkdir -p "$scratch/a/core"; cp -r "$repo/core/database" "$scratch/a/core/database"
 echo "-- edited after it was applied" >> "$scratch/a/core/database/ddl/tables/ptl_app.sql"
 out=$(run --root "$scratch/a"); rc=$?

@@ -2,7 +2,9 @@
 """upgrade_core.py - the one runner for a fresh install and for an upgrade of the core database (Phase 03b T35, README 5.3).
 
 Scripts, in order: core/database/baseline/manifest.txt (baseline 1.0.0, kind INSTALL or SEED) and then the numbered scripts
-core/database/upgrade/NNNN_<what>.sql (kind UPGRADE). A fresh install and an upgrade are the same run: the runner applies
+core/database/upgrade/NNNN_<what>.sql (kind UPGRADE), then the class code lines of the manifest that follow the line
+"# after_upgrades" (packages, views and triggers that use objects made by numbered scripts; module-v1 STEP 2: before
+that, such code had to be generated into a numbered script, so the repository source was not the code that ran). A fresh install and an upgrade are the same run: the runner applies
 every script that is not recorded yet, so the two paths cannot drift.
 
 For every script it computes the SHA-256 of the file and looks at table ptl_install_version:
@@ -140,11 +142,18 @@ class Runner:
         if not m:
             raise SystemExit('upgrade_core: manifest.txt has no "# baseline_version: x.y.z" line')
         baseline_version = m.group(1)
+        post = []
+        target = out
         for raw in text.splitlines():
+            if re.match(r'^#\s*after_upgrades\s*$', raw):
+                target = post
+                continue
             if not raw.strip() or raw.lstrip().startswith('#'):
                 continue
             kind, cls, rel = raw.split('\t')
-            out.append(Script(kind, cls, rel, self.db, baseline_version))
+            if target is post and cls != 'code':
+                raise SystemExit('upgrade_core: only class code scripts may follow "# after_upgrades": ' + rel)
+            target.append(Script(kind, cls, rel, self.db, baseline_version))
         for f in sorted((self.db / 'upgrade').glob('[0-9][0-9][0-9][0-9]_*.sql')):
             s = Script('UPGRADE', 'once', 'upgrade/' + f.name, self.db, self.version)
             m = re.search(r'^--\s*module_version:\s*(\S+)', f.read_text(encoding='utf-8'), re.M)
@@ -161,10 +170,11 @@ class Runner:
                 s.version = self.version_of(f)
                 s.adds_rows = declared_additions(f.read_text(encoding='utf-8'))
                 out.append(s)
+        self.version = out[-1].version
+        out.extend(post)
         missing = [s.rel for s in out if s.checksum is None]
         if missing:
             raise SystemExit('upgrade_core: script file missing: ' + ', '.join(missing))
-        self.version = out[-1].version
         return out
 
     def applied(self):

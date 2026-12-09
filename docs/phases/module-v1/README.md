@@ -36,3 +36,11 @@ deployment id and subscription lines). Static files compared byte by byte, the C
 
 No other application changed in DEV since the other agent's last import. The other agent's own changes are all in the
 repository (committed as found in STEP 0a) and are audited in STEP 2.
+
+## STEP 2 - audit and repair of the other agent's work (2026-12-09)
+Audit: [audit-other-agent.md](audit-other-agent.md) (every item with keep / fix / replace / remove and the reason). Main
+findings: F-01 a theme colours only header, footer and portal parts (Universal Theme components are never mapped), F-02 19
+themes instead of the 7 now wanted, F-03 the live theme package and portal UI body existed only inside generated upgrade
+scripts. Repaired here: F-03 (D-144: manifest section `# after_upgrades`, packages as normal files, generator removed),
+`check_upgrade_core.sh` no longer applies pending scripts. F-01 and F-02 are replaced by STEP 4. Demo check after the
+repair: SUMMARY all PASS (5 access groups), counts `mv1-s2-demo` unchanged.

@@ -12,11 +12,9 @@ core/database/data/ptl_theme_token_data.sql	hex	.*
 core/tools/check_theme_variants.py	hex	.*
 core/database/upgrade/0004_theme_catalogue.sql	hex	.*
 core/database/upgrade/0005_theme_api.sql	hex	#ffffff
-core/database/upgrade_sources/ptl_theme_pkg.pkb	hex	#ffffff
 # The theme package emits a neutral white logo backing plate when a variant requests it.
 core/database/upgrade/0006_theme_response_headers.sql	hex	#ffffff
 core/database/upgrade/0007_theme_available_themes.sql	hex	#ffffff
-core/database/upgrade_sources/v1_0_6/ptl_theme_pkg.pkb	hex	#ffffff
 
 # Licence texts of the self-hosted fonts name the font projects (the same files are copied into the portal application).
 core/assets/fonts/*-LICENSE.txt	host	.*
@@ -35,3 +33,4 @@ core/database/tests/phase_0*.sql	name	.*
 # 'https://x.example/a.png' is a url-handling test input on the reserved example domain, '#000000' an invented colour that must be refused.
 core/database/tests/phase_02_db_tests.sql	host	https://x\.example/.*
 core/database/tests/phase_01_tests.sql	hex	#000000
+core/database/packages/ptl_theme_pkg.pkb	hex	#ffffff
