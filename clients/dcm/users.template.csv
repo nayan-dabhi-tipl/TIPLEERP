@@ -1,3 +1,3 @@
-username,full_name,designation,unit,apps
-EXAMPLE_USER1,Example User One,Accounts Officer,Head Office,EXFIN
-EXAMPLE_ADMIN,Example Administrator,ERP Administrator,Head Office,ALL
+username,full_name,designation,unit,apps,admin
+EXAMPLE_USER1,Example User One,Accounts Officer,Head Office,EXFIN,N
+EXAMPLE_ADMIN,Example Administrator,ERP Administrator,Head Office,ALL,Y

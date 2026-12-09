@@ -15,9 +15,11 @@ Files (UTF-8, comma separated, first line = header; empty lines and lines starti
              the portal). menus: menu names separated by ; - a name may start with a menu category and a colon
              ("Masters: Item master"); without it the category is guessed from words in the name (printed by --check).
              No menus: the standard set (Dashboard, Masters, Transactions, Approvals, Reports, Setup).
-  users.csv  username, full_name, designation, unit, apps
+  users.csv  username, full_name, designation, unit, apps [, admin]
              apps: short codes or application names separated by ;, or ALL. Users with the same set of applications
-             share one role <CLIENT>_ACCESS_nn (ALL: <CLIENT>_ACCESS_ALL).
+             share one role <CLIENT>_ACCESS_nn (ALL: <CLIENT>_ACCESS_ALL). admin (optional column, module-v1): Y grants
+             the core role ERP_ADMIN (the Admin Console); the loader never takes ERP_ADMIN away (that is done in the
+             Admin Console, which protects the last administrator).
 Everything is validated first; on any error nothing is loaded and every error is printed with its file and line.
 Passwords are never part of the lists (clients/<client>/database/scripts/set_demo_passwords.sql, typed by the lead).
 Exit code 0 = OK, 1 = refused or failed.
@@ -34,6 +36,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 APPS_HEADER = ['app_name', 'short_code', 'category', 'menus']
 USERS_HEADER = ['username', 'full_name', 'designation', 'unit', 'apps']
+OPTIONAL_COLUMNS = {'users.csv': ['admin']}
 CATEGORIES = ['MASTER', 'TRANSACTION', 'APPROVAL', 'REPORT', 'SETUP']
 # menu category guessed from words of the menu name (first match wins); anything else is a transaction
 GUESS = [
@@ -94,6 +97,9 @@ def read_csv(path, header, errors):
         errors.append('%s: empty file' % path.name)
         return []
     head = [h.strip().lower() for h in next(csv.reader([body[0][1]]))]
+    optional = OPTIONAL_COLUMNS.get(path.name, [])
+    if head[:len(header)] == header and head[len(header):] == optional[:len(head) - len(header)]:
+        header = head
     if head != header:
         errors.append('%s line %d: header must be %s (found %s)' % (path.name, body[0][0], ','.join(header), ','.join(head)))
         return []
@@ -259,8 +265,12 @@ def build_plan(client, folder, cat_names, palette):
             shorts_txt = 'all applications' if key == 'ALL' else ', '.join(c.split('_', 1)[1] for c in codes)
             groups[key] = {'code': rcode, 'name': ('Access: ' + shorts_txt)[:200], 'apps': codes}
             roles.append(groups[key])
+        admin = (r.get('admin') or 'N').upper()
+        if admin not in ('Y', 'N'):
+            errors.append('%s: admin must be Y or N (or empty)' % where)
+            continue
         users.append({'name': uname, 'fullName': r['full_name'], 'designation': r['designation'] or None,
-                      'unit': r['unit'] or None, 'roles': [groups[key]['code']]})
+                      'unit': r['unit'] or None, 'roles': [groups[key]['code']], 'admin': admin})
     if apps_rows and palette is not None and not palette:
         errors.append('no application colours found in the database (ptl_app) to use for the new applications')
     plan = {'apps': [{k: v for k, v in a.items() if k != 'short'} for a in apps], 'roles': roles, 'users': users}
@@ -305,7 +315,8 @@ def print_plan(plan, notes):
     for r in plan['roles']:
         print('  ROLE %-16s %d application(s): %s' % (r['code'], len(r['apps']), r['name']))
     for u in plan['users']:
-        print('  USER %-16s %s  %s' % (u['name'], u['fullName'], u['roles'][0]))
+        print('  USER %-16s %s  %s%s' % (u['name'], u['fullName'], u['roles'][0],
+                                        ' + ERP_ADMIN' if u.get('admin') == 'Y' else ''))
     for n in notes:
         print('  NOTE ' + n)
 

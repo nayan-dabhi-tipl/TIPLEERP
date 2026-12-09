@@ -33,6 +33,7 @@ What the core needs from DCM Shriram, as configuration (CLAUDE.md section 5.1: t
    | `full_name` | yes | shown in the header and the greeting |
    | `designation`, `unit` | no | shown on the profile |
    | `apps` | yes | the `short_code`s or `app_name`s of `apps.csv` separated by `;`, or `ALL` |
+   | `admin` | no (optional last column, module-v1, D-145) | `Y` grants the core role `ERP_ADMIN` (Admin Console); the loader never takes it away |
 
    Users with the same set of applications share one role `DCM_ACCESS_nn` (`ALL`: `DCM_ACCESS_ALL`).
 4. Check (changes nothing): `python3 core/tools/load_client_lists.py --client dcm --check`
@@ -65,3 +66,17 @@ allow-list were applied to DEV on 2026-12-07 after a verified backup. Only theme
 changed; no APEX imports were needed. The project lead will perform browser checks before any release commit. To roll
 back the visible catalogue without deleting reference data, restore the prior allow-list
 (`DCM,ORIGINAL_WIREFRAME,STORMY_TEAL`); turn `THEME_SWITCHER` off if the switcher itself causes an issue.
+
+## Applications kept for module-v1 (STEP 3, D-146, 2026-12-09)
+13 DCM applications (ids 1110 to 1122, aliases and menus unchanged): IDEA, HWD, CMIS, RNRSS, VMS, VEHMS, ILMS, TPMS, PAMA,
+RNRAPP, CMA, DPID, MOC. The other 17 (PTW, INCIDENT, SIA, PPE, ENVMON, PMS, WOM, STORES, PRP, CLM, TRAIN, SHIFTLOG, PROD,
+QCLAB, ENERGY, DCS, CANTEEN; ids 1123 to 1139) were removed: portal rows by `migration/remove_apps_module_v1.sql`, the APEX
+applications by id and alias check, their source folders from `apex/`. Access (users.csv):
+
+| User | Applications |
+|---|---|
+| DEMO_ADMIN | all 13 + Admin Console (`admin` = Y) |
+| DEMO_PLANT | DPID, MOC, ILMS, TPMS, CMIS, HWD, VEHMS, CMA |
+| DEMO_HR | IDEA, RNRSS, RNRAPP, VMS, PAMA, VEHMS |
+| DEMO_SAFETY | ILMS, MOC, TPMS, HWD, CMA |
+| DEMO_EMP | IDEA, RNRSS, VMS, PAMA |

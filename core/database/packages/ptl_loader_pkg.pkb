@@ -6,6 +6,8 @@ create or replace package body ptl_loader_pkg is
    co_access_infix constant varchar2(10 char) := '_ACCESS_';
    co_entry_sep    constant varchar2(1 char)  := ';';
    co_field_sep    constant varchar2(1 char)  := '|';
+   -- the one core role a list may grant besides the client's access roles (module-v1: users.csv column admin)
+   co_role_admin   constant ptl_role.role_code%type := 'ERP_ADMIN';
 
    procedure log_unexpected(
       p_routine in varchar2,
@@ -196,6 +198,21 @@ create or replace package body ptl_loader_pkg is
       end loop;
    end load_apps;
 
+   function has_role(
+      p_user_id   in ptl_user.id%type,
+      p_role_code in ptl_role.role_code%type
+   ) return boolean is
+      l_count pls_integer;
+   begin
+      select count(*)
+        into l_count
+        from ptl_user_role ur
+        join ptl_role ro on ro.id = ur.role_id
+       where ur.user_id = p_user_id
+         and ro.role_code = p_role_code;
+      return l_count > 0;
+   end has_role;
+
    procedure load_access(
       p_prefix in varchar2,
       p_lists  in clob
@@ -259,24 +276,28 @@ create or replace package body ptl_loader_pkg is
          and not exists (select null from ptl_role_app ra where ra.role_id = x.id);
 
       for u in (
-         select j.name, j.full_name, j.designation, j.unit, j.roles
+         select j.name, j.full_name, j.designation, j.unit, j.roles, coalesce(j.admin, co_no) as admin
            from json_table(p_lists, '$.users[*]' columns (
                    name        varchar2(255 char) path '$.name',
                    full_name   varchar2(200 char) path '$.fullName',
                    designation varchar2(200 char) path '$.designation',
                    unit        varchar2(200 char) path '$.unit',
-                   roles       varchar2(32767)    format json path '$.roles'
+                   roles       varchar2(32767)    format json path '$.roles',
+                   admin       varchar2(1 char)   path '$.admin'
                 )) j
       ) loop
          if u.name is null or u.name <> upper(u.name) or u.full_name is null then
             refuse('user ' || u.name || ': upper-case user name and full name are required');
          end if;
          -- a user who holds a role outside the client's access roles is not the client's: refused
+         -- (ERP_ADMIN of a list user is allowed: the list may grant it, column admin)
          select count(*)
            into l_other
            from ptl_user x
            join ptl_user_role ur on ur.user_id = x.id
-          where x.user_name = u.name;
+           join ptl_role ro on ro.id = ur.role_id
+          where x.user_name = u.name
+            and ro.role_code <> co_role_admin;
          if l_other > 0 then
             raise_application_error(-20603, 'user ' || u.name || ' already exists with roles outside this client list');
          end if;
@@ -309,6 +330,20 @@ create or replace package body ptl_loader_pkg is
             end if;
             insert into ptl_user_role (user_id, role_id) values (l_user_id, l_role_id);
          end loop;
+         -- ERP_ADMIN is granted when the list asks for it and never taken away here (the Admin Console does that)
+         if u.admin = co_yes then
+            insert into ptl_user_role (user_id, role_id)
+            select l_user_id, ro.id
+              from ptl_role ro
+             where ro.role_code = co_role_admin
+               and not exists (select null
+                                 from ptl_user_role ur
+                                where ur.user_id = l_user_id
+                                  and ur.role_id = ro.id);
+            if sql%rowcount = 0 and not has_role(p_user_id => l_user_id, p_role_code => co_role_admin) then
+               refuse('user ' || u.name || ': role ' || co_role_admin || ' does not exist');
+            end if;
+         end if;
       end loop;
       -- users of an earlier load that are no longer in the list: deactivated (never deleted)
       update ptl_user x

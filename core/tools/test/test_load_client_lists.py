@@ -75,6 +75,9 @@ def part_offline():
         ('empty apps of a user', GOOD_APPS, GOOD_USERS.replace('Unit B,tfin', 'Unit B,'), 'apps is empty'),
         ('bad username', GOOD_APPS, GOOD_USERS.replace('ZZ_LD_TWO', 'ZZ LD TWO'), 'username'),
         ('empty users.csv', GOOD_APPS, 'username,full_name,designation,unit,apps\n', 'no data rows'),
+        ('admin value not Y or N (module-v1)', GOOD_APPS,
+         GOOD_USERS.replace('unit,apps\n', 'unit,apps,admin\n').replace('\n', ',N\n').replace('unit,apps,admin,N', 'unit,apps,admin')
+         .replace('Unit A,ALL,N', 'Unit A,ALL,X'), 'admin must be Y or N'),
     ]
     for name, apps, users, expect in cases:
         folder = write(TMP / 'bad', apps, users)
@@ -114,6 +117,17 @@ def part_offline():
     check('good list: user names upper case; users with the same applications share a role',
           users.get('ZZ_LD_ONE', {}).get('roles') == users.get('ZZ_LD_TWO', {}).get('roles') == ['ZZ_ACCESS_01'], '')
     check('good list: no password field anywhere in the plan', 'password' not in json.dumps(plan).lower(), '')
+    check('good list: without the admin column nobody gets ERP_ADMIN', all(u.get('admin') == 'N' for u in plan['users']), '')
+    # module-v1: the optional column admin grants ERP_ADMIN
+    users_admin = (GOOD_USERS.replace('unit,apps\n', 'unit,apps,admin\n').replace('Unit A,ALL\n', 'Unit A,ALL,Y\n')
+                   .replace('Unit A,TFIN\n', 'Unit A,TFIN,N\n').replace('Unit B,tfin\n', 'Unit B,tfin,\n')
+                   .replace('TFIN\n', 'TFIN,N\n'))
+    folder = write(TMP / 'good', GOOD_APPS, users_admin)
+    rc, out = run('--client', 'zz', '--check', '--no-db', '--dir', str(folder), '--json', str(plan_file))
+    plan2 = json.loads(plan_file.read_text(encoding='utf-8')) if rc == 0 else {'users': []}
+    admins = sorted(u['name'] for u in plan2['users'] if u.get('admin') == 'Y')
+    check('good list: column admin Y grants ERP_ADMIN only to that user', rc == 0 and admins == ['ZZ_LD_ALL'],
+          ', '.join(admins) or out.strip()[-120:])
 
 
 def part_db():

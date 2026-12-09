@@ -44,3 +44,25 @@ themes instead of the 7 now wanted, F-03 the live theme package and portal UI bo
 scripts. Repaired here: F-03 (D-144: manifest section `# after_upgrades`, packages as normal files, generator removed),
 `check_upgrade_core.sh` no longer applies pending scripts. F-01 and F-02 are replaced by STEP 4. Demo check after the
 repair: SUMMARY all PASS (5 access groups), counts `mv1-s2-demo` unchanged.
+
+## STEP 3 - 13 DCM applications, new access (2026-12-09)
+Kept: IDEA, HWD, CMIS, RNRSS, VMS, VEHMS, ILMS, TPMS, PAMA, RNRAPP, CMA, DPID, MOC (ids, aliases and menus unchanged).
+Removed cleanly (D-146): the other 17 DCM applications - `clients/dcm/migration/remove_apps_module_v1.sql` deletes their
+`ptl_app`, `ptl_menu`, `ptl_role_app`, `ptl_user_pref` and 12 `ptl_activity_log` rows in one transaction; APEX applications
+1123 to 1139 removed (id and alias checked before each removal); source folders `clients/dcm/apex/dcm-*` of the 17 removed;
+their icon rows removed from `clients/dcm/data/ptl_app_icon_dcm_data.sql`. The load sheets `apps.csv` (13 rows) and
+`users.csv` (new access) were then loaded with `core/tools/load_client_lists.py --client dcm --apply`.
+
+New access (verified in DEV and by the demo check):
+
+| User | Applications |
+|---|---|
+| DEMO_ADMIN | all 13 + Admin Console (`ERP_ADMIN`, new `admin` column of `users.csv`, D-145) |
+| DEMO_PLANT | DPID, MOC, ILMS, TPMS, CMIS, HWD, VEHMS, CMA |
+| DEMO_HR | IDEA, RNRSS, RNRAPP, VMS, PAMA, VEHMS |
+| DEMO_SAFETY | ILMS, MOC, TPMS, HWD, CMA |
+| DEMO_EMP | IDEA, RNRSS, VMS, PAMA |
+
+Passwords unchanged. Loader tests: `core/tools/test/test_load_client_lists.py` 26 PASS (new: admin value refused when not
+Y/N, admin plan). Demo check: SUMMARY all PASS (5 access groups, each portal links exactly its granted applications);
+counts `mv1-s3-demo` unchanged.
