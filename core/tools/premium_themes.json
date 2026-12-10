@@ -1,0 +1,176 @@
+{
+  "comment": "Source of the two premium core themes (module-v2 PART B). core/tools/premium_themes.py checks every pair at the worst-case glass position, adjusts only as far as needed, records the adjustments and renders the rows of core/database/upgrade/0010_design_profiles.sql. colours: the 26 colour tokens (hex; opaque values used for solid surfaces and as fallback). design: the design tokens of the profile (ptl_design_token). glows: the page backdrop (rendered into PAGE_BACKDROP).",
+  "profiles": {
+    "CLASSIC": {"name": "Classic", "surface": "SOLID", "header": "CLASSIC", "nav": "ATTACHED", "shape": "ROUNDED", "dialog": "CLASSIC", "toast": "CLASSIC", "seq": 10,
+                "description": "The Universal Theme look of the seven colour themes: solid surfaces, attached header and navigation."},
+    "ADVANCE": {"name": "Advance", "surface": "GLASS", "header": "FLOATING", "nav": "FLOATING", "shape": "ROUNDED", "dialog": "WINDOW", "toast": "TOP_RIGHT", "seq": 20,
+                "description": "Frosted glass in the manner of a native desktop: floating header and navigation, window-style dialogs, accent gradient."},
+    "LIQUID_GLASS": {"name": "Liquid Glass", "surface": "GLASS", "header": "FLOATING", "nav": "FLOATING", "shape": "CAPSULE", "dialog": "SHEET", "toast": "TOP_CENTER", "seq": 30,
+                "description": "Light, refractive glass with capsule shapes, specular edges and gentle spring motion."}
+  },
+  "themes": {
+    "ADVANCE": {
+      "name": "Advance", "profile": "ADVANCE", "seq": 70,
+      "DARK": {
+        "base": "#0b0c10", "logo_plate": "NONE",
+        "glows": [
+          {"color": "#ff453a", "alpha": 0.20, "at": "88% 6%", "size": "60% 52%", "fade": 70},
+          {"color": "#ff9f0a", "alpha": 0.07, "at": "72% 30%", "size": "40% 36%", "fade": 70},
+          {"color": "#0a84ff", "alpha": 0.16, "at": "6% 96%", "size": "58% 56%", "fade": 66}
+        ],
+        "colours": {
+          "HEADER_BG": "#15171c", "HEADER_TEXT": "#f5f5f7", "LOGO_BADGE_BG": "#ff453a", "LOGO_BADGE_TEXT": "#ffffff",
+          "BUTTON_PRIMARY_BG": "#d70015", "BUTTON_PRIMARY_TEXT": "#ffffff", "BUTTON_SECONDARY_BG": "#1f2126", "BUTTON_SECONDARY_TEXT": "#f5f5f7",
+          "TEXT_MAIN": "#f5f5f7", "TEXT_SECONDARY": "#a1a1aa", "LINK_ACTIVE": "#ff453a", "SELECTED_BG": "#3a1d20",
+          "PAGE_BG": "#0b0c10", "CARD_BG": "#16181d", "SOFT_PANEL_BG": "#1f2126", "BORDER": "#2c2e34", "TABLE_HEADER_BG": "#1c1e23",
+          "MENU_BG": "#15171c", "MENU_TEXT": "#f5f5f7", "ICON": "#ff453a", "CHART_BAR": "#ff453a",
+          "CONTINUE_CARD_BG": "#1f2126", "CONTINUE_CARD_TEXT": "#f5f5f7",
+          "STATUS_SUCCESS": "#30d158", "STATUS_WARNING": "#ff9f0a", "STATUS_ERROR": "#ff453a"
+        },
+        "design": {
+          "SURFACE_GLASS": "rgba(28,30,36,0.55)", "SURFACE_NESTED": "rgba(255,255,255,0.04)", "SURFACE_BORDER": "rgba(255,255,255,0.08)",
+          "SURFACE_HIGHLIGHT": "rgba(255,255,255,0.06)", "SPECULAR_TOP": "rgba(255,255,255,0.08)", "SPECULAR_BOTTOM": "rgba(255,255,255,0.08)",
+          "BACKDROP_FILTER": "blur(24px) saturate(160%)", "GRAIN_OPACITY": "0.035", "SCRIM": "rgba(5,6,8,0.45)",
+          "SHADOW_PANEL": "0 20px 50px rgba(0,0,0,0.45)", "SHADOW_CARD": "0 10px 30px rgba(0,0,0,0.35)", "SHADOW_POPOVER": "0 24px 60px rgba(0,0,0,0.55)",
+          "ACCENT_START": "#ff453a", "ACCENT_END": "#d70015", "ACCENT_GLOW": "0 8px 24px rgba(255,59,48,0.35)", "ACCENT_TINT": "rgba(255,69,58,0.15)",
+          "STATUS_INFO": "#0a84ff",
+          "RADIUS_PANEL": "22px", "RADIUS_CARD": "16px", "RADIUS_CONTROL": "12px", "RADIUS_POPOVER": "14px", "RADIUS_CHIP": "999px", "RADIUS_BUTTON": "12px",
+          "EDGE_INSET": "12px", "SPACE_UNIT": "8px",
+          "MOTION_FAST": "180ms", "MOTION_BASE": "250ms", "MOTION_EASE": "cubic-bezier(0.32,0.72,0,1)", "HOVER_LIFT": "-2px", "PRESS_SCALE": "1",
+          "FONT_STACK": "-apple-system, BlinkMacSystemFont, \"SF Pro Display\", \"SF Pro Text\", Inter, system-ui, sans-serif",
+          "HEADING_WEIGHT": "600", "HEADING_TRACKING": "-0.02em"
+        }
+      },
+      "LIGHT": {
+        "base": "#f5f5f7", "logo_plate": "NONE",
+        "glows": [
+          {"color": "#ff3b30", "alpha": 0.10, "at": "88% 6%", "size": "60% 52%", "fade": 70},
+          {"color": "#ff9500", "alpha": 0.05, "at": "72% 30%", "size": "40% 36%", "fade": 70},
+          {"color": "#0a84ff", "alpha": 0.09, "at": "6% 96%", "size": "58% 56%", "fade": 66}
+        ],
+        "colours": {
+          "HEADER_BG": "#fbfbfc", "HEADER_TEXT": "#1d1d1f", "LOGO_BADGE_BG": "#ff3b30", "LOGO_BADGE_TEXT": "#ffffff",
+          "BUTTON_PRIMARY_BG": "#d70015", "BUTTON_PRIMARY_TEXT": "#ffffff", "BUTTON_SECONDARY_BG": "#ffffff", "BUTTON_SECONDARY_TEXT": "#1d1d1f",
+          "TEXT_MAIN": "#1d1d1f", "TEXT_SECONDARY": "#6e6e73", "LINK_ACTIVE": "#d70015", "SELECTED_BG": "#fde9e8",
+          "PAGE_BG": "#f5f5f7", "CARD_BG": "#fbfbfc", "SOFT_PANEL_BG": "#f2f2f4", "BORDER": "#e3e3e6", "TABLE_HEADER_BG": "#f2f2f4",
+          "MENU_BG": "#fbfbfc", "MENU_TEXT": "#1d1d1f", "ICON": "#d70015", "CHART_BAR": "#ff3b30",
+          "CONTINUE_CARD_BG": "#ffffff", "CONTINUE_CARD_TEXT": "#1d1d1f",
+          "STATUS_SUCCESS": "#248a3d", "STATUS_WARNING": "#b25000", "STATUS_ERROR": "#d70015"
+        },
+        "design": {
+          "SURFACE_GLASS": "rgba(255,255,255,0.65)", "SURFACE_NESTED": "rgba(255,255,255,0.55)", "SURFACE_BORDER": "rgba(0,0,0,0.06)",
+          "SURFACE_HIGHLIGHT": "rgba(255,255,255,0.80)", "SPECULAR_TOP": "rgba(0,0,0,0.06)", "SPECULAR_BOTTOM": "rgba(0,0,0,0.06)",
+          "BACKDROP_FILTER": "blur(24px) saturate(180%)", "GRAIN_OPACITY": "0.02", "SCRIM": "rgba(20,20,30,0.25)",
+          "SHADOW_PANEL": "0 12px 40px rgba(0,0,0,0.08)", "SHADOW_CARD": "0 6px 20px rgba(0,0,0,0.06)", "SHADOW_POPOVER": "0 18px 50px rgba(0,0,0,0.14)",
+          "ACCENT_START": "#ff3b30", "ACCENT_END": "#d70015", "ACCENT_GLOW": "0 6px 18px rgba(255,59,48,0.22)", "ACCENT_TINT": "rgba(255,59,48,0.10)",
+          "STATUS_INFO": "#0066cc",
+          "RADIUS_PANEL": "22px", "RADIUS_CARD": "16px", "RADIUS_CONTROL": "12px", "RADIUS_POPOVER": "14px", "RADIUS_CHIP": "999px", "RADIUS_BUTTON": "12px",
+          "EDGE_INSET": "12px", "SPACE_UNIT": "8px",
+          "MOTION_FAST": "180ms", "MOTION_BASE": "250ms", "MOTION_EASE": "cubic-bezier(0.32,0.72,0,1)", "HOVER_LIFT": "-2px", "PRESS_SCALE": "1",
+          "FONT_STACK": "-apple-system, BlinkMacSystemFont, \"SF Pro Display\", \"SF Pro Text\", Inter, system-ui, sans-serif",
+          "HEADING_WEIGHT": "600", "HEADING_TRACKING": "-0.02em"
+        }
+      }
+    },
+    "LIQUID_GLASS": {
+      "name": "Liquid Glass", "profile": "LIQUID_GLASS", "seq": 80,
+      "DARK": {
+        "base": "#0d1117", "logo_plate": "NONE",
+        "glows": [
+          {"color": "#0a1a3a", "alpha": 0.95, "at": "12% 8%", "size": "70% 62%", "fade": 72},
+          {"color": "#2a1a4a", "alpha": 0.90, "at": "92% 18%", "size": "62% 58%", "fade": 70},
+          {"color": "#0a3a3a", "alpha": 0.85, "at": "68% 98%", "size": "74% 62%", "fade": 72},
+          {"color": "#0a84ff", "alpha": 0.10, "at": "40% 45%", "size": "46% 40%", "fade": 70}
+        ],
+        "colours": {
+          "HEADER_BG": "#1a1f2b", "HEADER_TEXT": "#f5f5f7", "LOGO_BADGE_BG": "#0a84ff", "LOGO_BADGE_TEXT": "#ffffff",
+          "BUTTON_PRIMARY_BG": "#0a84ff", "BUTTON_PRIMARY_TEXT": "#ffffff", "BUTTON_SECONDARY_BG": "#222838", "BUTTON_SECONDARY_TEXT": "#f5f5f7",
+          "TEXT_MAIN": "#f5f5f7", "TEXT_SECONDARY": "#b0b3bb", "LINK_ACTIVE": "#0a84ff", "SELECTED_BG": "#0f2a4a",
+          "PAGE_BG": "#0d1117", "CARD_BG": "#1a1f2b", "SOFT_PANEL_BG": "#222838", "BORDER": "#343a48", "TABLE_HEADER_BG": "#1f2533",
+          "MENU_BG": "#1a1f2b", "MENU_TEXT": "#f5f5f7", "ICON": "#0a84ff", "CHART_BAR": "#0a84ff",
+          "CONTINUE_CARD_BG": "#222838", "CONTINUE_CARD_TEXT": "#f5f5f7",
+          "STATUS_SUCCESS": "#30d158", "STATUS_WARNING": "#ff9f0a", "STATUS_ERROR": "#ff453a"
+        },
+        "design": {
+          "SURFACE_GLASS": "rgba(40,44,56,0.35)", "SURFACE_NESTED": "rgba(255,255,255,0.06)", "SURFACE_BORDER": "rgba(255,255,255,0.14)",
+          "SURFACE_HIGHLIGHT": "rgba(255,255,255,0.18)", "SPECULAR_TOP": "rgba(255,255,255,0.45)", "SPECULAR_BOTTOM": "rgba(255,255,255,0.05)",
+          "BACKDROP_FILTER": "blur(20px) saturate(180%) brightness(1.05)", "GRAIN_OPACITY": "0", "SCRIM": "rgba(5,10,20,0.35)",
+          "SHADOW_PANEL": "0 16px 40px rgba(0,0,0,0.35)", "SHADOW_CARD": "0 8px 24px rgba(0,0,0,0.28)", "SHADOW_POPOVER": "0 20px 50px rgba(0,0,0,0.45)",
+          "ACCENT_START": "#0a84ff", "ACCENT_END": "#0a84ff", "ACCENT_GLOW": "0 6px 20px rgba(10,132,255,0.35)", "ACCENT_TINT": "rgba(10,132,255,0.22)",
+          "STATUS_INFO": "#0a84ff",
+          "RADIUS_PANEL": "26px", "RADIUS_CARD": "20px", "RADIUS_CONTROL": "999px", "RADIUS_POPOVER": "18px", "RADIUS_CHIP": "999px", "RADIUS_BUTTON": "999px",
+          "EDGE_INSET": "12px", "SPACE_UNIT": "8px",
+          "MOTION_FAST": "200ms", "MOTION_BASE": "280ms", "MOTION_EASE": "cubic-bezier(0.34,1.36,0.64,1)", "HOVER_LIFT": "-2px", "PRESS_SCALE": "0.98",
+          "FONT_STACK": "-apple-system, BlinkMacSystemFont, \"SF Pro Display\", \"SF Pro Text\", Inter, system-ui, sans-serif",
+          "HEADING_WEIGHT": "600", "HEADING_TRACKING": "-0.02em"
+        }
+      },
+      "LIGHT": {
+        "base": "#eaf1fb", "logo_plate": "NONE",
+        "glows": [
+          {"color": "#c8b4ff", "alpha": 0.55, "at": "90% 10%", "size": "60% 56%", "fade": 70},
+          {"color": "#aaf0d7", "alpha": 0.55, "at": "8% 92%", "size": "62% 58%", "fade": 70},
+          {"color": "#96c8ff", "alpha": 0.35, "at": "30% 20%", "size": "50% 46%", "fade": 70}
+        ],
+        "colours": {
+          "HEADER_BG": "#f4f7fd", "HEADER_TEXT": "#1d1d1f", "LOGO_BADGE_BG": "#007aff", "LOGO_BADGE_TEXT": "#ffffff",
+          "BUTTON_PRIMARY_BG": "#007aff", "BUTTON_PRIMARY_TEXT": "#ffffff", "BUTTON_SECONDARY_BG": "#ffffff", "BUTTON_SECONDARY_TEXT": "#1d1d1f",
+          "TEXT_MAIN": "#1d1d1f", "TEXT_SECONDARY": "#5f6368", "LINK_ACTIVE": "#007aff", "SELECTED_BG": "#dceaff",
+          "PAGE_BG": "#eaf1fb", "CARD_BG": "#f6f9fe", "SOFT_PANEL_BG": "#eef3fb", "BORDER": "#d5deec", "TABLE_HEADER_BG": "#eef3fb",
+          "MENU_BG": "#f4f7fd", "MENU_TEXT": "#1d1d1f", "ICON": "#007aff", "CHART_BAR": "#007aff",
+          "CONTINUE_CARD_BG": "#ffffff", "CONTINUE_CARD_TEXT": "#1d1d1f",
+          "STATUS_SUCCESS": "#1e7e34", "STATUS_WARNING": "#a35200", "STATUS_ERROR": "#d70015"
+        },
+        "design": {
+          "SURFACE_GLASS": "rgba(255,255,255,0.45)", "SURFACE_NESTED": "rgba(255,255,255,0.40)", "SURFACE_BORDER": "rgba(255,255,255,0.60)",
+          "SURFACE_HIGHLIGHT": "rgba(255,255,255,0.90)", "SPECULAR_TOP": "rgba(255,255,255,0.90)", "SPECULAR_BOTTOM": "rgba(255,255,255,0.20)",
+          "BACKDROP_FILTER": "blur(20px) saturate(180%)", "GRAIN_OPACITY": "0", "SCRIM": "rgba(30,40,80,0.18)",
+          "SHADOW_PANEL": "0 10px 30px rgba(30,40,80,0.12)", "SHADOW_CARD": "0 6px 18px rgba(30,40,80,0.10)", "SHADOW_POPOVER": "0 16px 44px rgba(30,40,80,0.18)",
+          "ACCENT_START": "#007aff", "ACCENT_END": "#007aff", "ACCENT_GLOW": "0 6px 18px rgba(0,122,255,0.25)", "ACCENT_TINT": "rgba(0,122,255,0.12)",
+          "STATUS_INFO": "#0066cc",
+          "RADIUS_PANEL": "26px", "RADIUS_CARD": "20px", "RADIUS_CONTROL": "999px", "RADIUS_POPOVER": "18px", "RADIUS_CHIP": "999px", "RADIUS_BUTTON": "999px",
+          "EDGE_INSET": "12px", "SPACE_UNIT": "8px",
+          "MOTION_FAST": "200ms", "MOTION_BASE": "280ms", "MOTION_EASE": "cubic-bezier(0.34,1.36,0.64,1)", "HOVER_LIFT": "-2px", "PRESS_SCALE": "0.98",
+          "FONT_STACK": "-apple-system, BlinkMacSystemFont, \"SF Pro Display\", \"SF Pro Text\", Inter, system-ui, sans-serif",
+          "HEADING_WEIGHT": "600", "HEADING_TRACKING": "-0.02em"
+        }
+      }
+    }
+  },
+  "design_tokens": [
+    ["SURFACE_GLASS", "Glass surface", "Surfaces", "--ptl-d-glass", "COLOR", "Panels, header, navigation and cards (translucent)."],
+    ["SURFACE_NESTED", "Nested glass", "Surfaces", "--ptl-d-glass2", "COLOR", "A glass layer inside a glass panel."],
+    ["SURFACE_BORDER", "Glass edge", "Surfaces", "--ptl-d-edge", "COLOR", "The 1 px edge of every glass surface."],
+    ["SURFACE_HIGHLIGHT", "Inner highlight", "Surfaces", "--ptl-d-hi", "COLOR", "The inner top highlight line of a glass surface."],
+    ["SPECULAR_TOP", "Specular edge, top", "Surfaces", "--ptl-d-spec1", "COLOR", "Top colour of the gradient edge (Liquid Glass)."],
+    ["SPECULAR_BOTTOM", "Specular edge, bottom", "Surfaces", "--ptl-d-spec2", "COLOR", "Bottom colour of the gradient edge."],
+    ["BACKDROP_FILTER", "Glass blur", "Surfaces", "--ptl-d-filter", "FILTER", "backdrop-filter of a glass surface (blur, saturate, brightness)."],
+    ["PAGE_BACKDROP", "Page backdrop", "Surfaces", "--ptl-d-backdrop", "GRADIENT", "Mesh gradient of the page background (radial gradients only)."],
+    ["GRAIN_OPACITY", "Grain", "Surfaces", "--ptl-d-grain", "NUMBER", "Opacity of the self-hosted grain texture (0 = none)."],
+    ["SCRIM", "Dialog backdrop", "Surfaces", "--ptl-d-scrim", "COLOR", "Dimmed backdrop behind a dialog."],
+    ["SHADOW_PANEL", "Panel shadow", "Depth", "--ptl-d-sh1", "SHADOW", "Shadow of panels, header and navigation."],
+    ["SHADOW_CARD", "Card shadow", "Depth", "--ptl-d-sh2", "SHADOW", "Shadow of cards and tiles."],
+    ["SHADOW_POPOVER", "Popover shadow", "Depth", "--ptl-d-sh3", "SHADOW", "Shadow of menus, popovers and dialogs."],
+    ["ACCENT_START", "Accent gradient start", "Accent", "--ptl-d-acc1", "COLOR", "Start of the accent gradient (primary buttons, active menu)."],
+    ["ACCENT_END", "Accent gradient end", "Accent", "--ptl-d-acc2", "COLOR", "End of the accent gradient."],
+    ["ACCENT_GLOW", "Accent glow", "Accent", "--ptl-d-glow", "SHADOW", "Glow under primary buttons and the active menu item."],
+    ["ACCENT_TINT", "Accent tint", "Accent", "--ptl-d-tint", "COLOR", "Hover and selection tint."],
+    ["STATUS_INFO", "Status information", "Accent", "--ptl-d-info", "COLOR", "Colour of information messages."],
+    ["RADIUS_PANEL", "Panel radius", "Shape", "--ptl-d-r1", "LENGTH", "Corner radius of panels, header, navigation and dialogs."],
+    ["RADIUS_CARD", "Card radius", "Shape", "--ptl-d-r2", "LENGTH", "Corner radius of cards and tiles."],
+    ["RADIUS_CONTROL", "Field radius", "Shape", "--ptl-d-r3", "LENGTH", "Corner radius of input fields."],
+    ["RADIUS_POPOVER", "Popover radius", "Shape", "--ptl-d-r4", "LENGTH", "Corner radius of menus and popovers."],
+    ["RADIUS_CHIP", "Chip radius", "Shape", "--ptl-d-r5", "LENGTH", "Corner radius of chips and badges."],
+    ["RADIUS_BUTTON", "Button radius", "Shape", "--ptl-d-r6", "LENGTH", "Corner radius of buttons, tabs and segmented controls."],
+    ["EDGE_INSET", "Floating inset", "Shape", "--ptl-d-inset", "LENGTH", "Distance of the floating header and navigation from the window edge."],
+    ["SPACE_UNIT", "Spacing unit", "Shape", "--ptl-d-space", "LENGTH", "Base unit of the spacing grid."],
+    ["MOTION_FAST", "Motion, fast", "Motion", "--ptl-d-t1", "DURATION", "Hover and press transitions."],
+    ["MOTION_BASE", "Motion, base", "Motion", "--ptl-d-t2", "DURATION", "Popovers, dialogs and panels."],
+    ["MOTION_EASE", "Motion curve", "Motion", "--ptl-d-ease", "EASING", "Easing of every transition."],
+    ["HOVER_LIFT", "Hover lift", "Motion", "--ptl-d-lift", "LENGTH", "Vertical move of a card or tile on hover."],
+    ["PRESS_SCALE", "Press scale", "Motion", "--ptl-d-press", "NUMBER", "Scale of a button while pressed (1 = none)."],
+    ["FONT_STACK", "Font stack", "Typography", "--ptl-d-font", "FONT", "Font families (Inter is self-hosted for systems without the system font)."],
+    ["HEADING_WEIGHT", "Heading weight", "Typography", "--ptl-d-hw", "NUMBER", "Font weight of headings."],
+    ["HEADING_TRACKING", "Heading tracking", "Typography", "--ptl-d-ht", "LENGTH", "Letter spacing of headings."]
+  ]
+}

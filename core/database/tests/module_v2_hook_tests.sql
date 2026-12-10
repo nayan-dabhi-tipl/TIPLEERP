@@ -124,7 +124,7 @@ begin
    returning id into l_role_id;
    insert into ptl_user_role (user_id, role_id) values (l_user_id, l_role_id);
    insert into ptl_app (app_code, app_name, apex_app_alias, icon_class, color_hex, display_seq)
-   values (co_app, 'ZZ hook test application', 'ZZHK-APP', 'fa-cube', '#336699', 999)
+   values (co_app, 'ZZ hook test application', 'ZZHK-APP', 'fa-cube', '#000000', 999)
    returning id into l_app_id;
    insert into ptl_role_app (role_id, app_id) values (l_role_id, l_app_id);
    select min(c.category_code) into l_category from ptl_menu_category c;

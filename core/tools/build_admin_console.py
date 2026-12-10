@@ -1001,10 +1001,10 @@ def main():
     app = app.replace('        list: @ptl-app-menu', '        list: @admin-menu')
     app = app.replace('            t-TreeNav--styleA\n            js-navCollapsed--hidden\n', '            t-TreeNav--styleA\n')
     app = app.replace('        scheme: @ptl-has-app-access', '        scheme: @ptl-admin-console')
-    app = app.replace('            #APP_FILES#ptl-login.1.5.0.min.css\n',
-                      f'            #APP_FILES#ptl-login.1.5.0.min.css\n            #APP_FILES#ptl-admin.{VERSION}.min.css\n')
-    app = app.replace('        fileUrls: #APP_FILES#ptl-theme-switcher.1.5.0.min.js',
-                      f'        fileUrls: [\n            #APP_FILES#ptl-theme-switcher.1.5.0.min.js\n            #APP_FILES#ptl-admin.{VERSION}.min.js\n        ]')
+    app = app.replace(f'            #APP_FILES#ptl-login.{VERSION}.min.css\n',
+                      f'            #APP_FILES#ptl-login.{VERSION}.min.css\n            #APP_FILES#ptl-admin.{VERSION}.min.css\n')
+    app = app.replace(f'        fileUrls: #APP_FILES#ptl-theme-switcher.{VERSION}.min.js',
+                      f'        fileUrls: [\n            #APP_FILES#ptl-theme-switcher.{VERSION}.min.js\n            #APP_FILES#ptl-admin.{VERSION}.min.js\n        ]')
     app = re.sub(r'checksumSalt: [0-9A-F]+', 'checksumSalt: ' + secrets.token_hex(32).upper(), app)
     app = app.replace('            staticValue: PTL Starter', '            staticValue: Admin Console')
     app = re.sub(r'    appSetting APP_CODE \(.*?\n    \)\n', '    appSetting APP_CODE (\n        value {\n            onUpgradeKeepValue: true\n        }\n    )\n', app, flags=re.S)

@@ -5,7 +5,8 @@
    data-ptl-theme and data-ptl-mode on <html>: the theme stylesheet (application process PTL_THEME_CSS,
    ptl_theme_pkg.get_theme_css) holds one variable block per theme and mode for these attributes. The choice is then saved
    for the user (PTL_THEME_SAVE); if saving fails the previous look comes back and an error is shown.
-   The first paint needs no script: the same stylesheet resolves the saved choice in :root (no flash on load).
+   The first paint needs no script: the same stylesheet resolves the saved choice in :root (no flash on load);
+   ptl-theme-boot.js (in the head) adds the design profile attributes, and is asked again after every change.
    No inline style, no eval, CSP clean.
    ================================================================================================== */
 (function () {
@@ -32,9 +33,17 @@
     return modeCode === 'DARK' ? 'dark' : 'light';
   }
 
+  // the design profile of the new theme (ptl-theme-boot.js copies it into the data-ptl-profile ... attributes)
+  function syncProfile() {
+    if (window.ptlThemeBoot && typeof window.ptlThemeBoot.syncProfile === 'function') {
+      window.ptlThemeBoot.syncProfile();
+    }
+  }
+
   function onSystemChange() {
     if (current && current.modeCode === 'SYSTEM') {
       root().setAttribute('data-ptl-mode', effectiveMode('SYSTEM'));
+      syncProfile();
     }
   }
 
@@ -42,6 +51,8 @@
     current = { themeCode: themeCode, modeCode: modeCode };
     root().setAttribute('data-ptl-theme', themeCode);
     root().setAttribute('data-ptl-mode', effectiveMode(modeCode));
+    root().setAttribute('data-ptl-mode-choice', modeCode);
+    syncProfile();
     if (modeCode === 'SYSTEM' && darkQuery && !systemListening) {
       if (typeof darkQuery.addEventListener === 'function') {
         darkQuery.addEventListener('change', onSystemChange);
@@ -62,6 +73,12 @@
       root().setAttribute('data-ptl-mode', previous.attrMode);
       current = { themeCode: previous.themeCode, modeCode: previous.modeCode };
     }
+    if (previous.attrChoice === null) {
+      root().removeAttribute('data-ptl-mode-choice');
+    } else {
+      root().setAttribute('data-ptl-mode-choice', previous.attrChoice);
+    }
+    syncProfile();
   }
 
   function pageMessage(text) {
@@ -159,6 +176,7 @@
       var previous = {
         attrTheme: root().getAttribute('data-ptl-theme'),
         attrMode: root().getAttribute('data-ptl-mode'),
+        attrChoice: root().getAttribute('data-ptl-mode-choice'),
         themeCode: saved.themeCode,
         modeCode: saved.modeCode
       };

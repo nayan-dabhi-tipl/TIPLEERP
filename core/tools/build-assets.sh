@@ -5,7 +5,8 @@
 # Usage (from the repository root):  core/tools/build-assets.sh
 # The default theme block of the css files is generated first (core/tools/gen_theme_defaults.py, D-087 H-05).
 # Output: core/assets/dist/portal.<VERSION>.min.css/js, ptl-admin.<VERSION>.min.css/js (Admin Console), ptl-login.<VERSION>.min.css and
-# ptl-theme-switcher.<VERSION>.min.css/js and ptl-ut.<VERSION>.min.css (Universal Theme mapping), then copies
+# ptl-theme-switcher.<VERSION>.min.css/js, ptl-ut.<VERSION>.min.css (Universal Theme mapping), ptl-design.<VERSION>.min.css
+# (design profiles) and ptl-theme-boot.<VERSION>.min.js (head script of the profile attributes), then copies
 # into core/apex/ptl-portal/shared-components/static-files/ (the portal also gets the licences) and of the sign-in css and
 # the two fonts into the static files of ptl-master, ptl-starter (the reference of sync_apps.py, D-128), demo-fin and demo-inv
 # (static files cannot be subscribed).
@@ -21,6 +22,9 @@ npx --yes esbuild@0.28.2 core/assets/js/portal.js --minify --target=es2018 --out
 npx --yes esbuild@0.28.2 core/assets/css/ptl-ut.css --minify --outfile="core/assets/dist/ptl-ut.${version}.min.css"
 npx --yes esbuild@0.28.2 core/assets/css/ptl-theme-switcher.css --minify --outfile="core/assets/dist/ptl-theme-switcher.${version}.min.css"
 npx --yes esbuild@0.28.2 core/assets/js/ptl-theme-switcher.js --minify --target=es2018 --outfile="core/assets/dist/ptl-theme-switcher.${version}.min.js"
+# module-v2 PART B: design profiles (the look of the premium themes) and the boot script in the head
+npx --yes esbuild@0.28.2 core/assets/css/ptl-design.css --minify --outfile="core/assets/dist/ptl-design.${version}.min.css"
+npx --yes esbuild@0.28.2 core/assets/js/ptl-theme-boot.js --minify --target=es2018 --outfile="core/assets/dist/ptl-theme-boot.${version}.min.js"
 # module-v1 STEP 5: the Admin Console PTL-ADMIN
 npx --yes esbuild@0.28.2 core/assets/css/ptl-admin.css --minify --outfile="core/assets/dist/ptl-admin.${version}.min.css"
 npx --yes esbuild@0.28.2 core/assets/js/ptl-admin.js --minify --target=es2018 --outfile="core/assets/dist/ptl-admin.${version}.min.js"
@@ -28,7 +32,8 @@ target="core/apex/ptl-portal/shared-components/static-files"
 mkdir -p "${target}"
 cp "core/assets/dist/portal.${version}.min.css" "core/assets/dist/portal.${version}.min.js" \
    "core/assets/dist/ptl-theme-switcher.${version}.min.css" "core/assets/dist/ptl-theme-switcher.${version}.min.js" \
-   "core/assets/dist/ptl-ut.${version}.min.css" "${target}/"
+   "core/assets/dist/ptl-ut.${version}.min.css" "core/assets/dist/ptl-design.${version}.min.css" \
+   "core/assets/dist/ptl-theme-boot.${version}.min.js" "${target}/"
 cp core/assets/fonts/*.woff2 core/assets/fonts/*.txt "${target}/"
 for app in core/apex/ptl-portal core/apex/ptl-master core/apex/ptl-starter core/apex/ptl-admin samples/demo/apex/demo-fin samples/demo/apex/demo-inv; do
    dir="${app}/shared-components/static-files"
@@ -36,7 +41,8 @@ for app in core/apex/ptl-portal core/apex/ptl-master core/apex/ptl-starter core/
    cp "core/assets/dist/ptl-login.${version}.min.css" core/assets/fonts/*.woff2 "${dir}/"
    if [[ "${app}" == core/apex/* ]]; then
       cp "core/assets/dist/ptl-theme-switcher.${version}.min.css" \
-         "core/assets/dist/ptl-theme-switcher.${version}.min.js" "core/assets/dist/ptl-ut.${version}.min.css" "${dir}/"
+         "core/assets/dist/ptl-theme-switcher.${version}.min.js" "core/assets/dist/ptl-ut.${version}.min.css" \
+         "core/assets/dist/ptl-design.${version}.min.css" "core/assets/dist/ptl-theme-boot.${version}.min.js" "${dir}/"
    fi
    if [[ "${app}" == core/apex/ptl-admin ]]; then
       cp "core/assets/dist/ptl-admin.${version}.min.css" "core/assets/dist/ptl-admin.${version}.min.js" "${dir}/"

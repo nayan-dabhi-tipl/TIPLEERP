@@ -41,3 +41,7 @@ core/database/upgrade/0008_module_v1_themes.sql	hex	.*
 # module-v1 STEP 5: test inputs of the Admin Console API: '#000000' a neutral test colour, the SVG namespace of a logo that must be refused.
 core/database/tests/module_v1_admin_tests.sql	hex	#000000
 core/database/tests/module_v1_admin_tests.sql	host	http://www\.w3\.org/2000/svg
+core/tools/premium_themes.json	hex	.*
+core/tools/premium_themes.py	hex	.*
+core/database/upgrade/0010_design_profiles.sql	hex	.*
+core/database/tests/module_v2_hook_tests.sql	hex	#000000

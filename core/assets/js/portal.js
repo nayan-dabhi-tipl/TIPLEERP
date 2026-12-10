@@ -256,6 +256,15 @@
         close();
       }
     });
+    // keyboard shortcut "/" (module-v2): jumps to the search field unless the user is typing somewhere
+    document.addEventListener('keydown', function (e) {
+      var t = e.target;
+      var typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+      if (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey && input.offsetParent !== null) {
+        e.preventDefault();
+        input.focus();
+      }
+    });
     document.addEventListener('click', function (e) {
       if (!wrap.contains(e.target) && !(toggle && toggle.contains(e.target))) {
         close();

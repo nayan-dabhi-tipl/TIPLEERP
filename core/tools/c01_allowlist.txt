@@ -6,3 +6,5 @@ upgrade/0004_theme_catalogue.sql	foreign-object	^on$
 # tables are read by the static scanner as object names (the same scanner limitation as 0004 above)
 upgrade/0009_admin_console.sql	foreign-object	^ptl_(change_log|config_param_rule|hook_point|hook|app)\.[a-z_]+$
 upgrade/0009_admin_console.sql	foreign-object	^on$
+upgrade/0010_design_profiles.sql	foreign-object	^ptl_(design_profile|design_token|theme_design_token|theme)\.[a-z_]+$
+upgrade/0010_design_profiles.sql	foreign-object	^on$

@@ -45,14 +45,15 @@ app PTL-MASTER (
     css {
         fileUrls: [
             f?p=&APP_ID.:&APP_PAGE_ID.:&APP_SESSION.:APPLICATION_PROCESS=PTL_THEME_CSS
-            #APP_FILES#ptl-ut.1.5.0.min.css
+            #APP_FILES#ptl-ut.1.6.0.min.css
             #APP_FILES#ptl-theme.css
-            #APP_FILES#ptl-theme-switcher.1.5.0.min.css
-            #APP_FILES#ptl-login.1.5.0.min.css
+            #APP_FILES#ptl-theme-switcher.1.6.0.min.css
+            #APP_FILES#ptl-login.1.6.0.min.css
+            #APP_FILES#ptl-design.1.6.0.min.css
         ]
     }
     javaScript {
-        fileUrls: #APP_FILES#ptl-theme-switcher.1.5.0.min.js
+        fileUrls: #APP_FILES#ptl-theme-switcher.1.6.0.min.js
     }
     sessionStateProtection {
         checksumSalt: 8B50B24F126F5F9264F66409B5E98815A816B01EDDD696F95660AC1721B2467D
@@ -66,6 +67,14 @@ app PTL-MASTER (
     }
     errorHandling {
         errorHandlingFunctionName: ptl_error_pkg.handle_error
+    }
+    advanced {
+        faviconHtml:
+            ```
+            <link rel="apple-touch-icon" href="#APP_FILES#icons/app-icon-192.png">
+            <link rel="icon" href="#APP_FILES#icons/app-icon-32.png">
+            <script src="#APP_FILES#ptl-theme-boot.1.6.0.min.js"></script>
+            ```
     }
 
     substitution APP_NAME (

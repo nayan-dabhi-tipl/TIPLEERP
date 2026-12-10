@@ -33,3 +33,6 @@ ptl_theme_variant,K,active,logo_plate_code,rows of a CORE theme are core referen
 ptl_theme_variant_token,K,active,token_value,rows of a CORE theme are core reference (an upgrade may correct a value; D-147); rows of a CLIENT theme are client configuration
 ptl_user_theme_pref,K,active,,one global theme choice per user; separate from menu preferences
 ptl_config_param_rule,R,active,param_group;min_value;max_value;allowed_values;value_pattern;default_value;is_editable;display_seq,validation rule and group of each parameter (0009, module-v1 STEP 5)
+ptl_design_profile,R,active,profile_name;surface_code;header_style_code;nav_style_code;control_shape_code;dialog_style_code;toast_position_code;display_seq;description,design profiles (module-v2); the look rules are in the static file ptl-design.css
+ptl_design_token,R,active,token_name;token_group;css_variable;value_type_code;display_seq;description,design token registry (module-v2)
+ptl_theme_design_token,K,active,token_value,design token values per theme and mode; rows of a CORE theme are core reference (D-147); rows of a CLIENT theme are client configuration

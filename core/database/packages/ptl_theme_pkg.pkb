@@ -9,6 +9,13 @@ create or replace package body ptl_theme_pkg is
    -- Every variable block holds the 26 token variables (ptl_theme_token.css_variable), color-scheme, the logo plate and
    -- inks derived here (the text colour that reads best on the status colours and on the accent). The mapping of these
    -- variables onto Universal Theme is the static file ptl-ut.css.
+   -- Since module-v2 every block also names its theme, mode and design profile (--ptl-theme-code, --ptl-mode,
+   -- --ptl-profile and the profile properties --ptl-p-surface, -header, -nav, -shape, -dialog, -toast) and holds the
+   -- design tokens of the variant (ptl_theme_design_token, --ptl-d-*, each value checked by its type). The static boot
+   -- script ptl-theme-boot.js copies the names into attributes of <html> (data-ptl-theme, data-ptl-mode,
+   -- data-ptl-profile, data-ptl-surface ...) before the body is painted; the static file ptl-design.css styles every
+   -- component from those attributes and the --ptl-d-* tokens. A theme without a profile is CLASSIC: no design token,
+   -- no rule of ptl-design.css applies, it looks exactly as before.
 
    co_module_name           constant varchar2(30 char) := 'ptl_theme_pkg';
    co_feature_switcher      constant ptl_feature.feature_code%type := 'THEME_SWITCHER';
@@ -28,6 +35,8 @@ create or replace package body ptl_theme_pkg is
    co_token_header          constant ptl_theme_token.token_code%type := 'HEADER_BG';
    co_token_button          constant ptl_theme_token.token_code%type := 'BUTTON_PRIMARY_BG';
    co_token_page            constant ptl_theme_token.token_code%type := 'PAGE_BG';
+   co_profile_classic       constant ptl_design_profile.profile_code%type := 'CLASSIC';
+   co_max_design_value      constant pls_integer := 1000;
    co_err_theme_not_available constant pls_integer := -20401;
    co_err_mode_invalid      constant pls_integer := -20402;
    co_err_feature_missing   constant pls_integer := -20403;
@@ -89,6 +98,58 @@ create or replace package body ptl_theme_pkg is
                 else co_black
              end;
    end best_ink;
+
+   -- ---------------------------------------------------------------- design token values
+   -- A value is accepted only when, after removing the words its type allows, nothing but digits, signs, dots, commas,
+   -- brackets, percent signs and spaces is left. Characters that could leave the CSS declaration (; { } < > backslash,
+   -- quotes except in a font stack) never pass; the table check constraint repeats the main ones.
+   function only_numbers_left(
+      p_value in varchar2,
+      p_words in varchar2
+   ) return boolean is
+   begin
+      return regexp_like(regexp_replace(lower(p_value), p_words, ' '), '^[-0-9., ()%]*$');
+   end only_numbers_left;
+
+   function is_valid_design_value(
+      p_value_type_code in ptl_design_token.value_type_code%type,
+      p_value           in varchar2
+   ) return varchar2 is
+      co_colour_words constant varchar2(200 char) := '#[0-9a-f]{8}|#[0-9a-f]{6}|#[0-9a-f]{3}|rgba?\(|transparent';
+      l_value varchar2(4000 char) := trim(p_value);
+      l_ok    boolean;
+   begin
+      if l_value is null or length(l_value) > co_max_design_value
+         or regexp_like(l_value, '[;{}<>\\]|/\*|\*/|url|expression|import|javascript', 'i') then
+         return co_no;
+      end if;
+      l_ok := case p_value_type_code
+         when 'COLOR' then
+            regexp_like(l_value, '^(#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?|transparent'
+               || '|rgba?\( *[0-9]{1,3} *, *[0-9]{1,3} *, *[0-9]{1,3} *(, *(0|1|0?\.[0-9]{1,3}) *)?\))$')
+         when 'LENGTH' then
+            regexp_like(l_value, '^(0|-?[0-9]{1,4}(\.[0-9]{1,3})?(px|rem|em))$')
+         when 'NUMBER' then
+            regexp_like(l_value, '^-?[0-9]{1,4}(\.[0-9]{1,4})?$')
+         when 'DURATION' then
+            regexp_like(l_value, '^([0-9]{1,4}ms|[0-9](\.[0-9]{1,3})?s)$')
+         when 'EASING' then
+            regexp_like(l_value, '^(ease|ease-in|ease-out|ease-in-out|linear'
+               || '|cubic-bezier\( *-?[0-9.]{1,6} *(, *-?[0-9.]{1,6} *){3}\))$')
+         when 'SHADOW' then
+            only_numbers_left(l_value, co_colour_words || '|inset|none|px|rem|em')
+         when 'FILTER' then
+            only_numbers_left(l_value, 'blur\(|saturate\(|brightness\(|contrast\(|none|px')
+         when 'GRADIENT' then
+            only_numbers_left(l_value, co_colour_words
+               || '|radial-gradient\(|linear-gradient\(|circle|ellipse|closest-side|farthest-corner|deg|at|to|top'
+               || '|bottom|left|right|px')
+         when 'FONT' then
+            regexp_like(l_value, '^[A-Za-z0-9 ,"-]{1,300}$')
+         else false
+      end;
+      return case when l_ok then co_yes else co_no end;
+   end is_valid_design_value;
 
    -- ---------------------------------------------------------------- availability and the user's choice
    function is_switcher_enabled return varchar2 is
@@ -191,11 +252,74 @@ create or replace package body ptl_theme_pkg is
 
    -- ---------------------------------------------------------------- style sheet
    -- the declarations of one variant (without selector)
+   -- the names of the theme, mode and design profile, read by ptl-theme-boot.js (codes only: [A-Z0-9_])
+   function profile_declarations(
+      p_theme_code in ptl_theme.theme_code%type,
+      p_mode_code  in ptl_theme_variant.mode_code%type
+   ) return varchar2 is
+      l_css varchar2(1000 char);
+   begin
+      l_css := '--ptl-theme-code:' || p_theme_code || ';--ptl-mode:'
+         || case p_mode_code when co_mode_dark then 'dark' else 'light' end || ';';
+      for p in (
+         select dp.profile_code,
+                dp.surface_code,
+                dp.header_style_code,
+                dp.nav_style_code,
+                dp.control_shape_code,
+                dp.dialog_style_code,
+                dp.toast_position_code
+           from ptl_theme t
+           join ptl_design_profile dp
+             on dp.profile_code = coalesce(t.design_profile_code, co_profile_classic)
+          where t.theme_code = p_theme_code
+      ) loop
+         return l_css || '--ptl-profile:' || p.profile_code || ';--ptl-p-surface:' || p.surface_code
+            || ';--ptl-p-header:' || p.header_style_code || ';--ptl-p-nav:' || p.nav_style_code
+            || ';--ptl-p-shape:' || p.control_shape_code || ';--ptl-p-dialog:' || p.dialog_style_code
+            || ';--ptl-p-toast:' || p.toast_position_code || ';';
+      end loop;
+      return l_css || '--ptl-profile:' || co_profile_classic || ';';
+   end profile_declarations;
+
+   -- the design tokens of one variant; a value that fails its type check is left out (and logged)
+   function design_declarations(
+      p_theme_code in ptl_theme.theme_code%type,
+      p_mode_code  in ptl_theme_variant.mode_code%type
+   ) return varchar2 is
+      l_css varchar2(32767 char);
+   begin
+      for r in (
+         select dt.token_code,
+                dt.css_variable,
+                dt.value_type_code,
+                tdt.token_value
+           from ptl_design_token dt
+           join ptl_theme_design_token tdt
+             on tdt.token_code = dt.token_code
+          where tdt.theme_code = p_theme_code
+            and tdt.mode_code = p_mode_code
+            and regexp_like(dt.css_variable, '^--ptl-d-[a-z0-9-]+$')
+          order by dt.display_seq
+      ) loop
+         if is_valid_design_value(r.value_type_code, r.token_value) = co_yes then
+            l_css := l_css || r.css_variable || ':' || trim(r.token_value) || ';';
+         else
+            ptl_log_pkg.log_error(
+               p_module  => co_module_name || '.design_declarations',
+               p_message => 'Design token value refused by its type check; the token is left out.',
+               p_context => p_theme_code || ':' || p_mode_code || ':' || r.token_code
+            );
+         end if;
+      end loop;
+      return l_css;
+   end design_declarations;
+
    function variant_declarations(
       p_theme_code in ptl_theme.theme_code%type,
       p_mode_code  in ptl_theme_variant.mode_code%type
    ) return varchar2 is
-      l_css        varchar2(6000 char);
+      l_css        varchar2(32767 char);
       l_logo_plate ptl_theme_variant.logo_plate_code%type;
       l_success    varchar2(7 char);
       l_warning    varchar2(7 char);
@@ -239,7 +363,9 @@ create or replace package body ptl_theme_pkg is
          || '--ptl-acc-ink:' || best_ink(l_link) || ';'
          || '--ptl-btn-ring:' || best_ink(l_button) || ';'
          || '--ptl-logo-plate-bg:' || case when l_logo_plate = co_logo_plate_white then co_white else 'transparent' end
-         || ';';
+         || ';'
+         || profile_declarations(p_theme_code, p_mode_code)
+         || design_declarations(p_theme_code, p_mode_code);
    end variant_declarations;
 
    function swatch_css return varchar2 is
@@ -278,6 +404,8 @@ create or replace package body ptl_theme_pkg is
             || variant_declarations(l_theme_code, co_mode_light) || '}}');
          dbms_lob.append(l_css, '@media (prefers-color-scheme: dark){:root{'
             || variant_declarations(l_theme_code, co_mode_dark) || '}}');
+         -- read by ptl-theme-boot.js: follow a change of the system colour scheme
+         dbms_lob.append(l_css, ':root{--ptl-mode-choice:SYSTEM;}');
       else
          dbms_lob.append(l_css, ':root{' || variant_declarations(l_theme_code, l_mode_code) || '}');
       end if;
@@ -295,7 +423,8 @@ create or replace package body ptl_theme_pkg is
       return l_css;
    exception
       when others then
-         log_unexpected(p_routine => 'get_theme_css', p_context => p_user_name || ':' || l_theme_code || ':' || l_mode_code);
+         log_unexpected(p_routine => 'get_theme_css',
+                        p_context => p_user_name || ':' || l_theme_code || ':' || l_mode_code);
          raise;
    end get_theme_css;
 
@@ -310,7 +439,9 @@ create or replace package body ptl_theme_pkg is
       apex_json.open_object;
       apex_json.write('enabled', l_enabled);
       if l_enabled = co_yes then
-         resolve(p_user_name => ptl_session_pkg.get_user_name, p_theme_code => l_theme_code, p_mode_code => l_mode_code);
+         resolve(p_user_name  => ptl_session_pkg.get_user_name,
+                 p_theme_code => l_theme_code,
+                 p_mode_code  => l_mode_code);
          apex_json.write('themeCode', l_theme_code);
          apex_json.write('modeCode', l_mode_code);
          apex_json.open_array('themes');

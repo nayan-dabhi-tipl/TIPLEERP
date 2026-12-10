@@ -1,8 +1,8 @@
 create or replace package ptl_theme_pkg is
    -- Ready-made themes (CR-02, module-v1 STEP 4, D-147). Theme options and the user's choice are shared by every
-   -- application. A theme is available when it is active and on the company allow-list (THEME_ALLOWED_CODES, ALL = every
-   -- active theme). A saved choice of a theme that is no longer available falls back to the company default theme and
-   -- keeps the user's mode. No procedure commits; the caller controls the transaction.
+   -- application. A theme is available when it is active and on the company allow-list (THEME_ALLOWED_CODES,
+   -- ALL = every active theme). A saved choice of a theme that is no longer available falls back to the company
+   -- default theme and keeps the user's mode. No procedure commits; the caller controls the transaction.
 
    co_mode_light  constant ptl_theme_variant.mode_code%type := 'LIGHT';
    co_mode_dark   constant ptl_theme_variant.mode_code%type := 'DARK';
@@ -25,6 +25,13 @@ create or replace package ptl_theme_pkg is
    function contrast_ratio(p_first in varchar2, p_second in varchar2) return number;
    -- #000000 or #ffffff, whichever reads better on the colour
    function best_ink(p_background in varchar2) return varchar2;
+
+   -- Y when p_value is a safe CSS value of the design token value type (ptl_design_token.value_type_code:
+   -- COLOR, LENGTH, NUMBER, SHADOW, FILTER, GRADIENT, DURATION, EASING, FONT); only such values reach the style sheet
+   function is_valid_design_value(
+      p_value_type_code in ptl_design_token.value_type_code%type,
+      p_value           in varchar2
+   ) return varchar2;
 
    -- the whole theme style sheet for the signed-in user (see the body for the layout)
    function get_theme_css(p_user_name in ptl_user.user_name%type) return clob;
