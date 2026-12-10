@@ -156,9 +156,58 @@ without a menu code; applied by `upgrade_core.py` (0 invalid objects, client dat
 35 PASS, 0 FAIL: Accessibility 100 and Best Practices 100 on sign-in, landing, DEMO-FIN, DEMO-INV and the console pages,
 desktop and mobile. SEO 63 with only `is-crawlable` failing (D-058); applications 50 (not judged). Performance 84 to 100.
 
+### Clean-up of the sessions stopped at about 12:55
+
+The project lead stopped three parallel runner sessions and their `check_menu_shell.js --quick` run (the last log, 12:52,
+ended with `ORA-20201: Portal user ZZMN_1 not found`: two runs used the same temporary user). The session that finished
+PART E checked first that no other runner session was left, then:
+
+| Item | Result |
+|---|---|
+| Leftover `ZZMN_1` (created 12:54 by the stopped quick run) | removed with its rows: 26 activity log, 1 user preference, 1 theme preference, 2 user roles, 1 user |
+| Other leftovers | 0 `ZZ` users, theme preferences, roles and applications; 0 invalid `PTL` objects; password file `pw_menu` shredded |
+| Counts compare with `mv2-e-menu` (12:35, identical to `mv2-e-mn` 12:53) | no difference |
+| `fixture_window.sh status` | window closed; 13 client applications active, 0 sample applications; ids 1138 and 1139 free |
+
+Suite R was not rerun: `mv2-e2` (7 of 7) is the result after the fix of DEF-mv2-01, and nothing it tests changed since.
+
 ### Demo state after the window
 
-DEMO_RESULTS_PLACEHOLDER
+| Check | Result |
+|---|---|
+| `check_demo.js` (5 access groups, Admin Console tile exactly for administrators) under counts snapshot `mv2-e-clean-demo` | SUMMARY all PASS (52 PASS, 0 FAIL); compare: no difference |
+| `check_menu_shell.js` full, under counts snapshot `mv2-e-menu-full` | SUMMARY all PASS (16 PASS, 0 FAIL): MN-01..MN-12, MN-12 = 99 combinations of 11 theme variants (9 themes Light, Advance and Liquid Glass Dark) x 3 positions x 3 styles, axe 0, no JS error, temporary copy removed; compare: no difference |
+
+### Screenshots (`shoot_premium.js`, in [premium-themes/](premium-themes/))
+
+Every run inside its own counts snapshot (`mv2-e-shot-premium`, `-phone`, `-classic`, `-liquid`): compare no difference
+each time.
+
+| Set | Result |
+|---|---|
+| `--set premium` | 28 `advance-*` shots, then a navigation timeout (30 s) during Liquid Glass Light; Liquid Glass Dark complete, temporary rows removed |
+| `--set premium --themes LIQUID_GLASS` (rerun) | all OK: 28 `liquid-*` shots (Dark and Light, 1366 and 1920, 7 pages each) |
+| `--set phone` | all OK: 9 `phone-<theme>-dark-landing-390` shots, one per theme |
+| `--set classic` | all OK: 9 `classic-*` shots (DCM Light/Dark, Midnight Indigo Light: landing, application home, coverage page) |
+
+**DCM unchanged** (`compare_shots.py premium-themes/classic-before premium-themes`): **3 SAME, 6 DIFF; the strict
+comparison does not pass, and each difference has been explained:**
+
+| Pair | Result | Cause |
+|---|---|---|
+| `*-report-1366` (3) | SAME | - |
+| `*-landing-1366` (3) | DIFF, about 1,840 pixels in one text strip (x 320-530, y 79-90) | "Good afternoon" is longer than "Good morning" of the baseline; the role line next to the greeting moves right. The mask covers only the greeting. Colours, cards and layout identical (checked by eye on enlarged crops) |
+| `*-app-home-1366` (3) | DIFF, whole page below the top 18 rows | the baseline `classic-before` was taken in PART B, **before PART D**: it shows the Universal Theme side navigation; now the PART D application menu (default TOP) replaces it (D-158, intended). Header, colours, cards and fonts are unchanged |
+
+The baseline was not replaced. A new classic baseline taken after PART D is needed before the next theme change can be
+proved pixel-identical (open item).
+
+### Backup
+
+`bash tools/backup/backup_all.sh ptl` -> `~/dcm-backups/20261210-140059` (`LATEST`): `MANIFEST.sha256` 842 lines,
+`sha256sum -c` OK; 157 DDL files, 31 data files with `row_counts.csv`, APEXlang export of 17 applications (1100-1103,
+1110-1122), `repo.bundle`; taken with no other session running and 0 `ZZ` rows. The `ORA-` strings in `ddl.log` and
+`data.log` are table contents and code comments (old `ptl_error_log` and `ptl_install_version` rows), as in the earlier backups.
 
 ## Open items
 
@@ -176,3 +225,7 @@ DEMO_RESULTS_PLACEHOLDER
 - The theme coverage page has no nested side navigation; that part is covered by the smoke axe check and
   `tools/test/probe_contrast.js --variants`.
 - Three lines of `0009_admin_console.sql` exceed 120 characters (run-once script; left as is).
+- The classic screenshot baseline `premium-themes/classic-before` predates PART D (side navigation instead of the
+  application menu); take a new baseline with `shoot_premium.js --set classic` before the next theme change. The
+  greeting mask of `shoot_premium.js` could also cover the role line next to the greeting (time of day changes its place).
+- `shoot_premium.js` stops at the first navigation timeout (30 s); a rerun with `--themes` completes the set.

@@ -2,7 +2,7 @@
 
 | Item | Value |
 |---|---|
-| Status | Done 2026-12-09, tag `module-v1-ready`; waiting for the project lead's browser checklist (`final-browser-checklist.md`) |
+| Status | Done 2026-12-09, tag `module-v1-ready`; module-v2 done 2026-12-10, tag `module-v2-ready`; waiting for the project lead's browser checklist (`final-browser-checklist.md`) |
 | Branch | `module-v1` (from `demo-ready` HEAD 2ba9340); never pushed or merged by Claude Code |
 | Safe point | tag `before-module-v1` (HEAD before this phase) and backup `~/dcm-backups/20261209-102455` (DDL, data of every `ptl_` table, APEXlang export of all 33 workspace applications, the other agent's uncommitted files) |
 | Task list | the project lead's STEP 0 to STEP 6 brief, recorded in the table "Steps" below (this phase has no `tasks.md`); one local commit per step |
@@ -157,3 +157,16 @@ New diagnostic tool: `tools/test/probe_contrast.js` (axe `color-contrast` on the
 sample users, `--variants` for all 14 theme variants, `--trace` for the CSS rules behind a failing node).
 
 The project lead's browser test: [final-browser-checklist.md](final-browser-checklist.md).
+
+## module-v2 (2026-12-10, D-155 to D-159 PROPOSED) - PARTS A to E, tag `module-v2-ready`
+The project lead's module-v2 brief, on the same branch: PART A (D-144 to D-154 accepted, D-153 demo rule), PART B
+(design profiles, premium themes Advance and Liquid Glass, customizer, DCM allow-list; method and screenshots in
+[premium-themes/README.md](premium-themes/README.md)), PART C (hook points called by the core flows, sample ids
+1138/1139, ZZ-only module-v2 tests; NOTIFICATIONS stays a placeholder), PART D (Phase 04 full: application menu with
+positions, styles, first-visit and Customize dialog, search, switcher, deep linking CR-03) and PART E (full regression).
+
+PART E: suite R `mv2-e` / `mv2-e2` PASS after the C-05 list fixes, the CR-03 and theme coverage test updates and the fix of
+DEF-mv2-01 (applications without menus); demo check, full menu shell check (99 combinations) and the screenshots ran
+after the parallel sessions were stopped and their leftovers removed; backup `~/dcm-backups/20261210-140059`. Results and
+open items: [test-results.md](test-results.md); the project lead's browser test: [final-browser-checklist.md](final-browser-checklist.md)
+(sections 2a, 2b and 5a).

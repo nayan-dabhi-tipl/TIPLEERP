@@ -86,7 +86,10 @@ Screenshots of every screen below are in [premium-themes/](premium-themes/) (met
       top centre, solid accent buttons.
 - [ ] In each of the 4 variants: sign-in, landing, one application home, one report page, one modal dialog, the user
       menu open, the Admin Console theme page. No unreadable text on the brightest or darkest part of the background.
-- [ ] DCM (and the other six themes) look exactly as before.
+- [ ] DCM (and the other six themes) look exactly as before. The PART E pixel comparison found the report pages
+      identical; the landing differs only by the time-of-day greeting; the application home differs because PART D
+      replaced the side navigation by the application menu (the baseline predates PART D). Please confirm by eye that
+      `premium-themes/classic-dcm-*` show DCM colours, header and cards as before (test-results.md, PART E).
 - [ ] Optional: Chrome DevTools > Rendering > "Emulate CSS prefers-reduced-transparency: reduce" and "prefers-reduced-
       motion: reduce": solid surfaces, no motion.
 - [ ] Admin Console > Theme customizer, a copy of Advance: the "Design (premium themes)" region lists the tokens;
@@ -144,6 +147,20 @@ See [test-results.md](test-results.md), section "Open items". In short:
 - MENU_CUSTOMIZE_DIALOG now also switches the in-application Customize menu and Reset entries (module-v2 PART D).
 - PART C3 partly done: the module-v2 tests (hook, theme, menu) use only temporary ZZ data and run in suite R; the older
   suite R steps still need the sample fixture window (D-153). See test-results.md, open items.
+- New classic screenshot baseline needed after PART D before the next theme change (module-v2 PART E).
+- D-155 to D-159 are PROPOSED (autonomous): accept or change them.
+
+## 5a. module-v2 PART E state (2026-12-10)
+
+| Item | State |
+|---|---|
+| Suite R | `mv2-e2` PASS 7 of 7 after the DEF-mv2-01 fix (with the passed steps of `mv2-e`: all 31 steps PASS) |
+| Demo check | 52 PASS, 0 FAIL; counts equal |
+| Menu shell check (full) | MN-01..MN-12 PASS, 99 combinations; counts equal |
+| Screenshots | 28 `advance-*`, 28 `liquid-*`, 9 `phone-*`, 9 `classic-*` in `premium-themes/` |
+| Backup | `~/dcm-backups/20261210-140059`, manifest OK |
+| Leftovers | 0 `ZZ` rows, 0 invalid objects, no password file; fixture window closed, 13 client applications active |
+| Tag | `module-v2-ready` on the PART E commit (local only) |
 
 ## 6. Merge and push (project lead only; Claude Code never pushes or merges)
 
