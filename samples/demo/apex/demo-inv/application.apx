@@ -44,14 +44,15 @@ app DEMO-INV (
     css {
         fileUrls: [
             f?p=&APP_ID.:&APP_PAGE_ID.:&APP_SESSION.:APPLICATION_PROCESS=PTL_THEME_CSS
-            #APP_FILES#ptl-ut.1.5.0.min.css
+            #APP_FILES#ptl-ut.1.6.0.min.css
             #APP_FILES#ptl-theme.css
-            #APP_FILES#ptl-theme-switcher.1.5.0.min.css
-            #APP_FILES#ptl-login.1.5.0.min.css
+            #APP_FILES#ptl-theme-switcher.1.6.0.min.css
+            #APP_FILES#ptl-login.1.6.0.min.css
+            #APP_FILES#ptl-design.1.6.0.min.css
         ]
     }
     javaScript {
-        fileUrls: #APP_FILES#ptl-theme-switcher.1.5.0.min.js
+        fileUrls: #APP_FILES#ptl-theme-switcher.1.6.0.min.js
     }
     security {
         httpResponseHeaders:
@@ -75,6 +76,14 @@ app DEMO-INV (
     errorHandling {
         errorHandlingFunctionName: ptl_error_pkg.handle_error
     }
+    advanced {
+        faviconHtml:
+            ```
+            <link rel="apple-touch-icon" href="#APP_FILES#icons/app-icon-192.png">
+            <link rel="icon" href="#APP_FILES#icons/app-icon-32.png">
+            <script src="#APP_FILES#ptl-theme-boot.1.6.0.min.js"></script>
+            ```
+    }
 
     substitution APP_NAME (
         value {
@@ -94,7 +103,7 @@ app DEMO-INV (
 
     appSetting PTL_STARTER_VERSION (
         value {
-            staticValue: 1.0.1
+            staticValue: 1.1.0
         }
     )
 

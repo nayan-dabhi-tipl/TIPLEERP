@@ -119,6 +119,34 @@ appProcess ptl-force-password-change (
     }
 )
 
+appProcess ptl-menu-hook (
+    name: PTL_MENU_HOOK
+    type: executeCode
+    execution {
+        point: beforeHeader
+        sequence: 15
+    }
+    source {
+        plsqlCode:
+            ```plsql
+            begin
+               -- client hook BEFORE_MENU_BUILD (module-v2 PART C1): the menus a hook hides, before any menu is built
+               ptl_hook_pkg.prepare_menu_filter(
+                  p_user_name => ptl_session_pkg.get_user_name,
+                  p_app_code  => ptl_shell_pkg.get_app_code
+               );
+            end;
+            ```
+    }
+    serverSideCondition {
+        type: expression
+        plsqlExpression: apex_authentication.is_authenticated and :APP_PAGE_ID not in (9998, 9999)
+    }
+    subscription {
+        master: @/1100/ptl-menu-hook
+    }
+)
+
 appProcess ptl-record-page-visit (
     name: PTL_RECORD_PAGE_VISIT
     type: executeCode
