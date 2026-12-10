@@ -56,16 +56,6 @@ file "Montserrat-latin-wght.woff2" (
     mimeType: font/woff2
 )
 
-file "ptl-admin.1.6.0.min.css" (
-    mimeType: text/css
-    charSet: utf-8
-)
-
-file "ptl-admin.1.6.0.min.js" (
-    mimeType: application/javascript
-    charSet: utf-8
-)
-
 file "ptl-design.1.6.0.min.css" (
     mimeType: text/css
     charSet: utf-8
@@ -73,5 +63,15 @@ file "ptl-design.1.6.0.min.css" (
 
 file "ptl-theme-boot.1.6.0.min.js" (
     mimeType: text/javascript
+    charSet: utf-8
+)
+
+file "ptl-admin.1.6.0.min.css" (
+    mimeType: text/css
+    charSet: utf-8
+)
+
+file "ptl-admin.1.6.0.min.js" (
+    mimeType: application/javascript
     charSet: utf-8
 )

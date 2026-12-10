@@ -79,7 +79,8 @@ create or replace package ptl_admin_pkg is
 
    procedure set_single_icon_colour(p_is_single in varchar2);
 
-   -- copies both variants and all tokens of a theme (shipped or client) into a new client theme
+   -- copies both variants and all tokens of a theme (shipped or client) into a new client theme; a premium theme keeps
+   -- its design profile and its design tokens (module-v2), so the copy can change for example the accent
    procedure copy_theme(
       p_source_code in ptl_theme.theme_code%type,
       p_theme_code  in ptl_theme.theme_code%type,
@@ -98,6 +99,15 @@ create or replace package ptl_admin_pkg is
       p_tokens_json in clob
    );
 
+   -- module-v2: p_tokens_json {"ACCENT_START":"#ff453a", "RADIUS_PANEL":"22px", ...} with the design tokens of a client
+   -- theme that has a design profile; every value is checked by its type (ptl_theme_pkg.is_valid_design_value). A theme
+   -- without design tokens: nothing to do.
+   procedure save_design_tokens(
+      p_theme_code  in ptl_theme.theme_code%type,
+      p_mode_code   in ptl_theme_variant.mode_code%type,
+      p_tokens_json in clob
+   );
+
    -- the 26 tokens of a variant as JSON {"HEADER_BG":"#rrggbb", ...} (presets, Reset, Cancel)
    function get_theme_tokens_json(
       p_theme_code in ptl_theme.theme_code%type,
@@ -108,13 +118,15 @@ create or replace package ptl_admin_pkg is
    procedure set_allowed_themes(p_theme_codes in varchar2);
 
    -- page helpers of the customizer: the 26 colour items are named <p_item_prefix><TOKEN_CODE>,
-   -- for example P21_HEADER_BG
+   -- for example P21_HEADER_BG; the design token items (module-v2) <p_item_prefix>D_<TOKEN_CODE>, for example
+   -- P21_D_ACCENT_START (loaded only for a theme with design tokens)
    procedure load_theme_items(
       p_theme_code  in ptl_theme.theme_code%type,
       p_mode_code   in ptl_theme_variant.mode_code%type,
       p_item_prefix in varchar2
    );
    function tokens_json_from_items(p_item_prefix in varchar2) return clob;
+   function design_json_from_items(p_item_prefix in varchar2) return clob;
 
    -- live preview markup (header, card, buttons, status, menu) whose colours ptl-admin.js sets from the colour items;
    -- data-ptl-map holds item name -> CSS variable

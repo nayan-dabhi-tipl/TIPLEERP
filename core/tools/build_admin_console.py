@@ -2,7 +2,7 @@
 """Generates core/apex/ptl-admin (PTL-ADMIN, module-v1 STEP 5) from the starter shell plus the console pages.
 The generated APEXlang files are the committed source; rerun this tool (then core/tools/build-assets.sh) to
 rebuild them from the starter. Every run writes a new checksum salt. Usage: python3 core/tools/build_admin_console.py"""
-import pathlib, re, secrets, shutil, sys, textwrap
+import json, pathlib, re, secrets, shutil, sys, textwrap
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SRC = ROOT / 'core/apex/ptl-starter'
@@ -490,6 +490,18 @@ for gi, (group, toks) in enumerate(TOKENS, 1):
     for ti, (tok, label) in enumerate(toks, 1):
         comps.append(item(P + tok, 'colorPicker', label, rid, ti * 10, COLOR_SETTINGS, template='@/optional-floating',
                           required=True))
+# module-v2: one text item per design token (P21_D_<TOKEN>), grouped as in the registry (core/tools/premium_themes.json)
+DESIGN = json.loads((ROOT / 'core/tools/premium_themes.json').read_text())['design_tokens']
+DESIGN_GROUPS = []
+for tok in DESIGN:
+    if tok[2] not in DESIGN_GROUPS:
+        DESIGN_GROUPS.append(tok[2])
+for gi, group in enumerate(DESIGN_GROUPS, 1):
+    rid = 'dgrp-' + re.sub(r'[^a-z]+', '-', group.lower()).strip('-')
+    comps.append(region(rid, group, 'staticContent', gi * 10, parent='design'))
+    for ti, tok in enumerate([t for t in DESIGN if t[2] == group], 1):
+        comps.append(item(P + 'D_' + tok[0], 'textField', tok[1], rid, ti * 10, maxlen=1000,
+                          help_text=tok[5] + ' Kind of value: ' + tok[4].lower() + ' (checked when saved).'))
 comps += [
     switch(P + 'SINGLE_ICON', 'Use one icon colour for all applications', 'colours', 900,
            src=fn_src("ptl_config_pkg.get_text(p_param_code => 'APP_ICON_SINGLE_COLOUR')"),
@@ -500,6 +512,11 @@ comps += [
             f"  from table(ptl_admin_pkg.contrast_report(ptl_admin_pkg.tokens_json_from_items('{P}'))) c",
             [('PAIR_LABEL', 'Pair', 'text'), ('TEXT_COLOUR', 'Colour', 'text'), ('BACK_COLOUR', 'On', 'text'),
              ('RATIO', 'Contrast', 'text'), ('REQUIRED', 'Needed', 'text'), ('RESULT_CODE', 'Result', 'text')]),
+    # module-v2: the design tokens of a theme with a design profile (premium themes and their client copies)
+    region('design', 'Design (premium themes)', 'staticContent', 35,
+           extra=block('serverSideCondition', 'type: rowsReturned\nsqlQuery:' + code(
+               'sql', f"select 1\n  from ptl_theme_design_token tdt\n where tdt.theme_code = :{P}THEME\n"
+                      f"   and tdt.mode_code = :{P}MODE"))),
     region('css', 'Theme CSS', 'staticContent', 50),
     item(P + 'CSS', 'textarea', 'CSS of these colours', 'css', 10, block('advanced', 'cssClasses: ptl-css-text'),
          template='@/optional', source=fn_src(f"ptl_admin_pkg.get_tokens_css(ptl_admin_pkg.tokens_json_from_items('{P}'))"),
@@ -520,6 +537,8 @@ comps += [
     process('save-colours', 'Save colours',
             f"begin\n   ptl_admin_pkg.save_theme_tokens(\n      p_theme_code  => :{P}THEME,\n      p_mode_code   => :{P}MODE,\n"
             f"      p_tokens_json => ptl_admin_pkg.tokens_json_from_items('{P}')\n   );\n"
+            f"   ptl_admin_pkg.save_design_tokens(\n      p_theme_code  => :{P}THEME,\n      p_mode_code   => :{P}MODE,\n"
+            f"      p_tokens_json => ptl_admin_pkg.design_json_from_items('{P}')\n   );\n"
             f"   ptl_admin_pkg.set_single_icon_colour(p_is_single => :{P}SINGLE_ICON);\nend;", 10, when_button='save',
             success='Theme saved for all users.'),
     process('reset-colours', 'Reset to the saved colours',

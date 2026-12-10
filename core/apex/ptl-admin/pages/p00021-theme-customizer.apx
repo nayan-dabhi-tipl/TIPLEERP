@@ -995,6 +995,872 @@ page 21 (
         }
     )
 
+    region dgrp-surfaces (
+        name: Surfaces
+        type: staticContent
+        layout {
+            sequence: 10
+            parentRegion: @design
+            slot: subRegions
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P21_D_SURFACE_GLASS (
+        type: textField
+        label {
+            label: Glass surface
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @dgrp-surfaces
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 1000
+        }
+        help {
+            inlineHelpText: Panels, header, navigation and cards (translucent). Kind of value: color (checked when saved).
+        }
+    )
+
+    pageItem P21_D_SURFACE_NESTED (
+        type: textField
+        label {
+            label: Nested glass
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @dgrp-surfaces
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 1000
+        }
+        help {
+            inlineHelpText: A glass layer inside a glass panel. Kind of value: color (checked when saved).
+        }
+    )
+
+    pageItem P21_D_SURFACE_BORDER (
+        type: textField
+        label {
+            label: Glass edge
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @dgrp-surfaces
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 1000
+        }
+        help {
+            inlineHelpText: The 1 px edge of every glass surface. Kind of value: color (checked when saved).
+        }
+    )
+
+    pageItem P21_D_SURFACE_HIGHLIGHT (
+        type: textField
+        label {
+            label: Inner highlight
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            region: @dgrp-surfaces
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 1000
+        }
+        help {
+            inlineHelpText: The inner top highlight line of a glass surface. Kind of value: color (checked when saved).
+        }
+    )
+
+    pageItem P21_D_SPECULAR_TOP (
+        type: textField
+        label {
+            label: Specular edge, top
+            alignment: left
+        }
+        layout {
+            sequence: 50
+            region: @dgrp-surfaces
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 1000
+        }
+        help {
+            inlineHelpText: Top colour of the gradient edge (Liquid Glass). Kind of value: color (checked when saved).
+        }
+    )
+
+    pageItem P21_D_SPECULAR_BOTTOM (
+        type: textField
+        label {
+            label: Specular edge, bottom
+            alignment: left
+        }
+        layout {
+            sequence: 60
+            region: @dgrp-surfaces
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 1000
+        }
+        help {
+            inlineHelpText: Bottom colour of the gradient edge. Kind of value: color (checked when saved).
+        }
+    )
+
+    pageItem P21_D_BACKDROP_FILTER (
+        type: textField
+        label {
+            label: Glass blur
+            alignment: left
+        }
+        layout {
+            sequence: 70
+            region: @dgrp-surfaces
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 1000
+        }
+        help {
+            inlineHelpText: backdrop-filter of a glass surface (blur, saturate, brightness). Kind of value: filter (checked when saved).
+        }
+    )
+
+    pageItem P21_D_PAGE_BACKDROP (
+        type: textField
+        label {
+            label: Page backdrop
+            alignment: left
+        }
+        layout {
+            sequence: 80
+            region: @dgrp-surfaces
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 1000
+        }
+        help {
+            inlineHelpText: Mesh gradient of the page background (radial gradients only). Kind of value: gradient (checked when saved).
+        }
+    )
+
+    pageItem P21_D_GRAIN_OPACITY (
+        type: textField
+        label {
+            label: Grain
+            alignment: left
+        }
+        layout {
+            sequence: 90
+            region: @dgrp-surfaces
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 1000
+        }
+        help {
+            inlineHelpText: Opacity of the self-hosted grain texture (0 = none). Kind of value: number (checked when saved).
+        }
+    )
+
+    pageItem P21_D_SCRIM (
+        type: textField
+        label {
+            label: Dialog backdrop
+            alignment: left
+        }
+        layout {
+            sequence: 100
+            region: @dgrp-surfaces
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 1000
+        }
+        help {
+            inlineHelpText: Dimmed backdrop behind a dialog. Kind of value: color (checked when saved).
+        }
+    )
+
+    region dgrp-depth (
+        name: Depth
+        type: staticContent
+        layout {
+            sequence: 20
+            parentRegion: @design
+            slot: subRegions
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P21_D_SHADOW_PANEL (
+        type: textField
+        label {
+            label: Panel shadow
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @dgrp-depth
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 1000
+        }
+        help {
+            inlineHelpText: Shadow of panels, header and navigation. Kind of value: shadow (checked when saved).
+        }
+    )
+
+    pageItem P21_D_SHADOW_CARD (
+        type: textField
+        label {
+            label: Card shadow
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @dgrp-depth
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 1000
+        }
+        help {
+            inlineHelpText: Shadow of cards and tiles. Kind of value: shadow (checked when saved).
+        }
+    )
+
+    pageItem P21_D_SHADOW_POPOVER (
+        type: textField
+        label {
+            label: Popover shadow
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @dgrp-depth
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 1000
+        }
+        help {
+            inlineHelpText: Shadow of menus, popovers and dialogs. Kind of value: shadow (checked when saved).
+        }
+    )
+
+    region dgrp-accent (
+        name: Accent
+        type: staticContent
+        layout {
+            sequence: 30
+            parentRegion: @design
+            slot: subRegions
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P21_D_ACCENT_START (
+        type: textField
+        label {
+            label: Accent gradient start
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @dgrp-accent
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 1000
+        }
+        help {
+            inlineHelpText: Start of the accent gradient (primary buttons, active menu). Kind of value: color (checked when saved).
+        }
+    )
+
+    pageItem P21_D_ACCENT_END (
+        type: textField
+        label {
+            label: Accent gradient end
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @dgrp-accent
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 1000
+        }
+        help {
+            inlineHelpText: End of the accent gradient. Kind of value: color (checked when saved).
+        }
+    )
+
+    pageItem P21_D_ACCENT_GLOW (
+        type: textField
+        label {
+            label: Accent glow
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @dgrp-accent
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 1000
+        }
+        help {
+            inlineHelpText: Glow under primary buttons and the active menu item. Kind of value: shadow (checked when saved).
+        }
+    )
+
+    pageItem P21_D_ACCENT_TINT (
+        type: textField
+        label {
+            label: Accent tint
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            region: @dgrp-accent
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 1000
+        }
+        help {
+            inlineHelpText: Hover and selection tint. Kind of value: color (checked when saved).
+        }
+    )
+
+    pageItem P21_D_STATUS_INFO (
+        type: textField
+        label {
+            label: Status information
+            alignment: left
+        }
+        layout {
+            sequence: 50
+            region: @dgrp-accent
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 1000
+        }
+        help {
+            inlineHelpText: Colour of information messages. Kind of value: color (checked when saved).
+        }
+    )
+
+    region dgrp-shape (
+        name: Shape
+        type: staticContent
+        layout {
+            sequence: 40
+            parentRegion: @design
+            slot: subRegions
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P21_D_RADIUS_PANEL (
+        type: textField
+        label {
+            label: Panel radius
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @dgrp-shape
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 1000
+        }
+        help {
+            inlineHelpText: Corner radius of panels, header, navigation and dialogs. Kind of value: length (checked when saved).
+        }
+    )
+
+    pageItem P21_D_RADIUS_CARD (
+        type: textField
+        label {
+            label: Card radius
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @dgrp-shape
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 1000
+        }
+        help {
+            inlineHelpText: Corner radius of cards and tiles. Kind of value: length (checked when saved).
+        }
+    )
+
+    pageItem P21_D_RADIUS_CONTROL (
+        type: textField
+        label {
+            label: Field radius
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @dgrp-shape
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 1000
+        }
+        help {
+            inlineHelpText: Corner radius of input fields. Kind of value: length (checked when saved).
+        }
+    )
+
+    pageItem P21_D_RADIUS_POPOVER (
+        type: textField
+        label {
+            label: Popover radius
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            region: @dgrp-shape
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 1000
+        }
+        help {
+            inlineHelpText: Corner radius of menus and popovers. Kind of value: length (checked when saved).
+        }
+    )
+
+    pageItem P21_D_RADIUS_CHIP (
+        type: textField
+        label {
+            label: Chip radius
+            alignment: left
+        }
+        layout {
+            sequence: 50
+            region: @dgrp-shape
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 1000
+        }
+        help {
+            inlineHelpText: Corner radius of chips and badges. Kind of value: length (checked when saved).
+        }
+    )
+
+    pageItem P21_D_RADIUS_BUTTON (
+        type: textField
+        label {
+            label: Button radius
+            alignment: left
+        }
+        layout {
+            sequence: 60
+            region: @dgrp-shape
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 1000
+        }
+        help {
+            inlineHelpText: Corner radius of buttons, tabs and segmented controls. Kind of value: length (checked when saved).
+        }
+    )
+
+    pageItem P21_D_EDGE_INSET (
+        type: textField
+        label {
+            label: Floating inset
+            alignment: left
+        }
+        layout {
+            sequence: 70
+            region: @dgrp-shape
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 1000
+        }
+        help {
+            inlineHelpText: Distance of the floating header and navigation from the window edge. Kind of value: length (checked when saved).
+        }
+    )
+
+    pageItem P21_D_SPACE_UNIT (
+        type: textField
+        label {
+            label: Spacing unit
+            alignment: left
+        }
+        layout {
+            sequence: 80
+            region: @dgrp-shape
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 1000
+        }
+        help {
+            inlineHelpText: Base unit of the spacing grid. Kind of value: length (checked when saved).
+        }
+    )
+
+    region dgrp-motion (
+        name: Motion
+        type: staticContent
+        layout {
+            sequence: 50
+            parentRegion: @design
+            slot: subRegions
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P21_D_MOTION_FAST (
+        type: textField
+        label {
+            label: Motion, fast
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @dgrp-motion
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 1000
+        }
+        help {
+            inlineHelpText: Hover and press transitions. Kind of value: duration (checked when saved).
+        }
+    )
+
+    pageItem P21_D_MOTION_BASE (
+        type: textField
+        label {
+            label: Motion, base
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @dgrp-motion
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 1000
+        }
+        help {
+            inlineHelpText: Popovers, dialogs and panels. Kind of value: duration (checked when saved).
+        }
+    )
+
+    pageItem P21_D_MOTION_EASE (
+        type: textField
+        label {
+            label: Motion curve
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @dgrp-motion
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 1000
+        }
+        help {
+            inlineHelpText: Easing of every transition. Kind of value: easing (checked when saved).
+        }
+    )
+
+    pageItem P21_D_HOVER_LIFT (
+        type: textField
+        label {
+            label: Hover lift
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            region: @dgrp-motion
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 1000
+        }
+        help {
+            inlineHelpText: Vertical move of a card or tile on hover. Kind of value: length (checked when saved).
+        }
+    )
+
+    pageItem P21_D_PRESS_SCALE (
+        type: textField
+        label {
+            label: Press scale
+            alignment: left
+        }
+        layout {
+            sequence: 50
+            region: @dgrp-motion
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 1000
+        }
+        help {
+            inlineHelpText: Scale of a button while pressed (1 = none). Kind of value: number (checked when saved).
+        }
+    )
+
+    region dgrp-typography (
+        name: Typography
+        type: staticContent
+        layout {
+            sequence: 60
+            parentRegion: @design
+            slot: subRegions
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P21_D_FONT_STACK (
+        type: textField
+        label {
+            label: Font stack
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @dgrp-typography
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 1000
+        }
+        help {
+            inlineHelpText: Font families (Inter is self-hosted for systems without the system font). Kind of value: font (checked when saved).
+        }
+    )
+
+    pageItem P21_D_HEADING_WEIGHT (
+        type: textField
+        label {
+            label: Heading weight
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @dgrp-typography
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 1000
+        }
+        help {
+            inlineHelpText: Font weight of headings. Kind of value: number (checked when saved).
+        }
+    )
+
+    pageItem P21_D_HEADING_TRACKING (
+        type: textField
+        label {
+            label: Heading tracking
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @dgrp-typography
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 1000
+        }
+        help {
+            inlineHelpText: Letter spacing of headings. Kind of value: length (checked when saved).
+        }
+    )
+
     pageItem P21_SINGLE_ICON (
         type: switch
         label {
@@ -1120,6 +1986,29 @@ page 21 (
             }
         )
 
+    )
+
+    region design (
+        name: Design (premium themes)
+        type: staticContent
+        layout {
+            sequence: 35
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        serverSideCondition {
+            type: rowsReturned
+            sqlQuery:
+                ```sql
+                select 1
+                  from ptl_theme_design_token tdt
+                 where tdt.theme_code = :P21_THEME
+                   and tdt.mode_code = :P21_MODE
+                ```
+        }
     )
 
     region css (
@@ -1341,6 +2230,11 @@ page 21 (
                       p_theme_code  => :P21_THEME,
                       p_mode_code   => :P21_MODE,
                       p_tokens_json => ptl_admin_pkg.tokens_json_from_items('P21_')
+                   );
+                   ptl_admin_pkg.save_design_tokens(
+                      p_theme_code  => :P21_THEME,
+                      p_mode_code   => :P21_MODE,
+                      p_tokens_json => ptl_admin_pkg.design_json_from_items('P21_')
                    );
                    ptl_admin_pkg.set_single_icon_colour(p_is_single => :P21_SINGLE_ICON);
                 end;

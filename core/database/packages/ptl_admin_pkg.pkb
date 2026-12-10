@@ -23,6 +23,7 @@ create or replace package body ptl_admin_pkg is
    co_date_format        constant varchar2(10 char) := 'YYYY-MM-DD';
    co_bytes_per_kb       constant pls_integer := 1024;
    co_hex_pattern        constant varchar2(30 char) := '^#[0-9a-f]{6}$';
+   co_design_item        constant varchar2(2 char) := 'D_';
    co_code_pattern       constant varchar2(40 char) := '^[A-Z][A-Z0-9_]{0,29}$';
    co_theme_code_pattern constant varchar2(40 char) := '^[A-Z][A-Z0-9_]{1,49}$';
    co_alias_pattern      constant varchar2(40 char) := '^[A-Z0-9][A-Z0-9_-]{0,254}$';
@@ -543,8 +544,10 @@ create or replace package body ptl_admin_pkg is
          raise_application_error(co_err_duplicate, 'A theme named ' || l_name || ' already exists.');
       end if;
       select coalesce(max(t.display_seq), 0) + co_seq_step into l_seq from ptl_theme t;
-      insert into ptl_theme (theme_code, theme_name, theme_origin_code, is_active, display_seq)
-      values (l_code, l_name, co_origin_client, co_yes, l_seq);
+      insert into ptl_theme (theme_code, theme_name, theme_origin_code, is_active, display_seq, design_profile_code)
+      select l_code, l_name, co_origin_client, co_yes, l_seq, t.design_profile_code
+        from ptl_theme t
+       where t.theme_code = l_source;
       insert into ptl_theme_variant (theme_code, mode_code, logo_plate_code)
       select l_code, tv.mode_code, tv.logo_plate_code
         from ptl_theme_variant tv
@@ -553,6 +556,10 @@ create or replace package body ptl_admin_pkg is
       select l_code, vt.mode_code, vt.token_code, vt.token_value
         from ptl_theme_variant_token vt
        where vt.theme_code = l_source;
+      insert into ptl_theme_design_token (theme_code, mode_code, token_code, token_value)
+      select l_code, dt.mode_code, dt.token_code, dt.token_value
+        from ptl_theme_design_token dt
+       where dt.theme_code = l_source;
       log_create('ptl_theme', l_code, 'copy of ' || l_source || ': ' || l_name);
    exception
       when e_not_admin or e_invalid_value or e_not_found or e_duplicate then
@@ -651,6 +658,73 @@ create or replace package body ptl_admin_pkg is
          raise;
    end save_theme_tokens;
 
+   procedure save_design_tokens(
+      p_theme_code  in ptl_theme.theme_code%type,
+      p_mode_code   in ptl_theme_variant.mode_code%type,
+      p_tokens_json in clob
+   ) is
+      l_code  ptl_theme.theme_code%type := upper(p_theme_code);
+      l_mode  ptl_theme_variant.mode_code%type := upper(p_mode_code);
+      l_obj   json_object_t;
+      l_value ptl_theme_design_token.token_value%type;
+   begin
+      assert_admin;
+      if ptl_feature_pkg.is_enabled(p_feature_code => ptl_feature_pkg.co_theme_customizer) = co_no then
+         refuse('The theme customizer is switched off (feature THEME_CUSTOMIZER).');
+      end if;
+      if theme_origin(l_code) = co_origin_core then
+         raise_application_error(co_err_core_theme, 'A shipped theme cannot be changed. Copy it into a client theme.');
+      end if;
+      if l_mode not in (co_mode_light, co_mode_dark) then
+         refuse('Mode must be Light or Dark.');
+      end if;
+      begin
+         l_obj := json_object_t.parse(coalesce(p_tokens_json, '{}'));
+      exception
+         when others then
+            refuse('The design values could not be read. Reload the page.');
+      end;
+      -- validate all first, then write (only the tokens the theme has)
+      for t in (
+         select dt.token_code, dt.token_name, dt.value_type_code
+           from ptl_theme_design_token tdt
+           join ptl_design_token dt
+             on dt.token_code = tdt.token_code
+          where tdt.theme_code = l_code
+            and tdt.mode_code = l_mode
+          order by dt.display_seq
+      ) loop
+         l_value := trim(l_obj.get_string(t.token_code));
+         if ptl_theme_pkg.is_valid_design_value(t.value_type_code, l_value) = co_no then
+            refuse(t.token_name || ': not a valid ' || lower(t.value_type_code) || ' value.');
+         end if;
+      end loop;
+      for t in (
+         select tdt.token_code, tdt.token_value
+           from ptl_theme_design_token tdt
+          where tdt.theme_code = l_code
+            and tdt.mode_code = l_mode
+            for update
+      ) loop
+         l_value := trim(l_obj.get_string(t.token_code));
+         if t.token_value <> l_value then
+            update ptl_theme_design_token tdt
+               set tdt.token_value = l_value
+             where tdt.theme_code = l_code
+               and tdt.mode_code = l_mode
+               and tdt.token_code = t.token_code;
+            log_update('ptl_theme_design_token', l_code || '/' || l_mode || '/' || t.token_code, 'token_value',
+                       t.token_value, l_value);
+         end if;
+      end loop;
+   exception
+      when e_not_admin or e_invalid_value or e_not_found or e_core_theme then
+         raise;
+      when others then
+         log_unexpected(p_routine => 'save_design_tokens', p_context => p_theme_code || '/' || p_mode_code);
+         raise;
+   end save_design_tokens;
+
    function get_theme_tokens_json(
       p_theme_code in ptl_theme.theme_code%type,
       p_mode_code  in ptl_theme_variant.mode_code%type
@@ -714,6 +788,15 @@ create or replace package body ptl_admin_pkg is
       ) loop
          apex_util.set_session_state(p_name => upper(p_item_prefix) || t.token_code, p_value => t.token_value);
       end loop;
+      for t in (
+         select tdt.token_code, tdt.token_value
+           from ptl_theme_design_token tdt
+          where tdt.theme_code = upper(p_theme_code)
+            and tdt.mode_code = upper(p_mode_code)
+      ) loop
+         apex_util.set_session_state(p_name => upper(p_item_prefix) || co_design_item || t.token_code,
+                                     p_value => t.token_value);
+      end loop;
    exception
       when others then
          log_unexpected(p_routine => 'load_theme_items', p_context => p_theme_code || '/' || p_mode_code);
@@ -732,6 +815,19 @@ create or replace package body ptl_admin_pkg is
          log_unexpected(p_routine => 'tokens_json_from_items');
          raise;
    end tokens_json_from_items;
+
+   function design_json_from_items(p_item_prefix in varchar2) return clob is
+      l_obj json_object_t := json_object_t();
+   begin
+      for t in (select dt.token_code from ptl_design_token dt order by dt.display_seq) loop
+         l_obj.put(t.token_code, trim(v(upper(p_item_prefix) || co_design_item || t.token_code)));
+      end loop;
+      return l_obj.to_clob;
+   exception
+      when others then
+         log_unexpected(p_routine => 'design_json_from_items');
+         raise;
+   end design_json_from_items;
 
    procedure render_theme_preview(p_item_prefix in varchar2) is
       l_map json_object_t := json_object_t();

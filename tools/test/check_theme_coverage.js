@@ -147,7 +147,8 @@ function defaultColours(page) {
       .map((r) => r.split('|'))
       .filter((v) => !process.env.PTL_THEME_ONLY || process.env.PTL_THEME_ONLY.split(',').includes(v[0]));
     if (!process.env.PTL_THEME_ONLY) {
-      check('14 variants available (7 themes x Light/Dark)', variants.length === 14, String(variants.length));
+      check('18 variants available (9 themes x Light/Dark; module-v2: + Advance, Liquid Glass)', variants.length === 18,
+        String(variants.length));
     }
 
     const page = await browser.newPage();
@@ -183,8 +184,8 @@ function defaultColours(page) {
     }));
     if (dialog) {
       const radios = await page.$$eval('dialog.ptl-theme-dialog input[name=ptlThemeChoice]', (l) => l.map((i) => i.value));
-      check('the switcher lists the 7 themes with a swatch', radios.length === 7 &&
-        (await page.$$('dialog.ptl-theme-dialog .ptl-theme-swatch')).length === 7, radios.join(','));
+      check('the switcher lists the 9 themes with a swatch', radios.length === 9 &&
+        (await page.$$('dialog.ptl-theme-dialog .ptl-theme-swatch')).length === 9, radios.join(','));
       const navs = [];
       page.on('framenavigated', (f) => { if (f === page.mainFrame()) { navs.push(f.url()); } });
       await page.click(`dialog.ptl-theme-dialog input[value="${target[0]}"]`);
@@ -199,10 +200,11 @@ function defaultColours(page) {
       await page.keyboard.press('Escape');
       const live = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--ptl-hd').trim());
       await page.goto(base + starter + '/theme-coverage?session=' + sid, { waitUntil: 'networkidle2' });
+      // module-v2: ptl-theme-boot.js (head) copies the theme of the style sheet into the attributes before the first paint
       const reloaded = await page.evaluate(() => [getComputedStyle(document.documentElement).getPropertyValue('--ptl-hd').trim(),
-        document.documentElement.hasAttribute('data-ptl-theme')]);
-      check('the next page load shows the choice from the first paint (no attribute, no script)', reloaded[0] === live && !reloaded[1],
-        live + ' / ' + reloaded[0]);
+        document.documentElement.getAttribute('data-ptl-theme'), document.documentElement.getAttribute('data-ptl-profile')]);
+      check('the next page load shows the choice from the first paint (boot attributes = saved theme)',
+        reloaded[0] === live && reloaded[1] === target[0] && !!reloaded[2], live + ' / ' + reloaded.join(' '));
     }
 
     // 2. every variant
@@ -213,6 +215,7 @@ function defaultColours(page) {
         await page.evaluate((c, m) => {
           document.documentElement.setAttribute('data-ptl-theme', c);
           document.documentElement.setAttribute('data-ptl-mode', m.toLowerCase());
+          if (window.ptlThemeBoot) { window.ptlThemeBoot.syncProfile(); }
         }, code, mode);
         await new Promise((r) => setTimeout(r, 1000)); // Universal Theme animates colour changes
         const applied = await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
