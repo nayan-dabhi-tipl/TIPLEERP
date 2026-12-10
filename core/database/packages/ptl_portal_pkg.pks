@@ -24,9 +24,13 @@ create or replace package ptl_portal_pkg is
    co_err_brand_asset_not_found constant pls_integer := -20206;
    co_err_role_not_found        constant pls_integer := -20207;
    co_err_user_name_required    constant pls_integer := -20208;
+   co_err_invalid_menu_pref     constant pls_integer := -20209;
 
    e_user_not_found exception;
    pragma exception_init(e_user_not_found, -20201);
+   -- Phase 04: a menu position or style code that is not in ptl_menu_position / ptl_menu_display
+   e_invalid_menu_pref exception;
+   pragma exception_init(e_invalid_menu_pref, -20209);
    e_app_not_found exception;
    pragma exception_init(e_app_not_found, -20202);
    e_no_app_access exception;

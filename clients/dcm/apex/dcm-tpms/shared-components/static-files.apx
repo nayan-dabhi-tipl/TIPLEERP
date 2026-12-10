@@ -65,3 +65,13 @@ file "ptl-theme-boot.1.6.0.min.js" (
     mimeType: text/javascript
     charSet: utf-8
 )
+
+file "ptl-shell.1.6.0.min.css" (
+    mimeType: text/css
+    charSet: utf-8
+)
+
+file "ptl-shell.1.6.0.min.js" (
+    mimeType: text/javascript
+    charSet: utf-8
+)

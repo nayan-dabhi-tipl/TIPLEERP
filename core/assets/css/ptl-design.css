@@ -478,6 +478,10 @@ html[data-ptl-header="FLOATING"] .t-Header {
    border-radius: var(--ptl-d-r1);
    color: var(--ptl-hdink);
 }
+/* Universal Theme's accent stripe above the header does not belong on a floating rounded header */
+html[data-ptl-header="FLOATING"] .t-Header::before {
+   display: none;
+}
 html[data-ptl-header="FLOATING"] .t-Header-branding {
    background: transparent;
 }
@@ -580,19 +584,27 @@ html[data-ptl-surface="GLASS"] .ptl-soon {
 }
 
 /* ---------------------------------------------------------------- buttons */
-html[data-ptl-surface="GLASS"] .t-Button:not(.t-Button--noUI):not(.t-Button--link):not(.t-Button--header),
+/* the shape for every button; the neutral glass surface only for the plain ones, so that hot, primary, success, warning
+   and danger keep their colour (low specificity with :where, the coloured rules below win) */
+html[data-ptl-surface="GLASS"] .t-Button:where(:not(.t-Button--noUI, .t-Button--link, .t-Button--header)),
 html[data-ptl-surface="GLASS"] .a-Button,
 html[data-ptl-surface="GLASS"] .ui-button {
    border-radius: var(--ptl-d-r6);
+   transition: transform var(--ptl-g-motion), box-shadow var(--ptl-g-motion), background var(--ptl-g-motion);
+}
+html[data-ptl-surface="GLASS"] .t-Button:where(:not(.t-Button--noUI, .t-Button--link, .t-Button--header, .t-Button--hot,
+   .t-Button--primary, .t-Button--success, .t-Button--warning, .t-Button--danger, .t-Button--simple)),
+html[data-ptl-surface="GLASS"] .a-Button:where(:not(.a-Button--hot)),
+html[data-ptl-surface="GLASS"] .ui-button:where(:not(.ui-button--hot)) {
    background: var(--ptl-g-nested);
    border: 1px solid var(--ptl-g-edge);
    color: var(--ptl-ink);
    box-shadow: var(--ptl-g-hi);
-   transition: transform var(--ptl-g-motion), box-shadow var(--ptl-g-motion), background var(--ptl-g-motion);
 }
-html[data-ptl-surface="GLASS"] .t-Button:not(.t-Button--noUI):not(.t-Button--link):not(.t-Button--header):hover,
-html[data-ptl-surface="GLASS"] .a-Button:hover,
-html[data-ptl-surface="GLASS"] .ui-button:hover {
+html[data-ptl-surface="GLASS"] .t-Button:where(:not(.t-Button--noUI, .t-Button--link, .t-Button--header, .t-Button--hot,
+   .t-Button--primary, .t-Button--success, .t-Button--warning, .t-Button--danger, .t-Button--simple)):hover,
+html[data-ptl-surface="GLASS"] .a-Button:where(:not(.a-Button--hot)):hover,
+html[data-ptl-surface="GLASS"] .ui-button:where(:not(.ui-button--hot)):hover {
    background: var(--ptl-g-hover);
 }
 html[data-ptl-surface="GLASS"] .t-Button:active,
@@ -1011,4 +1023,127 @@ html[data-ptl-surface="GLASS"] .ptl-login .t-Form-inputContainer input {
 }
 html[data-ptl-surface="GLASS"] .ptl-login .t-Button--hot {
    min-height: 48px;
+}
+
+/* ---------------------------------------------------------------- application menu of Phase 04 (ptl-shell.css) */
+/* the bar (TOP) and the column (LEFT, RIGHT) take the place of the navigation: one blurred layer; the switcher list,
+   the category lists and the search results are popovers; the dialog is a dialog (the 6-layer budget holds) */
+html[data-ptl-surface="GLASS"] .ptl-amenu-nav,
+html[data-ptl-surface="GLASS"] .ptl-sw-list,
+html[data-ptl-surface="GLASS"] .ptl-pos-top .ptl-amenu-sub,
+html[data-ptl-surface="GLASS"] .ptl-asearch-list,
+html[data-ptl-surface="GLASS"] .ptl-mdlg {
+   background: var(--ptl-g-panel);
+   -webkit-backdrop-filter: var(--ptl-g-blur);
+   backdrop-filter: var(--ptl-g-blur);
+   border: 1px solid var(--ptl-g-edge);
+   box-shadow: var(--ptl-g-hi), var(--ptl-d-sh1);
+}
+html[data-ptl-surface="GLASS"] .ptl-pos-left .ptl-amenu-nav,
+html[data-ptl-surface="GLASS"] .ptl-pos-right .ptl-amenu-nav {
+   color: var(--ptl-ink);
+}
+html[data-ptl-surface="GLASS"] .ptl-pos-top .ptl-amenu-nav {
+   margin: var(--ptl-d-inset) var(--ptl-d-inset) 0;
+   border-radius: var(--ptl-d-r2);
+}
+html[data-ptl-surface="GLASS"] .ptl-sw-list,
+html[data-ptl-surface="GLASS"] .ptl-pos-top .ptl-amenu-sub,
+html[data-ptl-surface="GLASS"] .ptl-asearch-list {
+   border-radius: var(--ptl-d-r4);
+   box-shadow: var(--ptl-g-hi), var(--ptl-d-sh3);
+   animation: ptl-pop var(--ptl-d-t2) var(--ptl-d-ease);
+}
+html[data-ptl-surface="GLASS"] .ptl-mdlg {
+   border-radius: var(--ptl-d-r1);
+   box-shadow: var(--ptl-g-hi), var(--ptl-d-sh3);
+}
+html[data-ptl-surface="GLASS"] .ptl-mdlg[open] {
+   animation: ptl-pop var(--ptl-d-t2) var(--ptl-d-ease);
+}
+html[data-ptl-surface="GLASS"] .ptl-mdlg::backdrop {
+   background: var(--ptl-d-scrim);
+}
+html[data-ptl-surface="GLASS"] .ptl-mdlg-card,
+html[data-ptl-surface="GLASS"] .ptl-mdlg-preview {
+   border-radius: var(--ptl-d-r3);
+   background: var(--ptl-g-nested);
+}
+html[data-ptl-surface="GLASS"] .ptl-amenu-link,
+html[data-ptl-surface="GLASS"] .ptl-amenu-catbtn,
+html[data-ptl-surface="GLASS"] .ptl-amenu-customize,
+html[data-ptl-surface="GLASS"] .ptl-sw-btn,
+html[data-ptl-surface="GLASS"] .ptl-sw-list a,
+html[data-ptl-surface="GLASS"] .ptl-asearch-list a {
+   border-radius: var(--ptl-d-r3);
+}
+html[data-ptl-surface="GLASS"] .ptl-amenu-link:hover,
+html[data-ptl-surface="GLASS"] .ptl-amenu-catbtn:hover,
+html[data-ptl-surface="GLASS"] .ptl-amenu-customize:hover,
+html[data-ptl-surface="GLASS"] .ptl-sw-btn:hover {
+   background: var(--ptl-g-hover);
+}
+html[data-ptl-surface="GLASS"] .ptl-asearch-input {
+   border-color: var(--ptl-g-edge);
+   border-radius: var(--ptl-d-r5);
+   background: var(--ptl-g-nested);
+}
+html[data-ptl-shape="CAPSULE"] .ptl-amenu-link,
+html[data-ptl-shape="CAPSULE"] .ptl-amenu-catbtn,
+html[data-ptl-shape="CAPSULE"] .ptl-amenu-customize,
+html[data-ptl-shape="CAPSULE"] .ptl-sw-btn,
+html[data-ptl-shape="CAPSULE"] .ptl-asearch-input {
+   border-radius: 999px;
+}
+/* the current entry: the accent gradient pill (Advance), an accent tint (Liquid Glass) */
+html[data-ptl-surface="GLASS"] .ptl-amenu .ptl-amenu-link[aria-current="page"] {
+   background: var(--ptl-g-accent);
+   color: var(--ptl-btnink);
+   box-shadow: var(--ptl-d-glow);
+}
+html[data-ptl-surface="GLASS"] .ptl-amenu .ptl-amenu-link[aria-current="page"] .ptl-amenu-icon {
+   color: inherit;
+}
+html[data-ptl-profile="LIQUID_GLASS"] .ptl-amenu .ptl-amenu-link[aria-current="page"] {
+   background: var(--ptl-d-tint);
+   color: var(--ptl-ink);
+   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ptl-acc) 40%, transparent);
+}
+html[data-ptl-profile="LIQUID_GLASS"] .ptl-amenu .ptl-amenu-link[aria-current="page"] .ptl-amenu-icon {
+   color: var(--ptl-acc);
+}
+/* the title bar has no blur when the side column is in it (ptl-shell.css): a glass panel colour instead */
+html[data-ptl-surface="GLASS"] body.t-PageBody .t-Body-title:has(.ptl-amenu.ptl-pos-left),
+html[data-ptl-surface="GLASS"] body.t-PageBody .t-Body-title:has(.ptl-amenu.ptl-pos-right) {
+   background-color: var(--ptl-g-panel);
+}
+/* floating column: inset from the edges like the floating navigation */
+html[data-ptl-nav="FLOATING"] .ptl-pos-left .ptl-amenu-nav,
+html[data-ptl-nav="FLOATING"] .ptl-pos-right .ptl-amenu-nav {
+   top: calc(var(--ptl-am-top) + var(--ptl-d-inset) * 2);
+   bottom: var(--ptl-d-inset);
+   border-radius: var(--ptl-d-r1);
+}
+html[data-ptl-nav="FLOATING"] .ptl-pos-left .ptl-amenu-nav {
+   left: var(--ptl-d-inset);
+}
+html[data-ptl-nav="FLOATING"] .ptl-pos-right .ptl-amenu-nav {
+   right: var(--ptl-d-inset);
+}
+html[data-ptl-nav="FLOATING"] body.t-PageBody:has(.ptl-amenu.ptl-pos-left) .t-Body-main {
+   margin-left: calc(var(--ptl-am-w) + var(--ptl-d-inset) * 2);
+}
+html[data-ptl-nav="FLOATING"] body.t-PageBody:has(.ptl-amenu.ptl-pos-right) .t-Body-main {
+   margin-right: calc(var(--ptl-am-w) + var(--ptl-d-inset) * 2);
+}
+@media (max-width: 640px) {
+   html[data-ptl-surface="GLASS"] .ptl-amenu .ptl-amenu-nav {
+      position: static;
+      margin: var(--ptl-d-inset) var(--ptl-d-inset) 0;
+      border-radius: var(--ptl-d-r2);
+   }
+   html[data-ptl-nav="FLOATING"] body.t-PageBody:has(.ptl-amenu) .t-Body-main {
+      margin-left: 0;
+      margin-right: 0;
+   }
 }

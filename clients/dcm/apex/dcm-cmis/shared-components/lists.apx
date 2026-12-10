@@ -75,6 +75,48 @@ list navigation-bar (
         }
     )
 
+    entry menu-customize (
+        label: Customize menu
+        icon {
+            imageIconCssClasses: fa-sliders
+        }
+        layout {
+            sequence: 22
+            parentEntry: @app-user
+        }
+        link {
+            target: {
+                type: url
+                url: #ptl-menu-customize
+            }
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: ptl_shell_ui_pkg.can_customize_menu = 'Y'
+        }
+    )
+
+    entry menu-reset (
+        label: Reset menu preferences
+        icon {
+            imageIconCssClasses: fa-undo
+        }
+        layout {
+            sequence: 23
+            parentEntry: @app-user
+        }
+        link {
+            target: {
+                type: url
+                url: #ptl-menu-reset
+            }
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: ptl_shell_ui_pkg.can_customize_menu = 'Y'
+        }
+    )
+
     entry theme-switcher (
         label: Theme
         icon {

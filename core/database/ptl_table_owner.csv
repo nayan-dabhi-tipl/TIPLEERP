@@ -3,8 +3,8 @@ table_name,class,status,core_owned_columns,note
 # class: R core reference, K client configuration or data, L append-only log, C core control table, T transient (staging)
 # status: active (the table exists) or planned (not built yet; the check ignores it until the table exists)
 # core_owned_columns: columns an upgrade script may correct on existing rows (separated by ;); empty = none
-ptl_menu_position,R,active,position_name;display_seq,core codes TOP LEFT RIGHT
-ptl_menu_display,R,active,display_name;display_seq,core codes ICON_LABEL LABEL ICON
+ptl_menu_position,R,active,position_name;display_seq;description,core codes TOP LEFT RIGHT
+ptl_menu_display,R,active,display_name;display_seq;description,core codes ICON_LABEL LABEL ICON
 ptl_install_version,C,active,,one row per applied script; insert only; never edited
 ptl_app,K,active,,the client's applications
 ptl_menu,K,active,,the client's menus

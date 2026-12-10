@@ -179,3 +179,75 @@ appProcess ptl-record-page-visit (
         master: @/1100/ptl-record-page-visit
     }
 )
+
+appProcess ptl-save-menu-pref (
+    name: PTL_SAVE_MENU_PREF
+    type: executeCode
+    execution {
+        point: ajaxCallback
+        sequence: 41
+    }
+    source {
+        plsqlCode:
+            ```plsql
+            begin
+               -- Phase 04 full (module-v2 PART D): Ajax of the application menu (ptl-shell.js)
+               ptl_shell_ui_pkg.serve_save_menu_pref;
+            end;
+            ```
+    }
+    serverSideCondition {
+        type: userIsAuthenticated
+    }
+    subscription {
+        master: @/1100/ptl-save-menu-pref
+    }
+)
+
+appProcess ptl-reset-menu-pref (
+    name: PTL_RESET_MENU_PREF
+    type: executeCode
+    execution {
+        point: ajaxCallback
+        sequence: 42
+    }
+    source {
+        plsqlCode:
+            ```plsql
+            begin
+               -- Phase 04 full (module-v2 PART D): Ajax of the application menu (ptl-shell.js)
+               ptl_shell_ui_pkg.serve_reset_menu_pref;
+            end;
+            ```
+    }
+    serverSideCondition {
+        type: userIsAuthenticated
+    }
+    subscription {
+        master: @/1100/ptl-reset-menu-pref
+    }
+)
+
+appProcess ptl-app-search (
+    name: PTL_APP_SEARCH
+    type: executeCode
+    execution {
+        point: ajaxCallback
+        sequence: 43
+    }
+    source {
+        plsqlCode:
+            ```plsql
+            begin
+               -- Phase 04 full (module-v2 PART D): Ajax of the application menu (ptl-shell.js)
+               ptl_shell_ui_pkg.serve_app_search_json;
+            end;
+            ```
+    }
+    serverSideCondition {
+        type: userIsAuthenticated
+    }
+    subscription {
+        master: @/1100/ptl-app-search
+    }
+)

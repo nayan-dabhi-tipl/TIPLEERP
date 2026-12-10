@@ -88,6 +88,8 @@ finish() {
 run_step gate_selftest python3 tools/test/suite_gate.py --selftest
 bash tools/test/counts.sh snapshot "suite-$label" > "$out/counts-snapshot.log" 2>&1 && counted=1
 for s in phase_01_tests phase_02_db_tests phase_03_db_tests phase_03b_core_tests module_v1_admin_tests; do run_step "$s" sql_script "$s"; done
+# module-v2 (PART B, C1, D): independent of the sample data (temporary ZZ rows, rolled back or removed)
+for s in module_v2_hook_tests module_v2_theme_tests module_v2_menu_tests; do run_step "$s" sql_script "$s"; done
 run_step check_core   bash core/tools/check_core.sh --with-snapshots --with-apps
 [ "$proof" = 1 ] && run_step upgrade_proof bash core/tools/upgrade_proof.sh
 run_step upgrade_core bash tools/test/check_upgrade_core.sh
@@ -104,6 +106,8 @@ run_step css_defaults node tools/test/check_css_defaults.js
 [ "$lh" = 1 ] && run_step lighthouse node tools/test/check_lighthouse.js --console
 # module-v1: Admin Console (STEP 5) and 7 themes x 2 modes (STEP 4). The demo check (check_demo.js) is NOT a step: suite R
 # runs on the sample fixture (D-136, tools/test/fixture_window.sh open), the demo check after the window is closed.
+# module-v2 PART D: check_menu_shell.js works on the client demo state (a copy of a client access user), so it also runs
+# after the window is closed, together with check_demo.js.
 run_step admin_console node tools/test/check_admin_console.js --crud
 run_step theme_coverage node tools/test/check_theme_coverage.js
 run_step new_app      python3 core/tools/test/test_new_app.py

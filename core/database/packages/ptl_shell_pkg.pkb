@@ -223,6 +223,7 @@ create or replace package body ptl_shell_pkg is
    procedure render_breadcrumb is
       l_alias apex_application_pages.page_alias%type := get_page_alias;
       l_title apex_application_pages.page_title%type;
+      l_category varchar2(100 char);
 
       procedure item(
          p_label   in varchar2,
@@ -255,6 +256,16 @@ create or replace package body ptl_shell_pkg is
          p_current => l_alias = co_home_page_alias
       );
       if coalesce(l_alias, '-') <> co_home_page_alias then
+         -- Phase 04 full (module-v2 PART D): the menu category of the page, a label without a link (no category page)
+         select max(um.category_name)
+           into l_category
+           from ptl_user_menu_v um
+          where um.app_code = get_app_code
+            and upper(um.page_alias) = l_alias;
+         if l_category is not null then
+            htp.p('<li class="t-Breadcrumb-item ptl-crumb-cat"><span class="t-Breadcrumb-label">'
+                  || apex_escape.html(l_category) || '</span></li>');
+         end if;
          item(p_label => l_title, p_url => null, p_current => true);
       end if;
       htp.p('</ol></nav>');

@@ -25,6 +25,9 @@ npx --yes esbuild@0.28.2 core/assets/js/ptl-theme-switcher.js --minify --target=
 # module-v2 PART B: design profiles (the look of the premium themes) and the boot script in the head
 npx --yes esbuild@0.28.2 core/assets/css/ptl-design.css --minify --outfile="core/assets/dist/ptl-design.${version}.min.css"
 npx --yes esbuild@0.28.2 core/assets/js/ptl-theme-boot.js --minify --target=es2018 --outfile="core/assets/dist/ptl-theme-boot.${version}.min.js"
+# module-v2 PART D (Phase 04 full): the application menu of the business applications (starter, kept by sync_apps.py)
+npx --yes esbuild@0.28.2 core/assets/css/ptl-shell.css --minify --outfile="core/assets/dist/ptl-shell.${version}.min.css"
+npx --yes esbuild@0.28.2 core/assets/js/ptl-shell.js --minify --target=es2018 --outfile="core/assets/dist/ptl-shell.${version}.min.js"
 # module-v1 STEP 5: the Admin Console PTL-ADMIN
 npx --yes esbuild@0.28.2 core/assets/css/ptl-admin.css --minify --outfile="core/assets/dist/ptl-admin.${version}.min.css"
 npx --yes esbuild@0.28.2 core/assets/js/ptl-admin.js --minify --target=es2018 --outfile="core/assets/dist/ptl-admin.${version}.min.js"
@@ -43,6 +46,9 @@ for app in core/apex/ptl-portal core/apex/ptl-master core/apex/ptl-starter core/
       cp "core/assets/dist/ptl-theme-switcher.${version}.min.css" \
          "core/assets/dist/ptl-theme-switcher.${version}.min.js" "core/assets/dist/ptl-ut.${version}.min.css" \
          "core/assets/dist/ptl-design.${version}.min.css" "core/assets/dist/ptl-theme-boot.${version}.min.js" "${dir}/"
+   fi
+   if [[ "${app}" == core/apex/ptl-starter ]]; then
+      cp "core/assets/dist/ptl-shell.${version}.min.css" "core/assets/dist/ptl-shell.${version}.min.js" "${dir}/"
    fi
    if [[ "${app}" == core/apex/ptl-admin ]]; then
       cp "core/assets/dist/ptl-admin.${version}.min.css" "core/assets/dist/ptl-admin.${version}.min.js" "${dir}/"

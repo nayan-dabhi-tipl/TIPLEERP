@@ -114,12 +114,17 @@ noindex and `meta-description`). Performance 88 (landing, desktop) to 100; FCP 0
 
 ## Open items
 
-- Hook points are registered, callable and testable from the console, but the core flows do not call them yet (D-152).
-- NOTIFICATIONS is a reserved feature switch; the bell is a placeholder.
-- MENU_CUSTOMIZE_DIALOG hides only the portal's "Reset menu preferences"; the applications' Customize dialog follows.
-- Suite R still needs the sample fixture window (D-136); making it independent of the loaded data stays for Phase 04.
-- The sample `ptl-app.json` files record stale ids (1110, 1112); imports are guarded by the alias check, but
-  `sync_apps.py --check` for the samples looks at the wrong application until the ids are corrected.
+- ~~Hook points are not called by the core flows (D-152)~~: done in module-v2 PART C1 (HK-01..HK-14 PASS).
+- NOTIFICATIONS is a reserved feature switch; the bell is a placeholder (module-v2 PART C4, D-159: stays so).
+- ~~MENU_CUSTOMIZE_DIALOG hides only the portal's "Reset menu preferences"~~: module-v2 PART D applies it to the
+  applications' Customize menu and Reset entries too.
+- Suite R still needs the sample fixture window (D-136) for its phase 01 to 03 and browser steps. module-v2 PART C3 is
+  **partly done**: the new tests (module_v2_hook_tests, module_v2_theme_tests, module_v2_menu_tests, check_menu_shell.js)
+  use only temporary ZZ data and the demo state; the older steps (phase_01..03 SQL tests, smoke, access, starter, landing
+  fit and axe, login, identity, admin console, theme coverage) still read the sample users and applications. Plan: one
+  fixture module that makes ZZ users, roles, a temporary test application id and menus from the demo state, then the
+  steps one by one; the fixture window stays until the last step is moved (D-153 unchanged).
+- ~~The sample `ptl-app.json` files record stale ids (1110, 1112)~~: module-v2 PART C2 set them to 1138 and 1139.
 - The theme coverage page has no nested side navigation; that part is covered by the smoke axe check and
   `tools/test/probe_contrast.js --variants`.
 - Three lines of `0009_admin_console.sql` exceed 120 characters (run-once script; left as is).

@@ -1,5 +1,7 @@
 'use strict';
-// check_app_shell.js - the in-app shell of every business application ("Phase 04 lite", demo-ready T02, D-131).
+// check_app_shell.js - the in-app shell of every business application ("Phase 04 lite", demo-ready T02, D-131; the menu
+// is the Phase 04 full application menu since module-v2 PART D: the user's preference is set to LEFT + icon and label
+// before the pages open, so no first-visit dialog; check_menu_shell.js tests the dialog, the positions and the styles).
 // For every business application imported in the workspace and listed in ptl_app, with a temporary copy of a sample user who
 // may use it: the header shows the company brand and the application name (from ptl_app); the navigation bar has "All apps"
 // (the portal home in the same session) and Sign Out; the left menu holds Home, the categories and exactly the menu entries
@@ -103,6 +105,8 @@ async function pageFacts(page) {
         window.__csp = [];
         document.addEventListener('securitypolicyviolation', (e) => { window.__csp.push(e.violatedDirective + ' ' + (e.blockedURI || '')); });
       });
+      await db.run(`begin ${p}_portal_pkg.save_menu_pref(p_user_name => '${byName[src]}', p_app_code => '${code}', ` +
+        `p_position_code => 'LEFT', p_display_code => 'ICON_LABEL', p_apply_to_all => 'Y'); end;\n/\ncommit;`);
       await page.goto(base + alias + '/home', { waitUntil: 'networkidle2' });
       await signIn(page, byName[src], password);
       const sid = new URL(page.url()).searchParams.get('session');
@@ -111,18 +115,19 @@ async function pageFacts(page) {
       check(tag + 'header shows the company brand', f.brand, '');
       check(tag + 'header shows the application name of ptl_app', f.appName.trim() === appName, '"' + f.appName.trim() + '"');
       // left menu (expand every category first: the tree renders the entries of a collapsed category only when it is opened)
-      const expanded = await page.evaluate(() => !document.getElementById('t_TreeNav').classList.contains('js-defaultCollapsed') &&
-        document.getElementById('t_TreeNav').getAttribute('aria-hidden') !== 'true');
+      const expanded = await page.evaluate(() => {
+        const n = document.querySelector('.ptl-amenu.ptl-pos-left .ptl-amenu-nav');
+        return !!n && n.getBoundingClientRect().width > 100;
+      });
       check(tag + 'left menu is shown on a desktop screen (not collapsed)', expanded, '');
-      await page.evaluate(() => { window.apex.jQuery('#t_TreeNav').treeView('expandAll'); });
-      const nav = await page.evaluate(() => Array.from(document.querySelectorAll('#t_TreeNav a, #t_TreeNav .a-TreeView-label'))
+      const nav = await page.evaluate(() => Array.from(document.querySelectorAll('.ptl-amenu-list .ptl-amenu-text'))
         .map((a) => a.textContent.trim()).filter((t) => t));
       const wantMenus = menus.map((m) => m.split('|')[0]);
       const wantCats = [...new Set(menus.map((m) => m.split('|')[1]))];
-      const missing = wantMenus.concat(wantCats, ['Home']).filter((t) => !nav.includes(t));
-      check(tag + 'left menu holds Home, ' + wantCats.length + ' categories and the ' + wantMenus.length + ' menu entries of the database',
+      const missing = wantMenus.concat(wantCats, ['Dashboard']).filter((t) => !nav.includes(t));
+      check(tag + 'left menu holds Dashboard, ' + wantCats.length + ' categories and the ' + wantMenus.length + ' menu entries of the database',
         missing.length === 0, missing.length ? 'missing ' + missing.slice(0, 4).join(', ') : nav.length + ' entries');
-      const extra = nav.filter((t) => !wantMenus.includes(t) && !wantCats.includes(t) && t !== 'Home');
+      const extra = nav.filter((t) => !wantMenus.includes(t) && !wantCats.includes(t) && t !== 'Dashboard');
       check(tag + 'left menu has no entry that is not in the database', extra.length === 0, extra.slice(0, 4).join(', '));
       // home page: breadcrumb, h1, axe
       check(tag + 'home: breadcrumb Home > ' + appName + ' (current)', f.crumbs.length === 2 && f.crumbs[0] === 'Home' &&
@@ -162,7 +167,8 @@ async function pageFacts(page) {
         // the title bar or the main content, never in the header or the menu
         const after = async () => page.evaluate(() => {
           const e = document.activeElement;
-          return { inside: !!e.closest('#t_Body_title, #main'), header: !!e.closest('.t-Header'), nav: !!e.closest('#t_Body_nav'),
+          return { inside: !!e.closest('#t_Body_title, #main'), header: !!e.closest('.t-Header'),
+            nav: !!e.closest('#t_Body_nav, .ptl-amenu'),
             what: e.tagName + ' ' + (e.textContent || '').trim().slice(0, 30) };
         });
         const a1 = await after();
@@ -172,7 +178,7 @@ async function pageFacts(page) {
           a1.inside && !a1.header && !a1.nav && a2.inside && !a2.header && !a2.nav, a1.what + ' -> ' + a2.what);
       }
       // keyboard reaches the menu: the tree has a focusable entry
-      const tabbable = await page.evaluate(() => Array.from(document.querySelectorAll('#t_TreeNav [tabindex="0"], #t_TreeNav a[href]'))
+      const tabbable = await page.evaluate(() => Array.from(document.querySelectorAll('.ptl-amenu a[href]'))
         .some((e) => e.tabIndex >= 0 && e.offsetParent !== null));
       check(tag + 'the left menu has a keyboard-focusable entry', tabbable, '');
       // All apps
@@ -185,17 +191,18 @@ async function pageFacts(page) {
       check(tag + 'user menu has Sign Out', signOut, '');
       // a menu page: breadcrumb with three entries, one h1, axe
       const firstMenu = await page.evaluate((names) => {
-        const a = Array.from(document.querySelectorAll('#t_TreeNav a[href]')).find((e) => names.includes(e.textContent.trim()));
+        const a = Array.from(document.querySelectorAll('.ptl-amenu-sub a[href]')).find((e) => names.includes(e.textContent.trim()));
         return a ? [a.href, a.textContent.trim()] : null;
       }, wantMenus);
       check(tag + 'a menu entry has a link', !!firstMenu, '');
       if (firstMenu) {
         await page.goto(firstMenu[0], { waitUntil: 'networkidle2' });
         f = await pageFacts(page);
-        check(tag + 'menu page: breadcrumb Home > ' + appName + ' > page', f.crumbs.length === 3 && f.crumbs[0] === 'Home' &&
-          f.crumbs[1] === appName && f.crumbCurrent.trim() === f.crumbs[2], JSON.stringify(f.crumbs));
+        check(tag + 'menu page: breadcrumb Home > ' + appName + ' > category > page', f.crumbs.length === 4 &&
+          f.crumbs[0] === 'Home' && f.crumbs[1] === appName && wantCats.includes(f.crumbs[2])
+          && f.crumbCurrent.trim() === f.crumbs[3], JSON.stringify(f.crumbs));
         check(tag + 'menu page: exactly one h1', f.h1 === 1, 'h1=' + f.h1);
-        const cur = await page.evaluate(() => Array.from(document.querySelectorAll('#t_TreeNav .is-current, #t_TreeNav [aria-current]'))
+        const cur = await page.evaluate(() => Array.from(document.querySelectorAll('.ptl-amenu [aria-current="page"]'))
           .map((e) => e.textContent.trim()));
         check(tag + 'menu page: its entry is marked current in the left menu', cur.some((t) => t.includes(firstMenu[1])), JSON.stringify(cur.slice(0, 3)));
         v = await axe(page);
@@ -203,7 +210,7 @@ async function pageFacts(page) {
       }
       // Coming soon: the menu entry without a page
       const soonHref = await page.evaluate((name) => {
-        const a = Array.from(document.querySelectorAll('#t_TreeNav a[href]')).find((e) => e.textContent.trim() === name);
+        const a = Array.from(document.querySelectorAll('.ptl-amenu-sub a[href]')).find((e) => e.textContent.trim() === name);
         return a ? a.href : null;
       }, SOON.name);
       const soonCat = await db.scalar(`select c.category_name from ${p}_menu m join ${p}_app a on a.id = m.app_id ` +
@@ -225,9 +232,9 @@ async function pageFacts(page) {
         check(tag + 'coming soon: links to the application home and All apps', !!soon && soon.links.length === 2 &&
           /\/home\b/i.test(soon.links[0][1]) && soon.links[1][0] === 'All apps' && soon.links[1][1].toLowerCase().includes('/' + portal + '/home'),
           JSON.stringify(soon && soon.links.map((l) => l[0])));
-        check(tag + 'coming soon: breadcrumb Home > ' + appName + ' > menu name', f.crumbs.length === 3 && f.crumbs[1] === appName &&
-          f.crumbCurrent.trim() === SOON.name, JSON.stringify(f.crumbs));
-        const cur = await page.evaluate(() => Array.from(document.querySelectorAll('#t_TreeNav .is-current, #t_TreeNav [aria-current]'))
+        check(tag + 'coming soon: breadcrumb Home > ' + appName + ' > category > menu name', f.crumbs.length === 4 &&
+          f.crumbs[1] === appName && f.crumbs[2] === soonCat && f.crumbCurrent.trim() === SOON.name, JSON.stringify(f.crumbs));
+        const cur = await page.evaluate(() => Array.from(document.querySelectorAll('.ptl-amenu [aria-current="page"]'))
           .map((e) => e.textContent.trim()));
         check(tag + 'coming soon: the menu entry is marked current', cur.some((x) => x.includes(SOON.name)), JSON.stringify(cur.slice(0, 3)));
         v = await axe(page);
@@ -249,16 +256,14 @@ async function pageFacts(page) {
       await page.setViewport({ width: 360, height: 800 });
       await page.goto(base + alias + '/home?session=' + sid, { waitUntil: 'networkidle2' });
       const phone = await page.evaluate(() => {
-        const navEl = document.querySelector('#t_Body_nav');
-        const btn = document.querySelector('#t_Button_navControl');
-        const r = navEl ? navEl.getBoundingClientRect() : null;
+        const strip = document.querySelector('.ptl-amenu-nav');
+        const r = strip ? strip.getBoundingClientRect() : null;
         return {
-          navHidden: !navEl || r.width === 0 || r.right <= 0 || getComputedStyle(navEl).visibility === 'hidden' || navEl.offsetParent === null,
-          button: !!btn && btn.offsetParent !== null,
+          strip: !!r && r.width > 300 && r.width <= window.innerWidth && r.height < 200,
           overflow: document.documentElement.scrollWidth - window.innerWidth
         };
       });
-      check(tag + 'phone 360: the menu is collapsed behind its button', phone.navHidden && phone.button, JSON.stringify(phone));
+      check(tag + 'phone 360: the menu is one strip across the page', phone.strip, JSON.stringify(phone));
       check(tag + 'phone 360: no horizontal scroll', phone.overflow <= 0, 'overflow ' + phone.overflow);
       await page.setViewport({ width: 1366, height: 768 });
       // All apps opens the portal in the same session

@@ -51,8 +51,9 @@ create or replace package ptl_shell_pkg is
       p_menu_code  in varchar2
    ) return varchar2;
 
-   -- writes the breadcrumb Home (portal) > Application (its home) > Page (current page title) with htp; on the home
-   -- page of the application the application is the current entry. No heading element (the page has its own h1).
+   -- writes the breadcrumb Home (portal) > Application (its home) > Category (menu category of the page, no link,
+   -- Phase 04 full) > Page (current page title) with htp; on the home page of the application the application is the
+   -- current entry. No heading element (the page has its own h1).
    procedure render_breadcrumb;
 
    -- writes the body of the Coming soon page: the menu entry p_menu_code of the current application, checked against the

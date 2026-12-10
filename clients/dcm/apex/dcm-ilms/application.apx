@@ -48,13 +48,18 @@ app DCM-ILMS (
             #APP_FILES#ptl-theme.css
             #APP_FILES#ptl-theme-switcher.1.6.0.min.css
             #APP_FILES#ptl-login.1.6.0.min.css
+            #APP_FILES#ptl-shell.1.6.0.min.css
             #APP_FILES#ptl-design.1.6.0.min.css
         ]
     }
     javaScript {
-        fileUrls: #APP_FILES#ptl-theme-switcher.1.6.0.min.js
+        fileUrls: [
+            #APP_FILES#ptl-theme-switcher.1.6.0.min.js
+            #APP_FILES#ptl-shell.1.6.0.min.js
+        ]
     }
     security {
+        deepLinking: true
         httpResponseHeaders:
             ```
             Content-Security-Policy: default-src 'self' #APEX_CSP_NONCE#; script-src 'self' #APEX_CSP_NONCE#; style-src 'self' #APEX_CSP_NONCE#; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
@@ -103,7 +108,7 @@ app DCM-ILMS (
 
     appSetting PTL_STARTER_VERSION (
         value {
-            staticValue: 1.1.0
+            staticValue: 1.2.0
         }
     )
 

@@ -72,6 +72,9 @@ async function setup(password, starterAlias) {
     `insert into ptl_user_role (user_id, role_id) select u.id, r.id from ptl_user u cross join ptl_role r ` +
     `where u.user_name = '${USER}' and r.role_code = '${ROLE}';\n` +
     `begin ptl_auth_pkg.set_password(p_username => '${USER}', p_new_password => '${password}'); end;\n/\n` +
+    // a saved menu choice (Phase 04 full): the application pages open without the first-visit dialog
+    `insert into ptl_user_pref (user_id, app_id, position_code, display_code) select u.id, null, 'TOP', 'ICON_LABEL' ` +
+    `from ptl_user u where u.user_name = '${USER}';\n` +
     `update ptl_user set must_change_password = 'N' where user_name = '${USER}';\ncommit;`);
 }
 

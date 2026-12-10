@@ -1,6 +1,6 @@
 {
   "manifest_version": 1,
-  "starter_version": "1.1.0",
+  "starter_version": "1.2.0",
   "comment": "What the core owns inside a business application made from PTL-STARTER (Phase 03c T10, D-128). core/tools/sync_apps.py rewrites only these parts with core/tools/starter_lib.py; everything else belongs to the client and is never touched. Paths are relative to the application folder.",
   "application": {
     "file": "application.apx",
@@ -74,7 +74,9 @@
       "file \"Inter-latin-wght.woff2\"",
       "file \"Montserrat-latin-wght.woff2\"",
       "file \"ptl-design.*.min.css\"",
-      "file \"ptl-theme-boot.*.min.js\""
+      "file \"ptl-theme-boot.*.min.js\"",
+      "file \"ptl-shell.*.min.css\"",
+      "file \"ptl-shell.*.min.js\""
     ]
   },
   "core_static_files": [
@@ -87,7 +89,9 @@
     "Inter-latin-wght.woff2",
     "Montserrat-latin-wght.woff2",
     "ptl-design.*.min.css",
-    "ptl-theme-boot.*.min.js"
+    "ptl-theme-boot.*.min.js",
+    "ptl-shell.*.min.css",
+    "ptl-shell.*.min.js"
   ],
   "client_owned": [
     "application alias, name, id, APP_NAME, the value of APP_CODE, the checksum salt",

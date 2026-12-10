@@ -9,6 +9,9 @@ create or replace package body ptl_portal_pkg is
    co_param_retention_days   constant ptl_config_param.param_code%type := 'ACTIVITY_LOG_RETENTION_DAYS';
    co_param_default_position constant ptl_config_param.param_code%type := 'DEFAULT_MENU_POSITION';
    co_param_default_display  constant ptl_config_param.param_code%type := 'DEFAULT_MENU_DISPLAY';
+   co_scope_all              constant varchar2(4 char) := 'ALL';
+   co_scope_app              constant varchar2(4 char) := 'APP';
+   co_scope_none             constant varchar2(4 char) := 'NONE';
    co_param_company_name     constant ptl_config_param.param_code%type := 'COMPANY_NAME';
    co_param_company_short    constant ptl_config_param.param_code%type := 'COMPANY_SHORT_NAME';
    co_param_single_icon      constant ptl_config_param.param_code%type := 'APP_ICON_SINGLE_COLOUR';
@@ -515,6 +518,7 @@ create or replace package body ptl_portal_pkg is
       l_position ptl_user_pref.position_code%type;
       l_display  ptl_user_pref.display_code%type;
       l_is_set   varchar2(1 char);
+      l_scope    varchar2(4 char);
       l_json     clob;
    begin
       l_user_id := get_user_id(p_user_name => p_user_name);
@@ -522,9 +526,11 @@ create or replace package body ptl_portal_pkg is
 
       begin
          select up.position_code,
-                up.display_code
+                up.display_code,
+                case when up.app_id is null then co_scope_all else co_scope_app end
            into l_position,
-                l_display
+                l_display,
+                l_scope
            from ptl_user_pref up
           where up.user_id = l_user_id
             and (up.app_id = l_app_id or up.app_id is null)
@@ -536,12 +542,15 @@ create or replace package body ptl_portal_pkg is
             l_position := ptl_config_pkg.get_text(p_param_code => co_param_default_position);
             l_display  := ptl_config_pkg.get_text(p_param_code => co_param_default_display);
             l_is_set   := co_no;
+            l_scope    := co_scope_none;
       end;
 
+      -- scope (Phase 04, ADB-01): APP = a row for this application, ALL = the all-applications row, NONE = never chosen
       select json_object(
                 'position' value l_position,
                 'display'  value l_display,
-                'isSet'    value l_is_set
+                'isSet'    value l_is_set,
+                'scope'    value l_scope
                 returning clob
              )
         into l_json
@@ -564,9 +573,20 @@ create or replace package body ptl_portal_pkg is
    ) is
       l_user_id ptl_user.id%type;
       l_app_id  ptl_app.id%type;
+      l_count   pls_integer;
    begin
       l_user_id := get_user_id(p_user_name => p_user_name);
       l_app_id  := get_app_id(p_app_code => p_app_code);
+      -- Phase 04 (ADB-02): only codes of the two lookup tables; a forged Ajax call cannot save anything else
+      select count(*)
+        into l_count
+        from ptl_menu_position mp
+        join ptl_menu_display md
+          on md.display_code = p_display_code
+       where mp.position_code = p_position_code;
+      if l_count = 0 or coalesce(p_apply_to_all, co_no) not in (co_yes, co_no) then
+         raise_application_error(co_err_invalid_menu_pref, 'Choose a menu position and a menu style.');
+      end if;
 
       if p_apply_to_all = co_yes then
          delete from ptl_user_pref up
@@ -609,7 +629,7 @@ create or replace package body ptl_portal_pkg is
             );
       end if;
    exception
-      when e_user_not_found or e_app_not_found then
+      when e_user_not_found or e_app_not_found or e_invalid_menu_pref then
          raise;
       when others then
          log_unexpected(p_routine => 'save_menu_pref', p_context => p_user_name || ' / ' || p_app_code);
