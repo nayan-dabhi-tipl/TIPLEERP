@@ -45,3 +45,16 @@ core/tools/premium_themes.json	hex	.*
 core/tools/premium_themes.py	hex	.*
 core/database/upgrade/0010_design_profiles.sql	hex	.*
 core/database/tests/module_v2_hook_tests.sql	hex	#000000
+# module-v2 PART B: the design profiles. The three window buttons of the WINDOW dialog style are the fixed generic
+# traffic-light colours of the profile spec (not a client colour, the same in every theme); the grain texture is an
+# inline SVG data URI whose namespace is the W3C SVG URI (no request is made). Minified copies carry the same text.
+core/assets/css/ptl-design.css	hex	^#(ff5f57|febc2e|28c840)$
+core/assets/css/ptl-design.css	host	^http://www\.w3\.org/2000/svg$
+core/assets/dist/ptl-design.*.min.css	hex	^#(ff5f57|febc2e|28c840)$
+core/assets/dist/ptl-design.*.min.css	host	^http://www\.w3\.org/2000/svg$
+core/apex/*/shared-components/static-files/ptl-design.*.min.css	hex	^#(ff5f57|febc2e|28c840)$
+core/apex/*/shared-components/static-files/ptl-design.*.min.css	host	^http://www\.w3\.org/2000/svg$
+# module-v2 PART B and D tests: neutral test colours and a URL that must be refused (DP tests), #000000 (MS tests).
+core/database/tests/module_v2_theme_tests.sql	hex	^#(ff453a|0a84ff)$
+core/database/tests/module_v2_theme_tests.sql	host	^https://x$
+core/database/tests/module_v2_menu_tests.sql	hex	#000000

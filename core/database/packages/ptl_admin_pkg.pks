@@ -99,7 +99,7 @@ create or replace package ptl_admin_pkg is
       p_tokens_json in clob
    );
 
-   -- module-v2: p_tokens_json {"ACCENT_START":"#ff453a", "RADIUS_PANEL":"22px", ...} with the design tokens of a client
+   -- module-v2: p_tokens_json {"ACCENT_START":"<colour>", "RADIUS_PANEL":"22px", ...} with the design tokens of a client
    -- theme that has a design profile; every value is checked by its type (ptl_theme_pkg.is_valid_design_value). A theme
    -- without design tokens: nothing to do.
    procedure save_design_tokens(
