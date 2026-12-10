@@ -188,9 +188,14 @@ begin
       -- APP_GROUP_NAME (0009) is not listed: the pre-upgrade snapshot of an older schema has no such column; it is
       -- reported as a C-07 NOTE (UNCOVERED) and protected by the ROW hash of the other columns of each row
       'K');
+   add_table('PTL_APP_LOGO',
+      'ID,APP_CODE,VARIANT_CODE,FILE_NAME,MIME_TYPE,CONTENT,IMAGE_WIDTH,IMAGE_HEIGHT,CREATED_BY,CREATED_AT,'
+      || 'UPDATED_BY,UPDATED_AT,ROW_VERSION',
+      'K');
    add_table('PTL_BRAND_ASSET',
       'ID,ASSET_CODE,ASSET_NAME,FILE_NAME,MIME_TYPE,CONTENT,SHOW_ON_PLATE,CREATED_BY,CREATED_AT,'
       || 'UPDATED_BY,UPDATED_AT,ROW_VERSION',
+      -- IMAGE_WIDTH and IMAGE_HEIGHT (0012) are not listed for the same reason as APP_GROUP_NAME of PTL_APP
       'K');
    add_table('PTL_CONFIG_PARAM',
       'ID,PARAM_CODE,PARAM_VALUE,DATA_TYPE,DESCRIPTION,CREATED_BY,CREATED_AT,UPDATED_BY,UPDATED_AT,'

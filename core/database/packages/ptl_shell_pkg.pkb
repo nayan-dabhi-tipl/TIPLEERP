@@ -138,8 +138,11 @@ create or replace package body ptl_shell_pkg is
 
    function get_app_header_html(p_logo_url in varchar2) return varchar2 is
    begin
+      -- module-v2b: the application logo (decorative: the name follows) before the application name
       return ptl_portal_pkg.get_header_html(p_logo_url => p_logo_url)
-             || co_html_app_open || apex_escape.html(get_app_name) || co_html_span_close;
+             || co_html_app_open
+             || ptl_brand_pkg.get_app_logo_html(p_app_code => get_app_code, p_alt => null, p_class => 'ptl-app-mark')
+             || apex_escape.html(get_app_name) || co_html_span_close;
    exception
       when others then
          log_unexpected(p_routine => 'get_app_header_html');
@@ -275,12 +278,21 @@ create or replace package body ptl_shell_pkg is
          raise;
    end render_breadcrumb;
 
+   -- the application logo of a Coming soon page (decorative), else the wrench icon as before
+   function soon_mark(p_app_code in varchar2) return varchar2 is
+   begin
+      return coalesce(
+                ptl_brand_pkg.get_app_logo_html(p_app_code => p_app_code, p_alt => null, p_class => 'ptl-soon-logo'),
+                '<span class="ptl-soon-icon fa fa-wrench" aria-hidden="true"></span>'
+             );
+   end soon_mark;
+
    procedure render_coming_soon(p_menu_code in varchar2) is
       l_menu t_menu := find_user_menu(p_menu_code => p_menu_code);
       l_app  ptl_app.app_name%type := get_app_name;
    begin
       htp.p('<section class="ptl-soon" aria-labelledby="ptl-soon-title">');
-      htp.p('<span class="ptl-soon-icon fa fa-wrench" aria-hidden="true"></span>');
+      htp.p(soon_mark(get_app_code));
       htp.p('<h1 class="ptl-soon-title" id="ptl-soon-title">'
             || apex_escape.html(coalesce(l_menu.menu_name, co_label_soon)) || '</h1>');
       if l_menu.menu_name is not null then
@@ -307,12 +319,13 @@ create or replace package body ptl_shell_pkg is
                                                                                  co_request_sep) - 1));
       l_menu     ptl_menu.menu_code%type := substr(p_request, instr(p_request || co_request_sep, co_request_sep) + 1);
       l_app_name ptl_app.app_name%type;
+      l_app_code ptl_app.app_code%type;
       l_title    varchar2(400 char);
       l_category ptl_menu_category.category_name%type;
    begin
       -- only an application of the signed-in user is named (nothing is taken from the URL as text)
-      select max(a.app_name)
-        into l_app_name
+      select max(a.app_name), max(a.app_code)
+        into l_app_name, l_app_code
         from ptl_user_app_v a
        where upper(a.app_alias) = l_alias;
       if l_app_name is not null and l_menu is not null then
@@ -324,7 +337,7 @@ create or replace package body ptl_shell_pkg is
             and um.menu_code = l_menu;
       end if;
       htp.p('<section class="ptl-soon" aria-labelledby="ptl-soon-title">');
-      htp.p('<span class="ptl-soon-icon fa fa-wrench" aria-hidden="true"></span>');
+      htp.p(soon_mark(l_app_code));
       htp.p('<h1 class="ptl-soon-title" id="ptl-soon-title">'
             || apex_escape.html(coalesce(l_title, l_app_name, co_label_soon)) || '</h1>');
       if l_app_name is not null then
@@ -348,7 +361,9 @@ create or replace package body ptl_shell_pkg is
       l_any      boolean := false;
    begin
       htp.p('<div class="ptl-home">');
-      htp.p('<h1 class="ptl-home-title">' || apex_escape.html(get_app_name) || '</h1>');
+      htp.p('<h1 class="ptl-home-title">'
+            || ptl_brand_pkg.get_app_logo_html(p_app_code => get_app_code, p_alt => null, p_class => 'ptl-home-logo')
+            || apex_escape.html(get_app_name) || '</h1>');
       for r in (
          select um.category_name,
                 um.menu_code,

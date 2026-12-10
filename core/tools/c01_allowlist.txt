@@ -9,3 +9,6 @@ upgrade/0009_admin_console.sql	foreign-object	^on$
 upgrade/0010_design_profiles.sql	foreign-object	^ptl_(design_profile|design_token|theme_design_token|theme)\.[a-z_]+$
 upgrade/0010_design_profiles.sql	foreign-object	^on$
 upgrade/0011_menu_shell.sql	foreign-object	^ptl_(menu_position|menu_display)\.[a-z_]+$
+# 0012 (module-v2b): the same scanner limitation for its column comments and trigger clauses
+upgrade/0012_signin_layouts_logos.sql	foreign-object	^ptl_(signin_layout|app_logo|brand_asset)\.[a-z_]+$
+upgrade/0012_signin_layouts_logos.sql	foreign-object	^on$

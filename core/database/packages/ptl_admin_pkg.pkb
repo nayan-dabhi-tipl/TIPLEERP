@@ -52,11 +52,22 @@ create or replace package body ptl_admin_pkg is
    co_mime_jpeg          constant varchar2(30 char) := 'image/jpeg';
    co_mime_webp          constant varchar2(30 char) := 'image/webp';
    co_mime_svg           constant varchar2(30 char) := 'image/svg+xml';
-   -- SVG content that can run code or load another resource is refused (the logo is served from the same origin)
-   co_svg_forbidden      constant varchar2(400 char) :=
-      '<script|<foreignobject|<iframe|<embed|<object|<!entity|<!doctype|[[:space:]]on[a-z]+[[:space:]]*='
-      || '|javascript:|@import|href[[:space:]]*=[[:space:]]*["'']?[[:space:]]*[a-z][a-z0-9+.-]*:'
-      || '|url\([[:space:]]*["'']?[[:space:]]*[a-z][a-z0-9+.-]*:';
+   -- SVG content that can run code or load another resource is refused (the logo is served from the same origin):
+   -- scripts, foreignObject and other embedding elements, entities and doctype, style sheet instructions and @import,
+   -- event handler attributes (on...), javascript: and vbscript:, any href or url() that is not a local #reference,
+   -- data: urls and animations of href (module-v2b: stricter than module-v1, which allowed relative references)
+   co_svg_forbidden      constant varchar2(1000 char) :=
+      '<script|<foreignobject|<iframe|<embed|<object|<audio|<video|<!entity|<!doctype|<\?xml-stylesheet'
+      || '|[[:space:]/"'']on[a-z]+[[:space:]]*=|javascript:|vbscript:|@import'
+      || '|href[[:space:]]*=[[:space:]]*["'']?[[:space:]]*[^#"''[:space:]]'
+      || '|url\([[:space:]]*["'']?[[:space:]]*[^#"''[:space:])]'
+      || '|(^|[^a-z0-9_.-])data:'
+      || '|attributename[[:space:]]*=[[:space:]]*["'']?[[:space:]]*(xlink:)?href';
+   co_purpose_logo       constant varchar2(10 char) := 'LOGO';
+   co_purpose_background constant varchar2(10 char) := 'BACKGROUND';
+   co_param_bg_kb        constant ptl_config_param.param_code%type := 'SIGNIN_BG_MAX_SIZE_KB';
+   co_param_bg_types     constant ptl_config_param.param_code%type := 'SIGNIN_BG_ALLOWED_MIME_TYPES';
+   co_param_layout       constant ptl_config_param.param_code%type := 'SIGNIN_LAYOUT_CODE';
 
    -- ---------------------------------------------------------------- helpers
    procedure log_unexpected(p_routine in varchar2, p_context in varchar2 default null) is
@@ -295,18 +306,27 @@ create or replace package body ptl_admin_pkg is
          raise;
    end save_branding;
 
-   function check_logo(
+   -- the reason a file is refused for p_purpose (LOGO: company and application logos; BACKGROUND: sign-in picture),
+   -- null when it is accepted. The real type is read from the content (magic bytes, SVG text), never taken from the
+   -- browser or the file name alone; the extension must match the real type (a renamed file is refused).
+   function check_image(
+      p_purpose   in varchar2,
       p_file_name in varchar2,
       p_mime_type in varchar2,
       p_content   in blob
    ) return varchar2 is
+      l_logo    boolean := p_purpose = co_purpose_logo;
       l_types   varchar2(4000 char) := ',' || lower(regexp_replace(
-                                          ptl_config_pkg.get_text(p_param_code => co_param_logo_types),
+                                          ptl_config_pkg.get_text(p_param_code => case when l_logo
+                                                                     then co_param_logo_types else co_param_bg_types end),
                                           '[[:space:]]', '')) || ',';
-      l_max     number := ptl_config_pkg.get_number(p_param_code => co_param_logo_kb) * co_bytes_per_kb;
-      l_mime    varchar2(100 char) := lower(p_mime_type);
+      l_max     number := ptl_config_pkg.get_number(p_param_code => case when l_logo then co_param_logo_kb
+                                                                     else co_param_bg_kb end) * co_bytes_per_kb;
+      l_what    varchar2(30 char) := case when l_logo then 'The logo' else 'The picture' end;
+      l_names   varchar2(30 char) := case when l_logo then 'PNG, SVG, JPG or WebP' else 'PNG, JPG or WebP' end;
       l_ext     varchar2(10 char) := lower(regexp_substr(p_file_name, '\.([a-z0-9]+)$', 1, 1, 'i', 1));
       l_len     number := coalesce(dbms_lob.getlength(p_content), 0);
+      l_real    varchar2(30 char);
       l_text    clob;
       l_dest    integer := 1;
       l_src     integer := 1;
@@ -317,106 +337,319 @@ create or replace package body ptl_admin_pkg is
          return 'The file is empty.';
       end if;
       if l_len > l_max then
-         return 'The logo is larger than ' || round(l_max / co_bytes_per_kb) || ' KB. Please use a smaller file.';
+         return l_what || ' is larger than ' || round(l_max / co_bytes_per_kb) || ' KB. Please use a smaller file.';
       end if;
-      if l_mime is null or instr(l_types, ',' || l_mime || ',') = 0 then
-         return 'Only PNG, SVG, JPG or WebP files can be used as the logo.';
+      l_real := ptl_brand_pkg.detect_mime_type(p_content);
+      if l_real is null then
+         return 'The file is not a ' || l_names || ' picture.';
       end if;
-      if not ((l_mime = co_mime_png and l_ext = 'png')
-              or (l_mime = co_mime_jpeg and l_ext in ('jpg', 'jpeg'))
-              or (l_mime = co_mime_webp and l_ext = 'webp')
-              or (l_mime = co_mime_svg and l_ext = 'svg')) then
-         return 'The file name extension does not match the file type.';
+      -- never an SVG background (it would cover the whole page); the parameter rule allows raster types only anyway
+      if instr(l_types, ',' || l_real || ',') = 0 or (not l_logo and l_real = ptl_brand_pkg.co_mime_svg) then
+         return 'Only ' || l_names || ' files can be used here.';
       end if;
-      if l_mime = co_mime_png and dbms_lob.substr(p_content, 8, 1) <> co_png_magic then
-         return 'The file is not a valid PNG image.';
-      elsif l_mime = co_mime_jpeg and dbms_lob.substr(p_content, 3, 1) <> co_jpeg_magic then
-         return 'The file is not a valid JPG image.';
-      elsif l_mime = co_mime_webp
-            and (l_len < 12 or dbms_lob.substr(p_content, 4, 1) <> co_riff_magic
-                 or dbms_lob.substr(p_content, 4, 9) <> co_webp_magic) then
-         return 'The file is not a valid WebP image.';
-      elsif l_mime = co_mime_svg then
+      if not ((l_real = ptl_brand_pkg.co_mime_png and l_ext = 'png')
+              or (l_real = ptl_brand_pkg.co_mime_jpeg and l_ext in ('jpg', 'jpeg'))
+              or (l_real = ptl_brand_pkg.co_mime_webp and l_ext = 'webp')
+              or (l_real = ptl_brand_pkg.co_mime_svg and l_ext = 'svg')) then
+         return 'The file name extension does not match the content of the file.';
+      end if;
+      if p_mime_type is not null and lower(p_mime_type) not in (l_real, 'application/octet-stream')
+         and not (l_real = ptl_brand_pkg.co_mime_jpeg and lower(p_mime_type) = 'image/jpg') then
+         return 'The file type does not match the content of the file.';
+      end if;
+      if l_real = ptl_brand_pkg.co_mime_svg then
          dbms_lob.createtemporary(l_text, true);
          dbms_lob.converttoclob(l_text, p_content, dbms_lob.lobmaxsize, l_dest, l_src, nls_charset_id('AL32UTF8'),
                                 l_ctx, l_warn);
-         if regexp_instr(l_text, '<svg[[:space:]>]', 1, 1, 0, 'i') = 0 then
-            return 'The file is not a valid SVG image.';
-         end if;
          if regexp_instr(l_text, co_svg_forbidden, 1, 1, 0, 'i') > 0 then
-            return 'The SVG file contains scripts, event handlers or links to other files. Save it as a plain '
-                   || 'SVG or use PNG.';
+            return 'The SVG file contains scripts, event handlers, embedded data or links to other files. Save it '
+                   || 'as a plain SVG or use PNG.';
          end if;
       end if;
       return null;
    exception
       when others then
-         log_unexpected(p_routine => 'check_logo', p_context => p_file_name);
+         log_unexpected(p_routine => 'check_image', p_context => p_purpose || ' ' || p_file_name);
          raise;
+   end check_image;
+
+   function check_logo(
+      p_file_name in varchar2,
+      p_mime_type in varchar2,
+      p_content   in blob
+   ) return varchar2 is
+   begin
+      return check_image(co_purpose_logo, p_file_name, p_mime_type, p_content);
    end check_logo;
 
-   procedure save_logo_upload(p_upload_name in varchar2) is
-      l_file_name ptl_brand_asset.file_name%type;
-      l_mime_type ptl_brand_asset.mime_type%type;
-      l_content   blob;
-      l_old_file  ptl_brand_asset.file_name%type;
-      l_reason    varchar2(4000 char);
+   function check_background(
+      p_file_name in varchar2,
+      p_mime_type in varchar2,
+      p_content   in blob
+   ) return varchar2 is
    begin
-      assert_admin;
+      return check_image(co_purpose_background, p_file_name, p_mime_type, p_content);
+   end check_background;
+
+   -- the uploaded file of a File Browse item (apex_application_temp_files), checked for p_purpose
+   procedure read_upload(
+      p_upload_name in varchar2,
+      p_purpose     in varchar2,
+      o_file_name   out varchar2,
+      o_mime_type   out varchar2,
+      o_content     out blob,
+      o_width       out number,
+      o_height      out number
+   ) is
+      l_declared varchar2(255 char);
+      l_reason   varchar2(4000 char);
+   begin
       if p_upload_name is null then
-         refuse('Choose a logo file first.');
+         refuse('Choose a file first.');
       end if;
       begin
          select f.filename, f.mime_type, f.blob_content
-           into l_file_name, l_mime_type, l_content
+           into o_file_name, l_declared, o_content
            from apex_application_temp_files f
           where f.name = p_upload_name;
       exception
          when no_data_found then
             refuse('The uploaded file was not found. Choose the file again.');
       end;
-      l_reason := check_logo(p_file_name => l_file_name, p_mime_type => l_mime_type, p_content => l_content);
+      l_reason := check_image(p_purpose, o_file_name, l_declared, o_content);
       if l_reason is not null then
          refuse(l_reason);
       end if;
-      select ba.file_name into l_old_file from ptl_brand_asset ba where ba.asset_code = co_asset_logo for update;
+      o_file_name := substr(o_file_name, 1, 400);
+      o_mime_type := ptl_brand_pkg.detect_mime_type(o_content);
+      ptl_brand_pkg.read_image_size(p_mime_type => o_mime_type, p_content => o_content, o_width => o_width,
+                                    o_height => o_height);
+   end read_upload;
+
+   procedure save_brand_upload(
+      p_asset_code  in ptl_brand_asset.asset_code%type,
+      p_upload_name in varchar2
+   ) is
+      l_code      ptl_brand_asset.asset_code%type := upper(p_asset_code);
+      l_file_name ptl_brand_asset.file_name%type;
+      l_mime_type ptl_brand_asset.mime_type%type;
+      l_content   blob;
+      l_width     number;
+      l_height    number;
+      l_old_file  ptl_brand_asset.file_name%type;
+   begin
+      assert_admin;
+      if l_code not in (ptl_brand_pkg.co_asset_logo, ptl_brand_pkg.co_asset_logo_dark,
+                        ptl_brand_pkg.co_asset_signin_bg) then
+         refuse('Unknown brand file ' || p_asset_code || '.');
+      end if;
+      read_upload(
+         p_upload_name => p_upload_name,
+         p_purpose     => case when l_code = ptl_brand_pkg.co_asset_signin_bg then co_purpose_background
+                               else co_purpose_logo end,
+         o_file_name   => l_file_name,
+         o_mime_type   => l_mime_type,
+         o_content     => l_content,
+         o_width       => l_width,
+         o_height      => l_height
+      );
+      select ba.file_name into l_old_file from ptl_brand_asset ba where ba.asset_code = l_code for update;
       update ptl_brand_asset ba
-         set ba.file_name = substr(l_file_name, 1, 400),
-             ba.mime_type = lower(l_mime_type),
-             ba.content   = l_content
-       where ba.asset_code = co_asset_logo;
-      log_update('ptl_brand_asset', co_asset_logo, 'file_name', l_old_file, l_file_name);
-      log_update('ptl_brand_asset', co_asset_logo, 'content', null, co_file_marker);
+         set ba.file_name    = l_file_name,
+             ba.mime_type    = l_mime_type,
+             ba.content      = l_content,
+             ba.image_width  = l_width,
+             ba.image_height = l_height
+       where ba.asset_code = l_code;
+      log_update('ptl_brand_asset', l_code, 'file_name', l_old_file, l_file_name);
+      log_update('ptl_brand_asset', l_code, 'content', null,
+                 co_file_marker || ' ' || l_mime_type || ' ' || l_width || 'x' || l_height);
    exception
       when e_not_admin or e_invalid_value then
          raise;
       when no_data_found then
-         raise_application_error(co_err_not_found, 'The logo record ' || co_asset_logo || ' is missing.');
+         raise_application_error(co_err_not_found, 'The brand file record ' || l_code || ' is missing.');
       when others then
-         log_unexpected(p_routine => 'save_logo_upload');
+         log_unexpected(p_routine => 'save_brand_upload', p_context => p_asset_code);
          raise;
+   end save_brand_upload;
+
+   procedure save_logo_upload(p_upload_name in varchar2) is
+   begin
+      save_brand_upload(p_asset_code => ptl_brand_pkg.co_asset_logo, p_upload_name => p_upload_name);
    end save_logo_upload;
 
-   procedure remove_logo is
+   procedure remove_brand_asset(p_asset_code in ptl_brand_asset.asset_code%type) is
+      l_code     ptl_brand_asset.asset_code%type := upper(p_asset_code);
       l_old_file ptl_brand_asset.file_name%type;
    begin
       assert_admin;
-      select ba.file_name into l_old_file from ptl_brand_asset ba where ba.asset_code = co_asset_logo for update;
+      if l_code not in (ptl_brand_pkg.co_asset_logo, ptl_brand_pkg.co_asset_logo_dark,
+                        ptl_brand_pkg.co_asset_signin_bg) then
+         refuse('Unknown brand file ' || p_asset_code || '.');
+      end if;
+      select ba.file_name into l_old_file from ptl_brand_asset ba where ba.asset_code = l_code for update;
+      if l_old_file is null then
+         return; -- nothing uploaded: nothing to remove, nothing to log
+      end if;
       update ptl_brand_asset ba
-         set ba.file_name = null,
-             ba.mime_type = null,
-             ba.content   = null
-       where ba.asset_code = co_asset_logo;
-      log_update('ptl_brand_asset', co_asset_logo, 'file_name', l_old_file, '(no logo: short name badge)');
+         set ba.file_name    = null,
+             ba.mime_type    = null,
+             ba.content      = null,
+             ba.image_width  = null,
+             ba.image_height = null
+       where ba.asset_code = l_code;
+      log_update('ptl_brand_asset', l_code, 'file_name', l_old_file,
+                 case l_code
+                    when ptl_brand_pkg.co_asset_logo then '(no logo: short name badge)'
+                    when ptl_brand_pkg.co_asset_logo_dark then '(no dark logo: light logo on the white plate)'
+                    else '(no picture: theme gradient)'
+                 end);
    exception
-      when e_not_admin then
+      when e_not_admin or e_invalid_value then
          raise;
       when no_data_found then
-         raise_application_error(co_err_not_found, 'The logo record ' || co_asset_logo || ' is missing.');
+         raise_application_error(co_err_not_found, 'The brand file record ' || l_code || ' is missing.');
       when others then
-         log_unexpected(p_routine => 'remove_logo');
+         log_unexpected(p_routine => 'remove_brand_asset', p_context => p_asset_code);
          raise;
+   end remove_brand_asset;
+
+   procedure remove_logo is
+   begin
+      remove_brand_asset(p_asset_code => ptl_brand_pkg.co_asset_logo);
    end remove_logo;
+
+   -- ---------------------------------------------------------------- module-v2b sign-in layout and application logos
+   procedure set_signin_layout(p_layout_code in ptl_signin_layout.signin_layout_code%type) is
+      l_code  ptl_signin_layout.signin_layout_code%type := upper(trim(substr(p_layout_code, 1, 30)));
+      l_count pls_integer;
+   begin
+      assert_admin;
+      select count(*)
+        into l_count
+        from ptl_signin_layout sl
+       where sl.signin_layout_code = l_code
+         and sl.is_active = co_yes;
+      if l_count = 0 then
+         refuse('Choose one of the sign-in layouts.');
+      end if;
+      write_param(co_param_layout, l_code);
+   exception
+      when e_not_admin or e_invalid_value or e_not_found then
+         raise;
+      when others then
+         log_unexpected(p_routine => 'set_signin_layout', p_context => p_layout_code);
+         raise;
+   end set_signin_layout;
+
+   function app_logo_key(p_app_code in varchar2, p_variant_code in varchar2) return varchar2 is
+   begin
+      return upper(p_app_code) || '/' || upper(p_variant_code);
+   end app_logo_key;
+
+   procedure check_app_logo_target(p_app_code in varchar2, p_variant_code in varchar2) is
+      l_count pls_integer;
+   begin
+      if upper(p_variant_code) not in (ptl_brand_pkg.co_variant_light, ptl_brand_pkg.co_variant_dark) then
+         refuse('The logo variant must be LIGHT or DARK.');
+      end if;
+      select count(*) into l_count from ptl_app a where a.app_code = upper(p_app_code);
+      if l_count = 0 then
+         raise_application_error(co_err_not_found, 'Application ' || p_app_code || ' does not exist.');
+      end if;
+   end check_app_logo_target;
+
+   procedure save_app_logo_upload(
+      p_app_code     in ptl_app_logo.app_code%type,
+      p_variant_code in ptl_app_logo.variant_code%type,
+      p_upload_name  in varchar2
+   ) is
+      l_code      ptl_app_logo.app_code%type := upper(p_app_code);
+      l_variant   ptl_app_logo.variant_code%type := upper(p_variant_code);
+      l_file_name ptl_app_logo.file_name%type;
+      l_mime_type ptl_app_logo.mime_type%type;
+      l_content   blob;
+      l_width     number;
+      l_height    number;
+      l_old_file  ptl_app_logo.file_name%type;
+   begin
+      assert_admin;
+      check_app_logo_target(l_code, l_variant);
+      if l_variant = ptl_brand_pkg.co_variant_dark then
+         select count(*) into l_width from ptl_app_logo al
+          where al.app_code = l_code and al.variant_code = ptl_brand_pkg.co_variant_light;
+         if l_width = 0 then
+            refuse('Upload the logo for light mode first; the dark logo is optional.');
+         end if;
+      end if;
+      read_upload(
+         p_upload_name => p_upload_name,
+         p_purpose     => co_purpose_logo,
+         o_file_name   => l_file_name,
+         o_mime_type   => l_mime_type,
+         o_content     => l_content,
+         o_width       => l_width,
+         o_height      => l_height
+      );
+      select max(al.file_name)
+        into l_old_file
+        from ptl_app_logo al
+       where al.app_code = l_code
+         and al.variant_code = l_variant;
+      if l_old_file is null then
+         insert into ptl_app_logo (app_code, variant_code, file_name, mime_type, content, image_width, image_height)
+         values (l_code, l_variant, l_file_name, l_mime_type, l_content, l_width, l_height);
+         log_create('ptl_app_logo', app_logo_key(l_code, l_variant),
+                    l_file_name || ' ' || l_mime_type || ' ' || l_width || 'x' || l_height);
+      else
+         update ptl_app_logo al
+            set al.file_name    = l_file_name,
+                al.mime_type    = l_mime_type,
+                al.content      = l_content,
+                al.image_width  = l_width,
+                al.image_height = l_height
+          where al.app_code = l_code
+            and al.variant_code = l_variant;
+         log_update('ptl_app_logo', app_logo_key(l_code, l_variant), 'file_name', l_old_file, l_file_name);
+         log_update('ptl_app_logo', app_logo_key(l_code, l_variant), 'content', null,
+                    co_file_marker || ' ' || l_mime_type || ' ' || l_width || 'x' || l_height);
+      end if;
+   exception
+      when e_not_admin or e_invalid_value or e_not_found then
+         raise;
+      when others then
+         log_unexpected(p_routine => 'save_app_logo_upload', p_context => p_app_code || ' ' || p_variant_code);
+         raise;
+   end save_app_logo_upload;
+
+   procedure remove_app_logo(
+      p_app_code     in ptl_app_logo.app_code%type,
+      p_variant_code in ptl_app_logo.variant_code%type
+   ) is
+      l_code     ptl_app_logo.app_code%type := upper(p_app_code);
+      l_variant  ptl_app_logo.variant_code%type := upper(p_variant_code);
+   begin
+      assert_admin;
+      check_app_logo_target(l_code, l_variant);
+      -- removing the light logo removes the dark one too (a dark logo alone is never shown)
+      for r in (
+         select al.variant_code, al.file_name
+           from ptl_app_logo al
+          where al.app_code = l_code
+            and (al.variant_code = l_variant or l_variant = ptl_brand_pkg.co_variant_light)
+          order by al.variant_code
+      ) loop
+         delete from ptl_app_logo al where al.app_code = l_code and al.variant_code = r.variant_code;
+         log_delete('ptl_app_logo', app_logo_key(l_code, r.variant_code), r.file_name);
+      end loop;
+   exception
+      when e_not_admin or e_invalid_value or e_not_found then
+         raise;
+      when others then
+         log_unexpected(p_routine => 'remove_app_logo', p_context => p_app_code || ' ' || p_variant_code);
+         raise;
+   end remove_app_logo;
 
    -- ---------------------------------------------------------------- 5b themes
    function theme_origin(p_theme_code in varchar2) return ptl_theme.theme_origin_code%type is
@@ -856,15 +1089,95 @@ create or replace package body ptl_admin_pkg is
    end render_theme_preview;
 
    procedure render_brand_preview(p_logo_url in varchar2) is
+      l_header varchar2(32767);
    begin
-      htp.p('<div class="ptl-brand-preview" aria-label="Preview of the page header">');
-      htp.p(ptl_portal_pkg.get_header_html(p_logo_url => p_logo_url));
+      l_header := ptl_portal_pkg.get_header_html(p_logo_url => p_logo_url);
+      -- the same header markup twice: ptl-admin.css forces light mode in the first box and dark mode in the second
+      htp.p('<div class="ptl-bp-pair">');
+      htp.p('<figure class="ptl-bp ptl-bp--light"><div class="ptl-brand-preview">' || l_header || '</div>'
+            || '<figcaption>Light mode</figcaption></figure>');
+      htp.p('<figure class="ptl-bp ptl-bp--dark"><div class="ptl-brand-preview">' || l_header || '</div>'
+            || '<figcaption>Dark mode</figcaption></figure>');
       htp.p('</div>');
    exception
       when others then
          log_unexpected(p_routine => 'render_brand_preview');
          raise;
    end render_brand_preview;
+
+   procedure render_signin_preview(p_layout_code in varchar2) is
+      l_current ptl_signin_layout.signin_layout_code%type := upper(substr(p_layout_code, 1, 30));
+      l_brand   varchar2(32767) := ptl_portal_pkg.get_header_html(p_logo_url => null);
+      l_bg_url  varchar2(4000 char) := ptl_brand_pkg.get_asset_url(ptl_brand_pkg.co_asset_signin_bg);
+   begin
+      if l_current is null then
+         l_current := ptl_brand_pkg.get_signin_layout;
+      end if;
+      htp.p('<div class="ptl-slp" data-ptl-slp>');
+      for r in (
+         select sl.signin_layout_code, sl.layout_name, sl.description, sl.uses_background
+           from ptl_signin_layout sl
+          where sl.is_active = co_yes
+          order by sl.display_seq
+      ) loop
+         -- a miniature of the layout (decorative shapes in the colours of the theme in effect), the real brand markup
+         htp.p('<figure class="ptl-slp-item" data-ptl-layout="' || apex_escape.html_attribute(r.signin_layout_code)
+               || '"' || case when r.signin_layout_code <> l_current then ' hidden' end || '>');
+         htp.p('<div class="ptl-slp-frame ptl-slp--' || lower(replace(r.signin_layout_code, '_', '-'))
+               || '" aria-hidden="true">');
+         if r.uses_background = co_yes and l_bg_url is not null then
+            htp.p('<img class="ptl-slp-bg" src="' || apex_escape.html_attribute(l_bg_url) || '" alt="">');
+         end if;
+         htp.p('<div class="ptl-slp-brand">' || l_brand || '<span class="ptl-slp-h"></span><span class="ptl-slp-t">'
+               || '</span><span class="ptl-slp-pic"></span></div>');
+         htp.p('<div class="ptl-slp-form"><span class="ptl-slp-title"></span><span class="ptl-slp-in"></span>'
+               || '<span class="ptl-slp-in"></span><span class="ptl-slp-btn"></span></div>');
+         htp.p('</div><figcaption><strong>' || apex_escape.html(r.layout_name) || '</strong> '
+               || apex_escape.html(r.description)
+               || case when r.uses_background = co_yes then
+                          case when l_bg_url is null then ' Without a picture the theme gradient is used.'
+                               else ' The uploaded picture is used.' end end
+               || '</figcaption></figure>');
+      end loop;
+      htp.p('</div>');
+   exception
+      when others then
+         log_unexpected(p_routine => 'render_signin_preview', p_context => p_layout_code);
+         raise;
+   end render_signin_preview;
+
+   procedure render_app_logo_preview(p_app_code in ptl_app.app_code%type) is
+      l_name ptl_app.app_name%type;
+      l_icon ptl_app.icon_class%type;
+      l_logo varchar2(32767);
+   begin
+      select max(a.app_name), max(a.icon_class)
+        into l_name, l_icon
+        from ptl_app a
+       where a.app_code = upper(p_app_code);
+      if l_name is null then
+         htp.p('<p class="ptl-alp-empty">Save the application first; then its logo can be uploaded.</p>');
+         return;
+      end if;
+      l_logo := ptl_brand_pkg.get_app_logo_html(p_app_code => p_app_code, p_alt => l_name);
+      htp.p('<div class="ptl-alp">');
+      for m in (select 'light' as mode_code, 'Light mode' as mode_label from dual
+                union all
+                select 'dark', 'Dark mode' from dual) loop
+         htp.p('<figure class="ptl-alp-tile ptl-bp--' || m.mode_code || '"><span class="ptl-alp-box">'
+               || coalesce(l_logo, '<span class="fa ' || apex_escape.html_attribute(
+                                      case when regexp_like(l_icon, co_icon_pattern) then l_icon else 'fa-cube' end)
+                                   || '" aria-hidden="true"></span>')
+               || '</span><span class="ptl-alp-name">' || apex_escape.html(l_name) || '</span><figcaption>'
+               || m.mode_label || case when l_logo is null then ' (no logo: the icon is shown)' end
+               || '</figcaption></figure>');
+      end loop;
+      htp.p('</div>');
+   exception
+      when others then
+         log_unexpected(p_routine => 'render_app_logo_preview', p_context => p_app_code);
+         raise;
+   end render_app_logo_preview;
 
    function get_tokens_css(p_tokens_json in clob) return clob is
       l_obj json_object_t;

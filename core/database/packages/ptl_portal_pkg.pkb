@@ -768,6 +768,7 @@ create or replace package body ptl_portal_pkg is
       l_has_logo varchar2(1 char);
       l_url      varchar2(4000 char) := trim(p_logo_url);
       l_html     varchar2(32000 char);
+      l_logo     varchar2(16000 char);
    begin
       l_company := ptl_config_pkg.get_text(p_param_code => co_param_company_name);
       l_short   := ptl_config_pkg.get_text(p_param_code => co_param_company_short);
@@ -789,7 +790,12 @@ create or replace package body ptl_portal_pkg is
       end if;
 
       l_html := co_html_brand_open;
-      if l_has_logo = co_yes and l_url is not null then
+      -- module-v2b: in an APEX session the logo comes from ptl_brand_pkg (versioned url of PTL_ASSET, the dark logo
+      -- or the white plate in dark mode, reserved size); p_logo_url stays for the applications of the release before
+      l_logo := case when l_has_logo = co_yes then ptl_brand_pkg.get_company_logo_html(p_alt => l_company) end;
+      if l_logo is not null then
+         l_html := l_html || l_logo;
+      elsif l_has_logo = co_yes and l_url is not null then
          l_html := l_html || co_html_logo_open || apex_escape.html_attribute(l_url)
                    || co_html_logo_alt || apex_escape.html_attribute(l_company) || co_html_logo_close;
       else

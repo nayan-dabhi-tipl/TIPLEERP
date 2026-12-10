@@ -132,7 +132,9 @@ create or replace package body ptl_shell_ui_pkg is
          htp.p('<li><a href="'
                || attr(ptl_shell_pkg.get_page_url(p_app_alias => a.app_alias, p_page_alias => a.home_page_alias)) || '"'
                || case when a.app_code = p_app_code then ' aria-current="true"' end || '>'
-               || icon(a.icon_class) || '<span>' || esc(a.app_name) || '</span></a></li>');
+               || coalesce(ptl_brand_pkg.get_app_logo_html(p_app_code => a.app_code, p_alt => null,
+                                                           p_class => 'ptl-amenu-icon'), icon(a.icon_class))
+               || '<span>' || esc(a.app_name) || '</span></a></li>');
       end loop;
       htp.p('</ul></div>');
    end render_switcher;
@@ -370,7 +372,8 @@ create or replace package body ptl_shell_ui_pkg is
          ptl_hook_pkg.prepare_menu_filter(p_user_name => ptl_session_pkg.get_user_name,
                                           p_app_code  => ptl_shell_pkg.get_app_code);
          for m in (
-            select ua.app_name,
+            select ua.app_code,
+                   ua.app_name,
                    ua.app_alias,
                    um.category_name,
                    um.menu_code,
@@ -391,6 +394,10 @@ create or replace package body ptl_shell_ui_pkg is
             l_item.put('name', m.menu_name);
             l_item.put('icon', case when regexp_like(m.menu_icon, co_icon_pattern) then m.menu_icon
                                     else co_icon_default end);
+            -- module-v2b: the application logo next to the application name of a hit (light and optional dark url)
+            l_item.put('logo', ptl_brand_pkg.get_app_logo_url(p_app_code => m.app_code));
+            l_item.put('logoDark', ptl_brand_pkg.get_app_logo_url(p_app_code     => m.app_code,
+                                                                   p_variant_code => ptl_brand_pkg.co_variant_dark));
             l_item.put('url', ptl_shell_pkg.get_page_url(p_app_alias  => m.app_alias,
                                                          p_page_alias => m.page_alias,
                                                          p_menu_code  => m.menu_code));

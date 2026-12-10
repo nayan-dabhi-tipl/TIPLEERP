@@ -66,6 +66,37 @@ create or replace package ptl_admin_pkg is
 
    procedure remove_logo;
 
+   -- module-v2b: the three brand slots HEADER_LOGO, HEADER_LOGO_DARK (logo rules: PNG, SVG, JPG, WebP up to
+   -- LOGO_MAX_SIZE_KB) and SIGNIN_BACKGROUND (PNG, JPG, WebP up to SIGNIN_BG_MAX_SIZE_KB, never SVG). The real type is
+   -- read from the content; the size in pixels is stored for the page (no layout shift).
+   procedure save_brand_upload(
+      p_asset_code  in ptl_brand_asset.asset_code%type,
+      p_upload_name in varchar2
+   );
+   procedure remove_brand_asset(p_asset_code in ptl_brand_asset.asset_code%type);
+
+   -- the checks of a sign-in background picture without saving (used by the tests): null when it is accepted
+   function check_background(
+      p_file_name in varchar2,
+      p_mime_type in varchar2,
+      p_content   in blob
+   ) return varchar2;
+
+   -- module-v2b: layout of the sign-in page of every application (an active code of ptl_signin_layout)
+   procedure set_signin_layout(p_layout_code in ptl_signin_layout.signin_layout_code%type);
+
+   -- module-v2b: logo of an application, variant LIGHT or DARK (the logo rules; DARK only when LIGHT exists);
+   -- removing LIGHT removes DARK too
+   procedure save_app_logo_upload(
+      p_app_code     in ptl_app_logo.app_code%type,
+      p_variant_code in ptl_app_logo.variant_code%type,
+      p_upload_name  in varchar2
+   );
+   procedure remove_app_logo(
+      p_app_code     in ptl_app_logo.app_code%type,
+      p_variant_code in ptl_app_logo.variant_code%type
+   );
+
    -- ---------------------------------------------------------------- 5b themes
    procedure set_theme_allowed(
       p_theme_code in ptl_theme.theme_code%type,
@@ -132,8 +163,16 @@ create or replace package ptl_admin_pkg is
    -- data-ptl-map holds item name -> CSS variable
    procedure render_theme_preview(p_item_prefix in varchar2);
 
-   -- header preview of the branding page (the real header markup of every page)
+   -- header preview of the branding page: the real header markup of every page, once on a light and once on a dark
+   -- header (module-v2b: the dark logo, or the light logo on the white plate)
    procedure render_brand_preview(p_logo_url in varchar2);
+
+   -- module-v2b: the five sign-in layouts as miniatures in the colours of the theme in effect; p_layout_code is shown,
+   -- ptl-admin.js shows the one of the chosen radio button at once (live preview)
+   procedure render_signin_preview(p_layout_code in varchar2);
+
+   -- module-v2b: the logo of an application on a light and a dark tile, or its icon when it has no logo
+   procedure render_app_logo_preview(p_app_code in ptl_app.app_code%type);
 
    -- Copy CSS: the variables of the given token values (JSON as above) as a :root block
    function get_tokens_css(p_tokens_json in clob) return clob;

@@ -84,6 +84,32 @@ create or replace package body ptl_portal_ui_pkg is
       return '<span class="fa ' || attr(p_icon_class) || ' i' || p_size_class || '" aria-hidden="true"></span>';
    end icon;
 
+   -- module-v2b: the logo of an application when it has one (decorative: the name is written next to it), else its
+   -- icon; p_size_class as for icon()
+   function app_mark(
+      p_app_code   in varchar2,
+      p_icon_class in varchar2,
+      p_size_class in varchar2 default null
+   ) return varchar2 is
+   begin
+      return coalesce(
+                ptl_brand_pkg.get_app_logo_html(p_app_code => p_app_code, p_alt => null,
+                                                p_class => 'i' || p_size_class),
+                icon(p_icon_class, p_size_class)
+             );
+   end app_mark;
+
+   -- the icon box of a tile or panel: class has-logo when the application has a logo (neutral box, no colour)
+   function app_box(
+      p_app_code   in varchar2,
+      p_icon_class in varchar2
+   ) return varchar2 is
+      l_logo varchar2(16000 char) := ptl_brand_pkg.get_app_logo_html(p_app_code => p_app_code, p_alt => null);
+   begin
+      return '<span class="aic' || case when l_logo is not null then ' has-logo' end || '">'
+             || coalesce(l_logo, icon(p_icon_class)) || '</span>';
+   end app_box;
+
    -- URL of a page of a business application: the page, or its Coming soon page when the application does not have it
    -- yet (ptl_shell_pkg.get_page_url, demo-ready T03), escaped as an attribute
    function app_url(
@@ -307,8 +333,8 @@ create or replace package body ptl_portal_ui_pkg is
          put(l_html, '<a class="tile ptl-app-' || attr(r.app_code) || case when r.app_code = l_selected_app
                         then ' on' end || '" href="' || app_url(r.app_alias, r.home_page_alias));
          put(l_html, '" data-app="' || attr(r.app_code) || '" aria-controls="ptl-panel"');
-         put(l_html, case when r.app_code = l_selected_app then ' aria-current="true"' end || '><span class="aic">');
-         put(l_html, icon(r.icon_class) || '</span><b>' || esc(r.app_name) || '</b><small>' || r.menu_count);
+         put(l_html, case when r.app_code = l_selected_app then ' aria-current="true"' end || '>');
+         put(l_html, app_box(r.app_code, r.icon_class) || '<b>' || esc(r.app_name) || '</b><small>' || r.menu_count);
          put(l_html, ' menus</small></a>');
       end loop;
       -- administrators: a tile to the Admin Console (a plain link, it has no menu panel)
@@ -343,13 +369,15 @@ create or replace package body ptl_portal_ui_pkg is
       put(l_html, icon('fa-history'));
       put(l_html, '<h2>Quick access</h2></div>');
       for r in (
-         select r.app_name, r.app_alias, r.icon_class, r.page_alias, r.page_title, r.category_name, r.visited_at
+         select r.app_code, r.app_name, r.app_alias, r.icon_class, r.page_alias, r.page_title, r.category_name,
+                r.visited_at
            from ptl_recent_page_v r
           where r.recent_seq = 1
             and l_recent_yn = 'Y'
       ) loop
          put(l_html, '<div class="resume"><small>Continue where you left off</small><h3>' || esc(r.page_title));
-         put(l_html, '</h3><div class="row"><span class="chip">' || icon(r.icon_class, ' s') || esc(r.app_name));
+         put(l_html, '</h3><div class="row"><span class="chip">' || app_mark(r.app_code, r.icon_class, ' s')
+                     || esc(r.app_name));
          put(l_html, case when r.category_name is not null then co_dot || esc(r.category_name) end);
          put(l_html, '</span><small>' || esc(get_relative_time_text(r.visited_at)) || '</small></div>');
          put(l_html, '<a class="btn" href="' || app_url(r.app_alias, r.page_alias) || '">Resume ');
@@ -369,7 +397,8 @@ create or replace package body ptl_portal_ui_pkg is
              order by r.recent_seq
          ) loop
             put(l_html, '<li><a href="' || app_url(r.app_alias, r.page_alias) || '"><span class="dot ptl-app-');
-            put(l_html, attr(r.app_code) || '">' || icon(r.icon_class, ' s') || '</span><span class="t"><b>');
+            put(l_html, attr(r.app_code) || '">' || app_mark(r.app_code, r.icon_class, ' s')
+                        || '</span><span class="t"><b>');
             put(l_html, esc(r.page_title) || '</b><small>' || esc(r.app_name) || '</small></span><time>');
             put(l_html, esc(get_relative_time_text(r.visited_at)) || '</time></a></li>');
             l_any := true;
@@ -428,7 +457,7 @@ create or replace package body ptl_portal_ui_pkg is
       ) loop
          put(l_html, '<div class="mpb ptl-app-' || attr(a.app_code) || '" data-app="' || attr(a.app_code) || '"');
          put(l_html, case when a.app_code <> l_selected_app then ' hidden' end || '><div class="mp-h">');
-         put(l_html, '<span class="aic">' || icon(a.icon_class) || '</span><div class="t"><h2>' || esc(a.app_name));
+         put(l_html, app_box(a.app_code, a.icon_class) || '<div class="t"><h2>' || esc(a.app_name));
          put(l_html, '</h2><p>' || esc(a.description) || co_dot || a.menu_count || ' menus in ' || a.category_count);
          put(l_html, ' categories</p></div><div class="mp-tools"><input class="inp" type="search" data-filter="');
          put(l_html, attr(a.app_code) || '" placeholder="Filter menus in this app" aria-label="Filter menus"');
@@ -477,14 +506,21 @@ create or replace package body ptl_portal_ui_pkg is
       p_brand_html in varchar2,
       p_subtitle   in varchar2 default null
    ) return clob is
-      l_html clob;
-      l_pos  pls_integer := 0;
+      l_html   clob;
+      l_pos    pls_integer := 0;
+      l_layout varchar2(30 char) := ptl_brand_pkg.get_signin_layout;
    begin
       dbms_lob.createtemporary(l_html, true);
-      put(l_html, '<div class="lgb"><div class="brand">' || p_brand_html);
+      -- module-v2b (D-160): the layout in effect names the panel (class ptl-sl--<layout>); ptl-login.css arranges the
+      -- page from it. HERO and SIDE_PANEL may show the uploaded picture (decorative), else the theme gradient.
+      put(l_html, '<div class="lgb ptl-sl ptl-sl--' || lower(replace(l_layout, '_', '-')) || '" data-ptl-signin="'
+                  || attr(l_layout) || '">');
+      put(l_html, ptl_brand_pkg.get_signin_background_html(p_layout_code => l_layout));
+      put(l_html, '<div class="brand">' || p_brand_html);
       put(l_html, case when p_subtitle is not null
                        then '<span class="lgsub">' || esc(p_subtitle) || '</span>' end);
-      put(l_html, '</div><div><h1>' || esc(ptl_config_pkg.get_text(p_param_code => co_param_login_head)) || '</h1><p>'
+      put(l_html, '</div><div class="lgcopy"><h1>' || esc(ptl_config_pkg.get_text(p_param_code => co_param_login_head))
+                  || '</h1><p>'
                    || esc(ptl_config_pkg.get_text(p_param_code => co_param_login_text)) || '</p></div>');
       put(l_html, '<div class="lgpic" aria-hidden="true">');
       for r in (

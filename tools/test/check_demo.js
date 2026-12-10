@@ -9,7 +9,9 @@
 //   - the Admin Console tile is shown exactly to the copies that hold the administrator role;
 //   - Sign out ends the session (the old session URL shows the sign-in page).
 // Users are labelled by their access role, never by name. Rows of the copies are removed at the end (counts rule: run
-// inside tools/test/counts.sh snapshot / compare). Usage: node tools/test/check_demo.js [--client DCM]
+// inside tools/test/counts.sh snapshot / compare). Usage: node tools/test/check_demo.js [--client DCM] [--quick]
+// --quick (module-v2b test strategy): only the first demo user, the first granted application and its first menu entry,
+// then Sign out - the quick demo check after a small step; the full check runs after each part.
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -24,6 +26,7 @@ const CHROME = process.env.PTL_CHROME || '/usr/bin/google-chrome';
 const base = (process.env.PTL_BASE_URL || fs.readFileSync(path.join(os.homedir(), '.cache', 'ptl-test', 'base_url'), 'utf8').split('\n')[0]).trim().replace(/\/?$/, '/');
 const CLIENT = (process.argv.includes('--client') ? process.argv[process.argv.indexOf('--client') + 1] : 'DCM').toUpperCase();
 const DENIED = 'You are not allowed to use this application';
+const QUICK = process.argv.includes('--quick');
 let fails = 0;
 function check(name, ok, detail) { if (!ok) { fails++; } console.log((ok ? 'PASS ' : 'FAIL ') + name + (detail ? ' - ' + detail : '')); }
 
@@ -58,6 +61,7 @@ function linkedApps(page) {
     `join ptl_role r on r.id = ur.role_id where u.is_active = 'Y' and r.role_code like ${like} group by u.id order by min(r.role_code), u.id;`))
     .map((l) => l.split('|'));
   check('demo users found (users with a ' + CLIENT + ' access role)', demo.length > 0, demo.length + ' user(s)');
+  if (QUICK) { demo.splice(1); }
   const clientApps = (await db.lines(
     `select lower(a.apex_app_alias) || '|' || a.app_code || '|' || a.app_name from ptl_app a where a.is_active = 'Y' ` +
     `and a.app_code like '${CLIENT}\\_%' escape '\\' order by a.display_seq;`)).map((l) => l.split('|'));
@@ -107,7 +111,7 @@ function linkedApps(page) {
       const badApps = [];
       const badMenus = [];
       let menuTotal = 0;
-      for (const [alias, code, name] of clientApps.filter((a) => granted.includes(a[0]))) {
+      for (const [alias, code, name] of clientApps.filter((a) => granted.includes(a[0])).slice(0, QUICK ? 1 : undefined)) {
         await page.goto(base + alias + '/home?session=' + sid, { waitUntil: 'networkidle2' });
         const f = await page.evaluate(() => ({
           h1: Array.from(document.querySelectorAll('h1')).map((e) => e.textContent.trim()),
@@ -121,7 +125,7 @@ function linkedApps(page) {
           badApps.push(alias + ' h1=' + JSON.stringify(f.h1) + ' cards ' + f.cards.length + '/' + menus);
           continue;
         }
-        for (const [menuName, href] of f.cards) {
+        for (const [menuName, href] of f.cards.slice(0, QUICK ? 1 : undefined)) {
           menuTotal++;
           await page.goto(href, { waitUntil: 'networkidle2' });
           const h1 = await page.evaluate(() => Array.from(document.querySelectorAll('h1')).map((e) => e.textContent.trim()));
