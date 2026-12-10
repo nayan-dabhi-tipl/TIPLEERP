@@ -140,6 +140,10 @@ function defaultColours(page) {
       `insert into ptl_user_role (user_id, role_id) select u.id, r.id from ptl_user u cross join ptl_role r ` +
       `where u.user_name = '${USER}' and r.role_code = '${ROLE}';\n` +
       `begin ptl_auth_pkg.set_password(p_username => '${USER}', p_new_password => '${password}'); end;\n/\n` +
+      // a saved menu choice (Phase 04 full, D-158): the coverage page opens without the first-visit menu dialog, which is
+      // modal and would block the user menu (the dialog itself is tested by check_menu_shell.js)
+      `insert into ptl_user_pref (user_id, app_id, position_code, display_code) select u.id, null, 'TOP', 'ICON_LABEL' ` +
+      `from ptl_user u where u.user_name = '${USER}';\n` +
       `update ptl_user set must_change_password = 'N' where user_name = '${USER}';\ncommit;`);
     const variants = (await db.lines(
       `select t.theme_code || '|' || v.mode_code from ptl_theme t join ptl_theme_variant v on v.theme_code = t.theme_code ` +

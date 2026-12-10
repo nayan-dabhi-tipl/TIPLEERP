@@ -112,6 +112,54 @@ noindex and `meta-description`). Performance 88 (landing, desktop) to 100; FCP 0
 | `check_demo.js` (5 access groups, Admin Console tile exactly for administrators) under counts snapshot `mv1-s6-final-demo` | SUMMARY all PASS (52 PASS, 0 FAIL); compare: no difference |
 | Leftovers | 0 `ZZ` users, 0 `ZZ` theme preferences, 0 invalid `PTL` objects, no password file, no temporary Lighthouse folder |
 
+## module-v2 PART E - full regression (2026-12-10, tester: Claude Code, automated)
+
+Safe point: tag `before-mv2-e-window` (522bf5d); backups `~/dcm-backups/20261210-072033` (before PART D) and
+`~/dcm-backups/20261210-104943` (before the PART E package fix).
+
+### Database and browser tests of module-v2 (before the regression)
+
+| Test | Result |
+|---|---|
+| `module_v2_hook_tests.sql` HK-01..HK-14 | all PASS |
+| `module_v2_theme_tests.sql` DP-01..DP-14 | all PASS |
+| `module_v2_menu_tests.sql` MS-01..MS-12 | all PASS |
+| `check_menu_shell.js` full, MN-01..MN-12 | all PASS: 99 combinations (9 themes Light, + Dark of Advance and Liquid Glass, x 3 positions x 3 styles), axe 0, no JS error |
+
+### Suite R
+
+Inside the sample fixture window (`fixture_window.sh open` / `close`, D-153).
+
+| Run | Result |
+|---|---|
+| `mv2-e` (`--keep-going --with-proof --with-lighthouse`), 71 min | 28 of 31 steps PASS; FAIL `check_core`, `access`, `theme_coverage` (below) |
+| `mv2-e2` (`--keep-going --only` the failed steps plus `smoke`, `starter`, `module_v2_menu_tests`, `counts`), 35 min | **SUITE R PASS, 7 of 7**: check_core C-01..C-09, smoke 60 PASS, access 174 PASS, starter, theme coverage 117 PASS (18 variants), menu tests, counts |
+
+Steps of `mv2-e` that passed and were not rerun (nothing they test changed): gate self-test, database tests of phases 01, 02,
+03, 03b, module-v1 and module-v2 (hooks, themes, menu), upgrade proof, upgrade core, landing fit, landing axe, meta, login,
+login error, identity, css defaults, lighthouse, admin console, new app, sync apps, sync check, docs links, rename, counts.
+
+| Step | Cause | Fix |
+|---|---|---|
+| `check_core` C-05 | the PART B tables were missing from two lists: `ptl_design_profile` and `ptl_design_token` (class R) from `co_core_tables` of `uninstall_core.sql`, and `ptl_theme_design_token` (class K) from `snapshot_client_data.sql` | both lists completed (`ptl_theme_design_token` and the new `ptl_theme.design_profile_code` column compared for CLIENT themes only, as the other theme tables); `check_registry.py` now also reads a constant split into `'...' \|\| '...'` literals (120-character rule); a copy with one table removed still fails |
+| `access` part 4 | the test still expected CR-03 "not built" (landing on home); PART D enabled deep linking (D-158) | the check now requires the **requested page** after sign-in, and a new check requires that a user without access to the application is refused (PASS for DEMO-FIN and DEMO-INV both ways); CR-03 marked built, with its deviation (refusal instead of home) |
+| `theme_coverage` | its new ZZTC user had no menu preference, so the first-visit menu dialog (modal) opened and blocked the user menu | the test user gets a saved menu choice, like `shoot_premium.js` and `check_app_shell.js` (the dialog itself is tested by `check_menu_shell.js`). The rerun then found a **real defect**, see below |
+
+**Defect found and fixed (DEF-mv2-01):** for an application without any menu (here `PTL-STARTER`), `ptl_user_menu_v` returns one
+row with every category and menu column null (the nested paths of `json_table` work as outer joins). `ptl_shell_ui_pkg` wrote
+an empty link (axe `link-name` on the theme coverage page in all 18 variants), `has_app_menu` said Y, and the older
+`ptl_shell_pkg.render_app_home` wrote an empty card instead of "no menus". Fix: every menu read in both packages skips rows
+without a menu code; applied by `upgrade_core.py` (0 invalid objects, client data of 21 K/L tables unchanged).
+
+### Lighthouse (`mv2-e`)
+
+35 PASS, 0 FAIL: Accessibility 100 and Best Practices 100 on sign-in, landing, DEMO-FIN, DEMO-INV and the console pages,
+desktop and mobile. SEO 63 with only `is-crawlable` failing (D-058); applications 50 (not judged). Performance 84 to 100.
+
+### Demo state after the window
+
+DEMO_RESULTS_PLACEHOLDER
+
 ## Open items
 
 - ~~Hook points are not called by the core flows (D-152)~~: done in module-v2 PART C1 (HK-01..HK-14 PASS).

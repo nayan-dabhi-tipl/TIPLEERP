@@ -239,11 +239,22 @@ async function outcome(page) {
         const askedFirst = (await outcome(dpage)) === 'login';
         await signInIfAsked(dpage, byName[src], password);
         const path1 = new URL(dpage.url()).pathname.toLowerCase();
-        // deep linking is disabled in every application (APEX default, no requirement asks for it): after the sign-in the
-        // user is in the requested application on its home page. The guard must not change this (unchanged behaviour).
-        check('deep link: ' + alias + '/' + target + ' asks for sign-in, then ' + src + ' is signed in to ' + alias + ' (home, deep linking disabled)',
-          askedFirst && path1.endsWith('/' + alias + '/home') && (await outcome(dpage)) === 'allowed', 'at ' + path1);
+        // CR-03 (D-118, built in module-v2 PART D, D-158): deep linking is enabled in the starter and every copy; after the
+        // sign-in the user is on the requested page of the requested application (the guard of D-115 must not change this)
+        check('deep link: ' + alias + '/' + target + ' asks for sign-in, then ' + src + ' is on the requested page (CR-03 deep linking)',
+          askedFirst && path1.endsWith('/' + alias + '/' + target) && (await outcome(dpage)) === 'allowed', 'at ' + path1);
         await dctx.close();
+        // CR-03 safety: a user who may not use the application is refused after the sign-in (no page of it is shown)
+        const denied = Object.keys(byName).find((s) => want[code + '|' + s] === 'refused');
+        if (denied) {
+          const nctx = await browser.createBrowserContext();
+          const npage = await mk(nctx);
+          await npage.goto(base + alias + '/' + target, { waitUntil: 'networkidle2' });
+          await signInIfAsked(npage, byName[denied], password);
+          check('deep link: ' + alias + '/' + target + ' is refused for ' + denied + ' (no access to the application)',
+            (await outcome(npage)) === 'refused', 'at ' + new URL(npage.url()).pathname.toLowerCase());
+          await nctx.close();
+        }
       }
       check('deep link: tested for at least one business application with a menu page', deepTested > 0, deepTested + ' application(s)');
     }

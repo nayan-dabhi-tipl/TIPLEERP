@@ -357,6 +357,7 @@ create or replace package body ptl_shell_pkg is
                 um.menu_icon
            from ptl_user_menu_v um
           where um.app_code = get_app_code
+            and um.menu_code is not null
           order by um.category_seq,
                    um.menu_seq
       ) loop

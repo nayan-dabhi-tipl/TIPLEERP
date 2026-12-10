@@ -89,8 +89,10 @@ def main():
     uninstall = pathlib.Path(a.uninstall)
     if uninstall.exists():
         text = uninstall.read_text(encoding='utf-8')
-        m = re.search(r"co_core_tables\s+constant\s+varchar2\(\d+ char\)\s*:=\s*'([^']*)'", text)
-        listed = {t.lower() for t in m.group(1).split(',') if t} if m else None
+        # the constant may be one literal or several literals joined with || (lines stay within 120 characters)
+        m = re.search(r"co_core_tables\s+constant\s+varchar2\(\d+ char\)\s*:=\s*((?:'[^']*'\s*(?:\|\|\s*)?)+);", text)
+        joined = ''.join(re.findall(r"'([^']*)'", m.group(1))) if m else ''
+        listed = {t.lower() for t in joined.split(',') if t} if m else None
         core = {n for n, r in seen.items()
                 if (r.get('class') or '').strip() in ('R', 'C') and (r.get('status') or '').strip() == 'active'}
         if listed is None:

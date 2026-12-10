@@ -5,7 +5,7 @@ A change request does not change code until its status is **Confirmed**; the dec
 
 | Id | Date | From | Title | Status | Planned |
 |---|---|---|---|---|---|
-| CR-03 | 2026-12-04 | Project lead | After sign-in, open the page the user asked for (deep linking), safely | **CONFIRMED 2026-12-04 (D-118); nothing built.** Phase 03c keeps today's behaviour (landing on the application's home) and its tests expect it | Phase 04 |
+| CR-03 | 2026-12-04 | Project lead | After sign-in, open the page the user asked for (deep linking), safely | **CONFIRMED 2026-12-04 (D-118); BUILT 2026-12-10 in module-v2 PART D (D-158)**: starter `deepLinking: true`, copied to every business application; `check_access.js` part 4 expects the requested page | Phase 04 |
 | CR-02 | 2026-12-04 | Project lead | Ready-made themes with Light and Dark mode, chosen by the user | **RECORDED 2026-12-04 (D-113); ownership clarified 2026-12-07 (D-137).** Q-CR02-1 (the "Original wireframe" colours) answered the same day, see below | User-facing theme switcher only for this demo task |
 | CR-01 | 2026-12-03 | Manager (via the project lead) | The portal landing page scrolls too much | **CLOSED 2026-12-04, review PASS (D-112)**: built, tested and checked in real Chrome (`docs/phases/cr-01-one-screen-landing/`, T01 to T12) | One small step after Phase 03b and before Phase 03c (about 1 day) |
 
@@ -91,6 +91,16 @@ functional spec requires more; the Phase 03c tests (`tools/test/check_access.js`
   falls back to home without saying why.
 - Works together with the session fixation guard of D-115 (a deep link never continues a signed-in session of another user).
 - Tests: allowed page opens, refused page goes home, a page of another application or an external URL is ignored, CSP clean.
+
+### Built (module-v2 PART D, 2026-12-10, D-158)
+- APEX deep linking is enabled in `PTL-STARTER` (`security { deepLinking: true }`) and reaches every business application through
+  `sync_apps.py`. APEX keeps only a page of the **same** application (an application page URL, no free redirect target), so there is
+  no open redirect; the session fixation guard of D-115 is unchanged.
+- **Deviation:** a deep link into an application the user may not use is not sent to home. The user gets the application's
+  authorization refusal (the same text as any other refused access, nothing of the application is shown). Reason: APEX runs the
+  application authorization before any page, and the refusal is already the tested behaviour of the access matrix.
+- Tests (`tools/test/check_access.js` part 4): for every business application with a menu page, sign-in through the deep link lands
+  on the requested page; a user without access to the application is refused. CSP: the Lighthouse and CSP steps of suite R are unchanged.
 
 ## CR-02 - Ready-made themes with Light and Dark mode
 

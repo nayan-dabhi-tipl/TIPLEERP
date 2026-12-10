@@ -228,8 +228,8 @@ begin
    -- theme tables: rows of a CORE theme are core reference data (an upgrade may add, correct or retire them, D-147);
    -- only the rows of CLIENT themes are client configuration and compared strictly
    add_table('PTL_THEME',
-      'ID,THEME_CODE,THEME_NAME,THEME_ORIGIN_CODE,IS_ACTIVE,DISPLAY_SEQ,CREATED_BY,CREATED_AT,UPDATED_BY,'
-      || 'UPDATED_AT,ROW_VERSION',
+      'ID,THEME_CODE,THEME_NAME,THEME_ORIGIN_CODE,IS_ACTIVE,DISPLAY_SEQ,DESIGN_PROFILE_CODE,CREATED_BY,CREATED_AT,'
+      || 'UPDATED_BY,UPDATED_AT,ROW_VERSION',
       'K',
       q'[theme_origin_code = 'CLIENT']');
    add_table('PTL_THEME_VARIANT',
@@ -239,6 +239,10 @@ begin
    add_table('PTL_THEME_VARIANT_TOKEN',
       'ID,THEME_CODE,MODE_CODE,TOKEN_CODE,TOKEN_VALUE,CREATED_BY,CREATED_AT,UPDATED_BY,UPDATED_AT,'
       || 'ROW_VERSION',
+      'K',
+      q'[theme_code in (select t.theme_code from ptl_theme t where t.theme_origin_code = 'CLIENT')]');
+   add_table('PTL_THEME_DESIGN_TOKEN',
+      'ID,THEME_CODE,MODE_CODE,TOKEN_CODE,TOKEN_VALUE,CREATED_BY,CREATED_AT,UPDATED_BY,UPDATED_AT,ROW_VERSION',
       'K',
       q'[theme_code in (select t.theme_code from ptl_theme t where t.theme_origin_code = 'CLIENT')]');
    add_table('PTL_THEME_TOKEN',

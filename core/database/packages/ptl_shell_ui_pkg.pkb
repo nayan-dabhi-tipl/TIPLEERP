@@ -93,7 +93,8 @@ create or replace package body ptl_shell_ui_pkg is
       select count(*)
         into l_count
         from ptl_user_menu_v um
-       where um.app_code = l_app_code;
+       where um.app_code = l_app_code
+         and um.menu_code is not null;
       return case when l_count > 0 then co_yes else co_no end;
    exception
       when ptl_portal_pkg.e_user_not_found then
@@ -203,6 +204,7 @@ create or replace package body ptl_shell_ui_pkg is
                 max(um.category_icon) as category_icon
            from ptl_user_menu_v um
           where um.app_code = ptl_shell_pkg.get_app_code
+            and um.menu_code is not null
           group by um.category_name, um.category_seq
           order by um.category_seq
       ) loop
@@ -276,6 +278,7 @@ create or replace package body ptl_shell_ui_pkg is
                 um.menu_icon
            from ptl_user_menu_v um
           where um.app_code = l_app_code
+            and um.menu_code is not null
           order by um.category_seq,
                    um.menu_seq
       ) loop
@@ -377,6 +380,7 @@ create or replace package body ptl_shell_ui_pkg is
               from ptl_user_app_v ua
               join ptl_user_menu_v um
                 on um.app_code = ua.app_code
+             where um.menu_code is not null
              order by ua.app_seq,
                       um.category_seq,
                       um.menu_seq
