@@ -209,6 +209,42 @@ proved pixel-identical (open item).
 1110-1122), `repo.bundle`; taken with no other session running and 0 `ZZ` rows. The `ORA-` strings in `ddl.log` and
 `data.log` are table contents and code comments (old `ptl_error_log` and `ptl_install_version` rows), as in the earlier backups.
 
+## module-v2b - sign-in layouts and logos (2026-12-11, tester: Claude Code, automated)
+
+Resumed after the stopped session of 2026-12-10 (VS Code froze). Safe point: tag `before-module-v2b`, backup
+`~/dcm-backups/20261210-151222`. The sample applications 1138/1139 stay removed (project lead); the sample fixture window
+was not opened. Every browser check ran inside its own counts snapshot; every compare: **no difference**.
+
+### Imports of the DCM applications (starter 1.3.0, assets 1.7.0)
+
+| Item | Result |
+|---|---|
+| `sync_apps.py --check`, 13 DCM sources | all in step with starter 1.3.0; no subscribed component needs a refresh |
+| Already imported before the stop | 1100-1103, 1120 DCM-CMA |
+| Imported one at a time (`apex_import.sh`) | 1110, 1111, 1112, 1113, 1114, 1115, 1116, 1117, 1118, 1119, 1121, 1122: dictionary starter 1.3.0 after each |
+| `check_demo.js --quick` after each import | 12 x 13 PASS, 0 FAIL; nothing undone |
+| Counts `mv2b-imports` | no difference; 0 `ZZ` users, 0 invalid objects, no new error-log row |
+
+### Browser checks
+
+| Check | Result |
+|---|---|
+| `check_logos.js` | first run 17 PASS, 1 FAIL (in-app search: the modal first-visit menu dialog held the focus because the temporary user had no saved menu choice; test fixed like `check_theme_coverage.js`); rerun **18 PASS, 0 FAIL** |
+| `check_signin_layouts.js` (full: 5 layouts x every theme and mode x desktop and phone, HERO and SIDE_PANEL with a picture) | **972 PASS, 0 FAIL**; parameters and slot restored |
+| `check_demo.js` (full) | **SUMMARY all PASS** (52 PASS) |
+| `check_theme_coverage.js` | **SUMMARY all PASS** (117 PASS, 18 variants) |
+| `check_lighthouse.js --console` | 30 PASS, 1 FAIL (below) |
+
+Lighthouse: Accessibility 100 and Best Practices 100 on sign-in, landing and the console screens home, applications,
+theme customizer and users, desktop and mobile; SEO 63 with only `is-crawlable` on the public pages (D-058).
+Performance: sign-in 99/100, landing 100/100, console 55 to 100 (the two 55 scores have a first paint of about 19 s, the same
+pages score 97/100 in the other form factor; network outliers during the intermittent DNS failures of this day).
+**FAIL "a business application of the user is imported"**: the check copies the sample user RAHUL, whose roles grant only
+DEMO-FIN and DEMO-INV, which are not installed outside the fixture window. Not a product defect; no business application was
+scored in this run (in `mv2-e` DEMO-FIN and DEMO-INV scored 100/100).
+
+Screenshots: `~/ptl-screenshots/module-v2b/` (outside the repository).
+
 ## Open items
 
 - ~~Hook points are not called by the core flows (D-152)~~: done in module-v2 PART C1 (HK-01..HK-14 PASS).
