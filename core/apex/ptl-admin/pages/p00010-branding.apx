@@ -31,7 +31,7 @@ page 10 (
     )
 
     region preview (
-        name: Header preview
+        name: Header preview (light and dark mode)
         type: plSqlDynamicContent
         layout {
             sequence: 10
@@ -165,7 +165,7 @@ page 10 (
     pageItem P10_LOGO (
         type: fileUpload
         label {
-            label: Logo file
+            label: Logo (light mode)
             alignment: left
         }
         display {
@@ -186,7 +186,35 @@ page 10 (
             templateOptions: #DEFAULT#
         }
         help {
-            inlineHelpText: PNG, SVG, JPG or WebP, at most the size of the parameter LOGO_MAX_SIZE_KB. Shown in the header of every page.
+            inlineHelpText: PNG, SVG, JPG or WebP, at most the size of the parameter LOGO_MAX_SIZE_KB. Shown in the header of every page and on the sign-in page. The real file type is checked; an SVG with scripts, event handlers or external references is refused.
+        }
+    )
+
+    pageItem P10_LOGO_DARK (
+        type: fileUpload
+        label {
+            label: Logo for dark mode (optional)
+            alignment: left
+        }
+        display {
+            displayAs: blockDropzone
+            dropzoneDesc: PNG, SVG, JPG or WebP up to 500 KB
+        }
+        storage {
+            type: appTempFiles
+            maxFileSize: 500
+        }
+        layout {
+            sequence: 20
+            region: @logo
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional
+            templateOptions: #DEFAULT#
+        }
+        help {
+            inlineHelpText: Shown instead of the light logo when the page is in dark mode. Without it, the light logo is shown on a white plate in dark mode. Needs a light logo.
         }
     )
 
@@ -250,8 +278,43 @@ page 10 (
             requiresConfirmation: true
         }
         confirmation {
-            message: Remove the logo? The short name badge is shown instead.
+            message: Remove the logo (and the dark mode logo)? The short name badge is shown instead.
             style: danger
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: ptl_brand_pkg.get_asset_url(ptl_brand_pkg.co_asset_logo) is not null
+        }
+    )
+
+    button remove_dark_logo (
+        buttonName: REMOVE_DARK_LOGO
+        label: Remove dark mode logo
+        layout {
+            sequence: 30
+            region: @logo
+            slot: previous
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--danger
+            ]
+        }
+        behavior {
+            type: standard
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: Remove the dark mode logo? The light logo is shown on a white plate in dark mode.
+            style: danger
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: ptl_brand_pkg.get_asset_url(ptl_brand_pkg.co_asset_logo_dark) is not null
         }
     )
 
@@ -288,7 +351,15 @@ page 10 (
             plsqlCode:
                 ```plsql
                 begin
-                   ptl_admin_pkg.save_logo_upload(p_upload_name => :P10_LOGO);
+                   if :P10_LOGO is not null then
+                      ptl_admin_pkg.save_logo_upload(p_upload_name => :P10_LOGO);
+                   end if;
+                   if :P10_LOGO_DARK is not null then
+                      ptl_admin_pkg.save_brand_upload(
+                         p_asset_code  => ptl_brand_pkg.co_asset_logo_dark,
+                         p_upload_name => :P10_LOGO_DARK
+                      );
+                   end if;
                 end;
                 ```
         }
@@ -310,6 +381,7 @@ page 10 (
             plsqlCode:
                 ```plsql
                 begin
+                   ptl_admin_pkg.remove_brand_asset(p_asset_code => ptl_brand_pkg.co_asset_logo_dark);
                    ptl_admin_pkg.remove_logo;
                 end;
                 ```
@@ -322,6 +394,28 @@ page 10 (
         }
         serverSideCondition {
             whenButtonPressed: @remove_logo
+        }
+    )
+
+    process remove-dark-logo (
+        name: Remove dark mode logo
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_admin_pkg.remove_brand_asset(p_asset_code => ptl_brand_pkg.co_asset_logo_dark);
+                end;
+                ```
+        }
+        execution {
+            sequence: 40
+        }
+        successMessage {
+            successMessage: Dark mode logo removed.
+        }
+        serverSideCondition {
+            whenButtonPressed: @remove_dark_logo
         }
     )
 

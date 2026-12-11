@@ -35,7 +35,7 @@ function decode(raw) {
 // raw inner html of the three texts of the brand panel
 function texts(html) {
   const sub = html.match(/<span class="lgsub">([\s\S]*?)<\/span>/);
-  const h1 = html.match(/<div class="lgb">[\s\S]*?<h1>([\s\S]*?)<\/h1><p>([\s\S]*?)<\/p>/);
+  const h1 = html.match(/<div class="lgb[^"]*"[^>]*>[\s\S]*?<h1>([\s\S]*?)<\/h1><p>([\s\S]*?)<\/p>/);
   return sub && h1 ? { PORTAL_TITLE: sub[1], LOGIN_HEADLINE: h1[1], LOGIN_TEXT: h1[2] } : null;
 }
 

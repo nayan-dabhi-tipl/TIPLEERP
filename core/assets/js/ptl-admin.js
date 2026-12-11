@@ -1,7 +1,9 @@
 /* ptl-admin.js - Admin Console PTL-ADMIN (module-v1 STEP 5, D-148). No inline code: loaded as a static file.
    1. Theme customizer live preview: #ptl-tc-preview carries data-ptl-map {item name: CSS variable}; a change of a colour
       item sets that variable on the preview only (nothing is saved until Save).
-   2. Copy CSS: the button with static id ptl-copy-css copies the text of the item P21_CSS to the clipboard. */
+   2. Copy CSS: the button with static id ptl-copy-css copies the text of the item P21_CSS to the clipboard.
+   3. Sign-in page (module-v2b): choosing a layout in the radio group shows its miniature in .ptl-slp at once (one
+      figure per layout, data-ptl-layout = layout code); nothing is saved until Save. */
 (function () {
    'use strict';
    var HEX = /^#[0-9a-fA-F]{6}$/;
@@ -31,6 +33,16 @@
       if (map[item] && HEX.test(t.value)) { el.style.setProperty(map[item], t.value); }
    }
 
+   function onLayout(ev) {
+      var t = ev.target;
+      var box = document.querySelector('.ptl-slp[data-ptl-slp]');
+      if (!box || !t || t.type !== 'radio' || !t.checked) { return; }
+      var items = box.querySelectorAll('.ptl-slp-item[data-ptl-layout]');
+      var known = Array.prototype.some.call(items, function (f) { return f.getAttribute('data-ptl-layout') === t.value; });
+      if (!known) { return; }
+      Array.prototype.forEach.call(items, function (f) { f.hidden = f.getAttribute('data-ptl-layout') !== t.value; });
+   }
+
    function message(text) {
       if (window.apex && apex.message) {
          apex.message.showPageSuccess(text);
@@ -54,6 +66,7 @@
 
    document.addEventListener('input', onChange);
    document.addEventListener('change', onChange);
+   document.addEventListener('change', onLayout);
    document.addEventListener('click', copyCss);
    if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', applyAll);

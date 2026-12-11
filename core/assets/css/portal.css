@@ -236,3 +236,11 @@ body.ptl-portal main.t-Body-contentInner{height:100%;min-height:0;overflow:hidde
    justify-content: center;
    margin: 0;
 }
+
+/* module-v2b: an application logo in the icon box (tiles, panels) or in place of a small icon (chips, recent list,
+   search results); the box keeps its size, the picture is fitted inside on a neutral plate */
+.ptl-portal .aic.has-logo{background:var(--ptl-surf);border:1px solid var(--ptl-line);overflow:hidden}
+.ptl-portal .aic.has-logo img{width:78%;height:78%;object-fit:contain;padding:0;border-radius:0;background:none}
+.ptl-portal img.i{object-fit:contain;padding:0;border-radius:3px}
+.ptl-portal img.i.ptl-plate-d{background:white}
+html[data-ptl-mode="dark"] .ptl-portal .aic.has-logo:has(img.ptl-plate-d){background:white}

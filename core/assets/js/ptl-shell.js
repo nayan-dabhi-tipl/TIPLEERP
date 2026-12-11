@@ -165,6 +165,16 @@
       var icon = document.createElement('span');
       icon.className = 'fa ' + (/^fa-[a-z0-9-]{1,50}$/.test(item.icon) ? item.icon : 'fa-file-o');
       icon.setAttribute('aria-hidden', 'true');
+      // module-v2b: the logo of the application in place of the icon (decorative, the name is written next to it);
+      // only a same-origin path from the server is used
+      if (sameOrigin(item.logo)) {
+        icon = document.createElement('span');
+        icon.className = 'ptl-asearch-logo';
+        icon.appendChild(logoImg(item.logo, 'ptl-amenu-icon ptl-logo-l ' + (sameOrigin(item.logoDark) ? 'ptl-has-d' : 'ptl-plate-d')));
+        if (sameOrigin(item.logoDark)) {
+          icon.appendChild(logoImg(item.logoDark, 'ptl-amenu-icon ptl-logo-d'));
+        }
+      }
       var name = document.createElement('b');
       name.textContent = item.name;
       var where = document.createElement('small');
@@ -176,6 +186,20 @@
       list.appendChild(li);
     });
     searchShow(input, true);
+  }
+
+  function sameOrigin(url) {
+    return typeof url === 'string' && url.charAt(0) === '/' && url.charAt(1) !== '/';
+  }
+
+  function logoImg(url, cls) {
+    var img = document.createElement('img');
+    img.className = cls;
+    img.src = url;
+    img.alt = '';
+    img.width = 20;
+    img.height = 20;
+    return img;
   }
 
   function searchMove(input, step) {

@@ -421,6 +421,159 @@ page 31 (
         }
     )
 
+    region logo (
+        name: Logo
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region logo-preview (
+        name: Logo preview
+        type: plSqlDynamicContent
+        layout {
+            sequence: 10
+            parentRegion: @logo
+            slot: subRegions
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_admin_pkg.render_app_logo_preview(p_app_code => :P31_APP_CODE);
+                end;
+                ```
+        }
+    )
+
+    pageItem P31_LOGO (
+        type: fileUpload
+        label {
+            label: Logo (light mode)
+            alignment: left
+        }
+        display {
+            displayAs: blockDropzone
+            dropzoneDesc: PNG, SVG, JPG or WebP up to 500 KB
+        }
+        storage {
+            type: appTempFiles
+            maxFileSize: 500
+        }
+        layout {
+            sequence: 20
+            region: @logo
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional
+            templateOptions: #DEFAULT#
+        }
+        help {
+            inlineHelpText: Optional. PNG, SVG, JPG or WebP up to 500 KB, saved with Save. Shown on the portal tile, in the application header, on its home page, in the switcher and in search results; without a logo the icon is shown.
+        }
+    )
+
+    pageItem P31_LOGO_DARK (
+        type: fileUpload
+        label {
+            label: Logo for dark mode (optional)
+            alignment: left
+        }
+        display {
+            displayAs: blockDropzone
+            dropzoneDesc: PNG, SVG, JPG or WebP up to 500 KB
+        }
+        storage {
+            type: appTempFiles
+            maxFileSize: 500
+        }
+        layout {
+            sequence: 30
+            region: @logo
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional
+            templateOptions: #DEFAULT#
+        }
+        help {
+            inlineHelpText: Needs a light logo. Without it, the light logo is shown on a white plate in dark mode.
+        }
+    )
+
+    button remove_logo (
+        buttonName: REMOVE_LOGO
+        label: Remove logo
+        layout {
+            sequence: 10
+            region: @logo
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--danger
+            ]
+        }
+        behavior {
+            type: standard
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: Remove the logo of this application (both modes)? The icon is shown instead.
+            style: danger
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: ptl_brand_pkg.get_app_logo_url(p_app_code => :P31_APP_CODE) is not null
+        }
+    )
+
+    button remove_dark_logo (
+        buttonName: REMOVE_DARK_LOGO
+        label: Remove dark mode logo
+        layout {
+            sequence: 20
+            region: @logo
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--danger
+            ]
+        }
+        behavior {
+            type: standard
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: Remove the dark mode logo of this application?
+            style: danger
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: ptl_brand_pkg.get_app_logo_url(p_app_code => :P31_APP_CODE, p_variant_code => ptl_brand_pkg.co_variant_dark) is not null
+        }
+    )
+
     process initialize-form (
         name: Initialize form
         type: formInitialization
@@ -462,6 +615,88 @@ page 31 (
         }
         serverSideCondition {
             whenButtonPressed: @save
+        }
+    )
+
+    process save-app-logo (
+        name: Save application logo
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   if :P31_LOGO is not null then
+                      ptl_admin_pkg.save_app_logo_upload(
+                         p_app_code     => :P31_APP_CODE,
+                         p_variant_code => ptl_brand_pkg.co_variant_light,
+                         p_upload_name  => :P31_LOGO
+                      );
+                   end if;
+                   if :P31_LOGO_DARK is not null then
+                      ptl_admin_pkg.save_app_logo_upload(
+                         p_app_code     => :P31_APP_CODE,
+                         p_variant_code => ptl_brand_pkg.co_variant_dark,
+                         p_upload_name  => :P31_LOGO_DARK
+                      );
+                   end if;
+                end;
+                ```
+        }
+        execution {
+            sequence: 30
+        }
+        serverSideCondition {
+            whenButtonPressed: @save
+        }
+    )
+
+    process remove-app-logo (
+        name: Remove application logo
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_admin_pkg.remove_app_logo(
+                      p_app_code     => :P31_APP_CODE,
+                      p_variant_code => ptl_brand_pkg.co_variant_light
+                   );
+                end;
+                ```
+        }
+        execution {
+            sequence: 40
+        }
+        successMessage {
+            successMessage: Logo removed.
+        }
+        serverSideCondition {
+            whenButtonPressed: @remove_logo
+        }
+    )
+
+    process remove-app-dark-logo (
+        name: Remove application dark mode logo
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_admin_pkg.remove_app_logo(
+                      p_app_code     => :P31_APP_CODE,
+                      p_variant_code => ptl_brand_pkg.co_variant_dark
+                   );
+                end;
+                ```
+        }
+        execution {
+            sequence: 50
+        }
+        successMessage {
+            successMessage: Dark mode logo removed.
+        }
+        serverSideCondition {
+            whenButtonPressed: @remove_dark_logo
         }
     )
 

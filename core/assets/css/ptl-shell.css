@@ -208,6 +208,12 @@ html body.t-PageBody .t-Body-title:has(.ptl-amenu.ptl-pos-right) {
 .ptl-asearch-list small {
    color: var(--ptl-mute);
 }
+/* module-v2b: the application logo in place of the menu icon */
+.ptl-asearch-logo {
+   grid-row: span 2;
+   align-self: center;
+   display: flex;
+}
 .ptl-asearch-list [aria-selected="true"] a,
 .ptl-asearch-list a:hover {
    background: var(--ptl-accbg);

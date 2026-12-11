@@ -164,8 +164,8 @@
       qa('.mpb', root).forEach(function (block) {
         var appName = q('h2', block).textContent;
         var appCode = block.getAttribute('data-app');
-        var glyph = q('.tile[data-app="' + appCode + '"] .aic .fa', root);
-        var iconClass = glyph ? glyph.getAttribute('class') : 'fa';
+        // the icon box of the tile: its glyph, or its logo pictures (module-v2b); cloned into each result
+        var box0 = q('.tile[data-app="' + appCode + '"] .aic', root);
         qa('.mcat', block).forEach(function (cat) {
           var heading = q('h3', cat);
           var count = q('em', heading);
@@ -173,7 +173,7 @@
           qa('.mi', cat).forEach(function (item) {
             index.push({
               menu: q('span:not(.i):not(.go)', item).textContent, app: appName, category: catText,
-              href: item.getAttribute('href'), icon: iconClass, code: appCode
+              href: item.getAttribute('href'), box: box0, code: appCode
             });
           });
         });
@@ -217,12 +217,18 @@
         a.id = 'ptl-hit-' + n;
         a.setAttribute('role', 'option');
         a.className = 'ptl-app-' + h.code;
-        var ic = document.createElement('span');
-        ic.className = 'aic';
-        var glyphEl = document.createElement('span');
-        glyphEl.className = h.icon;
-        glyphEl.setAttribute('aria-hidden', 'true');
-        ic.appendChild(glyphEl);
+        var ic;
+        if (h.box) {
+          ic = h.box.cloneNode(true);
+          qa('img', ic).forEach(function (img) { img.removeAttribute('loading'); });
+        } else {
+          ic = document.createElement('span');
+          ic.className = 'aic';
+          var glyphEl = document.createElement('span');
+          glyphEl.className = 'fa';
+          glyphEl.setAttribute('aria-hidden', 'true');
+          ic.appendChild(glyphEl);
+        }
         var text = document.createElement('span');
         var title = document.createElement('b');
         title.textContent = h.menu;

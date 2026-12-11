@@ -18,6 +18,28 @@ appProcess ptl-brand-logo (
     }
 )
 
+appProcess ptl-asset (
+    name: PTL_ASSET
+    type: executeCode
+    execution {
+        point: ajaxCallback
+        sequence: 11
+    }
+    source {
+        plsqlCode:
+            ```plsql
+            begin
+               -- module-v2b (D-161): logos and the sign-in picture by kind, code, variant and version (x01 to x04);
+               -- a file that is missing or not allowed answers 404 (also on the public sign-in page)
+               ptl_brand_pkg.serve_asset;
+            end;
+            ```
+    }
+    subscription {
+        master: @/1100/ptl-asset
+    }
+)
+
 appProcess ptl-theme-css (
     name: PTL_THEME_CSS
     type: executeCode

@@ -6,6 +6,8 @@ create or replace package body ptl_brand_pkg is
    co_param_layout     constant ptl_config_param.param_code%type := 'SIGNIN_LAYOUT_CODE';
    co_process_request  constant varchar2(40 char)  := 'APPLICATION_PROCESS=PTL_ASSET';
    co_code_pattern     constant varchar2(40 char)  := '^[A-Z][A-Z0-9_]{0,29}$';
+   co_sep              constant varchar2(1 char)   := '.';
+   co_key_pattern      constant varchar2(60 char)  := '^([AB])\.([A-Z0-9_]{1,30})\.([A-Z]{0,5})\.([0-9]{1,12})$';
    co_class_pattern    constant varchar2(40 char)  := '^[a-z0-9 _-]{0,100}$';
    co_max_side         constant pls_integer        := 20000;
    co_jpeg_max_markers constant pls_integer        := 200;
@@ -97,11 +99,11 @@ create or replace package body ptl_brand_pkg is
       if sys_context('APEX$SESSION', 'APP_ID') is null then
          return null;
       end if;
+      -- friendly urls pass only x01 through: kind, code, variant and version are packed into it, dot separated
       l_base := apex_page.get_url(p_request => co_process_request, p_plain_url => true);
       return l_base || case when instr(l_base, '?') > 0 then '&' else '?' end
-             || 'x01=' || p_kind || '&x02=' || p_code
-             || case when p_variant is not null then '&x03=' || p_variant end
-             || '&x04=' || to_char(p_version, 'FM999999999999');
+             || 'x01=' || p_kind || co_sep || p_code || co_sep || p_variant || co_sep
+             || to_char(p_version, 'FM999999999999');
    end asset_url;
 
    function img_html(
@@ -487,10 +489,11 @@ create or replace package body ptl_brand_pkg is
    end not_found;
 
    procedure serve_asset is
-      l_kind    varchar2(1 char)   := upper(substr(apex_application.g_x01, 1, 1));
-      l_code    varchar2(50 char)  := upper(substr(apex_application.g_x02, 1, 50));
-      l_variant varchar2(10 char)  := upper(substr(apex_application.g_x03, 1, 10));
-      l_version varchar2(20 char)  := substr(apex_application.g_x04, 1, 20);
+      l_key     varchar2(200 char) := upper(substr(apex_application.g_x01, 1, 200));
+      l_kind    varchar2(1 char)   := substr(regexp_substr(l_key, co_key_pattern, 1, 1, null, 1), 1, 1);
+      l_code    varchar2(50 char)  := substr(regexp_substr(l_key, co_key_pattern, 1, 1, null, 2), 1, 50);
+      l_variant varchar2(10 char)  := substr(regexp_substr(l_key, co_key_pattern, 1, 1, null, 3), 1, 10);
+      l_version varchar2(20 char)  := substr(regexp_substr(l_key, co_key_pattern, 1, 1, null, 4), 1, 20);
       l_mime    varchar2(100 char);
       l_stored  number;
       l_content blob;

@@ -296,7 +296,7 @@ begin
                  dbms_lob.substr(ptl_portal_ui_pkg.get_login_brand_html(p_brand_html => 'B', p_subtitle => 'S'), 32000, 1));
    l_ok := instr(l_text, 'class="lgb ptl-sl ptl-sl--side-panel" data-ptl-signin="SIDE_PANEL"') > 0
            and instr(l_text, '<img class="lgbg"') > 0 and instr(l_text, 'alt=""') > 0
-           and instr(l_text, 'x01=B&x02=SIGNIN_BACKGROUND') > 0 and instr(l_text, 'width="120" height="40"') > 0;
+           and instr(l_text, 'x01=B.SIGNIN_BACKGROUND..') > 0 and instr(l_text, 'width="120" height="40"') > 0;
    update ptl_config_param cp set cp.param_value = 'MINIMAL_CORPORATE' where cp.param_code = 'SIGNIN_LAYOUT_CODE';
    ptl_config_pkg.refresh_cache;
    l_text := utl_i18n.unescape_reference(
@@ -311,12 +311,12 @@ begin
    l_text := utl_i18n.unescape_reference(ptl_brand_pkg.get_company_logo_html(p_alt => 'Company <&>'));
    l_ok := instr(ptl_brand_pkg.get_company_logo_html(p_alt => 'Company <&>'), '<&>') = 0
            and instr(l_text, 'ptl-logo-l ptl-plate-d') > 0 and instr(l_text, 'ptl-logo-d') = 0
-           and instr(l_text, 'alt="Company <&>"') > 0 and instr(l_text, 'x02=HEADER_LOGO&x04=') > 0;
+           and instr(l_text, 'alt="Company <&>"') > 0 and instr(l_text, 'x01=B.HEADER_LOGO..') > 0;
    update ptl_brand_asset ba set ba.content = l_svg, ba.mime_type = 'image/svg+xml', ba.file_name = 'd.svg'
     where ba.asset_code = 'HEADER_LOGO_DARK';
    l_text := utl_i18n.unescape_reference(ptl_brand_pkg.get_company_logo_html(p_alt => 'Company'));
    report('BR-14', l_ok and instr(l_text, 'ptl-logo-l ptl-has-d') > 0 and instr(l_text, 'ptl-logo-d"') > 0
-                   and instr(l_text, 'loading="lazy"') > 0 and instr(l_text, 'x02=HEADER_LOGO_DARK') > 0,
+                   and instr(l_text, 'loading="lazy"') > 0 and instr(l_text, 'x01=B.HEADER_LOGO_DARK..') > 0,
           'company logo: escaped alt, versioned url, white plate without a dark logo, dark picture when uploaded');
 
    -- BR-15: removing the dark logo and the background logs and clears the slot
@@ -349,13 +349,13 @@ begin
    values (co_app, 'LIGHT', 'a.png', 'image/png', l_png, 120, 40);
    l_text := utl_i18n.unescape_reference(ptl_brand_pkg.get_app_logo_html(co_app, null, 'i s'));
    l_ok := l_ok and instr(l_text, 'class="ptl-app-logo i s ptl-logo-l ptl-plate-d"') > 0 and instr(l_text, 'alt=""') > 0
-           and instr(l_text, 'x01=A&x02=ZZBRT_APP&x03=LIGHT') > 0;
+           and instr(l_text, 'x01=A.ZZBRT_APP.LIGHT.') > 0;
    insert into ptl_app_logo (app_code, variant_code, file_name, mime_type, content)
    values (co_app, 'DARK', 'a.svg', 'image/svg+xml', l_svg);
    l_text := utl_i18n.unescape_reference(ptl_brand_pkg.get_app_logo_html(co_app, 'ZZ test app'));
-   report('BR-17', l_ok and instr(l_text, 'ptl-has-d') > 0 and instr(l_text, 'x03=DARK') > 0
+   report('BR-17', l_ok and instr(l_text, 'ptl-has-d') > 0 and instr(l_text, '.DARK.') > 0
                    and instr(l_text, 'alt="ZZ test app"') > 0
-                   and json_value(ptl_brand_pkg.get_app_logo_json(co_app), '$.dark') like '%x03=DARK%',
+                   and json_value(ptl_brand_pkg.get_app_logo_json(co_app), '$.dark') like '%.DARK.%',
           'application logo: none -> icon; light picture (decorative alt); dark picture and JSON urls');
 
    -- BR-18: a dark logo needs the light logo; removing the light logo removes both, with change log rows

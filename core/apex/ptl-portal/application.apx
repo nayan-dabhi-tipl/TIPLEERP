@@ -45,18 +45,18 @@ app PTL-PORTAL (
     css {
         fileUrls: [
             f?p=&APP_ID.:&APP_PAGE_ID.:&APP_SESSION.:APPLICATION_PROCESS=PTL_THEME_CSS
-            #APP_FILES#ptl-ut.1.6.0.min.css
+            #APP_FILES#ptl-ut.1.7.0.min.css
             f?p=&APP_ID.:&APP_PAGE_ID.:&APP_SESSION.:APPLICATION_PROCESS=PTL_APP_COLOUR_CSS
-            #APP_FILES#ptl-login.1.6.0.min.css
-            #APP_FILES#portal.1.6.0.min.css
-            #APP_FILES#ptl-theme-switcher.1.6.0.min.css
-            #APP_FILES#ptl-design.1.6.0.min.css
+            #APP_FILES#ptl-login.1.7.0.min.css
+            #APP_FILES#portal.1.7.0.min.css
+            #APP_FILES#ptl-theme-switcher.1.7.0.min.css
+            #APP_FILES#ptl-design.1.7.0.min.css
         ]
     }
     javaScript {
         fileUrls: [
-            #APP_FILES#portal.1.6.0.min.js
-            #APP_FILES#ptl-theme-switcher.1.6.0.min.js
+            #APP_FILES#portal.1.7.0.min.js
+            #APP_FILES#ptl-theme-switcher.1.7.0.min.js
         ]
     }
     globalization {
@@ -89,7 +89,7 @@ app PTL-PORTAL (
             ```
             <link rel="apple-touch-icon" href="#APP_FILES#icons/app-icon-192.png">
             <link rel="icon" href="#APP_FILES#icons/app-icon-32.png">
-            <script src="#APP_FILES#ptl-theme-boot.1.6.0.min.js"></script>
+            <script src="#APP_FILES#ptl-theme-boot.1.7.0.min.js"></script>
             ```
     }
 

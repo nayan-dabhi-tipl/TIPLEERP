@@ -74,8 +74,8 @@ create or replace package ptl_brand_pkg is
    );
 
    -- Ajax entry point of the master application process PTL_ASSET (GET, also on the public sign-in page):
-   -- x01 kind (B brand asset, A application logo), x02 code (asset code or application code), x03 variant (A only),
-   -- x04 version. An unknown, empty or not allowed file answers 404. Never raises for a missing file.
+   -- x01 = kind.code.variant.version (friendly urls pass only x01): kind B brand asset or A application logo, code
+   -- asset code or application code, variant LIGHT/DARK (A only, else empty), version the row_version. An unknown, empty or not allowed file answers 404. Never raises for a missing file.
    procedure serve_asset;
 end ptl_brand_pkg;
 /

@@ -1,0 +1,287 @@
+page 11 (
+    name: Sign-in page
+    alias: SIGN-IN
+    title: Sign-in page
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+    comments {
+        comments: module-v1 STEP 5 (D-148). Admin Console page; every change goes through ptl_admin_pkg (validation, change log). module-v2b.
+    }
+
+    region page-title (
+        name: Sign-in page
+        type: staticContent
+        layout {
+            sequence: 1
+            slot: body
+        }
+        appearance {
+            template: @/hero
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region layout (
+        name: Layout
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P11_LAYOUT (
+        type: radioGroup
+        label {
+            label: Layout of the sign-in page
+            alignment: left
+        }
+        settings {
+            noOfCols: 1
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select sl.layout_name as d, sl.signin_layout_code as r
+                  from ptl_signin_layout sl
+                 where sl.is_active = 'Y'
+                 order by sl.display_seq
+                ```
+            displayNullValue: false
+        }
+        layout {
+            sequence: 10
+            region: @layout
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            type: expression
+            plsqlExpression: ptl_brand_pkg.get_signin_layout
+        }
+        help {
+            inlineHelpText: The same sign-in page is used by every application. It follows the company default theme and mode. On a phone every layout is a simple stacked form.
+        }
+    )
+
+    region preview (
+        name: Preview
+        type: plSqlDynamicContent
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_admin_pkg.render_signin_preview(p_layout_code => :P11_LAYOUT);
+                end;
+                ```
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Save layout
+        layout {
+            sequence: 10
+            region: @layout
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    region background (
+        name: Background picture (Hero and Side panel layouts)
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P11_BACKGROUND (
+        type: fileUpload
+        label {
+            label: Background picture
+            alignment: left
+        }
+        display {
+            displayAs: blockDropzone
+            dropzoneDesc: PNG, JPG or WebP up to 1 MB
+        }
+        storage {
+            type: appTempFiles
+            maxFileSize: 1024
+        }
+        layout {
+            sequence: 10
+            region: @background
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional
+            templateOptions: #DEFAULT#
+        }
+        help {
+            inlineHelpText: PNG, JPG or WebP (not SVG), at most the size of the parameter SIGNIN_BG_MAX_SIZE_KB. A dark overlay keeps the text readable. Without a picture the layout uses a gradient of the theme colours.
+        }
+    )
+
+    button upload_bg (
+        buttonName: UPLOAD_BG
+        label: Upload picture
+        layout {
+            sequence: 10
+            region: @background
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button remove_bg (
+        buttonName: REMOVE_BG
+        label: Remove picture
+        layout {
+            sequence: 20
+            region: @background
+            slot: previous
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--danger
+            ]
+        }
+        behavior {
+            type: standard
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: Remove the background picture? The theme gradient is used instead.
+            style: danger
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: ptl_brand_pkg.get_asset_url(ptl_brand_pkg.co_asset_signin_bg) is not null
+        }
+    )
+
+    process save-layout (
+        name: Save layout
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_admin_pkg.set_signin_layout(p_layout_code => :P11_LAYOUT);
+                end;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        successMessage {
+            successMessage: Sign-in layout saved.
+        }
+        serverSideCondition {
+            whenButtonPressed: @save
+        }
+    )
+
+    process upload-bg (
+        name: Upload background picture
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_admin_pkg.save_brand_upload(
+                      p_asset_code  => ptl_brand_pkg.co_asset_signin_bg,
+                      p_upload_name => :P11_BACKGROUND
+                   );
+                end;
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        successMessage {
+            successMessage: Background picture saved.
+        }
+        serverSideCondition {
+            whenButtonPressed: @upload_bg
+        }
+    )
+
+    process remove-bg (
+        name: Remove background picture
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_admin_pkg.remove_brand_asset(p_asset_code => ptl_brand_pkg.co_asset_signin_bg);
+                end;
+                ```
+        }
+        execution {
+            sequence: 30
+        }
+        successMessage {
+            successMessage: Background picture removed.
+        }
+        serverSideCondition {
+            whenButtonPressed: @remove_bg
+        }
+    )
+
+)

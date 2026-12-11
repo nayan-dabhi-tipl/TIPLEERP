@@ -363,7 +363,7 @@ pages['p00001-home.apx'] = page(1, 'Dashboard', 'HOME', 'Admin Console', [
 # 10 Branding (5a)
 P = 'P10_'
 pages['p00010-branding.apx'] = page(10, 'Branding', 'BRANDING', 'Branding', [
-    plsql_region('preview', 'Header preview', 10,
+    plsql_region('preview', 'Header preview (light and dark mode)', 10,
                  "begin\n   ptl_admin_pkg.render_brand_preview(p_logo_url => apex_page.get_url(\n"
                  "      p_request => 'APPLICATION_PROCESS=PTL_BRAND_LOGO', p_plain_url => true));\nend;"),
     region('company', 'Company', 'staticContent', 20),
@@ -375,22 +375,68 @@ pages['p00010-branding.apx'] = page(10, 'Branding', 'BRANDING', 'Branding', [
          help_text='1 to 5 letters or digits, for example ERP.'),
     switch(P + 'SHOW_ON_PLATE', 'Show the logo on a white plate (for dark headers)', 'company', 30,
            src=block("source", "type: sqlQuerySingleValue\nsqlQuery:" + code("sql", "select json_value(ptl_portal_pkg.get_branding_json, '$.showOnPlate') from dual"))),
-    item(P + 'LOGO', 'fileUpload', 'Logo file', 'logo', 10,
+    item(P + 'LOGO', 'fileUpload', 'Logo (light mode)', 'logo', 10,
          block('display', 'displayAs: blockDropzone\ndropzoneDesc: PNG, SVG, JPG or WebP up to 500 KB'),
          block('storage', 'type: appTempFiles\nmaxFileSize: 500'), template='@/optional',
-         help_text='PNG, SVG, JPG or WebP, at most the size of the parameter LOGO_MAX_SIZE_KB. Shown in the header of every page.'),
+         help_text='PNG, SVG, JPG or WebP, at most the size of the parameter LOGO_MAX_SIZE_KB. Shown in the header of every page and on the sign-in page. The real file type is checked; an SVG with scripts, event handlers or external references is refused.'),
+    item(P + 'LOGO_DARK', 'fileUpload', 'Logo for dark mode (optional)', 'logo', 20,
+         block('display', 'displayAs: blockDropzone\ndropzoneDesc: PNG, SVG, JPG or WebP up to 500 KB'),
+         block('storage', 'type: appTempFiles\nmaxFileSize: 500'), template='@/optional',
+         help_text='Shown instead of the light logo when the page is in dark mode. Without it, the light logo is shown on a white plate in dark mode. Needs a light logo.'),
     button('save', 'Save', 'company', 10, slot='next', hot=True),
     button('upload', 'Upload logo', 'logo', 10, slot='next', hot=True),
-    button('remove_logo', 'Remove logo', 'logo', 20, slot='previous', confirm='Remove the logo? The short name badge is shown instead.',
-           danger=True, validate=False),
+    button('remove_logo', 'Remove logo', 'logo', 20, slot='previous', confirm='Remove the logo (and the dark mode logo)? The short name badge is shown instead.',
+           danger=True, validate=False, cond=cond_expr('ptl_brand_pkg.get_asset_url(ptl_brand_pkg.co_asset_logo) is not null')),
+    button('remove_dark_logo', 'Remove dark mode logo', 'logo', 30, slot='previous', confirm='Remove the dark mode logo? The light logo is shown on a white plate in dark mode.',
+           danger=True, validate=False, cond=cond_expr('ptl_brand_pkg.get_asset_url(ptl_brand_pkg.co_asset_logo_dark) is not null')),
     process('save-branding', 'Save branding', f"begin\n   ptl_admin_pkg.save_branding(\n      p_company_name  => :{P}COMPANY_NAME,\n"
             f"      p_short_name    => :{P}SHORT_NAME,\n      p_show_on_plate => :{P}SHOW_ON_PLATE\n   );\nend;",
             10, when_button='save', success='Branding saved.'),
-    process('upload-logo', 'Upload logo', f"begin\n   ptl_admin_pkg.save_logo_upload(p_upload_name => :{P}LOGO);\nend;",
+    process('upload-logo', 'Upload logo',
+            f"begin\n   if :{P}LOGO is not null then\n      ptl_admin_pkg.save_logo_upload(p_upload_name => :{P}LOGO);\n   end if;\n"
+            f"   if :{P}LOGO_DARK is not null then\n      ptl_admin_pkg.save_brand_upload(\n"
+            f"         p_asset_code  => ptl_brand_pkg.co_asset_logo_dark,\n         p_upload_name => :{P}LOGO_DARK\n      );\n   end if;\nend;",
             20, when_button='upload', success='Logo saved.'),
-    process('remove-logo', 'Remove logo', "begin\n   ptl_admin_pkg.remove_logo;\nend;", 30,
+    process('remove-logo', 'Remove logo',
+            "begin\n   ptl_admin_pkg.remove_brand_asset(p_asset_code => ptl_brand_pkg.co_asset_logo_dark);\n"
+            "   ptl_admin_pkg.remove_logo;\nend;", 30,
             when_button='remove_logo', success='Logo removed.'),
+    process('remove-dark-logo', 'Remove dark mode logo',
+            "begin\n   ptl_admin_pkg.remove_brand_asset(p_asset_code => ptl_brand_pkg.co_asset_logo_dark);\nend;", 40,
+            when_button='remove_dark_logo', success='Dark mode logo removed.'),
 ], comment=CMT)
+
+# 11 Sign-in page (module-v2b): layout of the sign-in page of every application, background picture
+P = 'P11_'
+pages['p00011-sign-in.apx'] = page(11, 'Sign-in page', 'SIGN-IN', 'Sign-in page', [
+    region('layout', 'Layout', 'staticContent', 10),
+    item(P + 'LAYOUT', 'radioGroup', 'Layout of the sign-in page', 'layout', 10,
+         block('settings', 'noOfCols: 1'),
+         lov_sql('select sl.layout_name as d, sl.signin_layout_code as r\n  from ptl_signin_layout sl\n'
+                 " where sl.is_active = 'Y'\n order by sl.display_seq"),
+         template='@/optional', required=True, source=fn_src('ptl_brand_pkg.get_signin_layout'),
+         help_text='The same sign-in page is used by every application. It follows the company default theme and mode. On a phone every layout is a simple stacked form.'),
+    plsql_region('preview', 'Preview', 20, f"begin\n   ptl_admin_pkg.render_signin_preview(p_layout_code => :{P}LAYOUT);\nend;"),
+    button('save', 'Save layout', 'layout', 10, slot='next', hot=True),
+    region('background', 'Background picture (Hero and Side panel layouts)', 'staticContent', 30),
+    item(P + 'BACKGROUND', 'fileUpload', 'Background picture', 'background', 10,
+         block('display', 'displayAs: blockDropzone\ndropzoneDesc: PNG, JPG or WebP up to 1 MB'),
+         block('storage', 'type: appTempFiles\nmaxFileSize: 1024'), template='@/optional',
+         help_text='PNG, JPG or WebP (not SVG), at most the size of the parameter SIGNIN_BG_MAX_SIZE_KB. A dark overlay keeps the text readable. Without a picture the layout uses a gradient of the theme colours.'),
+    button('upload_bg', 'Upload picture', 'background', 10, slot='next', hot=True),
+    button('remove_bg', 'Remove picture', 'background', 20, slot='previous',
+           confirm='Remove the background picture? The theme gradient is used instead.', danger=True, validate=False,
+           cond=cond_expr('ptl_brand_pkg.get_asset_url(ptl_brand_pkg.co_asset_signin_bg) is not null')),
+    process('save-layout', 'Save layout', f"begin\n   ptl_admin_pkg.set_signin_layout(p_layout_code => :{P}LAYOUT);\nend;",
+            10, when_button='save', success='Sign-in layout saved.'),
+    process('upload-bg', 'Upload background picture',
+            f"begin\n   ptl_admin_pkg.save_brand_upload(\n      p_asset_code  => ptl_brand_pkg.co_asset_signin_bg,\n"
+            f"      p_upload_name => :{P}BACKGROUND\n   );\nend;",
+            20, when_button='upload_bg', success='Background picture saved.'),
+    process('remove-bg', 'Remove background picture',
+            "begin\n   ptl_admin_pkg.remove_brand_asset(p_asset_code => ptl_brand_pkg.co_asset_signin_bg);\nend;", 30,
+            when_button='remove_bg', success='Background picture removed.'),
+], comment=CMT + ' module-v2b.')
 
 # 20 Themes (5b)
 P = 'P20_'
@@ -591,6 +637,22 @@ pages['p00031-application.apx'] = page(31, 'Application', 'APPLICATION', 'Applic
     item(P + 'ROW_VERSION', 'hidden', None, 'app', 110, source=form_src('app', 'ROW_VERSION', 'number')),
     button('cancel', 'Cancel', 'buttons', 10, slot='close', action='da', validate=False),
     button('save', 'Save', 'buttons', 20, hot=True),
+    region('logo', 'Logo', 'staticContent', 20, 'contentBody'),
+    plsql_region('logo-preview', 'Logo preview', 10, f"begin\n   ptl_admin_pkg.render_app_logo_preview(p_app_code => :{P}APP_CODE);\nend;",
+                 template='@/blank-with-attributes', parent='logo'),
+    item(P + 'LOGO', 'fileUpload', 'Logo (light mode)', 'logo', 20,
+         block('display', 'displayAs: blockDropzone\ndropzoneDesc: PNG, SVG, JPG or WebP up to 500 KB'),
+         block('storage', 'type: appTempFiles\nmaxFileSize: 500'), template='@/optional',
+         help_text='Optional. PNG, SVG, JPG or WebP up to 500 KB, saved with Save. Shown on the portal tile, in the application header, on its home page, in the switcher and in search results; without a logo the icon is shown.'),
+    item(P + 'LOGO_DARK', 'fileUpload', 'Logo for dark mode (optional)', 'logo', 30,
+         block('display', 'displayAs: blockDropzone\ndropzoneDesc: PNG, SVG, JPG or WebP up to 500 KB'),
+         block('storage', 'type: appTempFiles\nmaxFileSize: 500'), template='@/optional',
+         help_text='Needs a light logo. Without it, the light logo is shown on a white plate in dark mode.'),
+    button('remove_logo', 'Remove logo', 'logo', 10, slot='next', confirm='Remove the logo of this application (both modes)? The icon is shown instead.',
+           danger=True, validate=False, cond=cond_expr(f'ptl_brand_pkg.get_app_logo_url(p_app_code => :{P}APP_CODE) is not null')),
+    button('remove_dark_logo', 'Remove dark mode logo', 'logo', 20, slot='next', confirm='Remove the dark mode logo of this application?',
+           danger=True, validate=False,
+           cond=cond_expr(f'ptl_brand_pkg.get_app_logo_url(p_app_code => :{P}APP_CODE, p_variant_code => ptl_brand_pkg.co_variant_dark) is not null')),
     form_init('app'),
     process('save-app', 'Save application',
             "begin\n   ptl_admin_pkg.save_app(\n" + ",\n".join(
@@ -598,6 +660,20 @@ pages['p00031-application.apx'] = page(31, 'Application', 'APPLICATION', 'Applic
                 ['APP_CODE', 'APP_NAME', 'DESCRIPTION', 'APP_GROUP_NAME', 'APEX_APP_ALIAS', 'HOME_PAGE_ALIAS', 'ICON_CLASS',
                  'COLOR_HEX', 'DISPLAY_SEQ', 'IS_ACTIVE', 'ROW_VERSION']) + "\n   );\nend;",
             20, when_button='save', success='Application saved.'),
+    process('save-app-logo', 'Save application logo',
+            f"begin\n   if :{P}LOGO is not null then\n      ptl_admin_pkg.save_app_logo_upload(\n         p_app_code     => :{P}APP_CODE,\n"
+            f"         p_variant_code => ptl_brand_pkg.co_variant_light,\n         p_upload_name  => :{P}LOGO\n      );\n   end if;\n"
+            f"   if :{P}LOGO_DARK is not null then\n      ptl_admin_pkg.save_app_logo_upload(\n         p_app_code     => :{P}APP_CODE,\n"
+            f"         p_variant_code => ptl_brand_pkg.co_variant_dark,\n         p_upload_name  => :{P}LOGO_DARK\n      );\n   end if;\nend;",
+            30, when_button='save'),
+    process('remove-app-logo', 'Remove application logo',
+            f"begin\n   ptl_admin_pkg.remove_app_logo(\n      p_app_code     => :{P}APP_CODE,\n"
+            f"      p_variant_code => ptl_brand_pkg.co_variant_light\n   );\nend;",
+            40, when_button='remove_logo', success='Logo removed.'),
+    process('remove-app-dark-logo', 'Remove application dark mode logo',
+            f"begin\n   ptl_admin_pkg.remove_app_logo(\n      p_app_code     => :{P}APP_CODE,\n"
+            f"      p_variant_code => ptl_brand_pkg.co_variant_dark\n   );\nend;",
+            50, when_button='remove_dark_logo', success='Dark mode logo removed.'),
     close_dialog(),
     cancel_da(),
 ], modal=True, comment=CMT)
@@ -987,7 +1063,8 @@ pages['p00090-change-log.apx'] = page(90, 'Change log', 'CHANGE-LOG', 'Change lo
 ], comment=CMT + ' Read only.')
 
 # ------------------------------------------------------------------ write the application
-NAV = [('home', 'Dashboard', 'fa-dashboard', 1), ('branding', 'Branding', 'fa-image', 10), ('themes', 'Themes', 'fa-paint-brush', 20),
+NAV = [('home', 'Dashboard', 'fa-dashboard', 1), ('branding', 'Branding', 'fa-image', 10),
+       ('sign-in', 'Sign-in page', 'fa-sign-in', 11), ('themes', 'Themes', 'fa-paint-brush', 20),
        ('customizer', 'Theme customizer', 'fa-palette', 21), ('applications', 'Applications', 'fa-cubes', 30),
        ('menus', 'Menus', 'fa-bars', 40), ('categories', 'Menu categories', 'fa-tags', 50),
        ('roles', 'Roles and access', 'fa-key', 60), ('users', 'Users', 'fa-users', 70),
@@ -1024,11 +1101,24 @@ def main():
                       f'            #APP_FILES#ptl-login.{VERSION}.min.css\n            #APP_FILES#ptl-admin.{VERSION}.min.css\n')
     app = app.replace(f'        fileUrls: #APP_FILES#ptl-theme-switcher.{VERSION}.min.js',
                       f'        fileUrls: [\n            #APP_FILES#ptl-theme-switcher.{VERSION}.min.js\n            #APP_FILES#ptl-admin.{VERSION}.min.js\n        ]')
+    # module-v2b: the console has no application menu of Phase 04 (the starter has it since module-v2 PART D): its
+    # files, its Ajax processes, its Page 0 region and deep linking are not copied; the admin script takes its place
+    app = app.replace(f'            #APP_FILES#ptl-shell.{VERSION}.min.css\n', '')
+    app = app.replace(f'            #APP_FILES#ptl-shell.{VERSION}.min.js\n', f'            #APP_FILES#ptl-admin.{VERSION}.min.js\n')
+    app = app.replace('        deepLinking: true\n', '')
     app = re.sub(r'checksumSalt: [0-9A-F]+', 'checksumSalt: ' + secrets.token_hex(32).upper(), app)
     app = app.replace('            staticValue: PTL Starter', '            staticValue: Admin Console')
     app = re.sub(r'    appSetting APP_CODE \(.*?\n    \)\n', '    appSetting APP_CODE (\n        value {\n            onUpgradeKeepValue: true\n        }\n    )\n', app, flags=re.S)
     app = re.sub(r'\n    appSetting PTL_STARTER_VERSION \(.*?\n    \)\n', '\n', app, flags=re.S)
     (DST / 'application.apx').write_text(app)
+    procs = (DST / 'shared-components/app-processes.apx').read_text()
+    procs = re.sub(r'appProcess ptl-(save-menu-pref|reset-menu-pref|app-search) \(.*?\n\)\n\n?', '', procs, flags=re.S)
+    (DST / 'shared-components/app-processes.apx').write_text(procs)
+    gp = (DST / 'pages/p00000-global-page.apx').read_text()
+    gp = re.sub(r'    region ptl-app-menu \(.*?\n    \)\n\n', '', gp, flags=re.S)
+    (DST / 'pages/p00000-global-page.apx').write_text(gp)
+    for f in (DST / 'shared-components/static-files').glob('ptl-shell.*'):
+        f.unlink()
     # authorization: own scheme, evaluated on every page view (a revoked administrator is refused at once)
     (DST / 'shared-components/authorizations.apx').write_text(textwrap.dedent('''\
     authorization ptl-admin-console (
@@ -1047,6 +1137,7 @@ def main():
     '''))
     # navigation list
     lists = (DST / 'shared-components/lists.apx').read_text()
+    lists = re.sub(r'    entry menu-(customize|reset) \(.*?\n    \)\n\n?', '', lists, flags=re.S)
     entries = []
     for i, (eid, label, icon, pg) in enumerate(NAV, 1):
         entries.append(textwrap.dedent(f'''\
@@ -1073,6 +1164,7 @@ def main():
     (DST / 'shared-components/lists.apx').write_text(lists)
     # static files: admin css/js
     sf = (DST / 'shared-components/static-files.apx').read_text()
+    sf = re.sub(r'file "ptl-shell\.[^"]*" \(.*?\n\)\n\n?', '', sf, flags=re.S)
     for f, mime in ((f'ptl-admin.{VERSION}.min.css', 'text/css'), (f'ptl-admin.{VERSION}.min.js', 'application/javascript')):
         sf += f'\nfile "{f}" (\n    mimeType: {mime}\n    charSet: utf-8\n)\n'
     (DST / 'shared-components/static-files.apx').write_text(sf)

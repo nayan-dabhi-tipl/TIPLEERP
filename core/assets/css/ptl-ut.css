@@ -683,3 +683,31 @@ html .ck-content hr { background: var(--ptl-line); }
 /* column headings that are sort links sit on the table-header colour: they use the body text colour (the checked pair
    TEXT_MAIN on TABLE_HEADER_BG), not the link colour */
 html .t-Report-report th a, html .a-Report-SortHeading-Anchor--event, html .a-IRR-headerLink, html .a-GV-headerLabel { color: var(--ptl-ink); }
+
+/* ---------------------------------------------------------------- logos (module-v2b, ptl_brand_pkg markup)
+   .ptl-logo-l the light picture, .ptl-logo-d the optional dark picture (shown only in dark mode, the light one is then
+   hidden when it carries .ptl-has-d); without a dark picture the light one stands on a white plate in dark mode
+   (.ptl-plate-d), and always when the company chose "show on plate" (.ptl-plate). Width and height attributes come
+   from the stored picture size, so the box is reserved before the picture loads (no layout shift); the picture keeps
+   its aspect ratio inside the box (object-fit: contain). */
+img.ptl-logo-d { display: none !important; }
+html[data-ptl-mode="dark"] img.ptl-logo-l.ptl-has-d { display: none !important; }
+html[data-ptl-mode="dark"] img.ptl-logo-d { display: block !important; }
+img.ptl-logo-l, img.ptl-logo-d { object-fit: contain; height: auto; }
+img.ptl-plate, html[data-ptl-mode="dark"] img.ptl-plate-d {
+   background: var(--ptl-logo-plate-bg, white);
+   border-radius: 6px;
+   padding: 3px 6px;
+   box-sizing: content-box;
+}
+/* application logos: a square box of the icon's size, the picture fitted inside */
+img.ptl-app-mark, img.ptl-amenu-icon, img.ptl-soon-logo, img.ptl-home-logo { object-fit: contain; flex: none; }
+.t-Header img.ptl-app-mark { width: 1.5rem; height: 1.5rem; margin-right: 0.5rem; vertical-align: middle; }
+.t-Header .ptl-app-name:has(img.ptl-app-mark) { display: inline-flex; align-items: center; }
+img.ptl-amenu-icon { width: 1.25rem; height: 1.25rem; padding: 0; }
+img.ptl-amenu-icon.ptl-plate-d { padding: 1px; border-radius: 3px; }
+img.ptl-soon-logo { display: block; width: 4rem; height: 4rem; margin: 0 auto; }
+img.ptl-home-logo { display: inline-block; width: 2rem; height: 2rem; margin-right: 0.6rem; vertical-align: -0.35rem; }
+img.ptl-app-mark.ptl-plate-d, img.ptl-soon-logo.ptl-plate-d, img.ptl-home-logo.ptl-plate-d { padding: 2px; }
+html[data-ptl-mode="dark"] img.ptl-soon-logo.ptl-logo-d, html[data-ptl-mode="dark"] img.ptl-home-logo.ptl-logo-d { display: inline-block !important; }
+html[data-ptl-mode="dark"] img.ptl-soon-logo.ptl-logo-d { display: block !important; }

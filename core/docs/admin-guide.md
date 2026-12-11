@@ -23,10 +23,11 @@ open the record again and repeat your change.
 | Screen | What you do there |
 |---|---|
 | Dashboard | Counts (active applications, menus, users, applications not built yet, changes in the last 7 days), core version, the latest changes and the latest logged errors. |
-| Branding | Company name, short name (1 to 5 letters or digits, shown when there is no logo), logo upload, "show the logo on a white plate", live header preview. |
+| Branding | Company name, short name (1 to 5 letters or digits, shown when there is no logo), logo upload (light mode and an optional dark mode logo), "show the logo on a white plate", header preview in light and dark mode. |
+| Sign-in page | The layout of the sign-in page of every application (5 layouts, live preview) and the optional background picture of the Hero and Side panel layouts. |
 | Themes | Which themes users may choose; the company default theme and mode (Light, Dark or System); one icon colour for all applications; copy a theme into a client theme. |
 | Theme customizer | Change the 26 colours of a client theme (7 groups), start from a preset, check contrast, Save / Cancel / Reset / Copy CSS. |
-| Applications | Add, edit, order and deactivate applications: name, group, icon, colour, APEX application. |
+| Applications | Add, edit, order and deactivate applications: name, group, icon, colour, APEX application, logo (light and optional dark). |
 | Menus | Add, edit, order and deactivate the menu entries of one application; link each to a page or to Coming soon. |
 | Menu sync | Compare an application's APEX pages with its menus (New / Changed / Removed) and apply the chosen lines. |
 | Menu categories | The groups of menu entries (Masters, Transactions, Reports, ...): add, edit, order, delete when unused. |
@@ -39,10 +40,49 @@ open the record again and repeat your change.
 
 ## 3. Branding
 
-- **Logo:** PNG, JPG, WebP or SVG, at most 500 KB. The file is checked: its type must match its content, and an SVG
-  may not contain scripts, event handlers or links to other sites. A refused file shows the reason; nothing is saved.
-- **Remove logo** goes back to the short name in the header.
-- The preview at the top shows the header as users will see it.
+- **Logo (light mode):** PNG, JPG, WebP or SVG, at most 500 KB (parameter `LOGO_MAX_SIZE_KB`). Choose the file and
+  press **Upload logo**. The file is checked before anything is saved:
+  - its real type is read from its content: a file whose extension or type does not match its content (for example a
+    web page renamed `.png`) is refused;
+  - an SVG may not contain scripts, `foreignObject`, event handlers (`onload=` ...), links to other files or sites,
+    `data:` addresses, style sheet imports, `<!DOCTYPE>` or entities. A refused file shows the reason.
+- **Logo for dark mode (optional):** the same rules. It is shown instead of the light logo when a user works in dark
+  mode. Without it, the light logo is shown on a small white plate in dark mode, so a dark logo stays readable. A dark
+  mode logo needs a light logo.
+- **Remove logo** removes both logos: the header shows the short name badge again. **Remove dark mode logo** removes only
+  the dark one.
+- The preview at the top shows the header twice: in light mode and in dark mode, whatever mode you are working in.
+- The logo keeps its proportions and is fitted into the header; the space is reserved before the picture loads, so the
+  page does not jump. Screen readers read the company name.
+- Every upload and removal is written to the change log. Logos are client configuration: an upgrade never changes them.
+
+## 3a. Sign-in page
+
+Every application uses the same sign-in page; its layout is chosen here for the whole company.
+
+1. Open **Sign-in page**.
+2. Choose a layout. The preview below changes at once (nothing is saved yet):
+
+   | Layout | Look |
+   |---|---|
+   | Split (default) | Two panels: brand, headline and application icons on the left, the form on the right. |
+   | Centered card | The brand and the headline above one card with the form, in the middle of a soft background. |
+   | Hero | A full-screen picture (or the theme gradient) with the headline, and the form on a glass card. |
+   | Side panel | The picture (or the theme gradient) fills the page; the form is a full-height panel on the right. |
+   | Minimal corporate | A plain page with a thin accent line: the brand, the headline and the form in one narrow column. |
+
+3. Press **Save layout**. The next sign-in page shown uses it (within the configuration cache time, parameter
+   `CONFIG_CACHE_SECONDS`).
+
+- Every layout follows the **company default theme and mode** (Themes screen), including the design profiles of the
+  premium themes (glass, rounded corners, shadows, motion). With "reduce transparency" or "reduce motion" set in the
+  operating system the page uses solid surfaces and no animation.
+- On a phone every layout becomes the same simple form: the brand at the top, the form below.
+- **Background picture** (Hero and Side panel only): PNG, JPG or WebP (not SVG), at most 1 MB (parameter
+  `SIGNIN_BG_MAX_SIZE_KB`). Choose the file and press **Upload picture**. A dark overlay is always laid over the picture
+  and the text is white, so any picture stays readable. **Remove picture** goes back to the gradient of the theme
+  colours. The other layouts never show the picture.
+- The layout and the picture are client configuration (never changed by an upgrade); every change is in the change log.
 
 ## 4. Themes and the customizer
 
@@ -73,6 +113,13 @@ open the record again and repeat your change.
 - **Deactivate** hides the application for everyone; nothing is deleted, its history stays.
 - **Order** is the position on the portal strip; **Colour** is a `#rrggbb` value; **Icon** is a Font APEX class
   (`fa-...`).
+- **Logo (optional):** open the application, choose a logo file (light mode) and, if you have one, a dark mode logo,
+  and press **Save**. Same rules as the company logo (PNG, JPG, WebP or SVG, at most 500 KB, real type checked, unsafe
+  SVG refused). The logo replaces the icon on the portal tile, in the portal panels and search, in the application
+  header, on the application home page, on its Coming soon pages, in the application switcher and in the in-app
+  search. Without a dark mode logo the light one stands on a white plate in dark mode. **Remove logo** (both modes) or
+  **Remove dark mode logo** go back; without a logo the icon is shown. The logo of an existing application can be added
+  at any time; for a new application save it first or choose the files when you create it.
 
 ## 6. Menus and menu sync
 

@@ -29,22 +29,22 @@ file "ptl-theme.css" (
     charSet: utf-8
 )
 
-file "ptl-ut.1.6.0.min.css" (
+file "ptl-ut.1.7.0.min.css" (
     mimeType: text/css
     charSet: utf-8
 )
 
-file "ptl-theme-switcher.1.6.0.min.css" (
+file "ptl-theme-switcher.1.7.0.min.css" (
     mimeType: text/css
     charSet: utf-8
 )
 
-file "ptl-theme-switcher.1.6.0.min.js" (
+file "ptl-theme-switcher.1.7.0.min.js" (
     mimeType: text/javascript
     charSet: utf-8
 )
 
-file "ptl-login.1.6.0.min.css" (
+file "ptl-login.1.7.0.min.css" (
     mimeType: text/css
     charSet: utf-8
 )
@@ -57,12 +57,12 @@ file "Montserrat-latin-wght.woff2" (
     mimeType: font/woff2
 )
 
-file "ptl-design.1.6.0.min.css" (
+file "ptl-design.1.7.0.min.css" (
     mimeType: text/css
     charSet: utf-8
 )
 
-file "ptl-theme-boot.1.6.0.min.js" (
+file "ptl-theme-boot.1.7.0.min.js" (
     mimeType: text/javascript
     charSet: utf-8
 )
