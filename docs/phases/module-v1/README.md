@@ -170,3 +170,19 @@ DEF-mv2-01 (applications without menus); demo check, full menu shell check (99 c
 after the parallel sessions were stopped and their leftovers removed; backup `~/dcm-backups/20261210-140059`. Results and
 open items: [test-results.md](test-results.md); the project lead's browser test: [final-browser-checklist.md](final-browser-checklist.md)
 (sections 2a, 2b and 5a).
+
+## module-v2b (2026-12-10 to 2026-12-11, D-160 to D-163 PROPOSED) - sign-in layouts and logos, tag `module-v2b-ready`
+The project lead's module-v2b brief, on the same branch. Step 1 (database): upgrade `0012_signin_layouts_logos.sql`
+(core 1.5.0), `ptl_brand_pkg`, admin API, tests BR-01..BR-20. PART 1: five sign-in layouts (SPLIT default, CENTERED_CARD,
+HERO, SIDE_PANEL, MINIMAL_CORPORATE) chosen on console page 11 "Sign-in page"; an optional background picture for HERO and
+SIDE_PANEL. PART 2: company logos light/dark (console page 10) and application logos light/dark (page 31) in the header,
+portal tiles, search, switcher, application home and in-app search; pictures served by the master process PTL_ASSET
+(D-161) with type detection by content and strict SVG rules (D-163). Assets 1.7.0, starter 1.3.0, all core and DCM
+applications synced and imported (one at a time, quick demo check after each).
+
+How to use: Admin Console > Sign-in page (layout, background picture, preview); Branding (company logos); Applications >
+an application (its logos). Checks: `tools/test/check_signin_layouts.js`, `tools/test/check_logos.js`,
+`core/database/tests/module_v2b_brand_tests.sql` (in suite R).
+
+Results: [test-results.md](test-results.md) section "module-v2b". Suite R ran without the sample fixture window (1138/1139
+stay removed): 20 of 31 steps pass, 11 need the sample fixture and are not proved in this run (open item).

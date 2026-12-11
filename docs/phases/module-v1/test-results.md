@@ -243,7 +243,31 @@ pages score 97/100 in the other form factor; network outliers during the intermi
 DEMO-FIN and DEMO-INV, which are not installed outside the fixture window. Not a product defect; no business application was
 scored in this run (in `mv2-e` DEMO-FIN and DEMO-INV scored 100/100).
 
-Screenshots: `~/ptl-screenshots/module-v2b/` (outside the repository).
+Screenshots: `~/ptl-screenshots/module-v2b/` (outside the repository): 44 from the logo and sign-in checks, 36 from theme coverage.
+
+### Suite R (once, without the sample fixture window)
+
+The project lead kept the sample applications 1138/1139 removed, so the fixture window (D-136, D-153) was **not opened**
+and suite R ran once on the demo state: `mv2b` (`--keep-going --with-proof`, 73 min), then only the steps whose failure
+was not caused by the missing sample fixture were repeated (`mv2b2`, `mv2b3`, `mv2b4`, `mv2b5`).
+
+| Step | `mv2b` | Cause | Final |
+|---|---|---|---|
+| gate self-test, module_v2 hook and menu tests, upgrade core, smoke, starter, login, admin console, theme coverage, new app, sync apps, sync check, docs links, rename, counts | PASS | - | PASS |
+| module_v1_admin_tests, module_v2_theme_tests | FAIL | ORA-17868 (intermittent DNS failure of the local resolver: no connection, nothing ran) | PASS in `mv2b2` |
+| check_core | FAIL C-09 | module-v2b added the neutral scrim `#000000b8` (minified `ptl-login.css`) and the SVG namespace and `example.org` URIs of the SVG upload tests | allow-list entries with reasons; PASS in `mv2b2` (C-01..C-09) |
+| upgrade_proof | FAIL | the setup counted every `ptl_user_pref` row (demo users now hold 3 saved menu choices); then the client tables `ptl_app_logo` and the CLIENT rows of `ptl_theme_design_token` were empty in DEV | setup counts only its own user and fills both tables with invisible test rows (logo of an inactive application, a temporary inactive CLIENT theme), cleanup removes them; PASS in `mv2b4`, client data (C-07 strict) and counts equal |
+| module_v2b_brand_tests (added to suite R) | - | - | PASS in `mv2b5` (BR-01..BR-20) |
+| access | FAIL | 80 PASS; the 8 FAILs are the deep link and Recent pages parts, which open FIN of the sample users | **not proved** (needs the sample fixture) |
+| phase_01, phase_02, phase_03, phase_03b database tests | FAIL | `ORA-20201 Portal user PRIYA/RAHUL not found or inactive`, `ORA-01403`: the sample users are inactive outside the window | **not proved** (needs the sample fixture) |
+| landing_fit, landing_axe, identity | FAIL | copies of the sample users see no FIN menus/panels | **not proved** (needs the sample fixture) |
+| meta, css_defaults, login_error | FAIL | they open DEMO-FIN / DEMO-INV, which are not installed; login_error PASSES for PTL-MASTER and PTL-PORTAL | **not proved** (needs the sample fixture) |
+
+**Result: suite R is not complete.** 20 of 31 steps pass (with the fixes above). 11 steps cannot be proved without the sample
+fixture; none of them showed a product error, and the parts that need no sample data pass. Their last full PASS is `mv2-e2` / `mv2-e`
+(2026-12-10, core 1.4.0); module-v2b did not change the code they test except the sign-in page (proved by `login`,
+`check_signin_layouts.js` and Lighthouse) and the logos (proved by `check_logos.js`). Open item: the ZZ fixture of
+module-v2 PART C3, or one fixture window approved by the project lead.
 
 ## Open items
 
@@ -265,3 +289,10 @@ Screenshots: `~/ptl-screenshots/module-v2b/` (outside the repository).
   application menu); take a new baseline with `shoot_premium.js --set classic` before the next theme change. The
   greeting mask of `shoot_premium.js` could also cover the role line next to the greeting (time of day changes its place).
 - `shoot_premium.js` stops at the first navigation timeout (30 s); a rerun with `--themes` completes the set.
+- module-v2b: 11 steps of suite R (phase 01-03b database tests, access deep link/Recent pages, landing fit/axe, identity,
+  meta, css defaults, login error for DEMO-FIN) need the sample users and DEMO applications; with 1138/1139 removed they
+  were not proved. Needs the ZZ fixture (PART C3 plan above) or one fixture window approved by the project lead.
+- module-v2b: Lighthouse scored no business application in this run (the copied sample user has only DEMO applications);
+  `check_lighthouse.js` could take a demo user's copy instead.
+- C-07 prints NOTE "column not in the manifest" for `ptl_brand_asset.image_width/image_height` (module-v2b) and
+  `ptl_app.app_group_name`; the snapshot still hashes the listed columns, the new ones are not covered yet.
