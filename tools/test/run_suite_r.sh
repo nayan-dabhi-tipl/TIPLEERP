@@ -89,7 +89,7 @@ run_step gate_selftest python3 tools/test/suite_gate.py --selftest
 bash tools/test/counts.sh snapshot "suite-$label" > "$out/counts-snapshot.log" 2>&1 && counted=1
 for s in phase_01_tests phase_02_db_tests phase_03_db_tests phase_03b_core_tests module_v1_admin_tests; do run_step "$s" sql_script "$s"; done
 # module-v2 (PART B, C1, D): independent of the sample data (temporary ZZ rows, rolled back or removed)
-for s in module_v2_hook_tests module_v2_theme_tests module_v2_menu_tests; do run_step "$s" sql_script "$s"; done
+for s in module_v2_hook_tests module_v2_theme_tests module_v2_menu_tests module_v2b_brand_tests; do run_step "$s" sql_script "$s"; done
 run_step check_core   bash core/tools/check_core.sh --with-snapshots --with-apps
 [ "$proof" = 1 ] && run_step upgrade_proof bash core/tools/upgrade_proof.sh
 run_step upgrade_core bash tools/test/check_upgrade_core.sh

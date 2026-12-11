@@ -54,6 +54,11 @@ begin
       delete from ptl_user u where u.user_name = 'ZZ_UPG_USER';
       delete from ptl_hook h where h.procedure_name = 'zz_upg_probe_pkg.noop';
       delete from ptl_change_log cl where cl.source_code = 'ZZ_UPG_PROOF';
+      -- module-v2b: the test rows of the two client tables that may be empty in DEV
+      delete from ptl_app_logo al where al.file_name = 'zz-upg-proof.png';
+      delete from ptl_theme_design_token t where t.theme_code = 'ZZ_UPG_THEME';
+      delete from ptl_theme_variant t where t.theme_code = 'ZZ_UPG_THEME';
+      delete from ptl_theme t where t.theme_code = 'ZZ_UPG_THEME';
       commit;
    exception
       when others then
