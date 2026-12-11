@@ -269,6 +269,13 @@ fixture; none of them showed a product error, and the parts that need no sample 
 `check_signin_layouts.js` and Lighthouse) and the logos (proved by `check_logos.js`). Open item: the ZZ fixture of
 module-v2 PART C3, or one fixture window approved by the project lead.
 
+### Backup and final state (module-v2b)
+
+`bash tools/backup/backup_all.sh ptl` -> `~/dcm-backups/20261211-163323`: `MANIFEST.sha256` 854 lines, `sha256sum -c` OK,
+APEXlang export of 17 applications (1100-1103, 1110-1122). Final state: 0 `ZZ` users, themes, roles and objects; 0 invalid
+objects; no error-log row on 2026-12-11; fixture window closed, 13 client and 0 sample applications active, ids 1138 and
+1139 free.
+
 ## Open items
 
 - ~~Hook points are not called by the core flows (D-152)~~: done in module-v2 PART C1 (HK-01..HK-14 PASS).
