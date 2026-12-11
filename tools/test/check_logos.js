@@ -27,7 +27,7 @@ const results = [];
 
 function check(name, ok, detail) {
   results.push({ name, ok });
-  console.log((ok ? 'PASS ' : 'FAIL ') + name + (detail && !ok ? ' - ' + String(detail).slice(0, 200) : ''));
+  console.log((ok ? 'PASS ' : 'FAIL ') + name + (detail && !ok ? ' - ' + String(detail).slice(0, 400) : ''));
 }
 
 function baseUrl() {
@@ -109,6 +109,10 @@ async function main() {
       `insert into ptl_user_role (user_id, role_id) select c.id, ur.role_id from ptl_user c join ptl_user_role ur ` +
       `on ur.user_id = ${sourceId} where c.user_name = '${USER}';\n` +
       `begin ptl_auth_pkg.set_password(p_username => '${USER}', p_new_password => '${fs.readFileSync(pwFile, 'utf8')}'); end;\n/\n` +
+      // a saved menu choice (as check_theme_coverage.js): the application opens without the modal first-visit menu
+      // dialog, which would take the focus from the in-app search (the dialog itself is tested by check_menu_shell.js)
+      `insert into ptl_user_pref (user_id, app_id, position_code, display_code) select u.id, null, 'TOP', 'ICON_LABEL' ` +
+      `from ptl_user u where u.user_name = '${USER}';\n` +
       `update ptl_user set must_change_password = 'N' where user_name = '${USER}';\ncommit;`);
     if (slotL && slotD) {
       await brand.setSlot('HEADER_LOGO', brand.testLogo(false), 'image/png', 'zz-test-logo.png', 160, 40);
@@ -203,13 +207,30 @@ async function main() {
     check(`${appA[0]} home with logos: axe 0`, v.length === 0, v.join(','));
     if (SHOTS) { await page.screenshot({ path: path.join(SHOTS, 'app-header-logo-1366.png') }); }
     const input = await page.$('.ptl-asearch input');
+    const ajax = [];   // the Ajax answers during the in-app search (shown only when the check fails)
+    page.on('response', async (r) => {
+      if (r.url().includes('ajax') || r.request().method() === 'POST') {
+        const body = await r.text().catch(() => '');
+        ajax.push(r.status() + ' ' + body.slice(0, 60).replace(/\s+/g, ' '));
+      }
+    });
     if (input) {
       const mterm = await page.$eval('.ptl-amenu-nav a', (a) => a.textContent.trim()).catch(() => null);
       await input.click();
       await input.type((mterm || appA[2]).slice(0, 5));
       await page.waitForSelector('#ptl-asearch-list li a', { timeout: 5000 }).catch(() => null);
       const sres = await page.$$eval('#ptl-asearch-list li a', (l) => l.map((a) => !!a.querySelector('.ptl-asearch-logo img')));
-      check('in-app search results show the application logo', sres.length > 0 && sres.some((x) => x), JSON.stringify(sres.slice(0, 4)));
+      const listText = await page.$eval('#ptl-asearch-list', (u) => (u.hidden ? 'hidden: ' : '') + u.textContent.trim().slice(0, 80))
+        .catch(() => 'no list');
+      const state = await page.evaluate(() => {
+        const i = document.querySelector('.ptl-asearch-input');
+        const r = i ? i.getBoundingClientRect() : null;
+        return { value: i && i.value, focus: (document.activeElement || {}).id || (document.activeElement || {}).tagName,
+          box: r && [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)],
+          apex: !!(window.apex && window.apex.server && window.apex.server.process) };
+      });
+      check('in-app search results show the application logo', sres.length > 0 && sres.some((x) => x),
+        JSON.stringify({ term: (mterm || appA[2]).slice(0, 5), hits: sres.slice(0, 4), list: listText, ajax, state }));
     } else {
       console.log('SKIP in-app search: the application menu of this user has no search');
     }
