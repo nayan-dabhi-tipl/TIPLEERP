@@ -1,6 +1,7 @@
 -- ====================================================================================================
 -- view : ptl_admin_app_v
--- Applications with their APEX link state, menus and roles.
+-- Applications with their APEX link state, menus, roles, users and App Admins.
+-- Phase C (D-166): users = role access UNION direct access (ptl_app_user).
 -- Admin Console (module-v1 STEP 5, D-148). Read only; changes go through ptl_admin_pkg.
 -- ====================================================================================================
 create or replace view ptl_admin_app_v as
@@ -21,6 +22,24 @@ select a.app_code,
        (select count(*) from ptl_menu m where m.app_id = a.id) as menu_count,
        (select count(*) from ptl_menu m where m.app_id = a.id and m.is_active = 'Y') as active_menu_count,
        (select count(*) from ptl_role_app ra where ra.app_id = a.id) as role_count,
+       (select count(*)
+          from ptl_user u
+         where exists (select null
+                         from ptl_user_role ur
+                         join ptl_role r
+                           on r.id = ur.role_id
+                         join ptl_role_app ra
+                           on ra.role_id = r.id
+                        where ur.user_id = u.id
+                          and r.is_active = 'Y'
+                          and ra.app_id = a.id)
+            or exists (select null from ptl_app_user au where au.user_id = u.id and au.app_id = a.id)) as user_count,
+       (select listagg(u.full_name, ', ') within group (order by u.full_name)
+          from ptl_app_user au
+          join ptl_user u
+            on u.id = au.user_id
+         where au.app_id = a.id
+           and au.access_level = 'APP_ADMIN') as app_admin_names,
        a.updated_by,
        a.updated_at
   from ptl_app a

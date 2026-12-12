@@ -282,16 +282,18 @@ create or replace package body ptl_admin_pkg is
       if l_user is null then
          return co_no;
       end if;
-      return ptl_portal_pkg.is_admin(p_user_name => l_user);
+      -- Phase C (D-166): the Module Admin, or an App Admin of at least one application
+      return ptl_access_pkg.is_console_user(p_user_name => l_user);
    exception
       when others then
          log_unexpected(p_routine => 'is_console_user');
          raise;
    end is_console_user;
 
+   -- configuration changes stay with the Module Admin (an App Admin also opens the console, Phase C)
    procedure assert_admin is
    begin
-      if is_console_user = co_no then
+      if ptl_access_pkg.is_module_admin(p_user_name => ptl_session_pkg.find_user_name) = co_no then
          raise_application_error(co_err_not_admin, 'Only an ERP administrator may change the configuration.');
       end if;
    end assert_admin;

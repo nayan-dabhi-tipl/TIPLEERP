@@ -312,7 +312,8 @@ create or replace package body ptl_portal_ui_pkg is
       l_selected_app ptl_app.app_code%type := get_selected_app_code;
       l_apps  pls_integer;
       l_total pls_integer;
-      l_admin varchar2(1 char) := ptl_portal_pkg.is_admin(p_user_name => ptl_session_pkg.get_user_name);
+      -- Phase C (D-166): the Admin Console tile is for the Module Admin and every App Admin
+      l_admin varchar2(1 char) := ptl_access_pkg.is_console_user(p_user_name => ptl_session_pkg.get_user_name);
    begin
       if l_selected_app is null and l_admin = ptl_portal_pkg.co_no then
          return null;
@@ -337,7 +338,7 @@ create or replace package body ptl_portal_ui_pkg is
          put(l_html, app_box(r.app_code, r.icon_class) || '<b>' || esc(r.app_name) || '</b><small>' || r.menu_count);
          put(l_html, ' menus</small></a>');
       end loop;
-      -- administrators: a tile to the Admin Console (a plain link, it has no menu panel)
+      -- Module Admin and App Admins: a tile to the Admin Console (a plain link, it has no menu panel)
       if l_admin = ptl_portal_pkg.co_yes then
          put(l_html, '<a class="tile ptl-admin-tile" href="' || attr(apex_page.get_url(
                         p_application => ptl_shell_pkg.co_admin_alias, p_page => ptl_shell_pkg.co_home_page_alias)));

@@ -8,3 +8,7 @@ upgrade/0001_add_portal_base_url.sql	undeclared-row-addition	ptl_config_param
 upgrade/0013_signin_background_per_layout.sql	c01-client-destructive	^delete from ptl_brand_asset$
 # 0013: "comment on column ptl_signin_layout.uses_background" is a ptl_ column; the name scanner reads table.column as one name.
 upgrade/0013_signin_background_per_layout.sql	c01-foreign-object	^ptl_signin_layout\.uses_background$
+# 0014 (Phase C, D-166): "comment on column ptl_app_user.<column>" names ptl_ columns; the name scanner reads only the part
+# after the dot. The audit trigger "for insert or update on ptl_app_user" is read as "update on".
+upgrade/0014_app_user_access.sql	c01-foreign-object	^ptl_app_user\.[a-z_]+$
+upgrade/0014_app_user_access.sql	c01-foreign-object	^on$

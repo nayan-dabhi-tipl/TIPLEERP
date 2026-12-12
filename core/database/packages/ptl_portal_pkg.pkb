@@ -131,35 +131,13 @@ create or replace package body ptl_portal_pkg is
    -- access
    -- -------------------------------------------------------------------------------------------------
 
+   -- Phase C (D-166): the one access check is ptl_access_pkg.has_app_access (role access UNION direct access)
    function has_app_access(
       p_user_name in ptl_user.user_name%type,
       p_app_code  in ptl_app.app_code%type
    ) return varchar2 is
-      l_result varchar2(1 char);
    begin
-      select case
-                when exists (
-                   select null
-                     from ptl_user u
-                     join ptl_user_role ur
-                       on ur.user_id = u.id
-                     join ptl_role r
-                       on r.id = ur.role_id
-                     join ptl_role_app ra
-                       on ra.role_id = r.id
-                     join ptl_app a
-                       on a.id = ra.app_id
-                    where u.user_name = upper(p_user_name)
-                      and u.is_active = co_yes
-                      and r.is_active = co_yes
-                      and a.app_code = p_app_code
-                      and a.is_active = co_yes
-                ) then co_yes
-                else co_no
-             end
-        into l_result
-        from dual;
-      return l_result;
+      return ptl_access_pkg.has_app_access(p_user_name => p_user_name, p_app_code => p_app_code);
    exception
       when others then
          log_unexpected(p_routine => 'has_app_access', p_context => p_user_name || ' / ' || p_app_code);
@@ -187,25 +165,10 @@ create or replace package body ptl_portal_pkg is
          raise;
    end is_active_user;
 
+   -- Phase C (D-166): the Module Admin check lives in ptl_access_pkg
    function is_admin(p_user_name in ptl_user.user_name%type) return varchar2 is
-      l_result varchar2(1 char);
    begin
-      select case
-                when exists (
-                   select null
-                     from ptl_user u
-                     join ptl_user_role ur on ur.user_id = u.id
-                     join ptl_role r on r.id = ur.role_id
-                    where u.user_name = upper(p_user_name)
-                      and u.is_active = co_yes
-                      and r.is_active = co_yes
-                      and r.role_code = co_role_admin
-                ) then co_yes
-                else co_no
-             end
-        into l_result
-        from dual;
-      return l_result;
+      return ptl_access_pkg.is_module_admin(p_user_name => p_user_name);
    exception
       when others then
          log_unexpected(p_routine => 'is_admin', p_context => p_user_name);
@@ -359,17 +322,8 @@ create or replace package body ptl_portal_pkg is
         into l_json
         from ptl_app a
        where a.is_active = co_yes
-         and exists (
-                select null
-                  from ptl_user_role ur
-                  join ptl_role r
-                    on r.id = ur.role_id
-                  join ptl_role_app ra
-                    on ra.role_id = r.id
-                 where ur.user_id = l_user_id
-                   and r.is_active = co_yes
-                   and ra.app_id = a.id
-             );
+         -- Phase C (D-166): role access UNION direct access, decided by the one check of ptl_access_pkg
+         and ptl_access_pkg.has_app_access(p_user_name => p_user_name, p_app_code => a.app_code) = co_yes;
 
       return coalesce(l_json, to_clob(co_empty_array));
    exception

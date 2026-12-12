@@ -1261,3 +1261,26 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 - Files: `clients/dcm/apex/*/` (synced core parts), `samples/demo/apex/demo-fin/`, `samples/demo/apex/demo-inv/` (synced
   core parts), `core/database/upgrade/c07_expected.txt`, `core/database/upgrade/README.md`, `core/tools/c07.py`,
   `core/tools/upgrade_core.py`, `docs/phases/module-v1/README.md`, `docs/work-log.md`.
+
+## 2026-12-12 - Phase C: App Admin / App User access (D-166, CR-06)
+
+- Upgrade `0014_app_user_access.sql` (core 1.7.0): table `ptl_app_user` (class K) with sequence, audit trigger,
+  unique key, foreign keys and index; registered in `ptl_table_owner.csv`. Applied on DEV with `upgrade_core.sh`
+  (client data of 22 K/L tables unchanged, 0 invalid objects).
+- New package `ptl_access_pkg` (the one access check: role access UNION direct access; write API with scope check,
+  last-App-Admin protection and change log; empty hook `sync_app_users`). `ptl_portal_pkg.has_app_access`, `is_admin`
+  and `get_user_apps_json` delegate to it; `ptl_admin_pkg.is_console_user` opens the console for App Admins while
+  `assert_admin` stays Module Admin only; `ptl_portal_ui_pkg` shows the Admin Console tile to every console user.
+- Views: `ptl_admin_user_v` (application count, direct lists, role applications), `ptl_admin_app_v` (users, App
+  Admins), new `ptl_admin_app_user_v`. Manifest updated.
+- Admin Console (generator `build_admin_console.py`): schemes PTL Module Admin and PTL App Admin; pages 73 User app
+  access, 75 Users of my app, 76 App user; Users report column Applications and link App access; Applications report
+  columns Users and App Admins; Roles renamed Roles (legacy) with a note; group My applications; Change log filtered
+  for App Admins; dashboard shows "My applications" to an App Admin. Imported 1102 and 1101.
+- C-06 allowlist: two reviewed false positives of 0014. Business applications, 1100 and 1103 not re-imported: the
+  shared page check calls `ptl_portal_pkg.has_app_access` whose signature did not change.
+- No tests run (project lead's rule for Phase C). Files: core/database/upgrade/0014_app_user_access.sql,
+  core/database/packages/ptl_access_pkg.pks/.pkb, ptl_portal_pkg.pkb, ptl_portal_ui_pkg.pkb, ptl_admin_pkg.pkb,
+  core/database/ddl/views/ptl_admin_user_v.sql, ptl_admin_app_v.sql, ptl_admin_app_user_v.sql, core/database/VERSION,
+  core/database/baseline/manifest.txt, core/database/ptl_table_owner.csv, core/tools/build_admin_console.py,
+  core/tools/c06_allowlist.txt, core/apex/ptl-admin/*, docs.

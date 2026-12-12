@@ -67,7 +67,7 @@ app PTL-ADMIN (
             ```
     }
     sessionStateProtection {
-        checksumSalt: 4A66D31A2AEDD24F213DBBB10CC4B4CC5B675A730DA56B8D9DC5A07F8AF70E46
+        checksumSalt: 5EF124F357845A1B5C14AA2414D6072FDC644529B359BCAF2A9AF098B00524B4
     }
     runtime {
         allowFeedback: false

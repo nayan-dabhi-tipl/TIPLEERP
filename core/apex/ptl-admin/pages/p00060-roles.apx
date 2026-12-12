@@ -1,7 +1,7 @@
 page 60 (
     name: Roles
     alias: ROLES
-    title: Roles and application access
+    title: Roles (legacy)
     appearance {
         pageTemplate: @/standard
         templateOptions: #DEFAULT#
@@ -10,6 +10,7 @@ page 60 (
         cursorFocus: doNotFocusCursor
     }
     security {
+        authorizationScheme: @ptl-module-admin
         pageAccessProtection: argumentsMustHaveChecksum
         formAutoComplete: false
     }
@@ -18,7 +19,7 @@ page 60 (
     }
 
     region page-title (
-        name: Roles and application access
+        name: Roles (legacy)
         type: staticContent
         layout {
             sequence: 1
@@ -27,6 +28,25 @@ page 60 (
         appearance {
             template: @/hero
             templateOptions: #DEFAULT#
+        }
+    )
+
+    region legacy-note (
+        name: About roles
+        type: staticContent
+        layout {
+            sequence: 5
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        source {
+            htmlCode:
+                ```html
+                New access is given with User app access. Roles keep the existing role-based access working.
+                ```
         }
     )
 

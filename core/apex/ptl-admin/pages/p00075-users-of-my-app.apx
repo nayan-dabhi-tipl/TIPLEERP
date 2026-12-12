@@ -1,0 +1,569 @@
+page 75 (
+    name: Users of my app
+    alias: USERS-OF-MY-APP
+    title: Users of my app
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        authorizationScheme: @ptl-app-admin
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+    comments {
+        comments: Phase C (D-166). Admin Console page; every change goes through ptl_access_pkg (scope check, change log). App Admin of the selected application (or the Module Admin); the list and every action are limited to that application by ptl_access_pkg.
+    }
+
+    region page-title (
+        name: Users of my app
+        type: staticContent
+        layout {
+            sequence: 1
+            slot: body
+        }
+        appearance {
+            template: @/hero
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region pick (
+        name: Application
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P75_APP_CODE (
+        type: selectList
+        label {
+            label: Application
+            alignment: left
+        }
+        settings {
+            pageActionOnSelection: submitPage
+            executeValidations: false
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select v.app_name || ' (' || v.app_code || ')' as d, v.app_code as r
+                  from ptl_admin_app_v v
+                 where v.is_active = 'Y'
+                   and ptl_access_pkg.is_app_admin(p_user_name => ptl_session_pkg.get_user_name, p_app_code => v.app_code) = 'Y'
+                 order by upper(v.app_name), v.app_code
+                ```
+            displayNullValue: false
+        }
+        layout {
+            sequence: 10
+            region: @pick
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region app-users (
+        name: Users of the application
+        type: interactiveReport
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select v.app_code, v.user_name, v.full_name, v.email, v.access_level_text, v.status_text, v.source_text,
+                       v.role_codes
+                  from ptl_admin_app_user_v v
+                 where v.app_code = :P75_APP_CODE
+                   and ptl_access_pkg.is_app_admin(p_user_name => ptl_session_pkg.get_user_name, p_app_code => v.app_code) = 'Y'
+                ```
+        }
+        link {
+            linkColumn: customTarget
+            target: {
+                page: 76
+                clearCache: 76
+                items: {
+                    P76_APP_CODE: \#APP_CODE#\
+                    P76_USER_NAME: \#USER_NAME#\
+                }
+            }
+            linkIcon: <span role="img" aria-label="Edit" class="fa fa-edit" title="Edit"></span>
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: No rows found.
+        }
+
+
+        column APP_CODE (
+            type: hidden
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Application
+            }
+            layout {
+                sequence: 1
+            }
+        )
+
+        column USER_NAME (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: User name
+            }
+            layout {
+                sequence: 2
+            }
+        )
+
+        column FULL_NAME (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Full name
+            }
+            layout {
+                sequence: 3
+            }
+        )
+
+        column EMAIL (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: E-mail
+            }
+            layout {
+                sequence: 4
+            }
+        )
+
+        column ACCESS_LEVEL_TEXT (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Level
+            }
+            layout {
+                sequence: 5
+            }
+        )
+
+        column STATUS_TEXT (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Status
+            }
+            layout {
+                sequence: 6
+            }
+        )
+
+        column SOURCE_TEXT (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: From
+            }
+            layout {
+                sequence: 7
+            }
+        )
+
+        column ROLE_CODES (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Roles
+            }
+            layout {
+                sequence: 8
+            }
+        )
+
+    )
+
+    region add (
+        name: Add user
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P75_EMAIL (
+        type: textField
+        label {
+            label: E-mail
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @add
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 320
+        }
+        help {
+            inlineHelpText: A known e-mail links the existing user; a new e-mail creates the user.
+        }
+    )
+
+    pageItem P75_FOUND (
+        type: displayOnly
+        label {
+            label: Found
+            alignment: left
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P75_FOUND
+        }
+        layout {
+            sequence: 20
+            region: @add
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P75_FULL_NAME (
+        type: textField
+        label {
+            label: Full name
+            alignment: left
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: :P75_EMAIL is not null and :P75_FOUND is null
+        }
+        layout {
+            sequence: 30
+            region: @add
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 200
+        }
+    )
+
+    pageItem P75_TEMP_PASSWORD (
+        type: textField
+        label {
+            label: Temporary password
+            alignment: left
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: :P75_EMAIL is not null and :P75_FOUND is null
+        }
+        sessionState {
+            storage: request
+        }
+        layout {
+            sequence: 40
+            region: @add
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 128
+        }
+        help {
+            inlineHelpText: At least 8 characters with letters and a number. The user must change it at the first sign-in.
+        }
+    )
+
+    button generate (
+        buttonName: GENERATE
+        label: Generate
+        layout {
+            sequence: 10
+            region: @add
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            action: definedByDynamicAction
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: :P75_EMAIL is not null and :P75_FOUND is null
+        }
+    )
+
+    pageItem P75_ACCESS_LEVEL (
+        type: selectList
+        label {
+            label: Level
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:App User;APP_USER,App Admin;APP_ADMIN
+            displayNullValue: false
+        }
+        default {
+            type: static
+            staticValue: APP_USER
+        }
+        layout {
+            sequence: 50
+            region: @add
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    button add-user (
+        buttonName: ADD_USER
+        label: Add user
+        layout {
+            sequence: 20
+            region: @add
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    process default-app (
+        name: Application to show
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   :P75_APP_CODE := ptl_access_pkg.admin_app_or_default(
+                                      p_user_name => ptl_session_pkg.get_user_name,
+                                      p_app_code  => :P75_APP_CODE);
+                end;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+    )
+
+    process find-user (
+        name: Known e-mail
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   :P75_FOUND := ptl_access_pkg.find_user_by_email(p_email => :P75_EMAIL);
+                   if :P75_FOUND is not null then
+                      :P75_FOUND := :P75_FOUND || ' - access will be linked';
+                   end if;
+                end;
+                ```
+        }
+        execution {
+            sequence: 20
+            point: beforeHeader
+        }
+    )
+
+    process add-user (
+        name: Add user
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                declare
+                   l_user ptl_user.user_name%type;
+                begin
+                   l_user := ptl_access_pkg.create_user_for_app(
+                      p_app_code      => :P75_APP_CODE,
+                      p_email         => :P75_EMAIL,
+                      p_full_name     => :P75_FULL_NAME,
+                      p_temp_password => :P75_TEMP_PASSWORD,
+                      p_access_level  => :P75_ACCESS_LEVEL
+                   );
+                   :P75_EMAIL := null;
+                   :P75_FULL_NAME := null;
+                   :P75_FOUND := null;
+                end;
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        successMessage {
+            successMessage: User added to the application.
+        }
+        serverSideCondition {
+            whenButtonPressed: @add-user
+        }
+    )
+
+    branch (
+        name: Back to the list
+        execution {
+            sequence: 10
+        }
+        behavior {
+            target: {
+                page: USERS-OF-MY-APP
+            }
+        }
+    )
+
+    dynamicAction email-changed (
+        name: Look up the e-mail
+        execution {
+            sequence: 10
+        }
+        when {
+            event: change
+            selectionType: items
+            items: P75_EMAIL
+        }
+
+        action native-submit (
+            action: submitPage
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+            settings {
+                showProcessing: true
+            }
+        )
+
+    )
+
+    dynamicAction generate-password (
+        name: Generate a temporary password
+        execution {
+            sequence: 20
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @generate
+        }
+
+        action native-generate (
+            action: executeServerSideCode
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+            settings {
+                language: plsql
+                plsqlCode:
+                    ```plsql
+                    :P75_TEMP_PASSWORD := ptl_access_pkg.generate_password;
+                    ```
+                itemsToReturn: P75_TEMP_PASSWORD
+            }
+        )
+
+    )
+
+    dynamicAction app-users-dialog-closed (
+        name: Refresh after dialog
+        execution {
+            sequence: 20
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @app-users
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @app-users
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)

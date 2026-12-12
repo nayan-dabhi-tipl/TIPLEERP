@@ -11,6 +11,7 @@ page 42 (
         warnOnUnsavedChanges: false
     }
     security {
+        authorizationScheme: @ptl-module-admin
         pageAccessProtection: argumentsMustHaveChecksum
         formAutoComplete: false
     }

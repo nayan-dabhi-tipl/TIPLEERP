@@ -38,3 +38,4 @@ ptl_design_token,R,active,token_name;token_group;css_variable;value_type_code;di
 ptl_theme_design_token,K,active,token_value,design token values per theme and mode; rows of a CORE theme are core reference (D-147); rows of a CLIENT theme are client configuration
 ptl_signin_layout,R,active,layout_name;description;uses_background;display_seq;is_active,sign-in page layouts (0012, module-v2b); the look is in the static file ptl-login.css
 ptl_app_logo,K,active,,application logos LIGHT and DARK (0012, module-v2b)
+ptl_app_user,K,active,,direct application access APP_ADMIN or APP_USER (0014, Phase C, D-166)

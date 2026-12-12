@@ -1,0 +1,295 @@
+page 76 (
+    name: App user
+    alias: APP-USER
+    title: User of the application
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        chained: false
+        resizable: false
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        authorizationScheme: @ptl-app-admin
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+    comments {
+        comments: Phase C (D-166). Admin Console page; every change goes through ptl_access_pkg (scope check, change log). Only direct access can be changed; role access is read only.
+    }
+
+    region app-user (
+        name: User of the application
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 90
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P76_APP_CODE (
+        type: displayOnly
+        label {
+            label: Application
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @app-user
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P76_USER_NAME (
+        type: displayOnly
+        label {
+            label: User
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @app-user
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P76_ACCESS_LEVEL (
+        type: selectList
+        label {
+            label: Level
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:App User;APP_USER,App Admin;APP_ADMIN
+            displayNullValue: false
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: case when ptl_access_pkg.is_app_admin(p_user_name => ptl_session_pkg.get_user_name, p_app_code => :P76_APP_CODE) = 'Y' then ptl_access_pkg.get_direct_level(p_app_code => :P76_APP_CODE, p_user_name => :P76_USER_NAME) end is not null
+        }
+        layout {
+            sequence: 30
+            region: @app-user
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+        }
+        source {
+            type: expression
+            plsqlExpression: case when ptl_access_pkg.is_app_admin(p_user_name => ptl_session_pkg.get_user_name, p_app_code => :P76_APP_CODE) = 'Y' then ptl_access_pkg.get_direct_level(p_app_code => :P76_APP_CODE, p_user_name => :P76_USER_NAME) end
+            used: always
+        }
+    )
+
+    region role-note (
+        name: Access through a role
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        source {
+            htmlCode:
+                ```html
+                This user has the application through a role. It is read only here; the Module Admin changes roles.
+                ```
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: case when ptl_access_pkg.is_app_admin(p_user_name => ptl_session_pkg.get_user_name, p_app_code => :P76_APP_CODE) = 'Y' then ptl_access_pkg.get_direct_level(p_app_code => :P76_APP_CODE, p_user_name => :P76_USER_NAME) end is null
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            action: definedByDynamicAction
+            executeValidations: false
+        }
+    )
+
+    button remove (
+        buttonName: REMOVE
+        label: Remove from app
+        layout {
+            sequence: 12
+            region: @buttons
+            slot: previous
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--danger
+            ]
+        }
+        behavior {
+            type: standard
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: Remove the direct access of this user to the application?
+            style: danger
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: case when ptl_access_pkg.is_app_admin(p_user_name => ptl_session_pkg.get_user_name, p_app_code => :P76_APP_CODE) = 'Y' then ptl_access_pkg.get_direct_level(p_app_code => :P76_APP_CODE, p_user_name => :P76_USER_NAME) end is not null
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Change level
+        layout {
+            sequence: 20
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            warnOnUnsavedChanges: doNotCheck
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: case when ptl_access_pkg.is_app_admin(p_user_name => ptl_session_pkg.get_user_name, p_app_code => :P76_APP_CODE) = 'Y' then ptl_access_pkg.get_direct_level(p_app_code => :P76_APP_CODE, p_user_name => :P76_USER_NAME) end is not null
+        }
+    )
+
+    process save-level (
+        name: Change level
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_access_pkg.set_app_user_level(
+                      p_app_code     => :P76_APP_CODE,
+                      p_user_name    => :P76_USER_NAME,
+                      p_access_level => :P76_ACCESS_LEVEL
+                   );
+                end;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        successMessage {
+            successMessage: Level changed.
+        }
+        serverSideCondition {
+            whenButtonPressed: @save
+        }
+    )
+
+    process remove-user (
+        name: Remove from app
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_access_pkg.remove_app_user(p_app_code  => :P76_APP_CODE,
+                                                  p_user_name => :P76_USER_NAME);
+                end;
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        successMessage {
+            successMessage: User removed from the application.
+        }
+        serverSideCondition {
+            whenButtonPressed: @remove
+        }
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        execution {
+            sequence: 90
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: SAVE,REMOVE
+        }
+    )
+
+    dynamicAction cancel-dialog (
+        name: Cancel Dialog
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @cancel
+        }
+
+        action native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)

@@ -269,6 +269,16 @@ def ir(rid, name, seq, sql, cols, link=None, slot='body'):
     extra += '\n' + block('messages', 'whenNoDataFound: No rows found.')
     out = [region(rid, name, 'interactiveReport', seq, slot, '@/standard', extra)[:-1]]
     for i, (col, head, kind) in enumerate(cols, 1):
+        if isinstance(kind, tuple):
+            # a link column: ('link', page, {item: column}, link text)
+            _, lpage, litems, ltext = kind
+            it = '\n'.join(f'{k}: \\#{v}#\\' for k, v in litems.items())
+            c = [f'    column {col} (', '        type: link', ind(block('source', 'dataType: STRING'), 8),
+                 ind(block('heading', f'heading: {head}'), 8), ind(block('layout', f'sequence: {i}'), 8),
+                 ind(block('link', 'target: {\n    page: %s\n    clearCache: %s\n    items: {\n%s\n    }\n}\nlinkText: %s'
+                           % (lpage, lpage, ind(it, 8), ltext)), 8), '    )']
+            out.append('\n'.join(c))
+            continue
         ctype = 'hidden' if kind == 'hidden' else 'plainText'
         dtype = ('DATE' if col.endswith(('_AT', '_ON')) else
                  'NUMBER' if col.endswith(('_SEQ', '_COUNT', '_MS', '_KB')) else 'STRING')
@@ -306,6 +316,12 @@ def classic(rid, name, seq, sql, cols, slot='body', parent=None, cond=None, item
 NO_UNSAVED_WARNING = {42}
 
 
+# page authorization (Phase C, D-166): the console opens for the Module Admin and every App Admin (application scheme
+# ptl-admin-console); the portal-level pages are for the Module Admin only, the application pages for the App Admin of
+# the selected application. Pages not listed here use ptl-module-admin.
+PAGE_AUTH = {1: None, 75: 'ptl-app-admin', 76: 'ptl-app-admin', 90: None}
+
+
 def page(pid, name, alias, title, comps, modal=False, comment=None, extra_props=''):
     head = [f'page {pid} (', f'    name: {name}', f'    alias: {alias}', f'    title: {title}']
     if modal:
@@ -318,7 +334,9 @@ def page(pid, name, alias, title, comps, modal=False, comment=None, extra_props=
     if pid in NO_UNSAVED_WARNING:
         nav += '\nwarnOnUnsavedChanges: false'
     head.append(ind(block('navigation', nav), 4))
-    head.append(ind(block('security', 'pageAccessProtection: argumentsMustHaveChecksum\nformAutoComplete: false'), 4))
+    auth = PAGE_AUTH.get(pid, 'ptl-module-admin')
+    head.append(ind(block('security', (f'authorizationScheme: @{auth}\n' if auth else '')
+                          + 'pageAccessProtection: argumentsMustHaveChecksum\nformAutoComplete: false'), 4))
     if comment:
         head.append(ind(block('comments', f'comments: {comment}'), 4))
     if extra_props:
@@ -359,21 +377,31 @@ pages = {}  # p09000 (Coming soon) is removed from the copy: the console has no 
 CMT = 'module-v1 STEP 5 (D-148). Admin Console page; every change goes through ptl_admin_pkg (validation, change log).'
 
 # 1 Dashboard
+MODULE_ADMIN_ONLY = block('security', 'authorizationScheme: @ptl-module-admin')
 pages['p00001-home.apx'] = page(1, 'Dashboard', 'HOME', 'Admin Console', [
     classic('summary', 'Overview', 10,
             'select s.summary_label, s.summary_value\n  from ptl_admin_summary_v s\n order by s.display_seq',
-            [('SUMMARY_LABEL', 'Figure', 'text'), ('SUMMARY_VALUE', 'Value', 'text')]),
+            [('SUMMARY_LABEL', 'Figure', 'text'), ('SUMMARY_VALUE', 'Value', 'text')], cond=MODULE_ADMIN_ONLY),
+    # Phase C (D-166): an App Admin who is not the Module Admin sees the applications they manage
+    classic('my-apps', 'My applications', 5,
+            'select v.app_name, v.app_code, v.user_count\n  from ptl_admin_app_v v\n where v.is_active = \'Y\'\n'
+            '   and ptl_access_pkg.is_app_admin(p_user_name => ptl_session_pkg.get_user_name, p_app_code => v.app_code) = \'Y\'\n'
+            ' order by upper(v.app_name)',
+            [('APP_NAME', 'Application', 'text'), ('APP_CODE', 'Code', 'text'), ('USER_COUNT', 'Users', 'text')],
+            cond=cond_expr("ptl_access_pkg.is_module_admin(p_user_name => ptl_session_pkg.get_user_name) = 'N'")),
     classic('latest-changes', 'Latest changes', 20,
             'select to_char(c.changed_at, \'YYYY-MM-DD HH24:MI\') as changed_at, c.changed_by, c.table_name,\n'
             '       c.business_key, c.action_code, c.column_name\n  from ptl_admin_change_v c\n'
             ' order by c.change_id desc\n fetch first 10 rows only',
             [('CHANGED_AT', 'When', 'text'), ('CHANGED_BY', 'Who', 'text'), ('TABLE_NAME', 'Table', 'text'),
-             ('BUSINESS_KEY', 'Record', 'text'), ('ACTION_CODE', 'Action', 'text'), ('COLUMN_NAME', 'Column', 'text')]),
+             ('BUSINESS_KEY', 'Record', 'text'), ('ACTION_CODE', 'Action', 'text'), ('COLUMN_NAME', 'Column', 'text')],
+            cond=MODULE_ADMIN_ONLY),
     classic('latest-errors', 'Latest errors', 30,
             'select to_char(e.logged_at, \'YYYY-MM-DD HH24:MI\') as logged_at, e.module_name,\n'
             '       substr(e.error_message, 1, 200) as error_message\n  from ptl_error_log e\n'
             ' order by e.id desc\n fetch first 10 rows only',
-            [('LOGGED_AT', 'When', 'text'), ('MODULE_NAME', 'Where', 'text'), ('ERROR_MESSAGE', 'Message', 'text')]),
+            [('LOGGED_AT', 'When', 'text'), ('MODULE_NAME', 'Where', 'text'), ('ERROR_MESSAGE', 'Message', 'text')],
+            cond=MODULE_ADMIN_ONLY),
 ], comment=CMT)
 
 # 10 Branding (5a)
@@ -714,11 +742,12 @@ pages['p00030-applications.apx'] = page(30, 'Applications', 'APPLICATIONS', 'App
     ir('apps', 'Applications', 10,
        'select v.app_code, v.app_name, v.app_group_name, v.apex_app_alias, v.link_status, v.icon_class, v.color_hex,\n'
        '       v.display_seq, case v.is_active when \'Y\' then \'Active\' else \'Inactive\' end as status_text,\n'
-       '       v.active_menu_count, v.role_count\n  from ptl_admin_app_v v',
+       '       v.active_menu_count, v.role_count, v.user_count, v.app_admin_names\n  from ptl_admin_app_v v',
        [('APP_CODE', 'Code', 'text'), ('APP_NAME', 'Name', 'text'), ('APP_GROUP_NAME', 'Group', 'text'),
         ('APEX_APP_ALIAS', 'APEX alias', 'text'), ('LINK_STATUS', 'APEX application', 'text'),
         ('ICON_CLASS', 'Icon', 'text'), ('COLOR_HEX', 'Colour', 'text'), ('DISPLAY_SEQ', 'Order', 'text'),
-        ('STATUS_TEXT', 'Status', 'text'), ('ACTIVE_MENU_COUNT', 'Active menus', 'text'), ('ROLE_COUNT', 'Roles', 'text')],
+        ('STATUS_TEXT', 'Status', 'text'), ('ACTIVE_MENU_COUNT', 'Active menus', 'text'), ('ROLE_COUNT', 'Roles', 'text'),
+        ('USER_COUNT', 'Users', 'text'), ('APP_ADMIN_NAMES', 'App Admins', 'text')],
        link=(31, {'P31_APP_CODE': 'APP_CODE'})),
     button('create', 'Add application', 'apps', 10, slot='rightOfInteractiveReportSearchBar', hot=True,
            action='redirect', target_page=31),
@@ -922,7 +951,9 @@ pages['p00051-category.apx'] = page(51, 'Category', 'CATEGORY', 'Menu category',
 ], modal=True, comment=CMT)
 
 # 60 Roles (5e)
-pages['p00060-roles.apx'] = page(60, 'Roles', 'ROLES', 'Roles and application access', [
+pages['p00060-roles.apx'] = page(60, 'Roles', 'ROLES', 'Roles (legacy)', [
+    static_region('legacy-note', 'About roles', 5,
+                  'New access is given with User app access. Roles keep the existing role-based access working.'),
     ir('roles', 'Roles', 10,
        'select r.role_code, r.role_name, r.description, case r.is_active when \'Y\' then \'Active\' else \'Inactive\' end as status_text,\n'
        '       r.app_count, r.user_count\n  from ptl_admin_role_v r',
@@ -962,10 +993,12 @@ pages['p00061-role.apx'] = page(61, 'Role', 'ROLE', 'Role', [
 pages['p00070-users.apx'] = page(70, 'Users', 'USERS', 'Users', [
     ir('users', 'Users', 10,
        'select u.user_name, u.full_name, u.email, u.designation, u.unit_name, u.status_text, u.role_names,\n'
-       '       u.must_change_password\n  from ptl_admin_user_v u',
+       '       u.must_change_password, u.app_count, u.user_name as app_access\n  from ptl_admin_user_v u',
        [('USER_NAME', 'User name', 'text'), ('FULL_NAME', 'Full name', 'text'), ('EMAIL', 'E-mail', 'text'),
         ('DESIGNATION', 'Designation', 'text'), ('UNIT_NAME', 'Unit', 'text'), ('STATUS_TEXT', 'Status', 'text'),
-        ('ROLE_NAMES', 'Roles', 'text'), ('MUST_CHANGE_PASSWORD', 'Must change password', 'text')],
+        ('ROLE_NAMES', 'Roles', 'text'), ('MUST_CHANGE_PASSWORD', 'Must change password', 'text'),
+        ('APP_COUNT', 'Applications', 'text'),
+        ('APP_ACCESS', 'App access', ('link', 73, {'P73_USER_NAME': 'USER_NAME'}, 'App access'))],
        link=(71, {'P71_USER_NAME': 'USER_NAME'})),
     button('create', 'Add user', 'users', 10, slot='rightOfInteractiveReportSearchBar', hot=True,
            action='redirect', target_page=71),
@@ -1031,6 +1064,170 @@ pages['p00072-reset-password.apx'] = page(72, 'Reset password', 'RESET-PASSWORD'
     close_dialog(requests='SAVE'),
     cancel_da(),
 ], modal=True, comment=CMT + ' Password items are not saved in session state (request only).')
+
+# ------------------------------------------------------------------ Phase C (D-166): App Admin / App User access
+CMT_C = 'Phase C (D-166). Admin Console page; every change goes through ptl_access_pkg (scope check, change log).'
+ME = 'ptl_session_pkg.get_user_name'
+
+
+def da_on(did, name, seq, when, actions):
+    """a dynamic action: when = block body of the when group, actions = list of (id, body) action definitions"""
+    out = [f'dynamicAction {did} (', f'    name: {name}', ind(block('execution', f'sequence: {seq}'), 4),
+           ind(block('when', when), 4), '']
+    for aid, body in actions:
+        out.append(ind(f'action {aid} (\n' + ind(body.strip('\n'), 4) + '\n)', 4))
+        out.append('')
+    out.append(')')
+    return '\n'.join(out)
+
+
+ACT_EXEC = block('execution', 'sequence: 10\nfireOnInit: false')
+
+# 73 User app access (Module Admin): the direct access of one user, two multi-select lists
+P = 'P73_'
+pages['p00073-user-app-access.apx'] = page(73, 'User app access', 'USER-APP-ACCESS', 'User app access', [
+    region('access', 'Access of a user', 'form', 10, 'body', '@/standard',
+           block('source', 'location: localDatabase\ntype: sqlQuery\nsqlQuery:' + code(
+               'sql', 'select u.user_name, u.status_text, u.user_app_codes, u.admin_app_codes, u.role_app_names\n'
+                      '  from ptl_admin_user_v u')) + '\n' + block('edit', 'enabled: false')),
+    item(P + 'USER_NAME', 'popupLov', 'User', 'access', 10,
+         block('settings', 'displayAs: inlinePopup\ninitialFetch: auto\nmanualEntry: false\nfetchOnSearch: false'),
+         lov_sql('select u.full_name || \' - \' || coalesce(u.email, u.user_name) as d, u.user_name as r\n'
+                 '  from ptl_admin_user_v u\n order by upper(u.full_name), u.user_name'),
+         template='@/optional-above', source=form_src('access', 'USER_NAME', pk=True),
+         help_text='Type a name or an e-mail address to search.'),
+    item(P + 'STATUS_TEXT', 'displayOnly', 'Status', 'access', 20, cond_item_null(P + 'USER_NAME', null=False),
+         template='@/optional-above', source=form_src('access', 'STATUS_TEXT')),
+    multi_combobox(P + 'USER_APPS', 'Applications as App User', 'access', 30,
+                   'select v.app_name || \' (\' || v.app_code || \')\' as d, v.app_code as r\n  from ptl_admin_app_v v\n'
+                   ' where v.is_active = \'Y\'\n order by upper(v.app_name), v.app_code',
+                   form_src('access', 'USER_APP_CODES'))
+    .replace('    layout {', '    serverSideCondition {\n        type: itemIsNotNull\n        item: P73_USER_NAME\n    }\n'
+                              '    layout {', 1),
+    button('add-all', 'Add all applications', 'access', 10, slot='regionBody', action='da',
+           cond=cond_item_null(P + 'USER_NAME', null=False)),
+    button('clear', 'Clear', 'access', 20, slot='regionBody', action='da',
+           cond=cond_item_null(P + 'USER_NAME', null=False)),
+    multi_combobox(P + 'ADMIN_APPS', 'Applications as App Admin', 'access', 50,
+                   'select v.app_name || \' (\' || v.app_code || \')\' as d, v.app_code as r\n  from ptl_admin_app_v v\n'
+                   ' where v.is_active = \'Y\'\n order by upper(v.app_name), v.app_code',
+                   form_src('access', 'ADMIN_APP_CODES'))
+    .replace('    layout {', '    serverSideCondition {\n        type: itemIsNotNull\n        item: P73_USER_NAME\n    }\n'
+                              '    layout {', 1)
+    .replace('Type to search, pick one or more. Remove one with its x.',
+             'An application in both lists makes the user App Admin of it.'),
+    item(P + 'ROLE_APP_NAMES', 'displayOnly', 'Also has through roles', 'access', 60,
+         cond_item_null(P + 'USER_NAME', null=False), template='@/optional-above',
+         source=form_src('access', 'ROLE_APP_NAMES'),
+         help_text='Read only. Roles are kept for the existing role-based access (Roles (legacy)).'),
+    button('save', 'Save', 'access', 30, slot='regionBody', hot=True,
+           cond=cond_item_null(P + 'USER_NAME', null=False)),
+    form_init('access'),
+    process('save-access', 'Save user app access',
+            f"begin\n   ptl_access_pkg.set_user_apps(\n      p_user_name  => :{P}USER_NAME,\n"
+            f"      p_admin_apps => :{P}ADMIN_APPS,\n      p_user_apps  => :{P}USER_APPS\n   );\nend;",
+            20, when_button='save', success='Access saved. The user sees the change on the next page view.'),
+    branch(10, 'USER-APP-ACCESS', name='Back to the same user'),
+    da_on('user-changed', 'Load the picked user', 10, 'event: change\nselectionType: items\nitems: P73_USER_NAME',
+          [('native-submit', 'action: submitPage\n' + ACT_EXEC + '\n' + block('settings', 'showProcessing: true'))]),
+    da_on('add-all-apps', 'Add all applications', 20, 'event: click\nselectionType: button\nbutton: @add-all',
+          [('native-set-all', 'action: setValue\n' + ACT_EXEC + '\n' + block(
+              'settings', 'type: sqlQuery\nsqlQuery:' + code(
+                  'sql', 'select listagg(v.app_code, \':\') within group (order by v.app_code)\n'
+                         '  from ptl_admin_app_v v\n where v.is_active = \'Y\'')) + '\n'
+            + block('affectedElements', 'selectionType: items\nitems: P73_USER_APPS'))]),
+    da_on('clear-apps', 'Clear the App User list', 30, 'event: click\nselectionType: button\nbutton: @clear',
+          [('native-clear', 'action: clear\n' + ACT_EXEC + '\n'
+            + block('affectedElements', 'selectionType: items\nitems: P73_USER_APPS'))]),
+], comment=CMT_C + ' Module Admin only: replaces the direct access of the user (set_user_apps).')
+
+# 75 Users of my app (App Admin of the selected application, or the Module Admin)
+P = 'P75_'
+MY_APPS = ('select v.app_name || \' (\' || v.app_code || \')\' as d, v.app_code as r\n  from ptl_admin_app_v v\n'
+           f' where v.is_active = \'Y\'\n   and ptl_access_pkg.is_app_admin(p_user_name => {ME}, p_app_code => v.app_code) = \'Y\'\n'
+           ' order by upper(v.app_name), v.app_code')
+NEW_USER = f":{P}EMAIL is not null and :{P}FOUND is null"
+pages['p00075-users-of-my-app.apx'] = page(75, 'Users of my app', 'USERS-OF-MY-APP', 'Users of my app', [
+    region('pick', 'Application', 'staticContent', 10),
+    item(P + 'APP_CODE', 'selectList', 'Application', 'pick', 10,
+         block('settings', 'pageActionOnSelection: submitPage\nexecuteValidations: false'), lov_sql(MY_APPS),
+         template='@/optional-above'),
+    ir('app-users', 'Users of the application', 20,
+       'select v.app_code, v.user_name, v.full_name, v.email, v.access_level_text, v.status_text, v.source_text,\n'
+       '       v.role_codes\n  from ptl_admin_app_user_v v\n where v.app_code = :P75_APP_CODE\n'
+       f'   and ptl_access_pkg.is_app_admin(p_user_name => {ME}, p_app_code => v.app_code) = \'Y\'',
+       [('APP_CODE', 'Application', 'hidden'), ('USER_NAME', 'User name', 'text'), ('FULL_NAME', 'Full name', 'text'),
+        ('EMAIL', 'E-mail', 'text'), ('ACCESS_LEVEL_TEXT', 'Level', 'text'), ('STATUS_TEXT', 'Status', 'text'),
+        ('SOURCE_TEXT', 'From', 'text'), ('ROLE_CODES', 'Roles', 'text')],
+       link=(76, {'P76_APP_CODE': 'APP_CODE', 'P76_USER_NAME': 'USER_NAME'})),
+    region('add', 'Add user', 'staticContent', 30),
+    item(P + 'EMAIL', 'textField', 'E-mail', 'add', 10, template='@/optional-above', maxlen=320,
+         help_text='A known e-mail links the existing user; a new e-mail creates the user.'),
+    item(P + 'FOUND', 'displayOnly', 'Found', 'add', 20, cond_item_null(P + 'FOUND', null=False),
+         template='@/optional-above'),
+    item(P + 'FULL_NAME', 'textField', 'Full name', 'add', 30, cond_expr(NEW_USER), template='@/optional-above',
+         maxlen=200),
+    item(P + 'TEMP_PASSWORD', 'textField', 'Temporary password', 'add', 40, cond_expr(NEW_USER),
+         block('sessionState', 'storage: request'), template='@/optional-above', maxlen=128,
+         help_text='At least 8 characters with letters and a number. The user must change it at the first sign-in.'),
+    button('generate', 'Generate', 'add', 10, slot='regionBody', action='da', cond=cond_expr(NEW_USER)),
+    item(P + 'ACCESS_LEVEL', 'selectList', 'Level', 'add', 50, lov_static([('App User', 'APP_USER'), ('App Admin', 'APP_ADMIN')]),
+         block('default', 'type: static\nstaticValue: APP_USER'), template='@/optional-above'),
+    button('add-user', 'Add user', 'add', 20, slot='regionBody', hot=True),
+    process('default-app', 'Application to show', f"begin\n   :{P}APP_CODE := ptl_access_pkg.admin_app_or_default(\n"
+            f"                      p_user_name => {ME},\n                      p_app_code  => :{P}APP_CODE);\nend;",
+            10, point='beforeHeader'),
+    process('find-user', 'Known e-mail', f"begin\n   :{P}FOUND := ptl_access_pkg.find_user_by_email(p_email => :{P}EMAIL);\n"
+            f"   if :{P}FOUND is not null then\n      :{P}FOUND := :{P}FOUND || ' - access will be linked';\n   end if;\nend;",
+            20, point='beforeHeader'),
+    process('add-user', 'Add user', f"declare\n   l_user ptl_user.user_name%type;\nbegin\n"
+            f"   l_user := ptl_access_pkg.create_user_for_app(\n      p_app_code      => :{P}APP_CODE,\n"
+            f"      p_email         => :{P}EMAIL,\n      p_full_name     => :{P}FULL_NAME,\n"
+            f"      p_temp_password => :{P}TEMP_PASSWORD,\n      p_access_level  => :{P}ACCESS_LEVEL\n   );\n"
+            f"   :{P}EMAIL := null;\n   :{P}FULL_NAME := null;\n   :{P}FOUND := null;\nend;",
+            20, when_button='add-user', success='User added to the application.'),
+    branch(10, 'USERS-OF-MY-APP', name='Back to the list'),
+    da_on('email-changed', 'Look up the e-mail', 10, 'event: change\nselectionType: items\nitems: P75_EMAIL',
+          [('native-submit', 'action: submitPage\n' + ACT_EXEC + '\n' + block('settings', 'showProcessing: true'))]),
+    da_on('generate-password', 'Generate a temporary password', 20,
+          'event: click\nselectionType: button\nbutton: @generate',
+          [('native-generate', 'action: executeServerSideCode\n' + ACT_EXEC + '\n' + block(
+              'settings', 'language: plsql\nplsqlCode:' + code(
+                  'plsql', f':{P}TEMP_PASSWORD := ptl_access_pkg.generate_password;')
+              + f'\nitemsToReturn: {P}TEMP_PASSWORD'))]),
+    refresh_da('app-users'),
+], comment=CMT_C + ' App Admin of the selected application (or the Module Admin); the list and every action are '
+                   'limited to that application by ptl_access_pkg.')
+
+# 76 App user (dialog): change the level or remove the direct access
+P = 'P76_'
+# the direct level, shown only to an App Admin of this application (null otherwise: nothing to change)
+DIRECT = (f"case when ptl_access_pkg.is_app_admin(p_user_name => {ME}, p_app_code => :{P}APP_CODE) = 'Y' then "
+          f"ptl_access_pkg.get_direct_level(p_app_code => :{P}APP_CODE, p_user_name => :{P}USER_NAME) end")
+pages['p00076-app-user.apx'] = page(76, 'App user', 'APP-USER', 'User of the application', [
+    region('app-user', 'User of the application', 'staticContent', 10, 'contentBody', '@/blank-with-attributes'),
+    buttons_region(),
+    item(P + 'APP_CODE', 'displayOnly', 'Application', 'app-user', 10, template='@/optional-above'),
+    item(P + 'USER_NAME', 'displayOnly', 'User', 'app-user', 20, template='@/optional-above'),
+    item(P + 'ACCESS_LEVEL', 'selectList', 'Level', 'app-user', 30,
+         lov_static([('App User', 'APP_USER'), ('App Admin', 'APP_ADMIN')]), cond_expr(f'{DIRECT} is not null'),
+         template='@/optional-above', source=block('source', f'type: expression\nplsqlExpression: {DIRECT}\nused: always')),
+    static_region('role-note', 'Access through a role', 20,
+                  'This user has the application through a role. It is read only here; the Module Admin changes roles.',
+                  slot='contentBody', template='@/blank-with-attributes', cond=cond_expr(f'{DIRECT} is null')),
+    button('cancel', 'Cancel', 'buttons', 10, slot='close', action='da', validate=False),
+    button('remove', 'Remove from app', 'buttons', 12, slot='previous', validate=False, danger=True,
+           confirm='Remove the direct access of this user to the application?', cond=cond_expr(f'{DIRECT} is not null')),
+    button('save', 'Change level', 'buttons', 20, hot=True, cond=cond_expr(f'{DIRECT} is not null')),
+    process('save-level', 'Change level', f"begin\n   ptl_access_pkg.set_app_user_level(\n      p_app_code     => :{P}APP_CODE,\n"
+            f"      p_user_name    => :{P}USER_NAME,\n      p_access_level => :{P}ACCESS_LEVEL\n   );\nend;",
+            10, when_button='save', success='Level changed.'),
+    process('remove-user', 'Remove from app', f"begin\n   ptl_access_pkg.remove_app_user(p_app_code  => :{P}APP_CODE,\n"
+            f"                                  p_user_name => :{P}USER_NAME);\nend;",
+            20, when_button='remove', success='User removed from the application.'),
+    close_dialog(requests='SAVE,REMOVE'),
+    cancel_da(),
+], modal=True, comment=CMT_C + ' Only direct access can be changed; role access is read only.')
 
 # 80 Parameters (5f)
 pages['p00080-parameters.apx'] = page(80, 'Parameters', 'PARAMETERS', 'Configuration parameters', [
@@ -1168,7 +1365,11 @@ pages['p00088-hook.apx'] = page(88, 'Hook', 'HOOK', 'Client hook', [
 pages['p00090-change-log.apx'] = page(90, 'Change log', 'CHANGE-LOG', 'Change log', [
     ir('changes', 'Change log', 10,
        'select c.change_id, c.changed_at, c.changed_by, c.source_code, c.table_name, c.business_key, c.action_code,\n'
-       '       c.column_name, c.old_value, c.new_value\n  from ptl_admin_change_v c',
+       '       c.column_name, c.old_value, c.new_value\n  from ptl_admin_change_v c\n'
+       ' where ptl_access_pkg.is_module_admin(p_user_name => ptl_session_pkg.get_user_name) = \'Y\'\n'
+       '    or (c.table_name = \'ptl_app_user\'\n'
+       '        and ptl_access_pkg.is_app_admin(p_user_name => ptl_session_pkg.get_user_name,\n'
+       '                                        p_app_code  => substr(c.business_key, 1, instr(c.business_key, \'/\') - 1)) = \'Y\')',
        [('CHANGE_ID', 'No.', 'text'), ('CHANGED_AT', 'When', 'text'), ('CHANGED_BY', 'Who', 'text'),
         ('SOURCE_CODE', 'Source', 'text'), ('TABLE_NAME', 'Table', 'text'), ('BUSINESS_KEY', 'Record', 'text'),
         ('ACTION_CODE', 'Action', 'text'), ('COLUMN_NAME', 'Column', 'text'), ('OLD_VALUE', 'Old value', 'text'),
@@ -1188,7 +1389,8 @@ NAV_GROUPS = [
         ('categories', 'Menu categories', 'fa-tags', 'CATEGORIES', 50)]),
     ('grp-access', 'Users & access', 'fa-users', [
         ('users', 'Users', 'fa-user', 'USERS', 70),
-        ('roles', 'Roles and access', 'fa-key', 'ROLES', 60)]),
+        ('user-app-access', 'User app access', 'fa-user-plus', 'USER-APP-ACCESS', 73),
+        ('roles', 'Roles (legacy)', 'fa-key', 'ROLES', 60)]),
     ('grp-look', 'Look & feel', 'fa-desktop', [
         ('branding', 'Branding', 'fa-image', 'BRANDING', 10),
         ('sign-in', 'Sign-in page', 'fa-sign-in', 'SIGN-IN', 11),
@@ -1199,10 +1401,27 @@ NAV_GROUPS = [
         ('features', 'Feature switches', 'fa-toggle-on', 'FEATURES', 85),
         ('hooks', 'Hooks', 'fa-plug', 'HOOKS', 87),
         ('change-log', 'Change log', 'fa-history', 'CHANGE-LOG', 90)]),
+    # Phase C (D-166): the group of the App Admin (the Module Admin sees it too)
+    ('grp-my-apps', 'My applications', 'fa-user-shield', [
+        ('users-of-my-app', 'Users of my app', 'fa-users', 'USERS-OF-MY-APP', 75),
+        ('my-change-log', 'Change log', 'fa-history', 'CHANGE-LOG', 90)]),
 ]
+# entries without the Module Admin scheme; my-change-log only for an App Admin who is not the Module Admin (the Module
+# Admin has the Change log entry of System)
+NAV_CONSOLE = {'grp-my-apps', 'users-of-my-app', 'my-change-log'}
+NAV_CONDITION = {'my-change-log': "ptl_access_pkg.is_module_admin(p_user_name => ptl_session_pkg.get_user_name) = 'N'"}
 
 
-EXTRA_CURRENT = {11: [12], 30: [31], 40: [41, 42], 50: [51], 60: [61], 70: [71, 72], 80: [81], 85: [86], 87: [88]}
+def nav_guard(eid):
+    out = ''
+    if eid not in NAV_CONSOLE:
+        out += '\n' + block('security', 'authorizationScheme: @ptl-module-admin')
+    if eid in NAV_CONDITION:
+        out += '\n' + block('serverSideCondition', f'type: expression\nplsqlExpression: {NAV_CONDITION[eid]}')
+    return ind(out, 16)
+
+
+EXTRA_CURRENT = {11: [12], 30: [31], 40: [41, 42], 50: [51], 60: [61], 70: [71, 72], 75: [76], 80: [81], 85: [86], 87: [88]}
 
 
 def pages_arr(pg):
@@ -1250,6 +1469,10 @@ def main():
     for f in (DST / 'shared-components/static-files').glob('ptl-shell.*'):
         f.unlink()
     # authorization: own scheme, evaluated on every page view (a revoked administrator is refused at once)
+    # Phase C (D-166): the console opens for the Module Admin and every App Admin; ptl-module-admin guards the
+    # portal-level pages, ptl-app-admin the pages of one application: the user is App Admin of the application of
+    # P<page>_APP_CODE or, when that one is empty or no longer theirs, of at least one application (the page then shows
+    # the first one); ptl_access_pkg checks the application of every action again
     (DST / 'shared-components/authorizations.apx').write_text(textwrap.dedent('''\
     authorization ptl-admin-console (
         name: PTL Admin Console
@@ -1261,7 +1484,35 @@ def main():
             evaluationType: perPageView
         }
         error {
-            errorMessage: The Admin Console is only for ERP administrators.
+            errorMessage: The Admin Console is only for the Module Admin and App Admins.
+        }
+    )
+
+    authorization ptl-module-admin (
+        name: PTL Module Admin
+        type: plSqlFunctionBody
+        settings {
+            plsqlFunctionBody: return ptl_access_pkg.is_module_admin(p_user_name => ptl_session_pkg.get_user_name) = 'Y';
+        }
+        advanced {
+            evaluationType: perPageView
+        }
+        error {
+            errorMessage: This page is only for the Module Admin.
+        }
+    )
+
+    authorization ptl-app-admin (
+        name: PTL App Admin
+        type: plSqlFunctionBody
+        settings {
+            plsqlFunctionBody: return ptl_access_pkg.is_app_admin(p_user_name => ptl_session_pkg.get_user_name, p_app_code => ptl_access_pkg.admin_app_or_default(p_user_name => ptl_session_pkg.get_user_name, p_app_code => v('P' || v('APP_PAGE_ID') || '_APP_CODE'))) = 'Y';
+        }
+        advanced {
+            evaluationType: perPageView
+        }
+        error {
+            errorMessage: This page is only for the App Admins of the selected application.
         }
     )
     '''))
@@ -1278,7 +1529,7 @@ def main():
                 }}
                 layout {{
                     sequence: {g * 100}
-                }}
+                }}{nav_guard(gid)}
             )
         '''))
         for i, (eid, label, icon, alias, pg) in enumerate(children, 1):
@@ -1300,7 +1551,7 @@ def main():
                 isCurrent {{
                     type: pages
                     pages: {pages_arr(pg)}
-                }}
+                }}{nav_guard(eid)}
             )
             '''))
     lists += '\nlist admin-menu (\n    name: Admin Console Menu\n\n' + '\n'.join(ind(e, 4) for e in entries) + '\n)\n'

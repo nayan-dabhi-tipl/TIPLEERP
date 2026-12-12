@@ -1,0 +1,452 @@
+page 73 (
+    name: User app access
+    alias: USER-APP-ACCESS
+    title: User app access
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        authorizationScheme: @ptl-module-admin
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+    comments {
+        comments: Phase C (D-166). Admin Console page; every change goes through ptl_access_pkg (scope check, change log). Module Admin only: replaces the direct access of the user (set_user_apps).
+    }
+
+    region page-title (
+        name: User app access
+        type: staticContent
+        layout {
+            sequence: 1
+            slot: body
+        }
+        appearance {
+            template: @/hero
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region access (
+        name: Access of a user
+        type: form
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select u.user_name, u.status_text, u.user_app_codes, u.admin_app_codes, u.role_app_names
+                  from ptl_admin_user_v u
+                ```
+        }
+        edit {
+            enabled: false
+        }
+    )
+
+    pageItem P73_USER_NAME (
+        type: popupLov
+        label {
+            label: User
+            alignment: left
+        }
+        settings {
+            displayAs: inlinePopup
+            initialFetch: auto
+            manualEntry: false
+            fetchOnSearch: false
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select u.full_name || ' - ' || coalesce(u.email, u.user_name) as d, u.user_name as r
+                  from ptl_admin_user_v u
+                 order by upper(u.full_name), u.user_name
+                ```
+            displayNullValue: false
+        }
+        layout {
+            sequence: 10
+            region: @access
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @access
+            column: USER_NAME
+            dataType: varchar2
+            primaryKey: true
+        }
+        help {
+            inlineHelpText: Type a name or an e-mail address to search.
+        }
+    )
+
+    pageItem P73_STATUS_TEXT (
+        type: displayOnly
+        label {
+            label: Status
+            alignment: left
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P73_USER_NAME
+        }
+        layout {
+            sequence: 20
+            region: @access
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @access
+            column: STATUS_TEXT
+            dataType: varchar2
+        }
+    )
+
+    pageItem P73_USER_APPS (
+        type: combobox
+        label {
+            label: Applications as App User
+            alignment: left
+        }
+        settings {
+            multiSelection: true
+            infiniteScroll: false
+            fetchOnSearch: false
+        }
+        multipleValues {
+            type: delimitedList
+            separator: :
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select v.app_name || ' (' || v.app_code || ')' as d, v.app_code as r
+                  from ptl_admin_app_v v
+                 where v.is_active = 'Y'
+                 order by upper(v.app_name), v.app_code
+                ```
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P73_USER_NAME
+        }
+        layout {
+            sequence: 30
+            region: @access
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+            cssClasses: ptl-multi
+        }
+        source {
+            formRegion: @access
+            column: USER_APP_CODES
+            dataType: varchar2
+        }
+        help {
+            inlineHelpText: Type to search, pick one or more. Remove one with its x.
+        }
+    )
+
+    button add-all (
+        buttonName: ADD_ALL
+        label: Add all applications
+        layout {
+            sequence: 10
+            region: @access
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            action: definedByDynamicAction
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P73_USER_NAME
+        }
+    )
+
+    button clear (
+        buttonName: CLEAR
+        label: Clear
+        layout {
+            sequence: 20
+            region: @access
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            action: definedByDynamicAction
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P73_USER_NAME
+        }
+    )
+
+    pageItem P73_ADMIN_APPS (
+        type: combobox
+        label {
+            label: Applications as App Admin
+            alignment: left
+        }
+        settings {
+            multiSelection: true
+            infiniteScroll: false
+            fetchOnSearch: false
+        }
+        multipleValues {
+            type: delimitedList
+            separator: :
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select v.app_name || ' (' || v.app_code || ')' as d, v.app_code as r
+                  from ptl_admin_app_v v
+                 where v.is_active = 'Y'
+                 order by upper(v.app_name), v.app_code
+                ```
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P73_USER_NAME
+        }
+        layout {
+            sequence: 50
+            region: @access
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+            cssClasses: ptl-multi
+        }
+        source {
+            formRegion: @access
+            column: ADMIN_APP_CODES
+            dataType: varchar2
+        }
+        help {
+            inlineHelpText: An application in both lists makes the user App Admin of it.
+        }
+    )
+
+    pageItem P73_ROLE_APP_NAMES (
+        type: displayOnly
+        label {
+            label: Also has through roles
+            alignment: left
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P73_USER_NAME
+        }
+        layout {
+            sequence: 60
+            region: @access
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @access
+            column: ROLE_APP_NAMES
+            dataType: varchar2
+        }
+        help {
+            inlineHelpText: Read only. Roles are kept for the existing role-based access (Roles (legacy)).
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Save
+        layout {
+            sequence: 30
+            region: @access
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            warnOnUnsavedChanges: doNotCheck
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P73_USER_NAME
+        }
+    )
+
+    process initialize-form (
+        name: Initialize form
+        type: formInitialization
+        formRegion: @access
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+    )
+
+    process save-access (
+        name: Save user app access
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_access_pkg.set_user_apps(
+                      p_user_name  => :P73_USER_NAME,
+                      p_admin_apps => :P73_ADMIN_APPS,
+                      p_user_apps  => :P73_USER_APPS
+                   );
+                end;
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        successMessage {
+            successMessage: Access saved. The user sees the change on the next page view.
+        }
+        serverSideCondition {
+            whenButtonPressed: @save
+        }
+    )
+
+    branch (
+        name: Back to the same user
+        execution {
+            sequence: 10
+        }
+        behavior {
+            target: {
+                page: USER-APP-ACCESS
+            }
+        }
+    )
+
+    dynamicAction user-changed (
+        name: Load the picked user
+        execution {
+            sequence: 10
+        }
+        when {
+            event: change
+            selectionType: items
+            items: P73_USER_NAME
+        }
+
+        action native-submit (
+            action: submitPage
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+            settings {
+                showProcessing: true
+            }
+        )
+
+    )
+
+    dynamicAction add-all-apps (
+        name: Add all applications
+        execution {
+            sequence: 20
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @add-all
+        }
+
+        action native-set-all (
+            action: setValue
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+            settings {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    select listagg(v.app_code, ':') within group (order by v.app_code)
+                      from ptl_admin_app_v v
+                     where v.is_active = 'Y'
+                    ```
+            }
+            affectedElements {
+                selectionType: items
+                items: P73_USER_APPS
+            }
+        )
+
+    )
+
+    dynamicAction clear-apps (
+        name: Clear the App User list
+        execution {
+            sequence: 30
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @clear
+        }
+
+        action native-clear (
+            action: clear
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+            affectedElements {
+                selectionType: items
+                items: P73_USER_APPS
+            }
+        )
+
+    )
+
+)

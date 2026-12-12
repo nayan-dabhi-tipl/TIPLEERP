@@ -49,6 +49,10 @@ page 90 (
                 select c.change_id, c.changed_at, c.changed_by, c.source_code, c.table_name, c.business_key, c.action_code,
                        c.column_name, c.old_value, c.new_value
                   from ptl_admin_change_v c
+                 where ptl_access_pkg.is_module_admin(p_user_name => ptl_session_pkg.get_user_name) = 'Y'
+                    or (c.table_name = 'ptl_app_user'
+                        and ptl_access_pkg.is_app_admin(p_user_name => ptl_session_pkg.get_user_name,
+                                                        p_app_code  => substr(c.business_key, 1, instr(c.business_key, '/') - 1)) = 'Y')
                 ```
         }
         pagination {

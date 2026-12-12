@@ -10,6 +10,7 @@ page 85 (
         cursorFocus: doNotFocusCursor
     }
     security {
+        authorizationScheme: @ptl-module-admin
         pageAccessProtection: argumentsMustHaveChecksum
         formAutoComplete: false
     }

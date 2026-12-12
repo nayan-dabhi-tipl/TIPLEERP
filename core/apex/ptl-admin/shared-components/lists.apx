@@ -146,6 +146,9 @@ list admin-menu (
         layout {
             sequence: 100
         }
+        security {
+            authorizationScheme: @ptl-module-admin
+        }
     )
 
     entry home (
@@ -166,6 +169,9 @@ list admin-menu (
             type: pages
             pages: 1
         }
+        security {
+            authorizationScheme: @ptl-module-admin
+        }
     )
 
     entry grp-applications (
@@ -175,6 +181,9 @@ list admin-menu (
         }
         layout {
             sequence: 200
+        }
+        security {
+            authorizationScheme: @ptl-module-admin
         }
     )
 
@@ -198,6 +207,9 @@ list admin-menu (
                 30
                 31
             ]
+        }
+        security {
+            authorizationScheme: @ptl-module-admin
         }
     )
 
@@ -223,6 +235,9 @@ list admin-menu (
                 42
             ]
         }
+        security {
+            authorizationScheme: @ptl-module-admin
+        }
     )
 
     entry categories (
@@ -246,6 +261,9 @@ list admin-menu (
                 51
             ]
         }
+        security {
+            authorizationScheme: @ptl-module-admin
+        }
     )
 
     entry grp-access (
@@ -255,6 +273,9 @@ list admin-menu (
         }
         layout {
             sequence: 300
+        }
+        security {
+            authorizationScheme: @ptl-module-admin
         }
     )
 
@@ -280,15 +301,41 @@ list admin-menu (
                 72
             ]
         }
+        security {
+            authorizationScheme: @ptl-module-admin
+        }
+    )
+
+    entry user-app-access (
+        label: User app access
+        icon {
+            imageIconCssClasses: fa-user-plus
+        }
+        layout {
+            sequence: 320
+            parentEntry: @grp-access
+        }
+        link {
+            target: {
+                page: USER-APP-ACCESS
+            }
+        }
+        isCurrent {
+            type: pages
+            pages: 73
+        }
+        security {
+            authorizationScheme: @ptl-module-admin
+        }
     )
 
     entry roles (
-        label: Roles and access
+        label: Roles (legacy)
         icon {
             imageIconCssClasses: fa-key
         }
         layout {
-            sequence: 320
+            sequence: 330
             parentEntry: @grp-access
         }
         link {
@@ -303,6 +350,9 @@ list admin-menu (
                 61
             ]
         }
+        security {
+            authorizationScheme: @ptl-module-admin
+        }
     )
 
     entry grp-look (
@@ -312,6 +362,9 @@ list admin-menu (
         }
         layout {
             sequence: 400
+        }
+        security {
+            authorizationScheme: @ptl-module-admin
         }
     )
 
@@ -332,6 +385,9 @@ list admin-menu (
         isCurrent {
             type: pages
             pages: 10
+        }
+        security {
+            authorizationScheme: @ptl-module-admin
         }
     )
 
@@ -356,6 +412,9 @@ list admin-menu (
                 12
             ]
         }
+        security {
+            authorizationScheme: @ptl-module-admin
+        }
     )
 
     entry themes (
@@ -375,6 +434,9 @@ list admin-menu (
         isCurrent {
             type: pages
             pages: 20
+        }
+        security {
+            authorizationScheme: @ptl-module-admin
         }
     )
 
@@ -396,6 +458,9 @@ list admin-menu (
             type: pages
             pages: 21
         }
+        security {
+            authorizationScheme: @ptl-module-admin
+        }
     )
 
     entry grp-system (
@@ -405,6 +470,9 @@ list admin-menu (
         }
         layout {
             sequence: 500
+        }
+        security {
+            authorizationScheme: @ptl-module-admin
         }
     )
 
@@ -429,6 +497,9 @@ list admin-menu (
                 81
             ]
         }
+        security {
+            authorizationScheme: @ptl-module-admin
+        }
     )
 
     entry features (
@@ -451,6 +522,9 @@ list admin-menu (
                 85
                 86
             ]
+        }
+        security {
+            authorizationScheme: @ptl-module-admin
         }
     )
 
@@ -475,6 +549,9 @@ list admin-menu (
                 88
             ]
         }
+        security {
+            authorizationScheme: @ptl-module-admin
+        }
     )
 
     entry change-log (
@@ -494,6 +571,66 @@ list admin-menu (
         isCurrent {
             type: pages
             pages: 90
+        }
+        security {
+            authorizationScheme: @ptl-module-admin
+        }
+    )
+
+    entry grp-my-apps (
+        label: My applications
+        icon {
+            imageIconCssClasses: fa-user-shield
+        }
+        layout {
+            sequence: 600
+        }
+    )
+
+    entry users-of-my-app (
+        label: Users of my app
+        icon {
+            imageIconCssClasses: fa-users
+        }
+        layout {
+            sequence: 610
+            parentEntry: @grp-my-apps
+        }
+        link {
+            target: {
+                page: USERS-OF-MY-APP
+            }
+        }
+        isCurrent {
+            type: pages
+            pages: [
+                75
+                76
+            ]
+        }
+    )
+
+    entry my-change-log (
+        label: Change log
+        icon {
+            imageIconCssClasses: fa-history
+        }
+        layout {
+            sequence: 620
+            parentEntry: @grp-my-apps
+        }
+        link {
+            target: {
+                page: CHANGE-LOG
+            }
+        }
+        isCurrent {
+            type: pages
+            pages: 90
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: ptl_access_pkg.is_module_admin(p_user_name => ptl_session_pkg.get_user_name) = 'N'
         }
     )
 

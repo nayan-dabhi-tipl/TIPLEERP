@@ -10,6 +10,7 @@ page 30 (
         cursorFocus: doNotFocusCursor
     }
     security {
+        authorizationScheme: @ptl-module-admin
         pageAccessProtection: argumentsMustHaveChecksum
         formAutoComplete: false
     }
@@ -48,7 +49,7 @@ page 30 (
                 ```sql
                 select v.app_code, v.app_name, v.app_group_name, v.apex_app_alias, v.link_status, v.icon_class, v.color_hex,
                        v.display_seq, case v.is_active when 'Y' then 'Active' else 'Inactive' end as status_text,
-                       v.active_menu_count, v.role_count
+                       v.active_menu_count, v.role_count, v.user_count, v.app_admin_names
                   from ptl_admin_app_v v
                 ```
         }
@@ -211,6 +212,32 @@ page 30 (
             }
             layout {
                 sequence: 11
+            }
+        )
+
+        column USER_COUNT (
+            type: plainText
+            source {
+                dataType: NUMBER
+            }
+            heading {
+                heading: Users
+            }
+            layout {
+                sequence: 12
+            }
+        )
+
+        column APP_ADMIN_NAMES (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: App Admins
+            }
+            layout {
+                sequence: 13
             }
         )
 
