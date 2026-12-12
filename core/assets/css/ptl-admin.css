@@ -174,3 +174,12 @@
 .ptl-slc-none { display: grid; place-content: center; gap: 6px; text-align: center; font-weight: 600; font-size: 13px; background: radial-gradient(circle at 85% 12%, color-mix(in srgb, var(--ptl-acc) 22%, transparent), transparent 50%), linear-gradient(140deg, var(--ptl-hero), color-mix(in srgb, var(--ptl-hero) 78%, var(--ptl-hd))); color: var(--ptl-heroink); }
 .ptl-slc-none .fa { font-size: 22px; }
 .ptl-slc--Y { outline: 2px solid var(--ptl-acc); outline-offset: 2px; border-radius: 8px; }
+/* Small fix 1: multi-select Combobox (css class ptl-multi) in place of the shuttles - full width, chips wrap onto new
+   lines, the whole name stays visible, theme colours only (light and dark of every theme) */
+.t-Form-fieldContainer:has(.ptl-multi) .t-Form-inputContainer, .t-Form-fieldContainer:has(.ptl-multi) .t-Form-itemWrapper { width: 100%; max-width: none; }
+.t-Form-fieldContainer:has(.ptl-multi) .a-Chips { display: flex; flex-wrap: wrap; gap: 6px; height: auto; min-height: 40px; align-items: center; }
+.t-Form-fieldContainer:has(.ptl-multi) .a-Chip { max-width: 100%; height: auto; min-height: 28px; padding: 3px 4px 3px 10px; border-radius: 14px; background: var(--ptl-surf2); color: var(--ptl-ink); border: 1px solid var(--ptl-line); }
+.t-Form-fieldContainer:has(.ptl-multi) .a-Chip-label, .t-Form-fieldContainer:has(.ptl-multi) .a-Chip-value { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.35; color: inherit; }
+.t-Form-fieldContainer:has(.ptl-multi) .a-Chip button, .t-Form-fieldContainer:has(.ptl-multi) .a-Chip-clear { color: var(--ptl-mute); flex: none; }
+.t-Form-fieldContainer:has(.ptl-multi) .a-Chip button:hover, .t-Form-fieldContainer:has(.ptl-multi) .a-Chip-clear:hover { color: var(--ptl-bad); }
+.t-Form-fieldContainer:has(.ptl-multi) .a-Chip:focus-within { outline: 2px solid var(--ptl-acc); outline-offset: 1px; }

@@ -172,10 +172,19 @@ page 61 (
     )
 
     pageItem P61_APP_CODES (
-        type: shuttle
+        type: combobox
         label {
             label: Applications this role grants
             alignment: left
+        }
+        settings {
+            multiSelection: true
+            infiniteScroll: false
+            fetchOnSearch: false
+        }
+        multipleValues {
+            type: delimitedList
+            separator: :
         }
         lov {
             type: sqlQuery
@@ -183,7 +192,7 @@ page 61 (
                 ```sql
                 select v.app_name || ' (' || v.app_code || ')' as d, v.app_code as r
                   from ptl_admin_app_v v
-                 order by v.display_seq
+                 order by upper(v.app_name), v.app_code
                 ```
         }
         layout {
@@ -192,13 +201,17 @@ page 61 (
             slot: regionBody
         }
         appearance {
-            template: @/optional
+            template: @/optional-above
             templateOptions: #DEFAULT#
+            cssClasses: ptl-multi
         }
         source {
             formRegion: @role
             column: APP_CODES
             dataType: varchar2
+        }
+        help {
+            inlineHelpText: Type to search, pick one or more. Remove one with its x.
         }
     )
 

@@ -248,10 +248,19 @@ page 71 (
     )
 
     pageItem P71_ROLE_CODES (
-        type: shuttle
+        type: combobox
         label {
-            label: Roles
+            label: Roles of this user
             alignment: left
+        }
+        settings {
+            multiSelection: true
+            infiniteScroll: false
+            fetchOnSearch: false
+        }
+        multipleValues {
+            type: delimitedList
+            separator: :
         }
         lov {
             type: sqlQuery
@@ -259,7 +268,7 @@ page 71 (
                 ```sql
                 select r.role_name || ' (' || r.role_code || ')' as d, r.role_code as r
                   from ptl_admin_role_v r
-                 order by r.role_name
+                 order by upper(r.role_name), r.role_code
                 ```
         }
         layout {
@@ -268,13 +277,17 @@ page 71 (
             slot: regionBody
         }
         appearance {
-            template: @/optional
+            template: @/optional-above
             templateOptions: #DEFAULT#
+            cssClasses: ptl-multi
         }
         source {
             formRegion: @user
             column: ROLE_CODES
             dataType: varchar2
+        }
+        help {
+            inlineHelpText: Type to search, pick one or more. Remove one with its x.
         }
     )
 

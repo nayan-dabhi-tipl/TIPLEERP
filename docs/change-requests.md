@@ -5,6 +5,7 @@ A change request does not change code until its status is **Confirmed**; the dec
 
 | Id | Date | From | Title | Status | Planned |
 |---|---|---|---|---|---|
+| CR-05 | 2026-12-12 | Project lead | Small fix 1: multi-select Combobox (chips) instead of the shuttles on the role and user forms of the Admin Console | **CONFIRMED and BUILT 2026-12-12**; tested by the project lead in the browser | Small fix after Phase A |
 | CR-04 | 2026-12-12 | Project lead | Phase A: Admin Console menu in groups; one sign-in background picture per layout (also on phones) | **CONFIRMED and BUILT 2026-12-12 (D-164, D-165)**; tested by the project lead in the browser | Phase A (after module-v2b) |
 | CR-03 | 2026-12-04 | Project lead | After sign-in, open the page the user asked for (deep linking), safely | **CONFIRMED 2026-12-04 (D-118); BUILT 2026-12-10 in module-v2 PART D (D-158)**: starter `deepLinking: true`, copied to every business application; `check_access.js` part 4 expects the requested page | Phase 04 |
 | CR-02 | 2026-12-04 | Project lead | Ready-made themes with Light and Dark mode, chosen by the user | **RECORDED 2026-12-04 (D-113); ownership clarified 2026-12-07 (D-137).** Q-CR02-1 (the "Original wireframe" colours) answered the same day, see below | User-facing theme switcher only for this demo task |

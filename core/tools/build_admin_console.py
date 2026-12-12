@@ -333,6 +333,22 @@ def page(pid, name, alias, title, comps, modal=False, comment=None, extra_props=
 YN = [('Yes', 'Y'), ('No', 'N')]
 
 
+def multi_combobox(name, label, reg, seq, sql, src):
+    """Small fix 1: a native Combobox with multiple values shown as chips, in place of a shuttle. The session value
+    stays the colon separated list of codes (same as the shuttle), so the load and save processes are unchanged.
+    Only list values: no manual entries item, and the save APIs refuse a code that is not in the list.
+    Search while typing is the Combobox's own case-insensitive search over the loaded list."""
+    return item(name, 'combobox', label, reg, seq,
+                block('settings', 'multiSelection: true\ninfiniteScroll: false\nfetchOnSearch: false'),
+                block('multipleValues', 'type: delimitedList\nseparator: :'),
+                block('lov', 'type: sqlQuery\nsqlQuery:' + code('sql', sql)),
+                template='@/optional-above', source=src,
+                help_text='Type to search, pick one or more. Remove one with its x.') \
+        .replace('    appearance {\n        template: @/optional-above\n        templateOptions: #DEFAULT#\n    }',
+                 '    appearance {\n        template: @/optional-above\n        templateOptions: #DEFAULT#\n'
+                 '        cssClasses: ptl-multi\n    }')
+
+
 def switch(name, label, reg, seq, src=None, help_text=None):
     return item(name, 'switch', label, reg, seq, block('settings', 'useDefaults: false\nonValue: Y\nonLabel: Yes\noffValue: N\noffLabel: No'),
                 template='@/optional', source=src, help_text=help_text)
@@ -926,9 +942,9 @@ pages['p00061-role.apx'] = page(61, 'Role', 'ROLE', 'Role', [
     item(P + 'ROLE_NAME', 'textField', 'Name', 'role', 20, required=True, maxlen=200, source=form_src('role', 'ROLE_NAME')),
     item(P + 'DESCRIPTION', 'textarea', 'Description', 'role', 30, maxlen=1000, source=form_src('role', 'DESCRIPTION')),
     switch(P + 'IS_ACTIVE', 'Active', 'role', 40, src=form_src('role', 'IS_ACTIVE')),
-    item(P + 'APP_CODES', 'shuttle', 'Applications this role grants', 'role', 50,
-         lov_sql('select v.app_name || \' (\' || v.app_code || \')\' as d, v.app_code as r\n  from ptl_admin_app_v v\n order by v.display_seq'),
-         template='@/optional', source=form_src('role', 'APP_CODES')),
+    multi_combobox(P + 'APP_CODES', 'Applications this role grants', 'role', 50,
+                   'select v.app_name || \' (\' || v.app_code || \')\' as d, v.app_code as r\n  from ptl_admin_app_v v\n'
+                   ' order by upper(v.app_name), v.app_code', form_src('role', 'APP_CODES')),
     item(P + 'ROW_VERSION', 'hidden', None, 'role', 60, source=form_src('role', 'ROW_VERSION', 'number')),
     button('cancel', 'Cancel', 'buttons', 10, slot='close', action='da', validate=False),
     button('save', 'Save', 'buttons', 20, hot=True),
@@ -968,9 +984,9 @@ pages['p00071-user.apx'] = page(71, 'User', 'USER', 'User', [
     item(P + 'DESIGNATION', 'textField', 'Designation', 'user', 40, maxlen=200, source=form_src('user', 'DESIGNATION')),
     item(P + 'UNIT_NAME', 'textField', 'Unit', 'user', 50, maxlen=200, source=form_src('user', 'UNIT_NAME')),
     switch(P + 'IS_ACTIVE', 'Active', 'user', 60, src=form_src('user', 'IS_ACTIVE')),
-    item(P + 'ROLE_CODES', 'shuttle', 'Roles', 'user', 70,
-         lov_sql('select r.role_name || \' (\' || r.role_code || \')\' as d, r.role_code as r\n  from ptl_admin_role_v r\n order by r.role_name'),
-         template='@/optional', source=form_src('user', 'ROLE_CODES')),
+    multi_combobox(P + 'ROLE_CODES', 'Roles of this user', 'user', 70,
+                   'select r.role_name || \' (\' || r.role_code || \')\' as d, r.role_code as r\n  from ptl_admin_role_v r\n'
+                   ' order by upper(r.role_name), r.role_code', form_src('user', 'ROLE_CODES')),
     item(P + 'IS_LOCKED', 'hidden', None, 'user', 80, source=form_src('user', 'IS_LOCKED')),
     item(P + 'ROW_VERSION', 'hidden', None, 'user', 90, source=form_src('user', 'ROW_VERSION', 'number')),
     button('cancel', 'Cancel', 'buttons', 10, slot='close', action='da', validate=False),

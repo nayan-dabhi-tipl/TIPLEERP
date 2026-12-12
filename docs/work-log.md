@@ -1220,3 +1220,24 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
   `core/assets/css/ptl-admin.css`, `core/assets/dist/*.1.8.0.*`, `core/apex/ptl-admin/` (generated),
   `core/apex/ptl-portal/`, `core/apex/ptl-master/`, `core/apex/ptl-starter/` (version and static files),
   `docs/decision-log.md`, `docs/change-requests.md`, `docs/work-log.md`.
+
+## 2026-12-12 - Small fix 1 (project lead's brief: multi-select Combobox instead of shuttles, CR-05)
+- Rules of the brief: development only; no test, check or backup was run. One Claude Code session was running.
+- Shuttles found in PTL-ADMIN: page 61 "Role" item `P61_APP_CODES` and page 71 "User" item `P71_ROLE_CODES` (no others).
+  Both are now native Combobox items with multiple values (chips): generator helper `multi_combobox` in
+  `core/tools/build_admin_console.py`; label above (full width), list "Name (CODE)" sorted by name, the Combobox's own
+  case-insensitive search, no manual entries item, inline help "Type to search, pick one or more. Remove one with its x.";
+  session value unchanged (colon separated codes), so the form load and the save processes are unchanged. Labels: "Applications
+  this role grants", "Roles of this user". APEXlang refuses `displayExtraValues` for a Combobox (first import attempt
+  failed validation, nothing imported), so the property is not set.
+- `ptl_admin_pkg.set_role_apps` and `set_user_roles` now refuse a code that is not a registered application / role
+  ("Choose ... from the list only: X is not ..."), so a typed entry is never dropped silently (`first_unknown_app`,
+  `first_unknown_role`); applied with `core/tools/upgrade_core.sh` (client data unchanged, 0 invalid objects).
+- `core/assets/css/ptl-admin.css`: chips wrap, the whole name stays visible, remove control kept, focus ring; theme
+  variables only (`--ptl-surf2`, `--ptl-ink`, `--ptl-line`, `--ptl-mute`, `--ptl-bad`, `--ptl-acc`). The asset version
+  stays 1.8.0 (only the console's file changed; APEX serves application files under a per-import file version).
+- Import of 1102 with `tools/apex_import.sh`: validation and import successful; dictionary shows both items as Combobox,
+  0 shuttles, 0 invalid objects.
+- Files: `core/tools/build_admin_console.py`, `core/apex/ptl-admin/` (generated: pages 61, 71, application salt, admin
+  css), `core/assets/css/ptl-admin.css`, `core/assets/dist/ptl-admin.1.8.0.min.css`,
+  `core/database/packages/ptl_admin_pkg.pkb`, `docs/change-requests.md`, `docs/work-log.md`.

@@ -161,6 +161,31 @@ create or replace package body ptl_admin_pkg is
       return instr(co_sep || p_list || co_sep, co_sep || p_value || co_sep) > 0;
    end list_has;
 
+   -- the first entry of a colon separated list that is not a known application (ptl_app) or role (ptl_role) code;
+   -- null when every entry is known. The multi-select items of the console allow only list values; this check keeps
+   -- a typed entry from being dropped without a word (Small fix 1).
+   function first_unknown_app(p_codes in varchar2) return varchar2 is
+      l_code varchar2(4000 char);
+   begin
+      select min(upper(trim(l.column_value)))
+        into l_code
+        from table(apex_string.split(p_codes, co_sep)) l
+       where trim(l.column_value) is not null
+         and not exists (select 1 from ptl_app a where a.app_code = upper(trim(l.column_value)));
+      return substr(l_code, 1, 60);
+   end first_unknown_app;
+
+   function first_unknown_role(p_codes in varchar2) return varchar2 is
+      l_code varchar2(4000 char);
+   begin
+      select min(upper(trim(l.column_value)))
+        into l_code
+        from table(apex_string.split(p_codes, co_sep)) l
+       where trim(l.column_value) is not null
+         and not exists (select 1 from ptl_role r where r.role_code = upper(trim(l.column_value)));
+      return substr(l_code, 1, 60);
+   end first_unknown_role;
+
    -- active, unlocked users holding the active role ERP_ADMIN, without p_except_user
    function admin_count(p_except_user in ptl_user.user_name%type default null) return pls_integer is
       l_count pls_integer;
@@ -1786,9 +1811,14 @@ create or replace package body ptl_admin_pkg is
    ) is
       l_role_id ptl_role.id%type;
       l_code    ptl_role.role_code%type := upper(p_role_code);
+      l_unknown varchar2(60 char);
    begin
       assert_admin;
       l_role_id := role_id_of(l_code);
+      l_unknown := first_unknown_app(p_app_codes);
+      if l_unknown is not null then
+         refuse('Choose applications from the list only: ' || l_unknown || ' is not a registered application.');
+      end if;
       for r in (
          select ra.id, a.app_code
            from ptl_role_app ra
@@ -1811,7 +1841,7 @@ create or replace package body ptl_admin_pkg is
          log_create('ptl_role_app', l_code || '/' || a.app_code);
       end loop;
    exception
-      when e_not_admin or e_not_found then
+      when e_not_admin or e_not_found or e_invalid_value then
          raise;
       when others then
          log_unexpected(p_routine => 'set_role_apps', p_context => p_role_code);
@@ -1893,9 +1923,14 @@ create or replace package body ptl_admin_pkg is
    ) is
       l_user_id ptl_user.id%type;
       l_name    ptl_user.user_name%type := upper(p_user_name);
+      l_unknown varchar2(60 char);
    begin
       assert_admin;
       l_user_id := user_id_of(l_name);
+      l_unknown := first_unknown_role(p_role_codes);
+      if l_unknown is not null then
+         refuse('Choose roles from the list only: ' || l_unknown || ' is not a role.');
+      end if;
       if not list_has(upper(p_role_codes), co_role_admin) and holds_admin(l_name) then
          protect_admin(l_name, 'take ERP_ADMIN away from');
       end if;
@@ -1921,7 +1956,7 @@ create or replace package body ptl_admin_pkg is
          log_create('ptl_user_role', l_name || '/' || r.role_code);
       end loop;
    exception
-      when e_not_admin or e_not_found or e_last_admin then
+      when e_not_admin or e_not_found or e_last_admin or e_invalid_value then
          raise;
       when others then
          log_unexpected(p_routine => 'set_user_roles', p_context => p_user_name);
