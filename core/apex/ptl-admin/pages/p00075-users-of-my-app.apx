@@ -5,6 +5,7 @@ page 75 (
     appearance {
         pageTemplate: @/standard
         templateOptions: #DEFAULT#
+        cssClasses: ptl-page-narrow
     }
     navigation {
         cursorFocus: doNotFocusCursor
@@ -18,7 +19,7 @@ page 75 (
         comments: Phase C (D-166). Admin Console page; every change goes through ptl_access_pkg (scope check, change log). App Admin of the selected application (or the Module Admin); the list and every action are limited to that application by ptl_access_pkg. Fix C-1: the e-mail lookup is an Ajax call.
     }
     javaScript {
-        fileUrls: #APP_FILES#ptl-access.1.8.0.min.js
+        fileUrls: #APP_FILES#ptl-access.1.9.0.min.js
     }
 
     region page-title (
@@ -30,7 +31,14 @@ page 75 (
         }
         appearance {
             template: @/hero
+            icon: fa-users
             templateOptions: #DEFAULT#
+        }
+        source {
+            htmlCode:
+                ```html
+                Add the users of your application and set their level
+                ```
         }
     )
 
@@ -44,6 +52,7 @@ page 75 (
         appearance {
             template: @/standard
             templateOptions: #DEFAULT#
+            cssClasses: ptl-card t-Form--stretchInputs
         }
     )
 
@@ -90,14 +99,15 @@ page 75 (
         appearance {
             template: @/standard
             templateOptions: #DEFAULT#
+            cssClasses: ptl-card
         }
         source {
             location: localDatabase
             type: sqlQuery
             sqlQuery:
                 ```sql
-                select v.app_code, v.user_name, v.full_name, v.email, v.access_level_text, v.status_text, v.source_text,
-                       v.role_codes
+                select v.app_code, v.user_name, v.full_name, v.email, v.access_level, v.access_level_text, v.status_code,
+                       v.status_text, v.source_text, v.role_codes
                   from ptl_admin_app_user_v v
                  where v.app_code = :P75_APP_CODE
                    and ptl_access_pkg.is_app_admin(p_user_name => ptl_session_pkg.get_user_name, p_app_code => v.app_code) = 'Y'
@@ -175,6 +185,19 @@ page 75 (
             }
         )
 
+        column ACCESS_LEVEL (
+            type: hidden
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Level code
+            }
+            layout {
+                sequence: 5
+            }
+        )
+
         column ACCESS_LEVEL_TEXT (
             type: plainText
             source {
@@ -184,7 +207,23 @@ page 75 (
                 heading: Level
             }
             layout {
-                sequence: 5
+                sequence: 6
+            }
+            columnFormatting {
+                htmlExpression: <span class="ptl-badge ptl-badge--#ACCESS_LEVEL#">#ACCESS_LEVEL_TEXT#</span>
+            }
+        )
+
+        column STATUS_CODE (
+            type: hidden
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Status code
+            }
+            layout {
+                sequence: 7
             }
         )
 
@@ -197,7 +236,10 @@ page 75 (
                 heading: Status
             }
             layout {
-                sequence: 6
+                sequence: 8
+            }
+            columnFormatting {
+                htmlExpression: <span class="ptl-badge ptl-badge--#STATUS_CODE#">#STATUS_TEXT#</span>
             }
         )
 
@@ -210,7 +252,7 @@ page 75 (
                 heading: From
             }
             layout {
-                sequence: 7
+                sequence: 9
             }
         )
 
@@ -223,7 +265,7 @@ page 75 (
                 heading: Roles
             }
             layout {
-                sequence: 8
+                sequence: 10
             }
         )
 
@@ -239,6 +281,7 @@ page 75 (
         appearance {
             template: @/standard
             templateOptions: #DEFAULT#
+            cssClasses: ptl-card t-Form--stretchInputs
         }
     )
 
@@ -326,11 +369,11 @@ page 75 (
 
     button generate (
         buttonName: GENERATE
-        label: Generate
+        label: Generate password
         layout {
             sequence: 10
             region: @add
-            slot: regionBody
+            slot: close
         }
         appearance {
             buttonTemplate: @/text
@@ -377,7 +420,7 @@ page 75 (
         layout {
             sequence: 20
             region: @add
-            slot: regionBody
+            slot: create
         }
         appearance {
             buttonTemplate: @/text

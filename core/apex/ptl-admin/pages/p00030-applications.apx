@@ -27,6 +27,7 @@ page 30 (
         }
         appearance {
             template: @/hero
+            icon: fa-cubes
             templateOptions: #DEFAULT#
         }
     )

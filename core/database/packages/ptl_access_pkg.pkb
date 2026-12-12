@@ -627,8 +627,16 @@ create or replace package body ptl_access_pkg is
       assert_module_admin;
       select json_object(
                 'user'      value u.user_name,
-                'label'     value u.full_name || ' - ' || coalesce(u.email, u.user_name) || ' (' || u.status_text || ')',
+                'label'     value u.full_name || ' - ' || coalesce(u.email, u.user_name),
+                'fullName'  value u.full_name,
+                'email'     value u.email,
                 'status'    value u.status_text,
+                -- UI fix 1: status code for the badge (ACTIVE, INACTIVE, LOCKED, NO_PASSWORD) and the application count
+                'statusCode' value upper(replace(u.status_text, ' ', '_')),
+                'appCount'  value u.app_count,
+                'allApps'   value (select json_arrayagg(a.app_code order by a.app_code returning clob)
+                                     from ptl_app a
+                                    where a.is_active = co_yes) format json,
                 'userApps'  value (select json_arrayagg(a.app_code order by a.app_code returning clob)
                                      from ptl_app_user au
                                      join ptl_app a
@@ -655,7 +663,7 @@ create or replace package body ptl_access_pkg is
                 returning clob
              )
         into l_json
-        from (select v.user_name, v.full_name, v.email, v.status_text, w.id
+        from (select v.user_name, v.full_name, v.email, v.status_text, v.app_count, w.id
                 from ptl_admin_user_v v
                 join ptl_user w
                   on w.user_name = v.user_name

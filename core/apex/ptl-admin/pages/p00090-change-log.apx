@@ -26,6 +26,7 @@ page 90 (
         }
         appearance {
             template: @/hero
+            icon: fa-history
             templateOptions: #DEFAULT#
         }
     )

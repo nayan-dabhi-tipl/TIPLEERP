@@ -5,6 +5,7 @@ page 73 (
     appearance {
         pageTemplate: @/standard
         templateOptions: #DEFAULT#
+        cssClasses: ptl-page-narrow
     }
     navigation {
         cursorFocus: doNotFocusCursor
@@ -19,7 +20,7 @@ page 73 (
         comments: Phase C (D-166). Admin Console page; every change goes through ptl_access_pkg (scope check, change log). Module Admin only: replaces the direct access of the user (set_user_apps).
     }
     javaScript {
-        fileUrls: #APP_FILES#ptl-access.1.8.0.min.js
+        fileUrls: #APP_FILES#ptl-access.1.9.0.min.js
     }
 
     region page-title (
@@ -31,7 +32,14 @@ page 73 (
         }
         appearance {
             template: @/hero
+            icon: fa-user-plus
             templateOptions: #DEFAULT#
+        }
+        source {
+            htmlCode:
+                ```html
+                Give one user access to many applications
+                ```
         }
     )
 
@@ -45,6 +53,10 @@ page 73 (
         appearance {
             template: @/standard
             templateOptions: #DEFAULT#
+            cssClasses: ptl-card t-Form--stretchInputs
+        }
+        advanced {
+            htmlDomId: ptl-uaa-pick
         }
     )
 
@@ -64,7 +76,8 @@ page 73 (
             type: sqlQuery
             sqlQuery:
                 ```sql
-                select u.full_name || ' - ' || coalesce(u.email, u.user_name) || ' (' || u.status_text || ')' as d,
+                select u.full_name || ' - ' || coalesce(u.email, u.user_name)
+                       || case when u.status_text <> 'Active' then ' (' || u.status_text || ')' end as d,
                        u.user_name as r
                   from ptl_admin_user_v u
                  order by upper(u.full_name), u.user_name
@@ -88,12 +101,31 @@ page 73 (
         }
     )
 
+    region summary (
+        name: Selected user
+        type: staticContent
+        layout {
+            sequence: 20
+            parentRegion: @pick
+            slot: subRegions
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+            cssClasses: ptl-uaa-summary u-hidden
+        }
+        advanced {
+            htmlDomId: ptl-uaa-summary
+        }
+    )
+
     region hint (
         name: Hint
         type: staticContent
         layout {
-            sequence: 20
-            slot: body
+            sequence: 30
+            parentRegion: @pick
+            slot: subRegions
         }
         appearance {
             template: @/blank-with-attributes
@@ -111,43 +143,47 @@ page 73 (
     )
 
     region access (
-        name: Access of the user
+        name: Application access
         type: staticContent
         layout {
-            sequence: 30
+            sequence: 20
             slot: body
         }
         appearance {
             template: @/standard
             templateOptions: #DEFAULT#
-            cssClasses: u-hidden
+            cssClasses: ptl-card t-Form--stretchInputs u-hidden
         }
         advanced {
             htmlDomId: ptl-uaa-access
         }
     )
 
-    pageItem P73_STATUS_TEXT (
-        type: displayOnly
-        label {
-            label: Status
-            alignment: left
-        }
+    region sec-user (
+        name: As App User
+        type: staticContent
         layout {
             sequence: 10
-            region: @access
-            slot: regionBody
+            parentRegion: @access
+            slot: subRegions
         }
         appearance {
-            template: @/optional-above
-            templateOptions: #DEFAULT#
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noUI
+            ]
+            cssClasses: ptl-section t-Form--stretchInputs
+        }
+        advanced {
+            htmlDomId: ptl-uaa-sec-user
         }
     )
 
     pageItem P73_USER_APPS (
         type: combobox
         label {
-            label: Applications as App User
+            label: Applications (App User)
             alignment: left
         }
         settings {
@@ -171,8 +207,8 @@ page 73 (
                 ```
         }
         layout {
-            sequence: 20
-            region: @access
+            sequence: 10
+            region: @sec-user
             slot: regionBody
         }
         appearance {
@@ -188,16 +224,16 @@ page 73 (
     pageItem P73_USER_APPS_MANUAL (
         type: hidden
         layout {
-            sequence: 21
-            region: @access
+            sequence: 11
+            region: @sec-user
             slot: regionBody
         }
     )
 
     validation p73-user-apps-listed (
-        name: Only listed values in Applications as App User
+        name: Only listed values in Applications (App User)
         execution {
-            sequence: 20
+            sequence: 10
         }
         validation {
             type: expression
@@ -205,50 +241,85 @@ page 73 (
             plsqlExpression: :P73_USER_APPS_MANUAL is null
         }
         error {
-            errorMessage: Applications as App User: pick values from the list. Typed text that is not in the list is not saved.
+            errorMessage: Applications (App User): pick values from the list. Typed text that is not in the list is not saved.
         }
     )
 
-    button add-all (
-        buttonName: ADD_ALL
-        label: Add all applications
+    button select-all-user (
+        buttonName: SELECT_ALL_USER
+        label: Select all
         layout {
             sequence: 10
-            region: @access
-            slot: regionBody
+            region: @sec-user
+            slot: copy
         }
         appearance {
             buttonTemplate: @/text
-            templateOptions: #DEFAULT#
+            templateOptions: [
+                #DEFAULT#
+                t-Button--small
+                t-Button--link
+            ]
         }
         behavior {
             type: standard
             action: definedByDynamicAction
         }
+        advanced {
+            htmlDomId: ptl-uaa-all-user
+        }
     )
 
-    button clear (
-        buttonName: CLEAR
+    button clear-user (
+        buttonName: CLEAR_USER
         label: Clear
         layout {
             sequence: 20
-            region: @access
-            slot: regionBody
+            region: @sec-user
+            slot: edit
         }
         appearance {
             buttonTemplate: @/text
-            templateOptions: #DEFAULT#
+            templateOptions: [
+                #DEFAULT#
+                t-Button--small
+                t-Button--link
+            ]
         }
         behavior {
             type: standard
             action: definedByDynamicAction
+        }
+        advanced {
+            htmlDomId: ptl-uaa-clear-user
+        }
+    )
+
+    region sec-admin (
+        name: As App Admin
+        type: staticContent
+        layout {
+            sequence: 20
+            parentRegion: @access
+            slot: subRegions
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noUI
+            ]
+            cssClasses: ptl-section t-Form--stretchInputs
+        }
+        advanced {
+            htmlDomId: ptl-uaa-sec-admin
         }
     )
 
     pageItem P73_ADMIN_APPS (
         type: combobox
         label {
-            label: Applications as App Admin
+            label: Applications (App Admin)
             alignment: left
         }
         settings {
@@ -272,8 +343,8 @@ page 73 (
                 ```
         }
         layout {
-            sequence: 40
-            region: @access
+            sequence: 10
+            region: @sec-admin
             slot: regionBody
         }
         appearance {
@@ -282,23 +353,23 @@ page 73 (
             cssClasses: ptl-multi
         }
         help {
-            inlineHelpText: An application in both lists makes the user App Admin of it.
+            inlineHelpText: An app in both lists makes the user App Admin of it.
         }
     )
 
     pageItem P73_ADMIN_APPS_MANUAL (
         type: hidden
         layout {
-            sequence: 41
-            region: @access
+            sequence: 11
+            region: @sec-admin
             slot: regionBody
         }
     )
 
     validation p73-admin-apps-listed (
-        name: Only listed values in Applications as App Admin
+        name: Only listed values in Applications (App Admin)
         execution {
-            sequence: 40
+            sequence: 10
         }
         validation {
             type: expression
@@ -306,34 +377,110 @@ page 73 (
             plsqlExpression: :P73_ADMIN_APPS_MANUAL is null
         }
         error {
-            errorMessage: Applications as App Admin: pick values from the list. Typed text that is not in the list is not saved.
+            errorMessage: Applications (App Admin): pick values from the list. Typed text that is not in the list is not saved.
         }
     )
 
-    region roles (
-        name: Also has through roles
+    button select-all-admin (
+        buttonName: SELECT_ALL_ADMIN
+        label: Select all
+        layout {
+            sequence: 10
+            region: @sec-admin
+            slot: copy
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--small
+                t-Button--link
+            ]
+        }
+        behavior {
+            type: standard
+            action: definedByDynamicAction
+        }
+        advanced {
+            htmlDomId: ptl-uaa-all-admin
+        }
+    )
+
+    button clear-admin (
+        buttonName: CLEAR_ADMIN
+        label: Clear
+        layout {
+            sequence: 20
+            region: @sec-admin
+            slot: edit
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--small
+                t-Button--link
+            ]
+        }
+        behavior {
+            type: standard
+            action: definedByDynamicAction
+        }
+        advanced {
+            htmlDomId: ptl-uaa-clear-admin
+        }
+    )
+
+    region sec-roles (
+        name: Through roles (read only)
         type: staticContent
         layout {
-            sequence: 50
+            sequence: 30
             parentRegion: @access
             slot: subRegions
         }
         appearance {
             template: @/standard
-            templateOptions: #DEFAULT#
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noUI
+            ]
+            cssClasses: ptl-section t-Form--stretchInputs
         }
         advanced {
             htmlDomId: ptl-uaa-roles
         }
     )
 
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @access
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            action: definedByDynamicAction
+            executeValidations: false
+        }
+        advanced {
+            htmlDomId: ptl-uaa-cancel
+        }
+    )
+
     button save (
         buttonName: SAVE
-        label: Save
+        label: Save access
         layout {
-            sequence: 30
+            sequence: 20
             region: @access
-            slot: regionBody
+            slot: create
         }
         appearance {
             buttonTemplate: @/text
@@ -343,6 +490,9 @@ page 73 (
         behavior {
             type: standard
             warnOnUnsavedChanges: doNotCheck
+        }
+        advanced {
+            htmlDomId: ptl-uaa-save
         }
     )
 
@@ -400,65 +550,6 @@ page 73 (
                 page: USER-APP-ACCESS
             }
         }
-    )
-
-    dynamicAction add-all-apps (
-        name: Add all applications
-        execution {
-            sequence: 20
-        }
-        when {
-            event: click
-            selectionType: button
-            button: @add-all
-        }
-
-        action native-set-all (
-            action: setValue
-            execution {
-                sequence: 10
-                fireOnInit: false
-            }
-            settings {
-                type: sqlQuery
-                sqlQuery:
-                    ```sql
-                    select listagg(v.app_code, ':') within group (order by v.app_code)
-                      from ptl_admin_app_v v
-                     where v.is_active = 'Y'
-                    ```
-            }
-            affectedElements {
-                selectionType: items
-                items: P73_USER_APPS
-            }
-        )
-
-    )
-
-    dynamicAction clear-apps (
-        name: Clear the App User list
-        execution {
-            sequence: 30
-        }
-        when {
-            event: click
-            selectionType: button
-            button: @clear
-        }
-
-        action native-clear (
-            action: clear
-            execution {
-                sequence: 10
-                fireOnInit: false
-            }
-            affectedElements {
-                selectionType: items
-                items: P73_USER_APPS
-            }
-        )
-
     )
 
 )

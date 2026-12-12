@@ -3,7 +3,9 @@
       item sets that variable on the preview only (nothing is saved until Save).
    2. Copy CSS: the button with static id ptl-copy-css copies the text of the item P21_CSS to the clipboard.
    3. Sign-in page (module-v2b): choosing a layout in the radio group shows its miniature in .ptl-slp at once (one
-      figure per layout, data-ptl-layout = layout code); nothing is saved until Save. */
+      figure per layout, data-ptl-layout = layout code); nothing is saved until Save.
+   4. UI fix 1: options of a Combobox or Popup LOV list are shown on one line with an ellipsis; the full text is set as
+      the tooltip (title) of every option when the list opens. */
 (function () {
    'use strict';
    var HEX = /^#[0-9a-fA-F]{6}$/;
@@ -62,6 +64,20 @@
       } else {
          message('Select the CSS text and copy it.');
       }
+   }
+
+   // 4. tooltips of the one-line list options (Combobox and Popup LOV lists are built when they open)
+   var OPTION = '.a-ComboSelect-label, .a-IconList-item, .a-PopupLOV-results .a-TMV-label';
+   function titles(root) {
+      if (!root || !root.querySelectorAll) { return; }
+      root.querySelectorAll(OPTION).forEach(function (o) {
+         if (!o.title) { o.title = o.textContent.replace(/\s+/g, ' ').trim(); }
+      });
+   }
+   if (window.MutationObserver) {
+      new MutationObserver(function (records) {
+         records.forEach(function (r) { r.addedNodes.forEach(function (n) { if (n.nodeType === 1) { titles(n.parentNode || n); } }); });
+      }).observe(document.documentElement, { childList: true, subtree: true });
    }
 
    document.addEventListener('input', onChange);

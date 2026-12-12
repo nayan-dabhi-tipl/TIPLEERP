@@ -27,6 +27,7 @@ page 20 (
         }
         appearance {
             template: @/hero
+            icon: fa-paint-brush
             templateOptions: #DEFAULT#
         }
     )

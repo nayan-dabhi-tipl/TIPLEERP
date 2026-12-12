@@ -47,7 +47,14 @@ select a.app_code,
           when u.is_locked = 'Y' then 'Locked'
           when max(case when u.password_hash is null then 1 else 0 end) = 1 then 'No password'
           else 'Active'
-       end as status_text
+       end as status_text,
+       -- UI fix 1: code of the status badge (ACTIVE, INACTIVE, LOCKED, NO_PASSWORD)
+       case
+          when u.is_active = 'N' then 'INACTIVE'
+          when u.is_locked = 'Y' then 'LOCKED'
+          when max(case when u.password_hash is null then 1 else 0 end) = 1 then 'NO_PASSWORD'
+          else 'ACTIVE'
+       end as status_code
   from acc
   join ptl_app a
     on a.id = acc.app_id

@@ -26,6 +26,7 @@ page 1 (
         }
         appearance {
             template: @/hero
+            icon: fa-dashboard
             templateOptions: #DEFAULT#
         }
     )

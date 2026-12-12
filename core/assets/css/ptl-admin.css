@@ -174,12 +174,81 @@
 .ptl-slc-none { display: grid; place-content: center; gap: 6px; text-align: center; font-weight: 600; font-size: 13px; background: radial-gradient(circle at 85% 12%, color-mix(in srgb, var(--ptl-acc) 22%, transparent), transparent 50%), linear-gradient(140deg, var(--ptl-hero), color-mix(in srgb, var(--ptl-hero) 78%, var(--ptl-hd))); color: var(--ptl-heroink); }
 .ptl-slc-none .fa { font-size: 22px; }
 .ptl-slc--Y { outline: 2px solid var(--ptl-acc); outline-offset: 2px; border-radius: 8px; }
-/* Small fix 1: multi-select Combobox (css class ptl-multi) in place of the shuttles - full width, chips wrap onto new
-   lines, the whole name stays visible, theme colours only (light and dark of every theme) */
-.t-Form-fieldContainer:has(.ptl-multi) .t-Form-inputContainer, .t-Form-fieldContainer:has(.ptl-multi) .t-Form-itemWrapper { width: 100%; max-width: none; }
-.t-Form-fieldContainer:has(.ptl-multi) .a-Chips { display: flex; flex-wrap: wrap; gap: 6px; height: auto; min-height: 40px; align-items: center; }
-.t-Form-fieldContainer:has(.ptl-multi) .a-Chip { max-width: 100%; height: auto; min-height: 28px; padding: 3px 4px 3px 10px; border-radius: 14px; background: var(--ptl-surf2); color: var(--ptl-ink); border: 1px solid var(--ptl-line); }
-.t-Form-fieldContainer:has(.ptl-multi) .a-Chip-label, .t-Form-fieldContainer:has(.ptl-multi) .a-Chip-value { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.35; color: inherit; }
-.t-Form-fieldContainer:has(.ptl-multi) .a-Chip button, .t-Form-fieldContainer:has(.ptl-multi) .a-Chip-clear { color: var(--ptl-mute); flex: none; }
-.t-Form-fieldContainer:has(.ptl-multi) .a-Chip button:hover, .t-Form-fieldContainer:has(.ptl-multi) .a-Chip-clear:hover { color: var(--ptl-bad); }
-.t-Form-fieldContainer:has(.ptl-multi) .a-Chip:focus-within { outline: 2px solid var(--ptl-acc); outline-offset: 1px; }
+/* ---------------------------------------------------------------- UI fix 1: access pages standard (docs/ui-standard.md)
+   Colours only from the theme variables, so every theme in light and dark mode stays readable. */
+/* page width: the access pages use a comfortable content width, centred */
+.ptl-page-narrow .t-Body-contentInner { max-width: 1100px; margin-inline: auto; }
+/* cards: stretched fields, even spacing */
+.ptl-card .t-Region-body { padding: 16px 20px; }
+.ptl-card.t-Form--stretchInputs .t-Form-fieldContainer, .ptl-card .t-Form-inputContainer,
+.ptl-card .t-Form-itemWrapper { width: 100%; max-width: none; }
+.ptl-card .apex-item-group--popup-lov, .ptl-card .apex-item-text, .ptl-card .apex-item-select { width: 100%; max-width: none; }
+@media (min-width: 768px) { .ptl-card .apex-item-group--popup-lov { min-width: 480px; } }
+.ptl-card .t-Region-buttons--bottom { padding: 12px 20px; border-top: 1px solid var(--ptl-line); background: var(--ptl-surf2); align-items: center; }
+.ptl-card .t-Region-buttons-right { display: flex; align-items: center; gap: 12px; }
+.ptl-card .t-Region-buttons:not(:has(.t-Button)) { display: none; }
+.ptl-card .t-Button[disabled] { opacity: .55; cursor: not-allowed; }
+/* sections inside a card: header row = name, count badge, small text buttons on the right */
+.ptl-section { margin: 0 0 18px; }
+.ptl-section .t-Region-header { padding: 0 0 6px; border-bottom: 1px solid var(--ptl-line); align-items: center; min-height: 0; }
+.ptl-section .t-Region-title { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: var(--ptl-ink); }
+.ptl-section .t-Region-body { padding: 10px 0 0; }
+.ptl-section > .t-Region-bodyWrap > .t-Region-buttons { display: none; }
+.ptl-section .t-Region-headerItems--buttons { display: flex; gap: 4px; }
+.ptl-section .t-Region-headerItems--buttons .t-Button--link { color: var(--ptl-acc); }
+.ptl-count { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; line-height: 18px; background: var(--ptl-accbg); color: var(--ptl-acc); border: 1px solid color-mix(in srgb, var(--ptl-acc) 35%, transparent); }
+.ptl-muted { margin: 8px 0 0; font-size: 13px; color: var(--ptl-mute); }
+.ptl-unsaved { font-size: 13px; color: var(--ptl-ink); background: color-mix(in srgb, var(--ptl-warn) 16%, var(--ptl-surf)); border: 1px solid var(--ptl-warn); padding: 2px 10px; border-radius: 10px; }
+/* status and level badges (also in reports: class ptl-badge--<code>) */
+.ptl-badge { display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: 12px; font-weight: 600; line-height: 18px; white-space: nowrap; background: var(--ptl-surf2); color: var(--ptl-ink); border: 1px solid var(--ptl-line); }
+.ptl-badge--ACTIVE { background: color-mix(in srgb, var(--ptl-ok) 18%, var(--ptl-surf)); color: var(--ptl-ink); border-color: var(--ptl-ok); }
+.ptl-badge--LOCKED { background: color-mix(in srgb, var(--ptl-bad) 16%, var(--ptl-surf)); color: var(--ptl-ink); border-color: var(--ptl-bad); }
+.ptl-badge--INACTIVE, .ptl-badge--NO_PASSWORD { background: var(--ptl-surf2); color: var(--ptl-mute); }
+.ptl-badge--APP_ADMIN { background: var(--ptl-accbg); color: var(--ptl-acc); border-color: var(--ptl-acc); }
+.ptl-badge--APP_USER { background: var(--ptl-surf2); color: var(--ptl-ink); }
+/* summary row of the chosen user */
+.ptl-uaa-summary { margin-top: 12px; }
+.ptl-usum { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 12px 14px; border: 1px solid var(--ptl-line); border-radius: 8px; background: var(--ptl-surf2); }
+.ptl-usum-avatar { flex: none; display: grid; place-content: center; width: 42px; height: 42px; border-radius: 50%; font-weight: 700; background: var(--ptl-acc); color: var(--ptl-acc-ink); }
+.ptl-usum-who { display: flex; flex-direction: column; min-width: 0; flex: 1 1 220px; }
+.ptl-usum-name { font-weight: 600; color: var(--ptl-ink); }
+.ptl-usum-meta { font-size: 13px; color: var(--ptl-mute); overflow-wrap: anywhere; }
+.ptl-usum-tags { display: flex; align-items: center; gap: 10px; }
+.ptl-usum-count { font-size: 13px; color: var(--ptl-mute); white-space: nowrap; }
+.ptl-note { display: flex; gap: 10px; align-items: flex-start; margin-top: 10px; font-size: .875rem; line-height: 1.45; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--ptl-line); color: var(--ptl-ink); }
+.ptl-note--warning { border-color: var(--ptl-warn); background: color-mix(in srgb, var(--ptl-warn) 14%, var(--ptl-surf)); }
+.ptl-note-icon { color: var(--ptl-warn); margin-top: 2px; }
+#ptl-uaa-hint .t-Region-body, #ptl-uaa-hint { color: var(--ptl-mute); margin-top: 8px; }
+/* read-only chips (role applications) */
+.ptl-roles summary { display: list-item; width: max-content; cursor: pointer; color: var(--ptl-acc); font-size: 13px; margin-bottom: 8px; }
+.ptl-roles summary:focus-visible { outline: 2px solid var(--ptl-acc); outline-offset: 2px; }
+.ptl-chips { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 0; padding: 0; list-style: none; }
+.ptl-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 3px 10px; border-radius: 14px; font-size: 13px; background: var(--ptl-surf2); color: var(--ptl-ink); border: 1px solid var(--ptl-line); }
+.ptl-chip--locked .fa { font-size: 11px; color: var(--ptl-mute); }
+.ptl-chip-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* multi-select Combobox (class ptl-multi on the field container, Small fix 1 / UI fix 1): full width, chips wrap with even
+   spacing, one-line chips with an ellipsis; the list options are one line with an ellipsis (tooltip set by ptl-admin.js) */
+.ptl-multi .t-Form-itemWrapper, .ptl-multi a-combobox, .ptl-multi .apex-item-comboselect { display: block; width: 100%; max-width: none; }
+.ptl-multi .a-Chips { display: flex; flex-wrap: wrap; gap: 6px 8px; width: 100%; min-height: 40px; height: auto; align-items: center; padding: 4px 6px; box-sizing: border-box; border: 0; background: none; }
+.ptl-multi .a-Chip { display: inline-flex; align-items: center; min-width: 0; margin: 0; max-width: 100%; height: auto; min-height: 28px; padding: 3px 4px 3px 10px; border-radius: 14px; background: var(--ptl-surf2); color: var(--ptl-ink); border: 1px solid var(--ptl-line); }
+.ptl-multi .a-Chip--input { flex: 1 1 160px; border: 0; background: none; padding: 0; min-width: 120px; }
+.ptl-multi .a-Chip--input input { width: 100%; border: 0; background: none; color: var(--ptl-ink); }
+.ptl-multi .a-Chip-label, .ptl-multi .a-Chip-value { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.35; color: inherit; }
+.ptl-multi .apex-item-comboselect, .ptl-multi .a-Chips { min-width: 0; max-width: 100%; overflow: hidden; }
+.ptl-multi .a-Chip { flex: 0 1 auto; overflow: hidden; }
+.ptl-multi .a-Chip > :not(button):not(.a-Chip-clear) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ptl-multi .a-Chip button, .ptl-multi .a-Chip-clear { color: var(--ptl-mute); flex: none; }
+.ptl-multi .a-Chip button:hover, .ptl-multi .a-Chip-clear:hover { color: var(--ptl-bad); }
+.ptl-multi .a-Chip:focus-within { outline: 2px solid var(--ptl-acc); outline-offset: 1px; }
+.a-ComboSelect-item { white-space: nowrap; }
+.a-ComboSelect-label { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.ui-dialog-popuplov .a-IconList-item, .ui-dialog-popuplov .a-IconList-item * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* phone: everything stacks, buttons full width */
+@media (max-width: 640px) {
+   .ptl-card .t-Region-body { padding: 12px; }
+   .ptl-card .t-Region-buttons--bottom { flex-direction: column-reverse; align-items: stretch; gap: 8px; }
+   .ptl-card .t-Region-buttons-left, .ptl-card .t-Region-buttons-right { display: flex; flex-direction: column; align-items: stretch; width: 100%; gap: 8px; }
+   .ptl-card .t-Region-buttons--bottom .t-Button { width: 100%; margin: 0; }
+   .ptl-unsaved { text-align: center; }
+   .ptl-usum-tags { width: 100%; }
+}

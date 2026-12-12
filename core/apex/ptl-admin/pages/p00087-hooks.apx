@@ -27,6 +27,7 @@ page 87 (
         }
         appearance {
             template: @/hero
+            icon: fa-plug
             templateOptions: #DEFAULT#
         }
     )

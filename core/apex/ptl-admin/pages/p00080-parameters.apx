@@ -27,6 +27,7 @@ page 80 (
         }
         appearance {
             template: @/hero
+            icon: fa-sliders
             templateOptions: #DEFAULT#
         }
     )

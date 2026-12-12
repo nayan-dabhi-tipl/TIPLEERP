@@ -8,6 +8,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 SRC = ROOT / 'core/apex/ptl-starter'
 DST = ROOT / 'core/apex/ptl-admin'
 VERSION = (ROOT / 'core/assets/VERSION').read_text().strip()
+# UI fix 1: own version of the console files (ptl-admin.css/js, ptl-access.js)
+AVERSION = (ROOT / 'core/assets/ADMIN_VERSION').read_text().strip()
 
 
 def ind(text, n):
@@ -128,7 +130,7 @@ def lov_static(pairs, null_display=None):
 
 
 def button(bid, label, reg, seq, slot='next', hot=False, action=None, cond=None, confirm=None, danger=False,
-           static_id=None, validate=True, target_page=None):
+           static_id=None, validate=True, target_page=None, opts=None):
     beh = ['type: standard']
     if action == 'redirect':
         beh.append('action: redirectThisApp')
@@ -146,7 +148,9 @@ def button(bid, label, reg, seq, slot='next', hot=False, action=None, cond=None,
     app = 'buttonTemplate: @/text\n'
     if hot:
         app += 'hot: true\n'
-    app += ('templateOptions: [\n    #DEFAULT#\n    t-Button--danger\n]' if danger else 'templateOptions: #DEFAULT#')
+    extra_opts = (['t-Button--danger'] if danger else []) + list(opts or [])
+    app += ('templateOptions: [\n' + '\n'.join('    ' + o for o in ['#DEFAULT#'] + extra_opts) + '\n]' if extra_opts
+            else 'templateOptions: #DEFAULT#')
     out.append(ind(block('appearance', app), 4))
     out.append(ind(block('behavior', '\n'.join(beh)), 4))
     if confirm:
@@ -269,7 +273,7 @@ def ir(rid, name, seq, sql, cols, link=None, slot='body'):
     extra += '\n' + block('messages', 'whenNoDataFound: No rows found.')
     out = [region(rid, name, 'interactiveReport', seq, slot, '@/standard', extra)[:-1]]
     for i, (col, head, kind) in enumerate(cols, 1):
-        if isinstance(kind, tuple):
+        if isinstance(kind, tuple) and kind[0] == 'link':
             # a link column: ('link', page, {item: column}, link text)
             _, lpage, litems, ltext = kind
             it = '\n'.join(f'{k}: \\#{v}#\\' for k, v in litems.items())
@@ -277,6 +281,14 @@ def ir(rid, name, seq, sql, cols, link=None, slot='body'):
                  ind(block('heading', f'heading: {head}'), 8), ind(block('layout', f'sequence: {i}'), 8),
                  ind(block('link', 'target: {\n    page: %s\n    clearCache: %s\n    items: {\n%s\n    }\n}\nlinkText: %s'
                            % (lpage, lpage, ind(it, 8), ltext)), 8), '    )']
+            out.append('\n'.join(c))
+            continue
+        if isinstance(kind, tuple) and kind[0] == 'badge':
+            # UI fix 1: a status badge; the code column gives the colour (class ptl-badge--<code>)
+            c = [f'    column {col} (', '        type: plainText', ind(block('source', 'dataType: STRING'), 8),
+                 ind(block('heading', f'heading: {head}'), 8), ind(block('layout', f'sequence: {i}'), 8),
+                 ind(block('columnFormatting', f'htmlExpression: <span class="ptl-badge ptl-badge--#{kind[1]}#">#{col}#</span>'), 8),
+                 '    )']
             out.append('\n'.join(c))
             continue
         ctype = 'hidden' if kind == 'hidden' else 'plainText'
@@ -320,6 +332,13 @@ NO_UNSAVED_WARNING = {42, 73}
 # ptl-admin-console); the portal-level pages are for the Module Admin only, the application pages for the App Admin of
 # the selected application. Pages not listed here use ptl-module-admin.
 PAGE_AUTH = {1: None, 75: 'ptl-app-admin', 76: 'ptl-app-admin', 90: None}
+# UI fix 1: icon and subtitle of the page heading (Hero region) of every normal page (docs/ui-standard.md)
+PAGE_ICON = {1: 'fa-dashboard', 10: 'fa-image', 11: 'fa-sign-in', 20: 'fa-paint-brush', 21: 'fa-palette',
+             30: 'fa-cubes', 40: 'fa-bars', 42: 'fa-refresh', 50: 'fa-tags', 60: 'fa-key', 70: 'fa-user',
+             73: 'fa-user-plus', 75: 'fa-users', 80: 'fa-sliders', 85: 'fa-toggle-on', 87: 'fa-plug', 90: 'fa-history'}
+NARROW_PAGES = {73, 75}
+PAGE_SUBTITLE = {73: 'Give one user access to many applications',
+                 75: 'Add the users of your application and set their level'}
 
 
 def page(pid, name, alias, title, comps, modal=False, comment=None, extra_props=''):
@@ -329,7 +348,9 @@ def page(pid, name, alias, title, comps, modal=False, comment=None, extra_props=
                                             'templateOptions: #DEFAULT#'), 4))
         head.append(ind(block('dialog', 'chained: false\nresizable: false'), 4))
     else:
-        head.append(ind(block('appearance', 'pageTemplate: @/standard\ntemplateOptions: #DEFAULT#'), 4))
+        # UI fix 1: the form pages of the access screens use the console content width (ptl-page-narrow)
+        head.append(ind(block('appearance', 'pageTemplate: @/standard\ntemplateOptions: #DEFAULT#'
+                              + ('\ncssClasses: ptl-page-narrow' if pid in NARROW_PAGES else '')), 4))
     nav = 'cursorFocus: doNotFocusCursor'
     if pid in NO_UNSAVED_WARNING:
         nav += '\nwarnOnUnsavedChanges: false'
@@ -343,7 +364,12 @@ def page(pid, name, alias, title, comps, modal=False, comment=None, extra_props=
         head.append(ind(extra_props, 4))
     if not modal:
         # page heading (h1): native Hero region, title = page title
-        comps = [region('page-title', title, 'staticContent', 1, 'body', '@/hero')] + list(comps)
+        # UI fix 1: the hero always shows an icon (an empty icon block looked like a coloured square) and, when
+        # given, a one-line subtitle
+        hero = (static_region('page-title', title, 1, PAGE_SUBTITLE[pid], template='@/hero') if pid in PAGE_SUBTITLE
+                else region('page-title', title, 'staticContent', 1, 'body', '@/hero'))
+        hero = hero.replace('        template: @/hero\n', f'        template: @/hero\n        icon: {PAGE_ICON.get(pid, "fa-cog")}\n', 1)
+        comps = [hero] + list(comps)
     body = '\n\n'.join(ind(c, 4) for c in comps)
     return '\n'.join(head) + '\n\n' + body + '\n\n)\n'
 
@@ -1099,7 +1125,9 @@ ACT_EXEC = block('execution', 'sequence: 10\nfireOnInit: false')
 # 73 User app access (Module Admin): the direct access of one user, two multi-select lists.
 # Fix C-1: no form region (its items are kept per request only, so the submit of the Popup LOV lost the user); the
 # access is loaded by the Ajax callback LOAD_USER_ACCESS from ptl-access.js, without a page reload.
-ACCESS_JS = block('javaScript', f'fileUrls: #APP_FILES#ptl-access.{VERSION}.min.js')
+# UI fix 1: cards with stretched fields, sections with a count and Select all / Clear in the section header, the role
+# applications as a collapsible read-only list, one action bar at the bottom (docs/ui-standard.md).
+ACCESS_JS = block('javaScript', f'fileUrls: #APP_FILES#ptl-access.{AVERSION}.min.js')
 
 
 def dom_id(comp, dom):
@@ -1107,31 +1135,63 @@ def dom_id(comp, dom):
     return comp[:comp.rindex(')')] + ind(block('advanced', f'htmlDomId: {dom}'), 4) + '\n)'
 
 
+def with_css(comp, css):
+    """adds cssClasses to the first appearance block of a component (UI fix 1: ptl-card, t-Form--stretchInputs)"""
+    a = comp.index('    appearance {')
+    b = comp.index('\n    }', a)
+    return comp[:b] + f'\n        cssClasses: {css}' + comp[b:]
+
+
+def card(rid, name, seq, css='', dom=None, parent=None, opts=None, template='@/standard'):
+    """a Standard region used as a card: stretched form fields, centred to the console content width"""
+    tmpl = ('[\n    #DEFAULT#\n' + ''.join(f'    {o}\n' for o in opts) + ']') if opts else '#DEFAULT#'
+    comp = with_css(region(rid, name, 'staticContent', seq, template=template, parent=parent, tmpl_opts=tmpl),
+                    ('ptl-card t-Form--stretchInputs ' + css).strip())
+    return dom_id(comp, dom) if dom else comp
+
+
+def section(rid, name, seq, parent, dom):
+    """a section inside a card: Standard region without decoration, its buttons in the header (copy, edit slots)"""
+    comp = with_css(region(rid, name, 'staticContent', seq, parent=parent,
+                           tmpl_opts='[\n    #DEFAULT#\n    t-Region--noUI\n]'), 'ptl-section t-Form--stretchInputs')
+    return dom_id(comp, dom)
+
+
+SMALL_LINK = ['t-Button--small', 't-Button--link']
 P = 'P73_'
 APPS_LOV = ('select v.app_name || \' (\' || v.app_code || \')\' as d, v.app_code as r\n  from ptl_admin_app_v v\n'
             ' where v.is_active = \'Y\'\n order by upper(v.app_name), v.app_code')
 pages['p00073-user-app-access.apx'] = page(73, 'User app access', 'USER-APP-ACCESS', 'User app access', [
-    region('pick', 'User', 'staticContent', 10),
+    card('pick', 'User', 10, dom='ptl-uaa-pick'),
     item(P + 'USER_NAME', 'popupLov', 'User', 'pick', 10,
          block('settings', 'displayAs: inlinePopup\ninitialFetch: auto\nmanualEntry: false\nfetchOnSearch: false'),
-         lov_sql('select u.full_name || \' - \' || coalesce(u.email, u.user_name) || \' (\' || u.status_text || \')\' as d,\n'
+         lov_sql('select u.full_name || \' - \' || coalesce(u.email, u.user_name)\n'
+                 '       || case when u.status_text <> \'Active\' then \' (\' || u.status_text || \')\' end as d,\n'
                  '       u.user_name as r\n  from ptl_admin_user_v u\n order by upper(u.full_name), u.user_name'),
          template='@/required-above', required=True,
          help_text='Type a name or an e-mail address to search.'),
-    dom_id(static_region('hint', 'Hint', 20, 'Pick a user to see and change their applications.',
-                         template='@/blank-with-attributes'), 'ptl-uaa-hint'),
-    dom_id(region('access', 'Access of the user', 'staticContent', 30, tmpl_opts='#DEFAULT#')
-           .replace('templateOptions: #DEFAULT#\n    }', 'templateOptions: #DEFAULT#\n        cssClasses: u-hidden\n    }', 1),
-           'ptl-uaa-access'),
-    item(P + 'STATUS_TEXT', 'displayOnly', 'Status', 'access', 10, template='@/optional-above'),
-    multi_combobox(P + 'USER_APPS', 'Applications as App User', 'access', 20, APPS_LOV, None),
-    button('add-all', 'Add all applications', 'access', 10, slot='regionBody', action='da'),
-    button('clear', 'Clear', 'access', 20, slot='regionBody', action='da'),
-    multi_combobox(P + 'ADMIN_APPS', 'Applications as App Admin', 'access', 40, APPS_LOV, None)
+    dom_id(with_css(region('summary', 'Selected user', 'staticContent', 20, parent='pick',
+                           template='@/blank-with-attributes'), 'ptl-uaa-summary u-hidden'), 'ptl-uaa-summary'),
+    dom_id(static_region('hint', 'Hint', 30, 'Pick a user to see and change their applications.',
+                         template='@/blank-with-attributes', parent='pick'), 'ptl-uaa-hint'),
+    card('access', 'Application access', 20, css='u-hidden', dom='ptl-uaa-access'),
+    section('sec-user', 'As App User', 10, 'access', 'ptl-uaa-sec-user'),
+    multi_combobox(P + 'USER_APPS', 'Applications (App User)', 'sec-user', 10, APPS_LOV, None),
+    button('select-all-user', 'Select all', 'sec-user', 10, slot='copy', action='da', static_id='ptl-uaa-all-user',
+           opts=SMALL_LINK),
+    button('clear-user', 'Clear', 'sec-user', 20, slot='edit', action='da', static_id='ptl-uaa-clear-user',
+           opts=SMALL_LINK),
+    section('sec-admin', 'As App Admin', 20, 'access', 'ptl-uaa-sec-admin'),
+    multi_combobox(P + 'ADMIN_APPS', 'Applications (App Admin)', 'sec-admin', 10, APPS_LOV, None)
     .replace('Type to search, pick one or more. Remove one with its x.',
-             'An application in both lists makes the user App Admin of it.'),
-    dom_id(region('roles', 'Also has through roles', 'staticContent', 50, parent='access'), 'ptl-uaa-roles'),
-    button('save', 'Save', 'access', 30, slot='regionBody', hot=True),
+             'An app in both lists makes the user App Admin of it.'),
+    button('select-all-admin', 'Select all', 'sec-admin', 10, slot='copy', action='da', static_id='ptl-uaa-all-admin',
+           opts=SMALL_LINK),
+    button('clear-admin', 'Clear', 'sec-admin', 20, slot='edit', action='da', static_id='ptl-uaa-clear-admin',
+           opts=SMALL_LINK),
+    section('sec-roles', 'Through roles (read only)', 30, 'access', 'ptl-uaa-roles'),
+    button('cancel', 'Cancel', 'access', 10, slot='close', action='da', validate=False, static_id='ptl-uaa-cancel'),
+    button('save', 'Save access', 'access', 20, slot='create', hot=True, static_id='ptl-uaa-save'),
     process('load-user-access', 'LOAD_USER_ACCESS',
             "begin\n   apex_util.prn(p_clob   => ptl_access_pkg.get_user_access_json(p_user_name => apex_application.g_x01),\n"
             "                 p_escape => false);\nend;", 10, point='ajaxCallback'),
@@ -1140,15 +1200,6 @@ pages['p00073-user-app-access.apx'] = page(73, 'User app access', 'USER-APP-ACCE
             f"      p_admin_apps => :{P}ADMIN_APPS,\n      p_user_apps  => :{P}USER_APPS\n   );\nend;",
             20, when_button='save', success='Access saved. The user sees the change on the next page view.'),
     branch(10, 'USER-APP-ACCESS', name='Back to the same user'),
-    da_on('add-all-apps', 'Add all applications', 20, 'event: click\nselectionType: button\nbutton: @add-all',
-          [('native-set-all', 'action: setValue\n' + ACT_EXEC + '\n' + block(
-              'settings', 'type: sqlQuery\nsqlQuery:' + code(
-                  'sql', 'select listagg(v.app_code, \':\') within group (order by v.app_code)\n'
-                         '  from ptl_admin_app_v v\n where v.is_active = \'Y\'')) + '\n'
-            + block('affectedElements', 'selectionType: items\nitems: P73_USER_APPS'))]),
-    da_on('clear-apps', 'Clear the App User list', 30, 'event: click\nselectionType: button\nbutton: @clear',
-          [('native-clear', 'action: clear\n' + ACT_EXEC + '\n'
-            + block('affectedElements', 'selectionType: items\nitems: P73_USER_APPS'))]),
 ], comment=CMT_C + ' Module Admin only: replaces the direct access of the user (set_user_apps).', extra_props=ACCESS_JS)
 
 # 75 Users of my app (App Admin of the selected application, or the Module Admin)
@@ -1157,19 +1208,20 @@ MY_APPS = ('select v.app_name || \' (\' || v.app_code || \')\' as d, v.app_code 
            f' where v.is_active = \'Y\'\n   and ptl_access_pkg.is_app_admin(p_user_name => {ME}, p_app_code => v.app_code) = \'Y\'\n'
            ' order by upper(v.app_name), v.app_code')
 pages['p00075-users-of-my-app.apx'] = page(75, 'Users of my app', 'USERS-OF-MY-APP', 'Users of my app', [
-    region('pick', 'Application', 'staticContent', 10),
+    card('pick', 'Application', 10),
     item(P + 'APP_CODE', 'selectList', 'Application', 'pick', 10,
          block('settings', 'pageActionOnSelection: submitPage\nexecuteValidations: false'), lov_sql(MY_APPS),
          template='@/optional-above'),
-    ir('app-users', 'Users of the application', 20,
-       'select v.app_code, v.user_name, v.full_name, v.email, v.access_level_text, v.status_text, v.source_text,\n'
-       '       v.role_codes\n  from ptl_admin_app_user_v v\n where v.app_code = :P75_APP_CODE\n'
+    with_css(ir('app-users', 'Users of the application', 20,
+       'select v.app_code, v.user_name, v.full_name, v.email, v.access_level, v.access_level_text, v.status_code,\n'
+       '       v.status_text, v.source_text, v.role_codes\n  from ptl_admin_app_user_v v\n where v.app_code = :P75_APP_CODE\n'
        f'   and ptl_access_pkg.is_app_admin(p_user_name => {ME}, p_app_code => v.app_code) = \'Y\'',
        [('APP_CODE', 'Application', 'hidden'), ('USER_NAME', 'User name', 'text'), ('FULL_NAME', 'Full name', 'text'),
-        ('EMAIL', 'E-mail', 'text'), ('ACCESS_LEVEL_TEXT', 'Level', 'text'), ('STATUS_TEXT', 'Status', 'text'),
-        ('SOURCE_TEXT', 'From', 'text'), ('ROLE_CODES', 'Roles', 'text')],
-       link=(76, {'P76_APP_CODE': 'APP_CODE', 'P76_USER_NAME': 'USER_NAME'})),
-    region('add', 'Add user', 'staticContent', 30),
+        ('EMAIL', 'E-mail', 'text'), ('ACCESS_LEVEL', 'Level code', 'hidden'),
+        ('ACCESS_LEVEL_TEXT', 'Level', ('badge', 'ACCESS_LEVEL')), ('STATUS_CODE', 'Status code', 'hidden'),
+        ('STATUS_TEXT', 'Status', ('badge', 'STATUS_CODE')), ('SOURCE_TEXT', 'From', 'text'), ('ROLE_CODES', 'Roles', 'text')],
+       link=(76, {'P76_APP_CODE': 'APP_CODE', 'P76_USER_NAME': 'USER_NAME'})), 'ptl-card'),
+    card('add', 'Add user', 30),
     item(P + 'EMAIL', 'textField', 'E-mail', 'add', 10, template='@/optional-above', maxlen=320,
          help_text='A known e-mail links the existing user; a new e-mail creates the user.'),
     item(P + 'FOUND', 'displayOnly', None, 'add', 20, template='@/optional-above'),
@@ -1177,10 +1229,10 @@ pages['p00075-users-of-my-app.apx'] = page(75, 'Users of my app', 'USERS-OF-MY-A
     item(P + 'TEMP_PASSWORD', 'textField', 'Temporary password', 'add', 40,
          block('sessionState', 'storage: request'), template='@/optional-above', maxlen=128,
          help_text='At least 8 characters with letters and a number. The user must change it at the first sign-in.'),
-    button('generate', 'Generate', 'add', 10, slot='regionBody', action='da', static_id='ptl-generate'),
+    button('generate', 'Generate password', 'add', 10, slot='close', action='da', static_id='ptl-generate'),
     item(P + 'ACCESS_LEVEL', 'selectList', 'Level', 'add', 50, lov_static([('App User', 'APP_USER'), ('App Admin', 'APP_ADMIN')]),
          block('default', 'type: static\nstaticValue: APP_USER'), template='@/optional-above'),
-    button('add-user', 'Add user', 'add', 20, slot='regionBody', hot=True),
+    button('add-user', 'Add user', 'add', 20, slot='create', hot=True),
     process('default-app', 'Application to show', f"begin\n   :{P}APP_CODE := ptl_access_pkg.admin_app_or_default(\n"
             f"                      p_user_name => {ME},\n                      p_app_code  => :{P}APP_CODE);\nend;",
             10, point='beforeHeader'),
@@ -1211,16 +1263,19 @@ P = 'P76_'
 DIRECT = (f"case when ptl_access_pkg.is_app_admin(p_user_name => {ME}, p_app_code => :{P}APP_CODE) = 'Y' then "
           f"ptl_access_pkg.get_direct_level(p_app_code => :{P}APP_CODE, p_user_name => :{P}USER_NAME) end")
 pages['p00076-app-user.apx'] = page(76, 'App user', 'APP-USER', 'User of the application', [
-    region('app-user', 'User of the application', 'staticContent', 10, 'contentBody', '@/blank-with-attributes'),
+    with_css(region('app-user', 'User of the application', 'staticContent', 10, 'contentBody', '@/blank-with-attributes'),
+             't-Form--stretchInputs'),
     buttons_region(),
     item(P + 'APP_CODE', 'displayOnly', 'Application', 'app-user', 10, template='@/optional-above'),
     item(P + 'USER_NAME', 'displayOnly', 'User', 'app-user', 20, template='@/optional-above'),
     item(P + 'ACCESS_LEVEL', 'selectList', 'Level', 'app-user', 30,
          lov_static([('App User', 'APP_USER'), ('App Admin', 'APP_ADMIN')]), cond_expr(f'{DIRECT} is not null'),
          template='@/optional-above', source=block('source', f'type: expression\nplsqlExpression: {DIRECT}\nused: always')),
-    static_region('role-note', 'Access through a role', 20,
-                  'This user has the application through a role. It is read only here; the Module Admin changes roles.',
-                  slot='contentBody', template='@/blank-with-attributes', cond=cond_expr(f'{DIRECT} is null')),
+    with_css(static_region('role-note', 'Access through a role', 20,
+                           'This user has the application through a role. It is read only here; '
+                           'the Module Admin changes roles.',
+                           slot='contentBody', template='@/blank-with-attributes',
+                           cond=cond_expr(f'{DIRECT} is null')), 'ptl-note'),
     button('cancel', 'Cancel', 'buttons', 10, slot='close', action='da', validate=False),
     button('remove', 'Remove from app', 'buttons', 12, slot='previous', validate=False, danger=True,
            confirm='Remove the direct access of this user to the application?', cond=cond_expr(f'{DIRECT} is not null')),
@@ -1453,13 +1508,13 @@ def main():
     app = app.replace('            t-TreeNav--styleA\n            js-navCollapsed--hidden\n', '            t-TreeNav--styleA\n')
     app = app.replace('        scheme: @ptl-has-app-access', '        scheme: @ptl-admin-console')
     app = app.replace(f'            #APP_FILES#ptl-login.{VERSION}.min.css\n',
-                      f'            #APP_FILES#ptl-login.{VERSION}.min.css\n            #APP_FILES#ptl-admin.{VERSION}.min.css\n')
+                      f'            #APP_FILES#ptl-login.{VERSION}.min.css\n            #APP_FILES#ptl-admin.{AVERSION}.min.css\n')
     app = app.replace(f'        fileUrls: #APP_FILES#ptl-theme-switcher.{VERSION}.min.js',
-                      f'        fileUrls: [\n            #APP_FILES#ptl-theme-switcher.{VERSION}.min.js\n            #APP_FILES#ptl-admin.{VERSION}.min.js\n        ]')
+                      f'        fileUrls: [\n            #APP_FILES#ptl-theme-switcher.{VERSION}.min.js\n            #APP_FILES#ptl-admin.{AVERSION}.min.js\n        ]')
     # module-v2b: the console has no application menu of Phase 04 (the starter has it since module-v2 PART D): its
     # files, its Ajax processes, its Page 0 region and deep linking are not copied; the admin script takes its place
     app = app.replace(f'            #APP_FILES#ptl-shell.{VERSION}.min.css\n', '')
-    app = app.replace(f'            #APP_FILES#ptl-shell.{VERSION}.min.js\n', f'            #APP_FILES#ptl-admin.{VERSION}.min.js\n')
+    app = app.replace(f'            #APP_FILES#ptl-shell.{VERSION}.min.js\n', f'            #APP_FILES#ptl-admin.{AVERSION}.min.js\n')
     app = app.replace('        deepLinking: true\n', '')
     app = re.sub(r'checksumSalt: [0-9A-F]+', 'checksumSalt: ' + secrets.token_hex(32).upper(), app)
     app = app.replace('            staticValue: PTL Starter', '            staticValue: Admin Console')
@@ -1565,8 +1620,8 @@ def main():
     # static files: admin css/js
     sf = (DST / 'shared-components/static-files.apx').read_text()
     sf = re.sub(r'file "ptl-shell\.[^"]*" \(.*?\n\)\n\n?', '', sf, flags=re.S)
-    for f, mime in ((f'ptl-admin.{VERSION}.min.css', 'text/css'), (f'ptl-admin.{VERSION}.min.js', 'application/javascript'),
-                    (f'ptl-access.{VERSION}.min.js', 'application/javascript')):
+    for f, mime in ((f'ptl-admin.{AVERSION}.min.css', 'text/css'), (f'ptl-admin.{AVERSION}.min.js', 'application/javascript'),
+                    (f'ptl-access.{AVERSION}.min.js', 'application/javascript')):
         sf += f'\nfile "{f}" (\n    mimeType: {mime}\n    charSet: utf-8\n)\n'
     (DST / 'shared-components/static-files.apx').write_text(sf)
     print('generated', len(pages), 'pages into', DST)

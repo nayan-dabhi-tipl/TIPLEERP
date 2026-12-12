@@ -28,6 +28,7 @@ page 42 (
         }
         appearance {
             template: @/hero
+            icon: fa-refresh
             templateOptions: #DEFAULT#
         }
     )

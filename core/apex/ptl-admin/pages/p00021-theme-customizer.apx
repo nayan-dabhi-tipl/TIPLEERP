@@ -27,6 +27,7 @@ page 21 (
         }
         appearance {
             template: @/hero
+            icon: fa-palette
             templateOptions: #DEFAULT#
         }
     )

@@ -1,9 +1,9 @@
 /* ptl-access.js - Admin Console pages of Phase C (D-166), Fix C-1. No inline code: loaded as a static file by the
    pages User app access (P73) and Users of my app (P75) only.
    1. User app access: picking a user loads the access of that user with the Ajax callback LOAD_USER_ACCESS (no page
-      reload): status, the two Comboboxes (App User, App Admin) and the read-only chips of the role applications. The
-      access region is shown once a user is chosen. Changing to another user with unsaved changes asks first (in-page
-      dialog); Cancel puts the previous user back.
+      reload): summary row (initials, name, user name, e-mail, status badge, application count, a warning for an
+      inactive or locked user), the two Comboboxes with count badges, and the read-only role applications. Changing to
+      another user with unsaved changes asks first (in-page dialog); Cancel there puts the previous user back.
    2. Users of my app: the e-mail of the Add user form is looked up with the Ajax callback FIND_USER (no page reload):
       a known e-mail shows "Found: <name> - access will be linked", a new one shows Full name, Temporary password and
       Generate. */
@@ -11,11 +11,16 @@
    'use strict';
 
    // ---------------------------------------------------------------- 1 User app access (P73)
+   // UI fix 1: summary row of the user, count badges and Select all / Clear in the section headers, the role
+   // applications as a collapsible read-only list, Cancel (back to the saved values) and Save access (enabled only when
+   // something changed, with an "Unsaved changes" label).
    var P73 = {
-      user: 'P73_USER_NAME', status: 'P73_STATUS_TEXT', userApps: 'P73_USER_APPS', adminApps: 'P73_ADMIN_APPS',
-      roles: 'ptl-uaa-roles', access: 'ptl-uaa-access', hint: 'ptl-uaa-hint'
+      user: 'P73_USER_NAME', userApps: 'P73_USER_APPS', adminApps: 'P73_ADMIN_APPS',
+      summary: 'ptl-uaa-summary', roles: 'ptl-uaa-roles', access: 'ptl-uaa-access', hint: 'ptl-uaa-hint',
+      secUser: 'ptl-uaa-sec-user', secAdmin: 'ptl-uaa-sec-admin', save: 'ptl-uaa-save', cancel: 'ptl-uaa-cancel'
    };
-   var state = { user: null, label: null, snapshot: null };
+   var BADGE = { ACTIVE: 'Active', INACTIVE: 'Inactive', LOCKED: 'Locked', NO_PASSWORD: 'No password' };
+   var state = { user: null, label: null, snapshot: null, data: null };
 
    function list(v) {
       if (Array.isArray(v)) { return v.filter(Boolean); }
@@ -33,46 +38,136 @@
       if (el) { el.classList.toggle('u-hidden', !on); }
    }
 
-   function chips(names) {
-      var region = document.getElementById(P73.roles);
-      var box = region && (region.querySelector('.t-Region-body') || region);
+   function el(tag, cls, text) {
+      var e = document.createElement(tag);
+      if (cls) { e.className = cls; }
+      if (text !== undefined && text !== null) { e.textContent = text; }
+      return e;
+   }
+
+   function body(id) {
+      var region = document.getElementById(id);
+      return region && (region.querySelector('.t-Region-body') || region);
+   }
+
+   function badge(code, text) {
+      return el('span', 'ptl-badge ptl-badge--' + String(code || '').toUpperCase(), text);
+   }
+
+   function initials(name) {
+      return String(name || '?').trim().split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0); }).join('')
+         .toUpperCase();
+   }
+
+   function summary(d) {
+      var box = document.getElementById(P73.summary);
       if (!box) { return; }
       box.textContent = '';
-      if (!names || !names.length) {
-         box.textContent = 'None';
+      var row = el('div', 'ptl-usum');
+      row.appendChild(el('span', 'ptl-usum-avatar', initials(d.fullName)));
+      var who = el('div', 'ptl-usum-who');
+      who.appendChild(el('span', 'ptl-usum-name', d.fullName));
+      var meta = el('span', 'ptl-usum-meta', d.user + (d.email ? ' · ' + d.email : ''));
+      who.appendChild(meta);
+      row.appendChild(who);
+      var tags = el('div', 'ptl-usum-tags');
+      tags.appendChild(badge(d.statusCode, BADGE[d.statusCode] || d.status));
+      var n = Number(d.appCount || 0);
+      tags.appendChild(el('span', 'ptl-usum-count', n + (n === 1 ? ' application' : ' applications')));
+      row.appendChild(tags);
+      box.appendChild(row);
+      if (d.statusCode === 'INACTIVE' || d.statusCode === 'LOCKED') {
+         var alert = el('div', 'ptl-note ptl-note--warning');
+         alert.setAttribute('role', 'status');
+         alert.appendChild(el('span', 'ptl-note-icon fa fa-exclamation-triangle'));
+         alert.appendChild(el('span', null, 'This user is ' + (d.statusCode === 'LOCKED' ? 'locked' : 'inactive')
+            + ' - the access will apply when the user is active again.'));
+         box.appendChild(alert);
+      }
+      box.classList.remove('u-hidden');
+   }
+
+   // a count badge after the title of a section
+   function count(sectionId, n, word) {
+      var region = document.getElementById(sectionId);
+      var title = region && region.querySelector('.t-Region-title');
+      if (!title) { return; }
+      var b = title.querySelector('.ptl-count');
+      if (!b) { b = el('span', 'ptl-count'); title.appendChild(b); }
+      b.textContent = n + ' ' + (word || 'selected');
+   }
+
+   function roles(names) {
+      var box = body(P73.roles);
+      if (!box) { return; }
+      box.textContent = '';
+      var sorted = (names || []).slice().sort(function (a, b) { return a.localeCompare(b); });
+      count(P73.roles, sorted.length, sorted.length === 1 ? 'application' : 'applications');
+      if (!sorted.length) {
+         box.appendChild(el('p', 'ptl-muted', 'None. This user has no applications through roles.'));
          return;
       }
-      var ul = document.createElement('ul');
-      ul.className = 'a-Chips a-Chips--wrap';
-      names.forEach(function (n) {
-         var li = document.createElement('li');
-         li.className = 'a-Chip';
-         var span = document.createElement('span');
-         span.className = 'a-Chip-label';
-         span.textContent = n;
-         li.appendChild(span);
+      var det = el('details', 'ptl-roles');
+      det.appendChild(el('summary', null, 'Show the ' + sorted.length + ' applications'));
+      var ul = el('ul', 'ptl-chips');
+      sorted.forEach(function (n) {
+         var li = el('li', 'ptl-chip ptl-chip--locked');
+         li.title = n;
+         li.appendChild(el('span', 'fa fa-lock', null)).setAttribute('aria-hidden', 'true');
+         li.appendChild(el('span', 'ptl-chip-label', n));
          ul.appendChild(li);
       });
-      box.appendChild(ul);
+      det.appendChild(ul);
+      box.appendChild(det);
+      box.appendChild(el('p', 'ptl-muted', 'Change these in Roles (legacy).'));
+   }
+
+   // counts, Save enabled only when changed, "Unsaved changes" label
+   function refresh() {
+      count(P73.secUser, list(apex.item(P73.userApps).getValue()).length);
+      count(P73.secAdmin, list(apex.item(P73.adminApps).getValue()).length);
+      var changed = state.snapshot !== null && current() !== state.snapshot;
+      var save = document.getElementById(P73.save);
+      if (save) {
+         save.disabled = !changed;
+         var lbl = document.getElementById('ptl-uaa-unsaved');
+         if (!lbl) {
+            lbl = el('span', 'ptl-unsaved', 'Unsaved changes');
+            lbl.id = 'ptl-uaa-unsaved';
+            lbl.setAttribute('aria-live', 'polite');
+            save.parentNode.insertBefore(lbl, save);
+         }
+         lbl.classList.toggle('u-hidden', !changed);
+      }
+   }
+
+   function setLists(userApps, adminApps) {
+      apex.item(P73.userApps).setValue(list(userApps), null, true);
+      apex.item(P73.adminApps).setValue(list(adminApps), null, true);
+      refresh();
    }
 
    function apply(data) {
       if (!data || !data.user) {
          state.user = null;
          state.snapshot = null;
+         state.data = null;
+         show(P73.summary, false);
          show(P73.access, false);
          show(P73.hint, true);
          return;
       }
-      apex.item(P73.status).setValue(data.status || '', null, true);
-      apex.item(P73.userApps).setValue(list(data.userApps), null, true);
-      apex.item(P73.adminApps).setValue(list(data.adminApps), null, true);
-      chips(data.roleApps || []);
+      state.data = data;
       state.user = data.user;
       state.label = data.label;
-      state.snapshot = current();
+      summary(data);
+      roles(data.roleApps || []);
       show(P73.hint, false);
       show(P73.access, true);
+      state.snapshot = null;
+      setLists(data.userApps, data.adminApps);
+      state.snapshot = current();
+      refresh();
    }
 
    function load(user) {
@@ -102,9 +197,25 @@
       load(next);
    }
 
+   function onClick(ev) {
+      var b = ev.target && ev.target.closest ? ev.target.closest('button') : null;
+      if (!b || !state.data) { return; }
+      var all = list(state.data.allApps);
+      if (b.id === 'ptl-uaa-all-user') { apex.item(P73.userApps).setValue(all, null, true); }
+      else if (b.id === 'ptl-uaa-clear-user') { apex.item(P73.userApps).setValue([], null, true); }
+      else if (b.id === 'ptl-uaa-all-admin') { apex.item(P73.adminApps).setValue(all, null, true); }
+      else if (b.id === 'ptl-uaa-clear-admin') { apex.item(P73.adminApps).setValue([], null, true); }
+      else if (b.id === P73.cancel) { setLists(state.data.userApps, state.data.adminApps); }
+      else { return; }
+      ev.preventDefault();
+      refresh();
+   }
+
    function initP73() {
       if (!document.getElementById(P73.user)) { return; }
       apex.jQuery('#' + P73.user).on('change', onUserChange);
+      apex.jQuery('#' + P73.userApps + ', #' + P73.adminApps).on('change', refresh);
+      document.addEventListener('click', onClick);
       load(apex.item(P73.user).getValue());
    }
 

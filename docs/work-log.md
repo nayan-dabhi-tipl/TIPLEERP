@@ -1317,3 +1317,31 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
   4 x page 73 (fixed here).
 - Imported 1102; 0 invalid objects. No tests run (project lead's rule). Files: core/tools/build_admin_console.py,
   core/apex/ptl-admin/*, core/database/ddl/views/ptl_admin_summary_v.sql, docs/work-log.md.
+
+## 2026-12-12 - UI fix 1: professional layout for access pages
+
+- Admin Console assets now carry their own version `core/assets/ADMIN_VERSION` = 1.9.0 (`ptl-admin.1.9.0.min.css/js`,
+  `ptl-access.1.9.0.min.js`; the 1.8.0 copies removed); the other core assets stay on 1.8.0. New `docs/ui-standard.md`.
+- All Admin Console pages: the hero has an icon (no empty coloured square) and a subtitle where useful.
+- Page 73 User app access: narrow centred page (max about 1100 px). Card "User": full-width Popup LOV
+  ("Full name - e-mail"; the status is added as text only when the user is not Active, a native Popup LOV cannot
+  render a badge), then a summary row (initials avatar, full name, user name, e-mail, status badge, "N applications")
+  and a warning note for an inactive or locked user. Card "Application access": sections "As App User" and
+  "As App Admin" with a count badge and Select all / Clear, full-width Comboboxes with one-line options (tooltip) and
+  chips that shorten with an ellipsis; help "An app in both lists makes the user App Admin of it."; "Through roles
+  (read only)" collapsible with count, sorted neutral chips with a lock icon and "Change these in Roles (legacy)".
+  Footer bar: Cancel (restores the last saved values) left, "Save access" right, disabled until something changed,
+  with an "Unsaved changes" label. `ptl_access_pkg.get_user_access_json` returns the summary fields (full name,
+  e-mail, status code, application count, all active applications).
+- Page 75 Users of my app: cards Application / Users of the application / Add user; the report shows level and status
+  as badges (`ptl_admin_app_user_v.status_code` added); Generate password left, Add user right.
+- Page 76 dialog: stretched inputs; the role note is a `ptl-note` box.
+- Pages 61 and 71: the multi-select Comboboxes take the full width with neat wrapping chips and one-line options.
+- Database: `ptl_access_pkg.pkb` and the view `ptl_admin_app_user_v` applied with upgrade_core (2 rows in
+  ptl_install_version); 1102 imported; 0 invalid objects.
+- Visual self-review only (project lead's rule: no tests): screenshots at 1440 px and 390 px in
+  `~/ptl-screenshots/ui-fix-1/` (temporary user ZZUI_1 removed afterwards; row counts unchanged apart from the two
+  install records). Files: core/assets/ADMIN_VERSION, core/assets/css/ptl-admin.css, core/assets/js/ptl-admin.js,
+  core/assets/js/ptl-access.js, core/assets/dist/*, core/tools/build-assets.sh, core/tools/build_admin_console.py,
+  core/apex/ptl-admin/*, core/database/packages/ptl_access_pkg.pkb, core/database/ddl/views/ptl_admin_app_user_v.sql,
+  docs/ui-standard.md, docs/work-log.md.

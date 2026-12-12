@@ -33,6 +33,7 @@ page 76 (
         appearance {
             template: @/blank-with-attributes
             templateOptions: #DEFAULT#
+            cssClasses: t-Form--stretchInputs
         }
     )
 
@@ -124,6 +125,7 @@ page 76 (
         appearance {
             template: @/blank-with-attributes
             templateOptions: #DEFAULT#
+            cssClasses: ptl-note
         }
         source {
             htmlCode:
