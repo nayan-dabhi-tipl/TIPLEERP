@@ -39,3 +39,5 @@ ptl_theme_design_token,K,active,token_value,design token values per theme and mo
 ptl_signin_layout,R,active,layout_name;description;uses_background;display_seq;is_active,sign-in page layouts (0012, module-v2b); the look is in the static file ptl-login.css
 ptl_app_logo,K,active,,application logos LIGHT and DARK (0012, module-v2b)
 ptl_app_user,K,active,,direct application access APP_ADMIN or APP_USER (0014, Phase C, D-166)
+ptl_user_custom_theme,K,active,,themes a user made from four colours; at most THEME_CUSTOM_MAX per user (0015 Phase D D-168)
+ptl_app_theme,K,active,,default theme and mode of an application and whether its users may choose their own (0015 Phase D D-169)

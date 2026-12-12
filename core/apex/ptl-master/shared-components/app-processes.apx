@@ -86,19 +86,65 @@ appProcess ptl-theme-save (
         plsqlCode:
             ```plsql
             begin
-               ptl_theme_pkg.save_preference(
-                  p_theme_code => apex_application.g_x01,
-                  p_mode_code  => apex_application.g_x02
+               -- Phase D: x01 the code, x02 the mode, x03 the source (PTL, APEX or CUSTOM; empty = PTL)
+               ptl_theme_pkg.serve_save_choice(
+                  p_source_code => apex_application.g_x03,
+                  p_code        => apex_application.g_x01,
+                  p_mode_code   => apex_application.g_x02
                );
-               owa_util.mime_header('application/json', false, 'utf-8');
-               htp.p('Cache-Control: no-cache');
-               owa_util.http_header_close;
-               htp.p('{"saved":true}');
             end;
             ```
     }
     serverSideCondition {
         type: userIsAuthenticated
+    }
+)
+
+appProcess ptl-theme-custom (
+    name: PTL_THEME_CUSTOM
+    type: executeCode
+    execution {
+        point: ajaxCallback
+        sequence: 27
+    }
+    source {
+        plsqlCode:
+            ```plsql
+            begin
+               -- Phase D (D-168): the user's own themes; x01 PREVIEW, SAVE or DELETE, x02 code, x03 name, x04 to x07
+               -- the header, accent, button and page colours
+               ptl_theme_pkg.serve_custom(
+                  p_action     => apex_application.g_x01,
+                  p_theme_code => apex_application.g_x02,
+                  p_theme_name => apex_application.g_x03,
+                  p_header_hex => apex_application.g_x04,
+                  p_accent_hex => apex_application.g_x05,
+                  p_button_hex => apex_application.g_x06,
+                  p_page_hex   => apex_application.g_x07
+               );
+            end;
+            ```
+    }
+    serverSideCondition {
+        type: userIsAuthenticated
+    }
+)
+
+appProcess ptl-theme-style (
+    name: PTL_THEME_STYLE
+    type: executeCode
+    execution {
+        point: beforeHeader
+        sequence: 5
+    }
+    source {
+        plsqlCode:
+            ```plsql
+            begin
+               -- Phase D (D-167): the APEX theme style of the session (the chosen APEX style, else the application's own)
+               ptl_theme_pkg.apply_session_style;
+            end;
+            ```
     }
 )
 

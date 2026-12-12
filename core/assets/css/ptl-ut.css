@@ -7,9 +7,11 @@
    Loaded after the theme style (Iris); "html:root" is more specific than the theme style ":root".
    No colour literal may be added here: check_core_clean and the coverage check (tools/test/check_theme_coverage.js)
    fail on a Universal Theme default colour.
+   Phase D (D-167): every colour rule carries html:not([data-ptl-src="apex"]): when the user (or the application) chose
+   an APEX Universal Theme style, none of them applies and the style's own style sheet gives the look (block at the end).
    ================================================================================================== */
 
-html:root {
+html:not([data-ptl-src="apex"]):root {
    /* helper mixes: overlays follow the text colour, so they work on light and on dark surfaces */
    --ptl-ov-1: color-mix(in srgb, var(--ptl-ink) 2.5%, transparent);
    --ptl-ov-2: color-mix(in srgb, var(--ptl-ink) 5%, transparent);
@@ -401,19 +403,19 @@ html:root {
 }
 
 /* ---------- Iris rules that set a colour literal on a selector ---------- */
-html .t-Body-main {
+html:not([data-ptl-src="apex"]) .t-Body-main {
    --a-treeview-node-selected-background-color: var(--ptl-btn);
    --a-treeview-node-focused-shadow: inset 0 0 0 1px var(--ptl-acc);
    --a-treeview-node-focused-background-color: var(--ptl-accbg);
    --a-treeview-node-focused-text-color: var(--ptl-ink);
 }
-html .t-Button--header {
+html:not([data-ptl-src="apex"]) .t-Button--header {
    --a-button-hover-background-color: var(--ptl-hov-2);
    --a-button-active-background-color: var(--ptl-hov-4);
 }
-html .t-Button--header.is-active { --a-button-background-color: var(--ptl-hov-4); }
-html .a-Button--hot, html .a-CardView-button--hot, html .apex-button-group input:checked + label,
-html .t-Button--hot, html .ui-button--hot {
+html:not([data-ptl-src="apex"]) .t-Button--header.is-active { --a-button-background-color: var(--ptl-hov-4); }
+html:not([data-ptl-src="apex"]) .a-Button--hot, html:not([data-ptl-src="apex"]) .a-CardView-button--hot, html:not([data-ptl-src="apex"]) .apex-button-group input:checked + label,
+html:not([data-ptl-src="apex"]) .t-Button--hot, html:not([data-ptl-src="apex"]) .ui-button--hot {
    --a-button-background-color: var(--ptl-btn);
    --a-button-text-color: var(--ptl-btnink);
    --a-button-border-color: var(--ptl-btn);
@@ -421,16 +423,16 @@ html .t-Button--hot, html .ui-button--hot {
    --a-button-hover-text-color: var(--ptl-btnink);
    --a-button-active-background-color: var(--ptl-btn-active);
 }
-html .t-Button--hot.t-Button--simple, html .a-Button--hot.t-Button--simple {
+html:not([data-ptl-src="apex"]) .t-Button--hot.t-Button--simple, html:not([data-ptl-src="apex"]) .a-Button--hot.t-Button--simple {
    --a-button-background-color: transparent;
    --a-button-border-color: var(--ptl-btn);
    --a-button-text-color: var(--ptl-acc);
 }
-html .t-Button--hot.t-Button--link, html .t-Button--hot.t-Button--noUI, html .a-Button--hot.a-Button--noUI {
+html:not([data-ptl-src="apex"]) .t-Button--hot.t-Button--link, html:not([data-ptl-src="apex"]) .t-Button--hot.t-Button--noUI, html:not([data-ptl-src="apex"]) .a-Button--hot.a-Button--noUI {
    --a-button-text-color: var(--ptl-acc);
    color: var(--ptl-acc);
 }
-html .t-Button--primary {
+html:not([data-ptl-src="apex"]) .t-Button--primary {
    --a-button-background-color: var(--ptl-acc);
    --a-button-text-color: var(--ptl-acc-ink);
    --a-button-hover-background-color: var(--ptl-acc-hover);
@@ -438,7 +440,7 @@ html .t-Button--primary {
    --a-button-active-background-color: var(--ptl-acc);
    --a-button-border-color: var(--ptl-acc);
 }
-html .t-Button--success {
+html:not([data-ptl-src="apex"]) .t-Button--success {
    --a-button-background-color: var(--ptl-ok);
    --a-button-text-color: var(--ptl-ok-ink);
    --a-button-hover-background-color: var(--ptl-ok);
@@ -446,7 +448,7 @@ html .t-Button--success {
    --a-button-active-background-color: var(--ptl-ok);
    --a-button-border-color: var(--ptl-ok);
 }
-html .t-Button--warning {
+html:not([data-ptl-src="apex"]) .t-Button--warning {
    --a-button-background-color: var(--ptl-warn);
    --a-button-text-color: var(--ptl-warn-ink);
    --a-button-hover-background-color: var(--ptl-warn);
@@ -454,7 +456,7 @@ html .t-Button--warning {
    --a-button-active-background-color: var(--ptl-warn);
    --a-button-border-color: var(--ptl-warn);
 }
-html .t-Button--danger, html .ui-button--danger {
+html:not([data-ptl-src="apex"]) .t-Button--danger, html:not([data-ptl-src="apex"]) .ui-button--danger {
    --a-button-background-color: var(--ptl-bad);
    --a-button-text-color: var(--ptl-bad-ink);
    --a-button-hover-background-color: var(--ptl-bad);
@@ -462,205 +464,205 @@ html .t-Button--danger, html .ui-button--danger {
    --a-button-active-background-color: var(--ptl-bad);
    --a-button-border-color: var(--ptl-bad);
 }
-html .t-Button--simple.t-Button--primary, html .t-Button--simple.t-Button--success,
-html .t-Button--simple.t-Button--warning, html .t-Button--simple.t-Button--danger,
-html .t-Button--link.t-Button--primary, html .t-Button--link.t-Button--success,
-html .t-Button--link.t-Button--warning, html .t-Button--link.t-Button--danger,
-html .t-Button--noUI.t-Button--primary, html .t-Button--noUI.t-Button--success,
-html .t-Button--noUI.t-Button--warning, html .t-Button--noUI.t-Button--danger {
+html:not([data-ptl-src="apex"]) .t-Button--simple.t-Button--primary, html:not([data-ptl-src="apex"]) .t-Button--simple.t-Button--success,
+html:not([data-ptl-src="apex"]) .t-Button--simple.t-Button--warning, html:not([data-ptl-src="apex"]) .t-Button--simple.t-Button--danger,
+html:not([data-ptl-src="apex"]) .t-Button--link.t-Button--primary, html:not([data-ptl-src="apex"]) .t-Button--link.t-Button--success,
+html:not([data-ptl-src="apex"]) .t-Button--link.t-Button--warning, html:not([data-ptl-src="apex"]) .t-Button--link.t-Button--danger,
+html:not([data-ptl-src="apex"]) .t-Button--noUI.t-Button--primary, html:not([data-ptl-src="apex"]) .t-Button--noUI.t-Button--success,
+html:not([data-ptl-src="apex"]) .t-Button--noUI.t-Button--warning, html:not([data-ptl-src="apex"]) .t-Button--noUI.t-Button--danger {
    --a-button-background-color: transparent;
 }
-html .t-Button--simple.t-Button--primary, html .t-Button--link.t-Button--primary, html .t-Button--noUI.t-Button--primary {
+html:not([data-ptl-src="apex"]) .t-Button--simple.t-Button--primary, html:not([data-ptl-src="apex"]) .t-Button--link.t-Button--primary, html:not([data-ptl-src="apex"]) .t-Button--noUI.t-Button--primary {
    --a-button-text-color: var(--ptl-acc); color: var(--ptl-acc);
 }
-html .t-Button--simple.t-Button--primary { --a-button-border-color: var(--ptl-acc); --a-button-hover-text-color: var(--ptl-acc-ink); }
-html .t-Button--simple.t-Button--success, html .t-Button--link.t-Button--success, html .t-Button--noUI.t-Button--success {
+html:not([data-ptl-src="apex"]) .t-Button--simple.t-Button--primary { --a-button-border-color: var(--ptl-acc); --a-button-hover-text-color: var(--ptl-acc-ink); }
+html:not([data-ptl-src="apex"]) .t-Button--simple.t-Button--success, html:not([data-ptl-src="apex"]) .t-Button--link.t-Button--success, html:not([data-ptl-src="apex"]) .t-Button--noUI.t-Button--success {
    --a-button-text-color: var(--ptl-ok); color: var(--ptl-ok);
 }
-html .t-Button--simple.t-Button--success { --a-button-border-color: var(--ptl-ok); --a-button-hover-text-color: var(--ptl-ok-ink); }
-html .t-Button--simple.t-Button--warning, html .t-Button--link.t-Button--warning, html .t-Button--noUI.t-Button--warning {
+html:not([data-ptl-src="apex"]) .t-Button--simple.t-Button--success { --a-button-border-color: var(--ptl-ok); --a-button-hover-text-color: var(--ptl-ok-ink); }
+html:not([data-ptl-src="apex"]) .t-Button--simple.t-Button--warning, html:not([data-ptl-src="apex"]) .t-Button--link.t-Button--warning, html:not([data-ptl-src="apex"]) .t-Button--noUI.t-Button--warning {
    --a-button-text-color: var(--ptl-warn); color: var(--ptl-warn);
 }
-html .t-Button--simple.t-Button--warning { --a-button-border-color: var(--ptl-warn); --a-button-hover-text-color: var(--ptl-warn-ink); }
-html .t-Button--simple.t-Button--danger, html .t-Button--link.t-Button--danger, html .t-Button--noUI.t-Button--danger {
+html:not([data-ptl-src="apex"]) .t-Button--simple.t-Button--warning { --a-button-border-color: var(--ptl-warn); --a-button-hover-text-color: var(--ptl-warn-ink); }
+html:not([data-ptl-src="apex"]) .t-Button--simple.t-Button--danger, html:not([data-ptl-src="apex"]) .t-Button--link.t-Button--danger, html:not([data-ptl-src="apex"]) .t-Button--noUI.t-Button--danger {
    --a-button-text-color: var(--ptl-bad); color: var(--ptl-bad);
 }
-html .t-Button--simple.t-Button--danger { --a-button-border-color: var(--ptl-bad); --a-button-hover-text-color: var(--ptl-bad-ink); }
-html .t-Button--simple:is(.t-Button--primary, .t-Button--hot):hover { --a-button-background-color: var(--ptl-btn); color: var(--ptl-btnink); }
-html .t-Button--simple.t-Button--success:hover { --a-button-background-color: var(--ptl-ok); color: var(--ptl-ok-ink); }
-html .t-Button--simple.t-Button--warning:hover { --a-button-background-color: var(--ptl-warn); color: var(--ptl-warn-ink); }
-html .t-Button--simple.t-Button--danger:hover { --a-button-background-color: var(--ptl-bad); color: var(--ptl-bad-ink); }
-html .a-Button.a-Button--noUI .fa::after, html .t-Button.t-Button--link .fa::after,
-html .t-Button.t-Button--noUI .fa::after { background-color: var(--ptl-surf); }
-html .t-Button--hot .fa::after, html .t-Button--primary .fa::after { background-color: var(--ptl-btn); }
-html .t-Button--success .fa::after { background-color: var(--ptl-ok); }
-html .t-Button--warning .fa::after { background-color: var(--ptl-warn); }
-html .t-Button--danger .fa::after { background-color: var(--ptl-bad); }
-html .t-Alert--page .t-Button.t-Button--closeAlert {
+html:not([data-ptl-src="apex"]) .t-Button--simple.t-Button--danger { --a-button-border-color: var(--ptl-bad); --a-button-hover-text-color: var(--ptl-bad-ink); }
+html:not([data-ptl-src="apex"]) .t-Button--simple:is(.t-Button--primary, .t-Button--hot):hover { --a-button-background-color: var(--ptl-btn); color: var(--ptl-btnink); }
+html:not([data-ptl-src="apex"]) .t-Button--simple.t-Button--success:hover { --a-button-background-color: var(--ptl-ok); color: var(--ptl-ok-ink); }
+html:not([data-ptl-src="apex"]) .t-Button--simple.t-Button--warning:hover { --a-button-background-color: var(--ptl-warn); color: var(--ptl-warn-ink); }
+html:not([data-ptl-src="apex"]) .t-Button--simple.t-Button--danger:hover { --a-button-background-color: var(--ptl-bad); color: var(--ptl-bad-ink); }
+html:not([data-ptl-src="apex"]) .a-Button.a-Button--noUI .fa::after, html:not([data-ptl-src="apex"]) .t-Button.t-Button--link .fa::after,
+html:not([data-ptl-src="apex"]) .t-Button.t-Button--noUI .fa::after { background-color: var(--ptl-surf); }
+html:not([data-ptl-src="apex"]) .t-Button--hot .fa::after, html:not([data-ptl-src="apex"]) .t-Button--primary .fa::after { background-color: var(--ptl-btn); }
+html:not([data-ptl-src="apex"]) .t-Button--success .fa::after { background-color: var(--ptl-ok); }
+html:not([data-ptl-src="apex"]) .t-Button--warning .fa::after { background-color: var(--ptl-warn); }
+html:not([data-ptl-src="apex"]) .t-Button--danger .fa::after { background-color: var(--ptl-bad); }
+html:not([data-ptl-src="apex"]) .t-Alert--page .t-Button.t-Button--closeAlert {
    background-color: var(--ptl-ink);
    border-color: var(--ptl-ov-8);
    color: var(--ptl-surf);
 }
 
 /* cards */
-html .t-CardsRegion--styleA, html .t-CardsRegion--styleB, html .t-CardsRegion--styleC {
+html:not([data-ptl-src="apex"]) .t-CardsRegion--styleA, html:not([data-ptl-src="apex"]) .t-CardsRegion--styleB, html:not([data-ptl-src="apex"]) .t-CardsRegion--styleC {
    --a-cv-media-background-color: var(--ptl-ov-1);
    --a-cv-media-overlay-color: var(--ptl-scrim);
 }
-html .t-CardsRegion--styleB .has-icon--top .a-CardView-icon::before { background-color: var(--ptl-ov-4); }
+html:not([data-ptl-src="apex"]) .t-CardsRegion--styleB .has-icon--top .a-CardView-icon::before { background-color: var(--ptl-ov-4); }
 
 /* side navigation tree */
 /* nodes in the navigation use the navigation ink (html:root maps the tree text to the body ink for tree regions), and
    the list of an expanded top-level node gets the navigation overlay: Iris paints it with the "selected" colour, which
    is the primary button colour here (module-v1 STEP 6: dark text on the button colour in a menu with sub-entries) */
-html .t-TreeNav { --a-treeview-node-text-color: var(--ptl-navink); }
-html .t-TreeNav .a-TreeView-node--topLevel ul,
-html .t-TreeNav--styleA .a-TreeView-node--topLevel ul { background-color: var(--ptl-nav-ov); color: var(--ptl-navink); }
-html .t-TreeNav .a-TreeView-node--topLevel .a-TreeView-row.is-current,
-html .t-TreeNav .a-TreeView-node--topLevel .a-TreeView-row.is-current--top { background-color: var(--ptl-nav-ov); }
-html .t-TreeNav .a-TreeView-node--topLevel .a-TreeView-row.is-hover { background-color: var(--ptl-nav-ov) !important; }
-html .t-TreeNav .a-TreeView-node--topLevel .a-TreeView-content.is-current--top { color: var(--ptl-navink); }
-html .t-TreeNav--styleA .a-TreeView-node--topLevel { border-bottom-color: var(--ptl-nav-ov); }
-html .t-TreeNav--styleB .a-TreeView-node--topLevel .a-TreeView-row.is-current--top,
-html .t-TreeNav--styleB .a-TreeView-node--topLevel .a-TreeView-row.is-current--top.is-hover {
+html:not([data-ptl-src="apex"]) .t-TreeNav { --a-treeview-node-text-color: var(--ptl-navink); }
+html:not([data-ptl-src="apex"]) .t-TreeNav .a-TreeView-node--topLevel ul,
+html:not([data-ptl-src="apex"]) .t-TreeNav--styleA .a-TreeView-node--topLevel ul { background-color: var(--ptl-nav-ov); color: var(--ptl-navink); }
+html:not([data-ptl-src="apex"]) .t-TreeNav .a-TreeView-node--topLevel .a-TreeView-row.is-current,
+html:not([data-ptl-src="apex"]) .t-TreeNav .a-TreeView-node--topLevel .a-TreeView-row.is-current--top { background-color: var(--ptl-nav-ov); }
+html:not([data-ptl-src="apex"]) .t-TreeNav .a-TreeView-node--topLevel .a-TreeView-row.is-hover { background-color: var(--ptl-nav-ov) !important; }
+html:not([data-ptl-src="apex"]) .t-TreeNav .a-TreeView-node--topLevel .a-TreeView-content.is-current--top { color: var(--ptl-navink); }
+html:not([data-ptl-src="apex"]) .t-TreeNav--styleA .a-TreeView-node--topLevel { border-bottom-color: var(--ptl-nav-ov); }
+html:not([data-ptl-src="apex"]) .t-TreeNav--styleB .a-TreeView-node--topLevel .a-TreeView-row.is-current--top,
+html:not([data-ptl-src="apex"]) .t-TreeNav--styleB .a-TreeView-node--topLevel .a-TreeView-row.is-current--top.is-hover {
    background-color: var(--ptl-btn) !important;
 }
-html .t-TreeNav--styleB .a-TreeView-node--topLevel .a-TreeView-content.is-current--top,
-html .t-TreeNav--styleB .a-TreeView-node--topLevel .a-TreeView-content.is-current--top.is-hover {
+html:not([data-ptl-src="apex"]) .t-TreeNav--styleB .a-TreeView-node--topLevel .a-TreeView-content.is-current--top,
+html:not([data-ptl-src="apex"]) .t-TreeNav--styleB .a-TreeView-node--topLevel .a-TreeView-content.is-current--top.is-hover {
    color: var(--ptl-btnink) !important;
 }
 
 /* completeness, file icons, highlight */
-html .t-Completeness.is-danger { --ut-completeness-fill-background-color: var(--ptl-bad); }
-html .t-Completeness.is-warning { --ut-completeness-fill-background-color: var(--ptl-warn); }
-html .t-Completeness.is-success { --ut-completeness-fill-background-color: var(--ptl-ok); }
-html mark { background-color: var(--ptl-accbg); color: var(--ptl-ink); }
+html:not([data-ptl-src="apex"]) .t-Completeness.is-danger { --ut-completeness-fill-background-color: var(--ptl-bad); }
+html:not([data-ptl-src="apex"]) .t-Completeness.is-warning { --ut-completeness-fill-background-color: var(--ptl-warn); }
+html:not([data-ptl-src="apex"]) .t-Completeness.is-success { --ut-completeness-fill-background-color: var(--ptl-ok); }
+html:not([data-ptl-src="apex"]) mark { background-color: var(--ptl-accbg); color: var(--ptl-ink); }
 
 /* Interactive Report, Interactive Grid, Grid View */
-html .a-IG-button.a-IG-button--controls, html .a-IRR-button.a-IRR-button--controls {
+html:not([data-ptl-src="apex"]) .a-IG-button.a-IG-button--controls, html:not([data-ptl-src="apex"]) .a-IRR-button.a-IRR-button--controls {
    --a-button-background-color: var(--ptl-surf2);
 }
-html [class*="-controls-item--"], html [class*="-reportSummary-item--"] {
+html:not([data-ptl-src="apex"]) [class*="-controls-item--"], html:not([data-ptl-src="apex"]) [class*="-reportSummary-item--"] {
    --a-report-controls-cell-label-icon-background-color: var(--ptl-icon);
    --a-report-controls-cell-label-hover-background-color: var(--ptl-accbg);
 }
-html .a-IRR-header, html .a-IRR-header.is-active, html .a-IRR-header:hover,
-html .a-GV-header.is-active { background-color: var(--ptl-th); }
-html .a-IRR-header--group, html .a-IRR-header--group:hover, html .a-GV-table th.a-GV-controlBreakHeader,
-html .a-IRR-header--pivotColumn, html .a-IRR-header--pivotRow,
-html .a-IRR-header--pivotColumn:hover, html .a-IRR-header--pivotRow:hover {
+html:not([data-ptl-src="apex"]) .a-IRR-header, html:not([data-ptl-src="apex"]) .a-IRR-header.is-active, html:not([data-ptl-src="apex"]) .a-IRR-header:hover,
+html:not([data-ptl-src="apex"]) .a-GV-header.is-active { background-color: var(--ptl-th); }
+html:not([data-ptl-src="apex"]) .a-IRR-header--group, html:not([data-ptl-src="apex"]) .a-IRR-header--group:hover, html:not([data-ptl-src="apex"]) .a-GV-table th.a-GV-controlBreakHeader,
+html:not([data-ptl-src="apex"]) .a-IRR-header--pivotColumn, html:not([data-ptl-src="apex"]) .a-IRR-header--pivotRow,
+html:not([data-ptl-src="apex"]) .a-IRR-header--pivotColumn:hover, html:not([data-ptl-src="apex"]) .a-IRR-header--pivotRow:hover {
    background-color: var(--ptl-surf2);
    border-color: var(--ptl-line);
    color: var(--ptl-ink);
 }
-html .a-IRR-headerSort, html .a-IRR-rowSelector label, html .a-IRR-sortWidget-searchLabel::before,
-html .a-IRR-sortWidget-search > .a-IRR-sortWidget-searchField, html .a-IRR-dialogRow--header,
-html .a-IRR-dialogList a, html .a-IG-dialog-list-link, html .a-IG-dialog-label-checkbox::before,
-html .is-aggregate .a-GV-rowHeader, html .a-GV-rownum, html .a-GV-status,
-html .a-IRR-singleRow-link .a-Icon { color: var(--ptl-mute); }
-html .a-IRR-sortWidget-help { background-color: var(--ptl-surf); color: var(--ptl-ink); }
-html .a-IRR-controlPanel { border-bottom-color: var(--ptl-line); }
-html .a-IRR-button.a-IRR-button--pagination:hover { background-color: var(--ptl-btn); color: var(--ptl-btnink); }
-html .a-IRR-singleRow-link, html .a-IRR-singleRow-name,
-html .a-IRR-singleRow-row:hover .a-IRR-singleRow-name { background-color: var(--ptl-surf2); border-color: var(--ptl-line); }
-html .a-IRR-singleRow-link:hover { background-color: var(--ptl-surf-active); }
-html .a-IRR-dialogListContainer .u-Form-label, html .a-IRR-dialog-tableContainer,
-html .a-IRR-dialogList, html .a-IG-dialog-side .a-Toolbar {
+html:not([data-ptl-src="apex"]) .a-IRR-headerSort, html:not([data-ptl-src="apex"]) .a-IRR-rowSelector label, html:not([data-ptl-src="apex"]) .a-IRR-sortWidget-searchLabel::before,
+html:not([data-ptl-src="apex"]) .a-IRR-sortWidget-search > .a-IRR-sortWidget-searchField, html:not([data-ptl-src="apex"]) .a-IRR-dialogRow--header,
+html:not([data-ptl-src="apex"]) .a-IRR-dialogList a, html:not([data-ptl-src="apex"]) .a-IG-dialog-list-link, html:not([data-ptl-src="apex"]) .a-IG-dialog-label-checkbox::before,
+html:not([data-ptl-src="apex"]) .is-aggregate .a-GV-rowHeader, html:not([data-ptl-src="apex"]) .a-GV-rownum, html:not([data-ptl-src="apex"]) .a-GV-status,
+html:not([data-ptl-src="apex"]) .a-IRR-singleRow-link .a-Icon { color: var(--ptl-mute); }
+html:not([data-ptl-src="apex"]) .a-IRR-sortWidget-help { background-color: var(--ptl-surf); color: var(--ptl-ink); }
+html:not([data-ptl-src="apex"]) .a-IRR-controlPanel { border-bottom-color: var(--ptl-line); }
+html:not([data-ptl-src="apex"]) .a-IRR-button.a-IRR-button--pagination:hover { background-color: var(--ptl-btn); color: var(--ptl-btnink); }
+html:not([data-ptl-src="apex"]) .a-IRR-singleRow-link, html:not([data-ptl-src="apex"]) .a-IRR-singleRow-name,
+html:not([data-ptl-src="apex"]) .a-IRR-singleRow-row:hover .a-IRR-singleRow-name { background-color: var(--ptl-surf2); border-color: var(--ptl-line); }
+html:not([data-ptl-src="apex"]) .a-IRR-singleRow-link:hover { background-color: var(--ptl-surf-active); }
+html:not([data-ptl-src="apex"]) .a-IRR-dialogListContainer .u-Form-label, html:not([data-ptl-src="apex"]) .a-IRR-dialog-tableContainer,
+html:not([data-ptl-src="apex"]) .a-IRR-dialogList, html:not([data-ptl-src="apex"]) .a-IG-dialog-side .a-Toolbar {
    background-color: var(--ptl-surf2);
    border-color: var(--ptl-line);
 }
-html .a-IRR-dialogTable .a-IRR-key .nolink { background-color: var(--ptl-ov-2); }
-html .a-IRR-dialogTable .a-IRR-key .nolink:hover, html .a-IRR-dialog-tableContainer .calculator .nolink:hover {
+html:not([data-ptl-src="apex"]) .a-IRR-dialogTable .a-IRR-key .nolink { background-color: var(--ptl-ov-2); }
+html:not([data-ptl-src="apex"]) .a-IRR-dialogTable .a-IRR-key .nolink:hover, html:not([data-ptl-src="apex"]) .a-IRR-dialog-tableContainer .calculator .nolink:hover {
    background-color: var(--ptl-ov-4);
 }
-html .a-IRR-dialogTable .a-IRR-key .nolink:active { background-color: var(--ptl-ov-6); }
-html .a-IRR-dialog-tableContainer table.calculator td, html .a-IRR-dialogInfo:first-child,
-html .a-IG-dialog-list-item { border-color: var(--ptl-line); }
-html .a-IRR-dialogTable #IR_computation_expr { border-color: var(--ptl-field-border); }
-html .a-IRR-iconList-item + .a-IRR-iconList-item,
-html .a-IRR-radioIconList-item + .a-IRR-radioIconList-item { border-color: var(--ptl-line); }
-html .a-IRR-iconList-item .a-IRR-iconList-action, html .a-IRR-iconList-item .a-IRR-iconList-link {
+html:not([data-ptl-src="apex"]) .a-IRR-dialogTable .a-IRR-key .nolink:active { background-color: var(--ptl-ov-6); }
+html:not([data-ptl-src="apex"]) .a-IRR-dialog-tableContainer table.calculator td, html:not([data-ptl-src="apex"]) .a-IRR-dialogInfo:first-child,
+html:not([data-ptl-src="apex"]) .a-IG-dialog-list-item { border-color: var(--ptl-line); }
+html:not([data-ptl-src="apex"]) .a-IRR-dialogTable #IR_computation_expr { border-color: var(--ptl-field-border); }
+html:not([data-ptl-src="apex"]) .a-IRR-iconList-item + .a-IRR-iconList-item,
+html:not([data-ptl-src="apex"]) .a-IRR-radioIconList-item + .a-IRR-radioIconList-item { border-color: var(--ptl-line); }
+html:not([data-ptl-src="apex"]) .a-IRR-iconList-item .a-IRR-iconList-action, html:not([data-ptl-src="apex"]) .a-IRR-iconList-item .a-IRR-iconList-link {
    background-color: var(--ptl-surf2) !important;
 }
-html .a-IRR-iconList-item .a-IRR-iconList-action:hover, html .a-IRR-iconList-item .a-IRR-iconList-link:hover,
-html .a-IRR-iconList-item .a-IRR-iconList-action.is-active, html .a-IRR-iconList-item .a-IRR-iconList-link.is-active {
+html:not([data-ptl-src="apex"]) .a-IRR-iconList-item .a-IRR-iconList-action:hover, html:not([data-ptl-src="apex"]) .a-IRR-iconList-item .a-IRR-iconList-link:hover,
+html:not([data-ptl-src="apex"]) .a-IRR-iconList-item .a-IRR-iconList-action.is-active, html:not([data-ptl-src="apex"]) .a-IRR-iconList-item .a-IRR-iconList-link.is-active {
    background-color: var(--ptl-surf) !important;
 }
-html .a-IG-dialog-side { background-color: var(--ptl-surf2); border-color: var(--ptl-line); }
-html .a-IG-dialog-list-item:hover { background-color: var(--ptl-ov-2); }
-html .a-IG-dialog-list-item.is-active { background-color: var(--ptl-accbg); }
-html .a-IG-dialog-label-checkbox { background-color: var(--ptl-surf); }
-html .a-IG-dialog-label-checkbox:active,
-html .a-IG-dialog-buttonGroup .a-IG-dialog-input:checked + .a-IG-dialog-button { background-color: var(--ptl-surf-active); }
-html .a-IG-dialog-input-checkbox:focus + .a-IG-dialog-label-checkbox { border-color: var(--ptl-acc); }
-html .a-Button.a-IG-dialog-button { background-color: var(--ptl-surf2); }
-html .a-IG-dialog-toolbar--primary .a-Toolbar-buttonGroup .a-Toolbar-input {
+html:not([data-ptl-src="apex"]) .a-IG-dialog-side { background-color: var(--ptl-surf2); border-color: var(--ptl-line); }
+html:not([data-ptl-src="apex"]) .a-IG-dialog-list-item:hover { background-color: var(--ptl-ov-2); }
+html:not([data-ptl-src="apex"]) .a-IG-dialog-list-item.is-active { background-color: var(--ptl-accbg); }
+html:not([data-ptl-src="apex"]) .a-IG-dialog-label-checkbox { background-color: var(--ptl-surf); }
+html:not([data-ptl-src="apex"]) .a-IG-dialog-label-checkbox:active,
+html:not([data-ptl-src="apex"]) .a-IG-dialog-buttonGroup .a-IG-dialog-input:checked + .a-IG-dialog-button { background-color: var(--ptl-surf-active); }
+html:not([data-ptl-src="apex"]) .a-IG-dialog-input-checkbox:focus + .a-IG-dialog-label-checkbox { border-color: var(--ptl-acc); }
+html:not([data-ptl-src="apex"]) .a-Button.a-IG-dialog-button { background-color: var(--ptl-surf2); }
+html:not([data-ptl-src="apex"]) .a-IG-dialog-toolbar--primary .a-Toolbar-buttonGroup .a-Toolbar-input {
    background-color: var(--ptl-surf);
    border-color: var(--ptl-line);
    border-bottom-color: var(--ptl-surf);
 }
-html .a-GV-columnControls .a-Button { background-color: var(--ptl-surf2); color: var(--ptl-mute); }
-html .a-GV-columnControls .a-Button.is-active { background-color: var(--ptl-surf-active); border-color: var(--ptl-line); }
-html .is-grandTotal { background-color: var(--ptl-surf-active); }
-html .a-GV-header-dragHelper { background-color: var(--ptl-surf2); border-color: var(--ptl-line); color: var(--ptl-ink); }
-html .a-GV-colMoveMarker { background-color: var(--ptl-ov-12); }
-html .a-GV-table .a-GV-cell.is-active { background-color: var(--ptl-accbg); }
-html .a-GV-cell .a-GV-columnItem input:not([type=radio]):not([type=checkbox]),
-html .a-GV-cell .a-GV-columnItem input:not([type=radio]):not([type=checkbox]):focus,
-html .a-GV-floatingItem:not(.is-expanded), html .a-GV-floatingItem:not(.is-expanded) .a-GV-expandCollapse {
+html:not([data-ptl-src="apex"]) .a-GV-columnControls .a-Button { background-color: var(--ptl-surf2); color: var(--ptl-mute); }
+html:not([data-ptl-src="apex"]) .a-GV-columnControls .a-Button.is-active { background-color: var(--ptl-surf-active); border-color: var(--ptl-line); }
+html:not([data-ptl-src="apex"]) .is-grandTotal { background-color: var(--ptl-surf-active); }
+html:not([data-ptl-src="apex"]) .a-GV-header-dragHelper { background-color: var(--ptl-surf2); border-color: var(--ptl-line); color: var(--ptl-ink); }
+html:not([data-ptl-src="apex"]) .a-GV-colMoveMarker { background-color: var(--ptl-ov-12); }
+html:not([data-ptl-src="apex"]) .a-GV-table .a-GV-cell.is-active { background-color: var(--ptl-accbg); }
+html:not([data-ptl-src="apex"]) .a-GV-cell .a-GV-columnItem input:not([type=radio]):not([type=checkbox]),
+html:not([data-ptl-src="apex"]) .a-GV-cell .a-GV-columnItem input:not([type=radio]):not([type=checkbox]):focus,
+html:not([data-ptl-src="apex"]) .a-GV-floatingItem:not(.is-expanded), html:not([data-ptl-src="apex"]) .a-GV-floatingItem:not(.is-expanded) .a-GV-expandCollapse {
    background-color: var(--ptl-surf);
 }
-html .a-GV-floatingItem:not(.is-expanded) .a-GV-expandCollapse:hover { background-color: var(--ptl-surf2); }
-html .a-GV-floatingItem.is-expanded { background-color: var(--ptl-surf); }
-html .a-GV-floatingItem.is-expanded .a-GV-expandCollapse { background-color: var(--ptl-ink); color: var(--ptl-surf); }
-html .a-GV--editMode .a-GV-cell.is-readonly, html .a-GV--editMode .a-GV-row.is-readonly .a-GV-cell {
+html:not([data-ptl-src="apex"]) .a-GV-floatingItem:not(.is-expanded) .a-GV-expandCollapse:hover { background-color: var(--ptl-surf2); }
+html:not([data-ptl-src="apex"]) .a-GV-floatingItem.is-expanded { background-color: var(--ptl-surf); }
+html:not([data-ptl-src="apex"]) .a-GV-floatingItem.is-expanded .a-GV-expandCollapse { background-color: var(--ptl-ink); color: var(--ptl-surf); }
+html:not([data-ptl-src="apex"]) .a-GV--editMode .a-GV-cell.is-readonly, html:not([data-ptl-src="apex"]) .a-GV--editMode .a-GV-row.is-readonly .a-GV-cell {
    background-color: var(--ptl-surf2);
    color: var(--ptl-mute);
 }
-html .a-GV-header-dragHelper.ui-draggable-dragging { --a-gv-header-drag-helper-background-color: var(--ptl-surf); }
+html:not([data-ptl-src="apex"]) .a-GV-header-dragHelper.ui-draggable-dragging { --a-gv-header-drag-helper-background-color: var(--ptl-surf); }
 
 /* classic reports (u-Report), list view, form group heading, size bar */
-html .u-Report td, html .u-Report th[scope=row], html .a-Table.u-Report tr:nth-child(2n) td,
-html .u-Report--staticBG tr:nth-child(2n) td { background-color: var(--ptl-surf); color: var(--ptl-ink); }
-html .u-Report tr:nth-child(2n) td, html .u-Report tr:nth-child(2n) th[scope=row], html .u-Report th[scope=rowgroup],
-html .a-Table.u-Report.table-stripe tr:nth-child(2n) td { background-color: var(--ptl-surf2); }
-html .a-Form-groupHeading { background-color: var(--ptl-surf2); border-bottom-color: var(--ptl-line); }
-html .a-ListView.ui-listview-inset, html .a-ListView-searchbar input,
-html .a-ListView-searchbar + .a-ListView { border-color: var(--ptl-line); }
-html .a-ListView-divider { background-color: var(--ptl-surf2); }
-html .a-ListView-divider, html .a-ListView-item, html .a-ListView-item .ui-btn + .ui-btn-icon-notext,
-html .a-ListView-item.has-link.has-alt .ui-btn + .ui-btn { border-color: var(--ptl-ov-2); }
-html .a-ListView-item .fa, html .a-ListView-item .ui-li-aside { color: var(--ptl-mute); }
-html .a-ListView-item .ui-btn { color: var(--ptl-ink); }
-html .a-ListView-item .ui-btn:hover, html .a-ListView-item .ui-btn + .ui-btn-icon-notext::before { background-color: var(--ptl-ov-2); }
-html .a-ListView-item .ui-li-count { background-color: var(--ptl-ov-2); color: var(--ptl-mute); }
-html .apex_size_bar { background-color: var(--ptl-ov-4); }
+html:not([data-ptl-src="apex"]) .u-Report td, html:not([data-ptl-src="apex"]) .u-Report th[scope=row], html:not([data-ptl-src="apex"]) .a-Table.u-Report tr:nth-child(2n) td,
+html:not([data-ptl-src="apex"]) .u-Report--staticBG tr:nth-child(2n) td { background-color: var(--ptl-surf); color: var(--ptl-ink); }
+html:not([data-ptl-src="apex"]) .u-Report tr:nth-child(2n) td, html:not([data-ptl-src="apex"]) .u-Report tr:nth-child(2n) th[scope=row], html:not([data-ptl-src="apex"]) .u-Report th[scope=rowgroup],
+html:not([data-ptl-src="apex"]) .a-Table.u-Report.table-stripe tr:nth-child(2n) td { background-color: var(--ptl-surf2); }
+html:not([data-ptl-src="apex"]) .a-Form-groupHeading { background-color: var(--ptl-surf2); border-bottom-color: var(--ptl-line); }
+html:not([data-ptl-src="apex"]) .a-ListView.ui-listview-inset, html:not([data-ptl-src="apex"]) .a-ListView-searchbar input,
+html:not([data-ptl-src="apex"]) .a-ListView-searchbar + .a-ListView { border-color: var(--ptl-line); }
+html:not([data-ptl-src="apex"]) .a-ListView-divider { background-color: var(--ptl-surf2); }
+html:not([data-ptl-src="apex"]) .a-ListView-divider, html:not([data-ptl-src="apex"]) .a-ListView-item, html:not([data-ptl-src="apex"]) .a-ListView-item .ui-btn + .ui-btn-icon-notext,
+html:not([data-ptl-src="apex"]) .a-ListView-item.has-link.has-alt .ui-btn + .ui-btn { border-color: var(--ptl-ov-2); }
+html:not([data-ptl-src="apex"]) .a-ListView-item .fa, html:not([data-ptl-src="apex"]) .a-ListView-item .ui-li-aside { color: var(--ptl-mute); }
+html:not([data-ptl-src="apex"]) .a-ListView-item .ui-btn { color: var(--ptl-ink); }
+html:not([data-ptl-src="apex"]) .a-ListView-item .ui-btn:hover, html:not([data-ptl-src="apex"]) .a-ListView-item .ui-btn + .ui-btn-icon-notext::before { background-color: var(--ptl-ov-2); }
+html:not([data-ptl-src="apex"]) .a-ListView-item .ui-li-count { background-color: var(--ptl-ov-2); color: var(--ptl-mute); }
+html:not([data-ptl-src="apex"]) .apex_size_bar { background-color: var(--ptl-ov-4); }
 
 /* end-user "Customize" dialog, HUD dialog, faceted search clear */
-html .a-Customize-page, html .a-Customize-selection, html .a-Customize-badge,
-html .a-Customize-selection-input:checked + label .a-Customize-badge,
-html .a-Customize-selection-label:hover .a-Customize-badge { background-color: var(--ptl-surf); color: var(--ptl-ink); }
-html .a-Customize-page h2, html .a-Customize-page p { color: var(--ptl-ink); }
-html .a-Customize-footer, html .a-Customize-header, html .a-Customize-selection,
-html .a-Customize-selection-item { border-color: var(--ptl-line); }
-html .a-Customize-selection-input:checked + label { background-color: var(--ptl-accbg); }
-html .a-Customize-selection-label:hover { background-color: var(--ptl-surf-hover); }
-html .a-Customize-button.a-Button--hot, html .a-Customize-button.a-Button--hot:hover,
-html .a-Customize-button.a-Button--hot:focus-visible { background-color: var(--ptl-btn); color: var(--ptl-btnink); }
-html .ui-dialog--hud {
+html:not([data-ptl-src="apex"]) .a-Customize-page, html:not([data-ptl-src="apex"]) .a-Customize-selection, html:not([data-ptl-src="apex"]) .a-Customize-badge,
+html:not([data-ptl-src="apex"]) .a-Customize-selection-input:checked + label .a-Customize-badge,
+html:not([data-ptl-src="apex"]) .a-Customize-selection-label:hover .a-Customize-badge { background-color: var(--ptl-surf); color: var(--ptl-ink); }
+html:not([data-ptl-src="apex"]) .a-Customize-page h2, html:not([data-ptl-src="apex"]) .a-Customize-page p { color: var(--ptl-ink); }
+html:not([data-ptl-src="apex"]) .a-Customize-footer, html:not([data-ptl-src="apex"]) .a-Customize-header, html:not([data-ptl-src="apex"]) .a-Customize-selection,
+html:not([data-ptl-src="apex"]) .a-Customize-selection-item { border-color: var(--ptl-line); }
+html:not([data-ptl-src="apex"]) .a-Customize-selection-input:checked + label { background-color: var(--ptl-accbg); }
+html:not([data-ptl-src="apex"]) .a-Customize-selection-label:hover { background-color: var(--ptl-surf-hover); }
+html:not([data-ptl-src="apex"]) .a-Customize-button.a-Button--hot, html:not([data-ptl-src="apex"]) .a-Customize-button.a-Button--hot:hover,
+html:not([data-ptl-src="apex"]) .a-Customize-button.a-Button--hot:focus-visible { background-color: var(--ptl-btn); color: var(--ptl-btnink); }
+html:not([data-ptl-src="apex"]) .ui-dialog--hud {
    --jui-dialog-background-color: var(--ptl-ink);
    --jui-dialog-text-color: var(--ptl-surf);
    --jui-dialog-titlebar-background-color: transparent;
    --jui-dialog-titlebar-text-color: var(--ptl-surf);
 }
-html .a-FS-clear {
+html:not([data-ptl-src="apex"]) .a-FS-clear {
    --a-button-background-color: var(--ptl-ov-2);
    --a-button-hover-background-color: var(--ptl-ov-4);
    --a-button-active-background-color: var(--ptl-ov-6);
 }
 
 /* calendar (FullCalendar shell, not the event colours a developer chooses) */
-html .apex-fullcalendar-5 {
+html:not([data-ptl-src="apex"]) .apex-fullcalendar-5 {
    --fc-neutral-bg-color: var(--ptl-surf2);
    --fc-page-bg-color: var(--ptl-surf);
    --fc-border-color: var(--ptl-line);
@@ -674,15 +676,55 @@ html .apex-fullcalendar-5 {
 }
 
 /* rich text editor content */
-html .ck-content .table table th { background: var(--ptl-th); }
-html .ck-content .table table td, html .ck-content .table table th, html .ck-content .table table { border-color: var(--ptl-line); }
-html .ck-content blockquote { border-inline-start-color: var(--ptl-line); }
-html .ck-content code, html .ck-content pre { background: var(--ptl-surf2); color: var(--ptl-ink); }
-html .ck-content hr { background: var(--ptl-line); }
+html:not([data-ptl-src="apex"]) .ck-content .table table th { background: var(--ptl-th); }
+html:not([data-ptl-src="apex"]) .ck-content .table table td, html:not([data-ptl-src="apex"]) .ck-content .table table th, html:not([data-ptl-src="apex"]) .ck-content .table table { border-color: var(--ptl-line); }
+html:not([data-ptl-src="apex"]) .ck-content blockquote { border-inline-start-color: var(--ptl-line); }
+html:not([data-ptl-src="apex"]) .ck-content code, html:not([data-ptl-src="apex"]) .ck-content pre { background: var(--ptl-surf2); color: var(--ptl-ink); }
+html:not([data-ptl-src="apex"]) .ck-content hr { background: var(--ptl-line); }
 
 /* column headings that are sort links sit on the table-header colour: they use the body text colour (the checked pair
    TEXT_MAIN on TABLE_HEADER_BG), not the link colour */
-html .t-Report-report th a, html .a-Report-SortHeading-Anchor--event, html .a-IRR-headerLink, html .a-GV-headerLabel { color: var(--ptl-ink); }
+html:not([data-ptl-src="apex"]) .t-Report-report th a, html:not([data-ptl-src="apex"]) .a-Report-SortHeading-Anchor--event, html:not([data-ptl-src="apex"]) .a-IRR-headerLink, html:not([data-ptl-src="apex"]) .a-GV-headerLabel { color: var(--ptl-ink); }
+
+
+/* Phase D (D-167): an APEX Universal Theme style is in effect (data-ptl-src="apex", set by ptl-theme-boot.js from
+   --ptl-src). None of the rules above applies: the style sheet of the APEX style gives the look. The portal components
+   (tiles, menus, cards of portal.css, ptl-shell.css, ptl-admin.css) still read the --ptl-* names: they take them from the
+   Universal Theme variables of the style, each with a neutral fallback that is itself a Universal Theme variable. */
+html:root[data-ptl-src="apex"] {
+   --ptl-hd: var(--ut-header-background-color);
+   --ptl-hdink: var(--ut-header-text-color);
+   --ptl-mark: var(--ut-palette-primary);
+   --ptl-markink: var(--ut-palette-primary-contrast);
+   --ptl-btn: var(--ut-palette-primary);
+   --ptl-btnink: var(--ut-palette-primary-contrast);
+   --ptl-btn2: var(--ut-component-background-color);
+   --ptl-btn2ink: var(--ut-component-text-default-color, var(--ut-body-text-color));
+   --ptl-ink: var(--ut-body-text-color);
+   --ptl-mute: var(--ut-component-text-muted-color, var(--ut-body-text-color));
+   --ptl-acc: var(--ut-link-text-color, var(--ut-palette-primary));
+   --ptl-accbg: var(--ut-component-highlight-background-color, var(--ut-body-background-color));
+   --ptl-bg: var(--ut-body-background-color);
+   --ptl-surf: var(--ut-component-background-color);
+   --ptl-surf2: var(--ut-body-title-background-color, var(--ut-component-background-color));
+   --ptl-line: var(--ut-component-border-color);
+   --ptl-th: var(--ut-report-header-background-color, var(--ut-component-background-color));
+   --ptl-side: var(--ut-body-nav-background-color);
+   --ptl-navink: var(--ut-body-nav-text-color);
+   --ptl-icon: var(--ut-palette-primary);
+   --ptl-bar: var(--ut-palette-primary);
+   --ptl-hero: var(--ut-palette-primary);
+   --ptl-heroink: var(--ut-palette-primary-contrast);
+   --ptl-ok: var(--ut-palette-success);
+   --ptl-warn: var(--ut-palette-warning);
+   --ptl-bad: var(--ut-palette-danger);
+   --ptl-ok-ink: var(--ut-palette-success-contrast);
+   --ptl-warn-ink: var(--ut-palette-warning-contrast);
+   --ptl-bad-ink: var(--ut-palette-danger-contrast);
+   --ptl-acc-ink: var(--ut-palette-primary-contrast);
+   --ptl-btn-ring: var(--ut-palette-primary-contrast);
+   --ptl-logo-plate-bg: transparent;
+}
 
 /* ---------------------------------------------------------------- logos (module-v2b, ptl_brand_pkg markup)
    .ptl-logo-l the light picture, .ptl-logo-d the optional dark picture (shown only in dark mode, the light one is then

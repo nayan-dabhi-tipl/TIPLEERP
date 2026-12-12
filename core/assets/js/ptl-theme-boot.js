@@ -7,6 +7,7 @@
       data-ptl-theme, data-ptl-mode            the theme and mode (the switcher sets the same two)
       data-ptl-profile                         the design profile (CLASSIC, ADVANCE, LIQUID_GLASS ...)
       data-ptl-surface, -header, -nav, -shape, -dialog, -toast   the properties of the profile
+      data-ptl-src="apex"                      Phase D (D-167): an APEX Universal Theme style is in effect (--ptl-src)
    ptl-design.css styles every component from these attributes; a CLASSIC profile gets no rule (the 7 colour themes look
    exactly as before). window.ptlThemeBoot.sync() reads the names again: the switcher calls it after a change, so a
    premium theme applies at once. When the user's mode is SYSTEM (--ptl-mode-choice: SYSTEM in the style sheet, or
@@ -44,6 +45,10 @@
 
   // first paint: theme and mode from :root, then the profile; later calls keep the attributes the switcher set
   function sync() {
+    // Phase D (D-167): an APEX style in effect switches the colour rules of ptl-ut.css off
+    if (!root.hasAttribute('data-ptl-theme') && read('--ptl-src') === 'APEX') {
+      root.setAttribute('data-ptl-src', 'apex');
+    }
     if (!root.hasAttribute('data-ptl-theme')) {
       var theme = read('--ptl-theme-code');
       var mode = read('--ptl-mode');

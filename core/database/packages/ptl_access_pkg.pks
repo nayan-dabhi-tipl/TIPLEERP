@@ -113,6 +113,14 @@ create or replace package ptl_access_pkg is
    --  "adminApps": [codes], "roleApps": ["Name (CODE)"]}; {"user": null} when the user does not exist.
    function get_user_access_json(p_user_name in ptl_user.user_name%type) return clob;
 
+   -- Phase D (D0, D-166): the applications that would have no App Admin after set_user_apps with this admin list:
+   -- the user is their only APP_ADMIN today and p_admin_apps leaves them out. ["Name (CODE)", ...]. Module Admin only.
+   -- Saving stays allowed for the Module Admin; the page warns before it saves.
+   function apps_left_without_admin_json(
+      p_user_name  in ptl_user.user_name%type,
+      p_admin_apps in varchar2
+   ) return clob;
+
    -- Fix C-1: e-mail lookup of the Add user form (Ajax). {"name": full name or null}. Console users only.
    function find_user_json(p_email in ptl_user.email%type) return clob;
 

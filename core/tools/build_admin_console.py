@@ -331,14 +331,15 @@ NO_UNSAVED_WARNING = {42, 73}
 # page authorization (Phase C, D-166): the console opens for the Module Admin and every App Admin (application scheme
 # ptl-admin-console); the portal-level pages are for the Module Admin only, the application pages for the App Admin of
 # the selected application. Pages not listed here use ptl-module-admin.
-PAGE_AUTH = {1: None, 75: 'ptl-app-admin', 76: 'ptl-app-admin', 90: None}
+PAGE_AUTH = {1: None, 75: 'ptl-app-admin', 76: 'ptl-app-admin', 77: 'ptl-app-admin', 90: None}
 # UI fix 1: icon and subtitle of the page heading (Hero region) of every normal page (docs/ui-standard.md)
 PAGE_ICON = {1: 'fa-dashboard', 10: 'fa-image', 11: 'fa-sign-in', 20: 'fa-paint-brush', 21: 'fa-palette',
              30: 'fa-cubes', 40: 'fa-bars', 42: 'fa-refresh', 50: 'fa-tags', 60: 'fa-key', 70: 'fa-user',
-             73: 'fa-user-plus', 75: 'fa-users', 80: 'fa-sliders', 85: 'fa-toggle-on', 87: 'fa-plug', 90: 'fa-history'}
-NARROW_PAGES = {73, 75}
+             73: 'fa-user-plus', 75: 'fa-users', 77: 'fa-gear', 80: 'fa-sliders', 85: 'fa-toggle-on', 87: 'fa-plug', 90: 'fa-history'}
+NARROW_PAGES = {73, 75, 77}
 PAGE_SUBTITLE = {73: 'Give one user access to many applications',
-                 75: 'Add the users of your application and set their level'}
+                 75: 'Add the users of your application and set their level',
+                 77: 'The default theme of your application and whether users may choose their own'}
 
 
 def page(pid, name, alias, title, comps, modal=False, comment=None, extra_props=''):
@@ -1191,7 +1192,14 @@ pages['p00073-user-app-access.apx'] = page(73, 'User app access', 'USER-APP-ACCE
            opts=SMALL_LINK),
     section('sec-roles', 'Through roles (read only)', 30, 'access', 'ptl-uaa-roles'),
     button('cancel', 'Cancel', 'access', 10, slot='close', action='da', validate=False, static_id='ptl-uaa-cancel'),
-    button('save', 'Save access', 'access', 20, slot='create', hot=True, static_id='ptl-uaa-save'),
+    # Phase D (D0): Save is handled by ptl-access.js: it asks CHECK_NO_ADMIN first and warns before an application loses
+    # its only App Admin, then submits with request SAVE
+    button('save', 'Save access', 'access', 20, slot='create', hot=True, action='da', static_id='ptl-uaa-save'),
+    process('check-no-admin', 'CHECK_NO_ADMIN',
+            "begin\n   apex_util.prn(p_clob   => ptl_access_pkg.apps_left_without_admin_json(\n"
+            "                                p_user_name  => apex_application.g_x01,\n"
+            "                                p_admin_apps => apex_application.g_x02),\n"
+            "                 p_escape => false);\nend;", 5, point='ajaxCallback'),
     process('load-user-access', 'LOAD_USER_ACCESS',
             "begin\n   apex_util.prn(p_clob   => ptl_access_pkg.get_user_access_json(p_user_name => apex_application.g_x01),\n"
             "                 p_escape => false);\nend;", 10, point='ajaxCallback'),
@@ -1256,6 +1264,49 @@ pages['p00075-users-of-my-app.apx'] = page(75, 'Users of my app', 'USERS-OF-MY-A
 ], comment=CMT_C + ' App Admin of the selected application (or the Module Admin); the list and every action are '
                    'limited to that application by ptl_access_pkg. Fix C-1: the e-mail lookup is an Ajax call.',
    extra_props=ACCESS_JS)
+
+# 77 App settings (Phase D, D-169): the default theme and mode of one application and whether its users may choose
+# their own theme there. App Admin of the selected application, or the Module Admin; ptl_theme_pkg checks it again.
+P = 'P77_'
+def APP_THEME_SRC(fn):
+    return block('source', f'type: expression\nplsqlExpression: ptl_theme_pkg.{fn}(p_app_code => :P77_APP_CODE)'
+                           '\nused: always')
+pages['p00077-app-settings.apx'] = page(77, 'App settings', 'APP-SETTINGS', 'App settings', [
+    card('pick', 'Application', 10),
+    item(P + 'APP_CODE', 'selectList', 'Application', 'pick', 10,
+         block('settings', 'pageActionOnSelection: submitPage\nexecuteValidations: false'), lov_sql(MY_APPS),
+         template='@/optional-above'),
+    card('theme', 'Theme of the application', 20),
+    with_css(static_region('order', 'How the theme is chosen', 5,
+                           'A user sees their own theme when this application lets them choose; otherwise the theme '
+                           'set here; when nothing is set here, the portal default.',
+                           slot='regionBody', template='@/blank-with-attributes', parent='theme'), 'ptl-note'),
+    item(P + 'THEME', 'selectList', 'Default theme', 'theme', 10,
+         lov_sql('select v.choice_label as d, v.choice_value as r\n  from ptl_admin_theme_choice_v v\n'
+                 ' order by v.display_seq, upper(v.choice_label)', 'Portal default'),
+         template='@/optional-above', source=APP_THEME_SRC('get_app_theme_value'),
+         help_text='A TIPL theme or an APEX style. An APEX style sets its own mode.'),
+    item(P + 'MODE', 'selectList', 'Default mode', 'theme', 20,
+         lov_static([('Light', 'LIGHT'), ('Dark', 'DARK'), ('System (follows the device)', 'SYSTEM')], 'Portal default'),
+         template='@/optional-above', source=APP_THEME_SRC('get_app_mode')),
+    item(P + 'CHOICE', 'switch', 'Users can choose their own theme in this app', 'theme', 30,
+         block('settings', 'useDefaults: false\nonValue: Y\nonLabel: Yes\noffValue: N\noffLabel: No'),
+         template='@/optional-above', source=APP_THEME_SRC('get_app_choice_allowed'),
+         help_text='Off: everybody sees the theme set here, and the theme picker says the App Admin has fixed it.'),
+    # Cancel shows the stored values again for the same application (no cache clearing: the application stays)
+    re.sub(r'\n *clearCache: 77', '', button('cancel', 'Cancel', 'theme', 10, slot='close', action='redirect',
+                                             target_page=77)),
+    button('save', 'Save settings', 'theme', 20, slot='create', hot=True),
+    process('default-app', 'Application to show', f"begin\n   :{P}APP_CODE := ptl_access_pkg.admin_app_or_default(\n"
+            f"                      p_user_name => {ME},\n                      p_app_code  => :{P}APP_CODE);\nend;",
+            10, point='beforeHeader'),
+    process('save-settings', 'Save settings', f"begin\n   ptl_theme_pkg.set_app_theme(\n"
+            f"      p_app_code       => :{P}APP_CODE,\n      p_theme_value    => :{P}THEME,\n"
+            f"      p_mode_code      => :{P}MODE,\n      p_choice_allowed => :{P}CHOICE\n   );\nend;",
+            10, when_button='save', success='Settings saved. Users see them on their next page view.'),
+    branch(10, 'APP-SETTINGS', name='Back to the same application'),
+], comment='Phase D (D-169). Admin Console page; the App Admin of the selected application (or the Module Admin) sets '
+           'its default theme; every change goes through ptl_theme_pkg.set_app_theme (scope check).')
 
 # 76 App user (dialog): change the level or remove the direct access
 P = 'P76_'
@@ -1465,11 +1516,12 @@ NAV_GROUPS = [
     # Phase C (D-166): the group of the App Admin (the Module Admin sees it too)
     ('grp-my-apps', 'My applications', 'fa-user-shield', [
         ('users-of-my-app', 'Users of my app', 'fa-users', 'USERS-OF-MY-APP', 75),
+        ('app-settings', 'App settings', 'fa-gear', 'APP-SETTINGS', 77),
         ('my-change-log', 'Change log', 'fa-history', 'CHANGE-LOG', 90)]),
 ]
 # entries without the Module Admin scheme; my-change-log only for an App Admin who is not the Module Admin (the Module
 # Admin has the Change log entry of System)
-NAV_CONSOLE = {'grp-my-apps', 'users-of-my-app', 'my-change-log'}
+NAV_CONSOLE = {'grp-my-apps', 'users-of-my-app', 'app-settings', 'my-change-log'}
 NAV_CONDITION = {'my-change-log': "ptl_access_pkg.is_module_admin(p_user_name => ptl_session_pkg.get_user_name) = 'N'"}
 
 

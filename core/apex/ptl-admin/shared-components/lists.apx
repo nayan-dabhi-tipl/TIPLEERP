@@ -610,13 +610,33 @@ list admin-menu (
         }
     )
 
+    entry app-settings (
+        label: App settings
+        icon {
+            imageIconCssClasses: fa-gear
+        }
+        layout {
+            sequence: 620
+            parentEntry: @grp-my-apps
+        }
+        link {
+            target: {
+                page: APP-SETTINGS
+            }
+        }
+        isCurrent {
+            type: pages
+            pages: 77
+        }
+    )
+
     entry my-change-log (
         label: Change log
         icon {
             imageIconCssClasses: fa-history
         }
         layout {
-            sequence: 620
+            sequence: 630
             parentEntry: @grp-my-apps
         }
         link {

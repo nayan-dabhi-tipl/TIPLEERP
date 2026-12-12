@@ -20,7 +20,7 @@ page 73 (
         comments: Phase C (D-166). Admin Console page; every change goes through ptl_access_pkg (scope check, change log). Module Admin only: replaces the direct access of the user (set_user_apps).
     }
     javaScript {
-        fileUrls: #APP_FILES#ptl-access.1.9.0.min.js
+        fileUrls: #APP_FILES#ptl-access.1.10.0.min.js
     }
 
     region page-title (
@@ -489,10 +489,30 @@ page 73 (
         }
         behavior {
             type: standard
-            warnOnUnsavedChanges: doNotCheck
+            action: definedByDynamicAction
         }
         advanced {
             htmlDomId: ptl-uaa-save
+        }
+    )
+
+    process check-no-admin (
+        name: CHECK_NO_ADMIN
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   apex_util.prn(p_clob   => ptl_access_pkg.apps_left_without_admin_json(
+                                                p_user_name  => apex_application.g_x01,
+                                                p_admin_apps => apex_application.g_x02),
+                                 p_escape => false);
+                end;
+                ```
+        }
+        execution {
+            sequence: 5
+            point: ajaxCallback
         }
     )
 

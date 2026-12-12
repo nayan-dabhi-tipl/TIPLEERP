@@ -206,9 +206,40 @@
       else if (b.id === 'ptl-uaa-all-admin') { apex.item(P73.adminApps).setValue(all, null, true); }
       else if (b.id === 'ptl-uaa-clear-admin') { apex.item(P73.adminApps).setValue([], null, true); }
       else if (b.id === P73.cancel) { setLists(state.data.userApps, state.data.adminApps); }
+      else if (b.id === P73.save) { ev.preventDefault(); saveAccess(); return; }
       else { return; }
       ev.preventDefault();
       refresh();
+   }
+
+   // Phase D (D0, D-166): saving may leave an application without an App Admin. The Module Admin may still do it,
+   // but is warned first and names the applications; "Save anyway" submits, Cancel keeps the page as it is.
+   function submitSave() {
+      state.snapshot = current();
+      apex.page.submit({ request: 'SAVE', showWait: true });
+   }
+
+   function saveAccess() {
+      var admins = list(apex.item(P73.adminApps).getValue()).join(':');
+      apex.server.process('CHECK_NO_ADMIN', { x01: state.user, x02: admins }, { dataType: 'json' })
+         .done(function (apps) {
+            if (!Array.isArray(apps) || !apps.length) {
+               submitSave();
+               return;
+            }
+            apex.message.confirm('After saving, these applications will have no App Admin: ' + apps.join(', ')
+               + '. Only the Module Admin can then manage their users.', function (ok) {
+               if (ok) {
+                  submitSave();
+               }
+            }, { title: 'Applications without an App Admin', style: 'warning', confirmLabel: 'Save anyway',
+                 cancelLabel: 'Cancel' });
+         })
+         .fail(function (jq) {
+            var msg = (jq && jq.responseJSON && jq.responseJSON.error) || 'The access could not be checked. Try again.';
+            apex.message.clearErrors();
+            apex.message.showErrors([{ type: 'error', location: 'page', message: msg, unsafe: false }]);
+         });
    }
 
    function initP73() {

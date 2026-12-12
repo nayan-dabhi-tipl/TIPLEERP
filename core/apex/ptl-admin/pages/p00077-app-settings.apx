@@ -1,0 +1,319 @@
+page 77 (
+    name: App settings
+    alias: APP-SETTINGS
+    title: App settings
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+        cssClasses: ptl-page-narrow
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        authorizationScheme: @ptl-app-admin
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+    comments {
+        comments: Phase D (D-169). Admin Console page; the App Admin of the selected application (or the Module Admin) sets its default theme; every change goes through ptl_theme_pkg.set_app_theme (scope check).
+    }
+
+    region page-title (
+        name: App settings
+        type: staticContent
+        layout {
+            sequence: 1
+            slot: body
+        }
+        appearance {
+            template: @/hero
+            icon: fa-gear
+            templateOptions: #DEFAULT#
+        }
+        source {
+            htmlCode:
+                ```html
+                The default theme of your application and whether users may choose their own
+                ```
+        }
+    )
+
+    region pick (
+        name: Application
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+            cssClasses: ptl-card t-Form--stretchInputs
+        }
+    )
+
+    pageItem P77_APP_CODE (
+        type: selectList
+        label {
+            label: Application
+            alignment: left
+        }
+        settings {
+            pageActionOnSelection: submitPage
+            executeValidations: false
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select v.app_name || ' (' || v.app_code || ')' as d, v.app_code as r
+                  from ptl_admin_app_v v
+                 where v.is_active = 'Y'
+                   and ptl_access_pkg.is_app_admin(p_user_name => ptl_session_pkg.get_user_name, p_app_code => v.app_code) = 'Y'
+                 order by upper(v.app_name), v.app_code
+                ```
+            displayNullValue: false
+        }
+        layout {
+            sequence: 10
+            region: @pick
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region theme (
+        name: Theme of the application
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+            cssClasses: ptl-card t-Form--stretchInputs
+        }
+    )
+
+    region order (
+        name: How the theme is chosen
+        type: staticContent
+        layout {
+            sequence: 5
+            parentRegion: @theme
+            slot: subRegions
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+            cssClasses: ptl-note
+        }
+        source {
+            htmlCode:
+                ```html
+                A user sees their own theme when this application lets them choose; otherwise the theme set here; when nothing is set here, the portal default.
+                ```
+        }
+    )
+
+    pageItem P77_THEME (
+        type: selectList
+        label {
+            label: Default theme
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select v.choice_label as d, v.choice_value as r
+                  from ptl_admin_theme_choice_v v
+                 order by v.display_seq, upper(v.choice_label)
+                ```
+            displayNullValue: true
+            nullDisplayValue: Portal default
+        }
+        layout {
+            sequence: 10
+            region: @theme
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+        }
+        source {
+            type: expression
+            plsqlExpression: ptl_theme_pkg.get_app_theme_value(p_app_code => :P77_APP_CODE)
+            used: always
+        }
+        help {
+            inlineHelpText: A TIPL theme or an APEX style. An APEX style sets its own mode.
+        }
+    )
+
+    pageItem P77_MODE (
+        type: selectList
+        label {
+            label: Default mode
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:Light;LIGHT,Dark;DARK,System (follows the device);SYSTEM
+            displayNullValue: true
+            nullDisplayValue: Portal default
+        }
+        layout {
+            sequence: 20
+            region: @theme
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+        }
+        source {
+            type: expression
+            plsqlExpression: ptl_theme_pkg.get_app_mode(p_app_code => :P77_APP_CODE)
+            used: always
+        }
+    )
+
+    pageItem P77_CHOICE (
+        type: switch
+        label {
+            label: Users can choose their own theme in this app
+            alignment: left
+        }
+        settings {
+            useDefaults: false
+            onValue: Y
+            onLabel: Yes
+            offValue: N
+            offLabel: No
+        }
+        layout {
+            sequence: 30
+            region: @theme
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+        }
+        source {
+            type: expression
+            plsqlExpression: ptl_theme_pkg.get_app_choice_allowed(p_app_code => :P77_APP_CODE)
+            used: always
+        }
+        help {
+            inlineHelpText: Off: everybody sees the theme set here, and the theme picker says the App Admin has fixed it.
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @theme
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            action: redirectThisApp
+            target: {
+                page: 77
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Save settings
+        layout {
+            sequence: 20
+            region: @theme
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    process default-app (
+        name: Application to show
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   :P77_APP_CODE := ptl_access_pkg.admin_app_or_default(
+                                      p_user_name => ptl_session_pkg.get_user_name,
+                                      p_app_code  => :P77_APP_CODE);
+                end;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+    )
+
+    process save-settings (
+        name: Save settings
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_theme_pkg.set_app_theme(
+                      p_app_code       => :P77_APP_CODE,
+                      p_theme_value    => :P77_THEME,
+                      p_mode_code      => :P77_MODE,
+                      p_choice_allowed => :P77_CHOICE
+                   );
+                end;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        successMessage {
+            successMessage: Settings saved. Users see them on their next page view.
+        }
+        serverSideCondition {
+            whenButtonPressed: @save
+        }
+    )
+
+    branch (
+        name: Back to the same application
+        execution {
+            sequence: 10
+        }
+        behavior {
+            target: {
+                page: APP-SETTINGS
+            }
+        }
+    )
+
+)

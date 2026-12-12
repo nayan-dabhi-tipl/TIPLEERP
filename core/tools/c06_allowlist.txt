@@ -12,3 +12,7 @@ upgrade/0013_signin_background_per_layout.sql	c01-foreign-object	^ptl_signin_lay
 # after the dot. The audit trigger "for insert or update on ptl_app_user" is read as "update on".
 upgrade/0014_app_user_access.sql	c01-foreign-object	^ptl_app_user\.[a-z_]+$
 upgrade/0014_app_user_access.sql	c01-foreign-object	^on$
+# 0015 (Phase D, D-167 to D-169): "comment on column ptl_<table>.<column>" names ptl_ columns of the new tables and of
+# ptl_user_theme_pref; the audit triggers "for insert or update on ptl_..." are read as "update on".
+upgrade/0015_theme_levels_custom.sql	c01-foreign-object	^ptl_(user_theme_pref|user_custom_theme|app_theme)\.[a-z_]+$
+upgrade/0015_theme_levels_custom.sql	c01-foreign-object	^on$

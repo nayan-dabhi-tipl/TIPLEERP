@@ -19,7 +19,7 @@ page 75 (
         comments: Phase C (D-166). Admin Console page; every change goes through ptl_access_pkg (scope check, change log). App Admin of the selected application (or the Module Admin); the list and every action are limited to that application by ptl_access_pkg. Fix C-1: the e-mail lookup is an Ajax call.
     }
     javaScript {
-        fileUrls: #APP_FILES#ptl-access.1.9.0.min.js
+        fileUrls: #APP_FILES#ptl-access.1.10.0.min.js
     }
 
     region page-title (

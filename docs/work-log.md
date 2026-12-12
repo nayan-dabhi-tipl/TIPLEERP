@@ -1345,3 +1345,42 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
   core/assets/js/ptl-access.js, core/assets/dist/*, core/tools/build-assets.sh, core/tools/build_admin_console.py,
   core/apex/ptl-admin/*, core/database/packages/ptl_access_pkg.pkb, core/database/ddl/views/ptl_admin_app_user_v.sql,
   docs/ui-standard.md, docs/work-log.md.
+
+## 2026-12-12 - Phase D: theme preview + Apply, APEX styles, custom themes, app default theme
+
+- Upgrade 0015 (`0015_theme_levels_custom.sql`, core 1.8.0), applied on DEV with upgrade_core (PASS, client data of 22 K/L
+  tables unchanged, 0 invalid objects): `ptl_user_theme_pref.apex_style_code` and `.custom_theme_code`; new tables
+  `ptl_user_custom_theme` (K, D-168) and `ptl_app_theme` (K, D-169) with audit triggers; parameters
+  `THEME_USER_CHOICE_ALLOWED` (Y) and `THEME_CUSTOM_MAX` (10), inserted only when missing. C-06 allow-list: the known
+  false positives of the comment and trigger lines (as for 0014).
+- `ptl_theme_pkg`: `resolve_choice` (user's own when allowed > application default > portal default; source PTL, APEX
+  or CUSTOM), `get_theme_css` per application, `save_choice` / `serve_save_choice`, `apply_session_style`
+  (`apex_theme.set_session_style`, D-167), custom themes (`custom_preview_json`, `save_custom_theme`,
+  `delete_custom_theme`, `serve_custom`, hook `custom_theme_tokens_json`), application default (`set_app_theme`,
+  `get_app_theme_value`, `get_app_mode`, `get_app_choice_allowed`). Old signatures kept (`resolve`, `save_preference`,
+  `serve_save`). Manifest: the theme body now installs after `ptl_access_pkg`. New view `ptl_admin_theme_choice_v`.
+- D0 (D-166 addendum): `ptl_access_pkg.apps_left_without_admin_json`; page 73 asks it (Ajax CHECK_NO_ADMIN) before
+  saving and warns "After saving, these applications will have no App Admin: ..." with Save anyway / Cancel.
+- Theme drawer (`ptl-theme-switcher.js/.css`, rewritten): tabs TIPL themes (with design profile and colour strip),
+  APEX styles (from the dictionary), My themes (list, Edit, Delete, New theme builder with colour pickers and hex fields,
+  live preview, contrast check of Light and Dark); mode Light / Dark / System (an APEX style fixes it); a card only
+  previews, Apply saves, Cancel / Esc / close restore; current theme marked; tabs with arrow keys; full screen on a phone.
+  `ptl-theme-boot.js` sets `data-ptl-src="apex"`; every colour rule of `ptl-ut.css` is off for an APEX style and the
+  `--ptl-*` names come from the Universal Theme variables.
+- Application processes: PTL_THEME_SAVE calls `serve_save_choice` (x03 = source); new PTL_THEME_CUSTOM (Ajax) and
+  PTL_THEME_STYLE (Before Header) in the master, subscribed by the portal and the starter.
+- Admin Console: new page 77 App settings (APP-SETTINGS, group My applications; App Admin or Module Admin): default
+  theme (TIPL theme or APEX style), default mode, switch "Users can choose their own theme in this app".
+- Static files: core assets 1.9.0 (`core/assets/VERSION`), console assets 1.10.0 (`ADMIN_VERSION`); the old files were
+  removed. Imported 1100, 1103, 1101, 1102; the 13 DCM applications synced from the starter (`sync_apps.py --apply`) and
+  imported (all OK at the first attempt). The demo applications' sources were brought to 1.9.0, not imported.
+- Visual self-review only (no tests, project lead's rule): screenshots at 1440 px and 390 px in
+  `~/ptl-screenshots/phase-d/`; temporary users ZZPD_1 / ZZPD_2 and their rows removed afterwards (row counts compared:
+  no difference). Decisions D-167, D-168, D-169 (ACCEPTED), D-166 addendum, CR-07.
+- Files: core/database/upgrade/0015_theme_levels_custom.sql, core/database/packages/ptl_theme_pkg.pks/.pkb,
+  ptl_access_pkg.pks/.pkb, core/database/ddl/views/ptl_admin_theme_choice_v.sql, core/database/VERSION,
+  core/database/baseline/manifest.txt, core/database/ptl_table_owner.csv, core/tools/c06_allowlist.txt,
+  core/assets/{VERSION,ADMIN_VERSION}, core/assets/css/{ptl-theme-switcher,ptl-ut}.css,
+  core/assets/js/{ptl-theme-switcher,ptl-theme-boot,ptl-access}.js, core/assets/dist/*, core/tools/build_admin_console.py,
+  core/apex/ptl-{master,portal,starter,admin}/*, clients/dcm/apex/*/ (core-owned parts), samples/demo/apex/*/ (file
+  names), docs/decision-log.md, docs/change-requests.md, docs/ui-standard.md, docs/work-log.md.

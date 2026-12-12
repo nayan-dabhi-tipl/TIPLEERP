@@ -5,6 +5,7 @@ A change request does not change code until its status is **Confirmed**; the dec
 
 | Id | Date | From | Title | Status | Planned |
 |---|---|---|---|---|---|
+| CR-07 | 2026-12-12 | Project lead | Phase D: the theme picker previews and saves only on Apply; APEX Universal Theme styles and the user's own themes as choices; a default theme per application with an App Admin switch for the user's choice | **CONFIRMED and BUILT 2026-12-12 (D-167, D-168, D-169)** | Phase D (after Phase C) |
 | CR-05 | 2026-12-12 | Project lead | Small fix 1: multi-select Combobox (chips) instead of the shuttles on the role and user forms of the Admin Console | **CONFIRMED and BUILT 2026-12-12**; tested by the project lead in the browser | Small fix after Phase A |
 | CR-06 | 2026-12-12 | Project lead | Phase C: application access in two levels (App Admin / App User) by direct grant besides the legacy roles; User app access screen; App Admin scope in the Admin Console (Users of my app); Admin Console tile also for App Admins. Changes the closed module-v1 Admin Console and the access rule of the portal (D-166) | **CONFIRMED and BUILT 2026-12-12**; to be tested by the project lead in the browser | Phase C |
 | CR-04 | 2026-12-12 | Project lead | Phase A: Admin Console menu in groups; one sign-in background picture per layout (also on phones) | **CONFIRMED and BUILT 2026-12-12 (D-164, D-165)**; tested by the project lead in the browser | Phase A (after module-v2b) |
@@ -208,3 +209,19 @@ feature switches, hooks (with check C-08, moved from 03c) and the change log vie
 an application or menu may be registered before its APEX application or page exists and then opens a portal "Coming
 soon" page (D-150); the menu "Reset menu preferences" and the header search follow feature switches. Details:
 `docs/phases/module-v1/README.md` (STEP 5) and `core/docs/admin-guide.md`.
+
+## CR-07 - Theme picker with preview and Apply, APEX styles, own themes, three levels
+
+### Request and decision
+The project lead's Phase D brief (2026-12-12) changes the theme switcher of CR-02 (D-147), which applied and saved a choice at once:
+- the switcher becomes a drawer: a theme card only previews; **Apply** saves; Cancel, Esc and close restore the look the page had;
+- besides the TIPL themes it offers the **APEX Universal Theme styles** of the instance (D-167) and the user's **own themes** made from four
+  colours with a contrast check (D-168);
+- an application can have its **own default theme** and can fix it for its users (Admin Console, My applications, App settings; D-169).
+
+### What changed
+Upgrade 0015 (core 1.8.0): `ptl_user_theme_pref` gets `apex_style_code` and `custom_theme_code`; new tables `ptl_user_custom_theme` and
+`ptl_app_theme`; parameters `THEME_USER_CHOICE_ALLOWED` and `THEME_CUSTOM_MAX`. `ptl_theme_pkg` resolves the three levels; the core static
+files are version 1.9.0 (theme drawer, boot script, `ptl-ut.css`), the console files 1.10.0. New application processes PTL_THEME_CUSTOM and
+PTL_THEME_STYLE in the master, subscribed by the portal, the starter (and so the console and every business application).
+

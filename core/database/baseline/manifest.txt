@@ -70,7 +70,6 @@ SEED	once	data/ptl_brand_asset_data.sql
 # after_upgrades
 # Class code that uses objects made by the numbered scripts (module-v1 STEP 2): run after core/database/upgrade/.
 INSTALL	code	packages/ptl_theme_pkg.pks
-INSTALL	code	packages/ptl_theme_pkg.pkb
 # module-v1 STEP 5 (Admin Console, D-148 to D-152): code that uses the objects of 0009
 INSTALL	code	packages/ptl_change_pkg.pks
 INSTALL	code	packages/ptl_change_pkg.pkb
@@ -87,6 +86,8 @@ INSTALL	code	packages/ptl_shell_pkg.pkb
 # Phase C (D-166): the one access check (role access UNION ptl_app_user of 0014); the portal and admin bodies call it
 INSTALL	code	packages/ptl_access_pkg.pks
 INSTALL	code	packages/ptl_access_pkg.pkb
+# Phase D (D-169): the theme body checks the App Admin of an application (ptl_access_pkg) for its default theme
+INSTALL	code	packages/ptl_theme_pkg.pkb
 INSTALL	code	packages/ptl_portal_pkg.pkb
 # ptl_portal_ui_pkg reads the feature switches (ptl_feature_pkg) and the greeting hook (ptl_hook_pkg)
 INSTALL	code	packages/ptl_portal_ui_pkg.pkb
@@ -110,5 +111,7 @@ INSTALL	code	ddl/views/ptl_admin_summary_v.sql
 INSTALL	code	ddl/views/ptl_admin_signin_layout_v.sql
 # Phase C (D-166): the users of every application (role access and ptl_app_user)
 INSTALL	code	ddl/views/ptl_admin_app_user_v.sql
+# Phase D (D-169): the default theme choices of an application (TIPL themes and APEX styles)
+INSTALL	code	ddl/views/ptl_admin_theme_choice_v.sql
 INSTALL	code	packages/ptl_admin_pkg.pks
 INSTALL	code	packages/ptl_admin_pkg.pkb

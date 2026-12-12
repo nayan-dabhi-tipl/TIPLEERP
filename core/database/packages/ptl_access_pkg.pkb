@@ -621,6 +621,52 @@ create or replace package body ptl_access_pkg is
          raise;
    end find_user_by_email;
 
+   function apps_left_without_admin_json(
+      p_user_name  in ptl_user.user_name%type,
+      p_admin_apps in varchar2
+   ) return clob is
+      l_name   ptl_user.user_name%type := upper(trim(p_user_name));
+      l_admins varchar2(32767) := clean_list(p_admin_apps);
+      l_json   clob;
+   begin
+      assert_module_admin;
+      apex_json.initialize_clob_output;
+      apex_json.open_array;
+      for r in (
+         select a.app_code,
+                a.app_name
+           from ptl_app_user au
+           join ptl_user u
+             on u.id = au.user_id
+           join ptl_app a
+             on a.id = au.app_id
+          where u.user_name = l_name
+            and au.access_level = co_level_admin
+            and not exists (select null
+                              from ptl_app_user o
+                             where o.app_id = au.app_id
+                               and o.user_id <> au.user_id
+                               and o.access_level = co_level_admin)
+          order by a.app_name
+      ) loop
+         if not list_has(l_admins, r.app_code) then
+            apex_json.write(r.app_name || ' (' || r.app_code || ')');
+         end if;
+      end loop;
+      apex_json.close_array;
+      l_json := apex_json.get_clob_output;
+      apex_json.free_output;
+      return l_json;
+   exception
+      when e_not_allowed then
+         apex_json.free_output;
+         raise;
+      when others then
+         apex_json.free_output;
+         log_unexpected(p_routine => 'apps_left_without_admin_json', p_context => p_user_name);
+         raise;
+   end apps_left_without_admin_json;
+
    function get_user_access_json(p_user_name in ptl_user.user_name%type) return clob is
       l_json clob;
    begin
