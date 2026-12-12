@@ -6,8 +6,12 @@ ROW|table|id|row hash for every row of a class K table. compare(old, new, allow_
    a table whose rows or hash differ                      -> CHANGED (strict, the default for every table)
    a table in allow_added (an upgrade script declared "-- adds-rows: <table>"): every old row must still exist with the same
    hash and the table may have more rows; a removed or changed old row is CHANGED, an extra row is only a note
+   expected ({TABLE: {'removed': (n, why), 'changed': (n, why)}}, from core/database/upgrade/c07_expected.txt): up to n
+   existing rows of the table may be removed / changed as a decision recorded there; more is still a problem.
 Usage: python3 core/tools/c07.py OLD NEW [--allow-added table,table] [--allow-new-tables table,table]
+       [--expect TABLE:removed|changed:N,...]
 Exit 1 when a problem is found."""
+import pathlib
 import sys
 
 
@@ -22,8 +26,27 @@ def load(path):
     return tables, rows
 
 
-def compare(old, new, allow_added=(), allow_new_tables=()):
+def load_expected(path, scripts):
+    """The expectations of c07_expected.txt for the given script names (upgrade/NNNN_x.sql), as compare() takes them."""
+    out = {}
+    p = pathlib.Path(path)
+    if not p.is_file():
+        return out
+    for raw in p.read_text(encoding='utf-8').splitlines():
+        if not raw.strip() or raw.lstrip().startswith('#'):
+            continue
+        script, table, kind, count, why = (raw.split('\t') + [''] * 5)[:5]
+        if script not in scripts or kind not in ('removed', 'changed'):
+            continue
+        e = out.setdefault(table.strip().upper(), {})
+        prev = e.get(kind, (0, ''))
+        e[kind] = (prev[0] + int(count), (prev[1] + '; ' if prev[1] else '') + why.strip())
+    return out
+
+
+def compare(old, new, allow_added=(), allow_new_tables=(), expected=None):
     """old and new are (tables, rows) as returned by load. Returns (problems, notes)."""
+    expected = {t.upper(): v for t, v in (expected or {}).items()}
     allow = {t.upper() for t in allow_added}
     allow_new = {t.upper() for t in allow_new_tables}
     (ot, orow), (nt, nrow) = old, new
@@ -36,22 +59,33 @@ def compare(old, new, allow_added=(), allow_new_tables=()):
                 notes.append('%s: new table created by the upgrade' % t)
             else:
                 problems.append('%s: table is new' % t)
-        elif t in allow:
+        elif t in allow or t in expected:
             o, n = orow.get(t, {}), nrow.get(t, {})
             if not o and ot[t][0] > 0:
-                problems.append('%s: declared additions need a row level snapshot (class K table)' % t)
+                problems.append('%s: declared changes need a row level snapshot (class K table)' % t)
                 continue
+            exp = expected.get(t, {})
             lost = sorted(set(o) - set(n))
             changed = sorted(i for i in set(o) & set(n) if o[i] != n[i])
-            if lost:
-                problems.append('%s: %d existing row(s) removed (ids %s)' % (t, len(lost), ','.join(lost[:5])))
-            if changed:
-                problems.append('%s: %d existing row(s) changed (ids %s)' % (t, len(changed), ','.join(changed[:5])))
             added = len(set(n) - set(o))
-            if added and not lost and not changed:
-                notes.append('%s: %d row(s) added as declared' % (t, added))
+            unexpected = False
+            for what, ids in (('removed', lost), ('changed', changed)):
+                if not ids:
+                    continue
+                limit, why = exp.get(what, (0, ''))
+                if len(ids) <= limit:
+                    notes.append('%s: %d existing row(s) %s as expected (%s)' % (t, len(ids), what, why))
+                else:
+                    unexpected = True
+                    problems.append('%s: %d existing row(s) %s (ids %s)' % (t, len(ids), what, ','.join(ids[:5])))
+            if added:
+                if t in allow:
+                    if not unexpected:
+                        notes.append('%s: %d row(s) added as declared' % (t, added))
+                else:
+                    problems.append('%s: %d row(s) added without "-- adds-rows:"' % (t, added))
             if not added and not lost and not changed:
-                notes.append('%s: unchanged although additions were declared' % t)
+                notes.append('%s: unchanged although changes were declared' % t)
         elif ot[t] != nt[t]:
             problems.append('%s: rows %d -> %d, hash %d -> %d' % (t, ot[t][0], nt[t][0], ot[t][1], nt[t][1]))
     return problems, notes
@@ -59,7 +93,7 @@ def compare(old, new, allow_added=(), allow_new_tables=()):
 
 def main():
     args = sys.argv[1:]
-    options = {'--allow-added': [], '--allow-new-tables': []}
+    options = {'--allow-added': [], '--allow-new-tables': [], '--expect': []}
     for option in options:
         if option in args:
             i = args.index(option)
@@ -70,6 +104,8 @@ def main():
         load(args[1]),
         options['--allow-added'],
         options['--allow-new-tables'],
+        {t.upper(): {k: (int(c), 'expected on the command line')}
+         for t, k, c in (e.split(':') for e in options['--expect'])},
     )
     for n in notes:
         print('C-07 NOTE    ' + n)

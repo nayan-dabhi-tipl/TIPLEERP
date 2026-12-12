@@ -186,3 +186,18 @@ an application (its logos). Checks: `tools/test/check_signin_layouts.js`, `tools
 
 Results: [test-results.md](test-results.md) section "module-v2b". Suite R ran without the sample fixture window (1138/1139
 stay removed): 20 of 31 steps pass, 11 need the sample fixture and are not proved in this run (open item).
+
+## Phase A (2026-12-12, CR-04, D-164 and D-165 ACCEPTED; D-160 to D-163 ACCEPTED) - grouped console menu, one sign-in picture per layout
+
+- **Admin Console menu** in five groups (Overview, Applications, Users & access, Look & feel, System), group labels without a
+  link, every page linked by its alias (`NAV_GROUPS` in `core/tools/build_admin_console.py`).
+- **Sign-in pictures:** upgrade `0013_signin_background_per_layout.sql` (core 1.6.0) gives every layout its own slot
+  `SIGNIN_BG_<layout>` in `ptl_brand_asset`, moved the shared picture to `SIGNIN_BG_HERO` and retired the old row after a
+  proven copy; limit 2 MB. `ptl-login.css` (assets 1.8.0) places the picture per layout and as a banner on phones, with a
+  theme gradient when there is none. Console page 11 shows one card per layout; the new dialog page 12 `SIGN-IN-PICTURE`
+  uploads, replaces or removes a layout's picture. The intended client changes of 0013 are listed in
+  `core/database/upgrade/c07_expected.txt` for the runner's check C-07.
+- **Small fix 1 (CR-05):** the role and user forms use a multi-select Combobox (chips) instead of shuttles.
+- **Finish:** starter 1.4.0 synced to the 13 DCM applications and the two sample sources (`sync_apps.py --apply`); imported
+  1100 to 1103 and 1110 to 1122; 1138/1139 stay uninstalled. No automated tests in Phase A (project lead's rule): the project
+  lead tests in the browser; suite R and the upgrade proof are due before the next phase is closed.

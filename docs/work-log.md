@@ -1241,3 +1241,23 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 - Files: `core/tools/build_admin_console.py`, `core/apex/ptl-admin/` (generated: pages 61, 71, application salt, admin
   css), `core/assets/css/ptl-admin.css`, `core/assets/dist/ptl-admin.1.8.0.min.css`,
   `core/database/packages/ptl_admin_pkg.pkb`, `docs/change-requests.md`, `docs/work-log.md`.
+
+## 2026-12-12 - Phase A finish (project lead's brief: sync sign-in CSS to all applications, import 1100/1103)
+- Rules of the brief: development and deployment only; no test, check, backup or background job. One Claude Code session.
+- `core/tools/sync_apps.py --apply --no-validate`: the core-owned parts of starter 1.4.0 (assets 1.8.0, sign-in CSS of
+  D-164) written into the 13 DCM sources (`clients/dcm/apex/dcm-*`) and the sample sources demo-fin and demo-inv (18 core
+  paths each; 1.7.0 static files replaced by 1.8.0). The sample applications 1138/1139 were not imported.
+- Imports with `tools/apex_import.sh` (SQLcl 26.3.2), one by one: 1110, 1111, 1112, 1113, 1114, 1115, 1116, 1117, 1118,
+  1119, 1120, 1121, 1122, 1100, 1103 - all "Import successful". 1117 failed once before importing ("could not read the alias
+  of 1117", the database lookup of the alias; the intermittent DNS failure of the host), imported on the one retry; 1119
+  needed one retry after ORA-17868. Dictionary: 0 invalid objects; starter and the 13 DCM applications at 1.4.0; all 17
+  installed applications carry `ptl-login.1.8.0.min.css`; no 1.7.0 static file left; 1138/1139 not installed.
+- Check C-07 expectations: new `core/database/upgrade/c07_expected.txt` lists the two intended client changes of 0013 (one
+  `PTL_BRAND_ASSET` row removed, one `PTL_CONFIG_PARAM` row changed, D-164); `core/tools/c07.py` (`load_expected`, compare
+  allows up to the listed number of removed / changed rows and still fails on more) and `core/tools/upgrade_core.py` (reads it
+  for the pending scripts). The runner was not run again (DEV has 0013 applied); the file matters where 0013 is still pending
+  (a client upgrade, the upgrade proof). `core/database/upgrade/README.md` explains the file.
+- `docs/phases/module-v1/README.md`: Phase A section (CR-04, CR-05, finish).
+- Files: `clients/dcm/apex/*/` (synced core parts), `samples/demo/apex/demo-fin/`, `samples/demo/apex/demo-inv/` (synced
+  core parts), `core/database/upgrade/c07_expected.txt`, `core/database/upgrade/README.md`, `core/tools/c07.py`,
+  `core/tools/upgrade_core.py`, `docs/phases/module-v1/README.md`, `docs/work-log.md`.

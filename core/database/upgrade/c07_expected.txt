@@ -1,0 +1,9 @@
+# c07_expected.txt - intended changes of existing client rows by a numbered upgrade script (check C-07, D-087 rule 5.2).
+# An applied script can never be edited (its checksum is recorded), so the expectation lives here, next to the scripts.
+# core/tools/upgrade_core.py reads it for the PENDING scripts only and passes it to core/tools/c07.py: up to <max_rows>
+# existing rows of <table> may be removed (removed) or changed (changed); anything beyond that is still a C-07 failure.
+# Every line needs the decision that allows it. Format: script TAB table TAB removed|changed TAB max_rows TAB reason
+# 0013 (Phase A, D-164, project lead 2026-12-12): the shared picture slot SIGNIN_BACKGROUND is removed after its proven copy
+# to SIGNIN_BG_HERO, and the shipped background limit SIGNIN_BG_MAX_SIZE_KB moves from 1024 to 2048 KB.
+upgrade/0013_signin_background_per_layout.sql	PTL_BRAND_ASSET	removed	1	D-164 retired slot SIGNIN_BACKGROUND
+upgrade/0013_signin_background_per_layout.sql	PTL_CONFIG_PARAM	changed	1	D-164 SIGNIN_BG_MAX_SIZE_KB 1024 to 2048

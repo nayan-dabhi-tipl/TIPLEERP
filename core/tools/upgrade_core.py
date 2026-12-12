@@ -426,7 +426,9 @@ class Runner:
             import c07
             declared = sorted({t for sc in pending for t in sc.adds_rows})
             created = sorted({t for sc in pending for t in sc.created_tables})
-            problems, notes = c07.compare(pre, self.snapshot(), declared, created)
+            # intended changes of existing client rows, recorded per script with their decision (Phase A, D-164)
+            expected = c07.load_expected(self.db / 'upgrade' / 'c07_expected.txt', {sc.rel for sc in pending})
+            problems, notes = c07.compare(pre, self.snapshot(), declared, created, expected)
             for n in notes:
                 print('  NOTE   ' + n)
             if problems:

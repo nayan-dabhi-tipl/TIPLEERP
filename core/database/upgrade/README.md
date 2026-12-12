@@ -12,6 +12,9 @@ One file per change, applied in file name order by `core/tools/upgrade_core.sh` 
 - Every new table gets a row in `../ptl_table_owner.csv` in the same change (check C-05).
 - Check C-07 skips registered tables that do not exist yet in the pre-upgrade schema, and permits a new table only when a pending script explicitly creates that `ptl_` table. Snapshot SQL errors or a missing completion marker fail the check; existing client rows remain strictly compared.
 - Default rows are inserted only when missing and never update an existing value (D-010, D-087).
+- A change of existing client rows that a decision requires (for example the retired slot of 0013, D-164) is listed in
+  `c07_expected.txt` (script, table, removed/changed, maximum rows, reason): the runner allows exactly that for the pending
+  script and still fails on anything more. An applied script is never edited to add it.
 - Code that uses objects made by a numbered script (for example `ptl_theme_pkg`, which needs the theme tables of 0004) is
   NOT generated into a numbered script: it is a normal file of `../packages/` (or `../ddl/`) listed in
   `../baseline/manifest.txt` after the line `# after_upgrades`; the runner applies those class code lines after the numbered
