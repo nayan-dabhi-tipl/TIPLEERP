@@ -31,6 +31,8 @@ npx --yes esbuild@0.28.2 core/assets/js/ptl-shell.js --minify --target=es2018 --
 # module-v1 STEP 5: the Admin Console PTL-ADMIN
 npx --yes esbuild@0.28.2 core/assets/css/ptl-admin.css --minify --outfile="core/assets/dist/ptl-admin.${version}.min.css"
 npx --yes esbuild@0.28.2 core/assets/js/ptl-admin.js --minify --target=es2018 --outfile="core/assets/dist/ptl-admin.${version}.min.js"
+# Fix C-1: the Ajax loading of the access pages (User app access, Users of my app), linked by those pages only
+npx --yes esbuild@0.28.2 core/assets/js/ptl-access.js --minify --target=es2018 --outfile="core/assets/dist/ptl-access.${version}.min.js"
 target="core/apex/ptl-portal/shared-components/static-files"
 mkdir -p "${target}"
 cp "core/assets/dist/portal.${version}.min.css" "core/assets/dist/portal.${version}.min.js" \
@@ -51,7 +53,8 @@ for app in core/apex/ptl-portal core/apex/ptl-master core/apex/ptl-starter core/
       cp "core/assets/dist/ptl-shell.${version}.min.css" "core/assets/dist/ptl-shell.${version}.min.js" "${dir}/"
    fi
    if [[ "${app}" == core/apex/ptl-admin ]]; then
-      cp "core/assets/dist/ptl-admin.${version}.min.css" "core/assets/dist/ptl-admin.${version}.min.js" "${dir}/"
+      cp "core/assets/dist/ptl-admin.${version}.min.css" "core/assets/dist/ptl-admin.${version}.min.js" \
+         "core/assets/dist/ptl-access.${version}.min.js" "${dir}/"
    fi
    # the static theme rules are not versioned (ptl-theme.css); master and the sample applications carry a copy
    if [ -f "${dir}/ptl-theme.css" ]; then cp core/assets/css/ptl-theme.css "${dir}/ptl-theme.css"; fi

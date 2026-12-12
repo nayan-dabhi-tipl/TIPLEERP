@@ -621,6 +621,68 @@ create or replace package body ptl_access_pkg is
          raise;
    end find_user_by_email;
 
+   function get_user_access_json(p_user_name in ptl_user.user_name%type) return clob is
+      l_json clob;
+   begin
+      assert_module_admin;
+      select json_object(
+                'user'      value u.user_name,
+                'label'     value u.full_name || ' - ' || coalesce(u.email, u.user_name) || ' (' || u.status_text || ')',
+                'status'    value u.status_text,
+                'userApps'  value (select json_arrayagg(a.app_code order by a.app_code returning clob)
+                                     from ptl_app_user au
+                                     join ptl_app a
+                                       on a.id = au.app_id
+                                    where au.user_id = u.id
+                                      and au.access_level = co_level_user) format json,
+                'adminApps' value (select json_arrayagg(a.app_code order by a.app_code returning clob)
+                                     from ptl_app_user au
+                                     join ptl_app a
+                                       on a.id = au.app_id
+                                    where au.user_id = u.id
+                                      and au.access_level = co_level_admin) format json,
+                'roleApps'  value (select json_arrayagg(x.app_label order by x.app_label returning clob)
+                                     from (select distinct a.app_name || ' (' || a.app_code || ')' as app_label
+                                             from ptl_user_role ur
+                                             join ptl_role r
+                                               on r.id = ur.role_id
+                                             join ptl_role_app ra
+                                               on ra.role_id = r.id
+                                             join ptl_app a
+                                               on a.id = ra.app_id
+                                            where ur.user_id = u.id
+                                              and r.is_active = co_yes) x) format json
+                returning clob
+             )
+        into l_json
+        from (select v.user_name, v.full_name, v.email, v.status_text, w.id
+                from ptl_admin_user_v v
+                join ptl_user w
+                  on w.user_name = v.user_name
+               where v.user_name = upper(trim(p_user_name))) u;
+      return l_json;
+   exception
+      when no_data_found then
+         return to_clob('{"user":null}');
+      when e_not_allowed then
+         raise;
+      when others then
+         log_unexpected(p_routine => 'get_user_access_json', p_context => p_user_name);
+         raise;
+   end get_user_access_json;
+
+   function find_user_json(p_email in ptl_user.email%type) return clob is
+      l_name ptl_user.full_name%type := find_user_by_email(p_email => p_email);
+      l_json clob;
+   begin
+      select json_object('name' value l_name returning clob) into l_json from dual;
+      return l_json;
+   exception
+      when others then
+         log_unexpected(p_routine => 'find_user_json', p_context => p_email);
+         raise;
+   end find_user_json;
+
    function generate_password return varchar2 is
       l_length   pls_integer := greatest(co_password_length,
                                          coalesce(ptl_config_pkg.get_number(p_param_code => co_param_min_len), 0));

@@ -15,7 +15,10 @@ page 75 (
         formAutoComplete: false
     }
     comments {
-        comments: Phase C (D-166). Admin Console page; every change goes through ptl_access_pkg (scope check, change log). App Admin of the selected application (or the Module Admin); the list and every action are limited to that application by ptl_access_pkg.
+        comments: Phase C (D-166). Admin Console page; every change goes through ptl_access_pkg (scope check, change log). App Admin of the selected application (or the Module Admin); the list and every action are limited to that application by ptl_access_pkg. Fix C-1: the e-mail lookup is an Ajax call.
+    }
+    javaScript {
+        fileUrls: #APP_FILES#ptl-access.1.8.0.min.js
     }
 
     region page-title (
@@ -264,14 +267,6 @@ page 75 (
 
     pageItem P75_FOUND (
         type: displayOnly
-        label {
-            label: Found
-            alignment: left
-        }
-        serverSideCondition {
-            type: itemIsNotNull
-            item: P75_FOUND
-        }
         layout {
             sequence: 20
             region: @add
@@ -288,10 +283,6 @@ page 75 (
         label {
             label: Full name
             alignment: left
-        }
-        serverSideCondition {
-            type: expression
-            plsqlExpression: :P75_EMAIL is not null and :P75_FOUND is null
         }
         layout {
             sequence: 30
@@ -312,10 +303,6 @@ page 75 (
         label {
             label: Temporary password
             alignment: left
-        }
-        serverSideCondition {
-            type: expression
-            plsqlExpression: :P75_EMAIL is not null and :P75_FOUND is null
         }
         sessionState {
             storage: request
@@ -353,9 +340,8 @@ page 75 (
             type: standard
             action: definedByDynamicAction
         }
-        serverSideCondition {
-            type: expression
-            plsqlExpression: :P75_EMAIL is not null and :P75_FOUND is null
+        advanced {
+            htmlDomId: ptl-generate
         }
     )
 
@@ -424,22 +410,20 @@ page 75 (
     )
 
     process find-user (
-        name: Known e-mail
+        name: FIND_USER
         type: executeCode
         source {
             plsqlCode:
                 ```plsql
                 begin
-                   :P75_FOUND := ptl_access_pkg.find_user_by_email(p_email => :P75_EMAIL);
-                   if :P75_FOUND is not null then
-                      :P75_FOUND := :P75_FOUND || ' - access will be linked';
-                   end if;
+                   apex_util.prn(p_clob   => ptl_access_pkg.find_user_json(p_email => apex_application.g_x01),
+                                 p_escape => false);
                 end;
                 ```
         }
         execution {
-            sequence: 20
-            point: beforeHeader
+            sequence: 10
+            point: ajaxCallback
         }
     )
 
@@ -486,30 +470,6 @@ page 75 (
                 page: USERS-OF-MY-APP
             }
         }
-    )
-
-    dynamicAction email-changed (
-        name: Look up the e-mail
-        execution {
-            sequence: 10
-        }
-        when {
-            event: change
-            selectionType: items
-            items: P75_EMAIL
-        }
-
-        action native-submit (
-            action: submitPage
-            execution {
-                sequence: 10
-                fireOnInit: false
-            }
-            settings {
-                showProcessing: true
-            }
-        )
-
     )
 
     dynamicAction generate-password (

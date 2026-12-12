@@ -1284,3 +1284,20 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
   core/database/ddl/views/ptl_admin_user_v.sql, ptl_admin_app_v.sql, ptl_admin_app_user_v.sql, core/database/VERSION,
   core/database/baseline/manifest.txt, core/database/ptl_table_owner.csv, core/tools/build_admin_console.py,
   core/tools/c06_allowlist.txt, core/apex/ptl-admin/*, docs.
+
+## 2026-12-12 - Fix C-1: User app access and Users of my app load without page reload
+
+- Cause: page 73 used a form region; its items (the Popup LOV as primary key, status, lists) are kept per request
+  only (APEX default for form-region items), so the submit and redirect after picking a user dropped the user and
+  the form loaded an empty row.
+- Page 73 rebuilt without a form region: Popup LOV (required, "Full name - e-mail (status)", returns the user name,
+  the business key; CLAUDE.md rule 2 keeps surrogate ids out of the page and the URL); the Ajax callback
+  LOAD_USER_ACCESS (`ptl_access_pkg.get_user_access_json`) fills status, both Comboboxes and the role chips; the
+  access region is shown once a user is chosen (hint before); changing user with unsaved changes asks in an in-page
+  dialog; Save keeps `set_user_apps` and reloads the same user. The Users report link loads the user at once.
+- Page 75: the e-mail lookup is the Ajax callback FIND_USER (`ptl_access_pkg.find_user_json`), no page reload.
+- New static file `core/assets/js/ptl-access.js` (dist `ptl-access.1.8.0.min.js`, a new name so no stale cache),
+  linked by pages 73 and 75 only; build-assets.sh and the generator updated. Imported 1102; 0 invalid objects.
+- No tests run (project lead's rule). Files: core/database/packages/ptl_access_pkg.pks/.pkb, core/assets/js/ptl-access.js,
+  core/assets/dist/ptl-access.1.8.0.min.js, core/tools/build_admin_console.py, core/tools/build-assets.sh,
+  core/apex/ptl-admin/*, docs/work-log.md.

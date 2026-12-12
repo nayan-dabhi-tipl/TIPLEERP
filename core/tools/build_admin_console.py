@@ -313,7 +313,7 @@ def classic(rid, name, seq, sql, cols, slot='body', parent=None, cond=None, item
 
 
 # pages that only preview or filter: leaving them never loses work (menu sync preview selections)
-NO_UNSAVED_WARNING = {42}
+NO_UNSAVED_WARNING = {42, 73}
 
 
 # page authorization (Phase C, D-166): the console opens for the Module Admin and every App Admin (application scheme
@@ -1083,53 +1083,50 @@ def da_on(did, name, seq, when, actions):
 
 ACT_EXEC = block('execution', 'sequence: 10\nfireOnInit: false')
 
-# 73 User app access (Module Admin): the direct access of one user, two multi-select lists
+# 73 User app access (Module Admin): the direct access of one user, two multi-select lists.
+# Fix C-1: no form region (its items are kept per request only, so the submit of the Popup LOV lost the user); the
+# access is loaded by the Ajax callback LOAD_USER_ACCESS from ptl-access.js, without a page reload.
+ACCESS_JS = block('javaScript', f'fileUrls: #APP_FILES#ptl-access.{VERSION}.min.js')
+
+
+def dom_id(comp, dom):
+    """adds advanced { htmlDomId } to a region (before its closing parenthesis)"""
+    return comp[:comp.rindex(')')] + ind(block('advanced', f'htmlDomId: {dom}'), 4) + '\n)'
+
+
 P = 'P73_'
+APPS_LOV = ('select v.app_name || \' (\' || v.app_code || \')\' as d, v.app_code as r\n  from ptl_admin_app_v v\n'
+            ' where v.is_active = \'Y\'\n order by upper(v.app_name), v.app_code')
 pages['p00073-user-app-access.apx'] = page(73, 'User app access', 'USER-APP-ACCESS', 'User app access', [
-    region('access', 'Access of a user', 'form', 10, 'body', '@/standard',
-           block('source', 'location: localDatabase\ntype: sqlQuery\nsqlQuery:' + code(
-               'sql', 'select u.user_name, u.status_text, u.user_app_codes, u.admin_app_codes, u.role_app_names\n'
-                      '  from ptl_admin_user_v u')) + '\n' + block('edit', 'enabled: false')),
-    item(P + 'USER_NAME', 'popupLov', 'User', 'access', 10,
+    region('pick', 'User', 'staticContent', 10),
+    item(P + 'USER_NAME', 'popupLov', 'User', 'pick', 10,
          block('settings', 'displayAs: inlinePopup\ninitialFetch: auto\nmanualEntry: false\nfetchOnSearch: false'),
-         lov_sql('select u.full_name || \' - \' || coalesce(u.email, u.user_name) as d, u.user_name as r\n'
-                 '  from ptl_admin_user_v u\n order by upper(u.full_name), u.user_name'),
-         template='@/optional-above', source=form_src('access', 'USER_NAME', pk=True),
+         lov_sql('select u.full_name || \' - \' || coalesce(u.email, u.user_name) || \' (\' || u.status_text || \')\' as d,\n'
+                 '       u.user_name as r\n  from ptl_admin_user_v u\n order by upper(u.full_name), u.user_name'),
+         template='@/required-above', required=True,
          help_text='Type a name or an e-mail address to search.'),
-    item(P + 'STATUS_TEXT', 'displayOnly', 'Status', 'access', 20, cond_item_null(P + 'USER_NAME', null=False),
-         template='@/optional-above', source=form_src('access', 'STATUS_TEXT')),
-    multi_combobox(P + 'USER_APPS', 'Applications as App User', 'access', 30,
-                   'select v.app_name || \' (\' || v.app_code || \')\' as d, v.app_code as r\n  from ptl_admin_app_v v\n'
-                   ' where v.is_active = \'Y\'\n order by upper(v.app_name), v.app_code',
-                   form_src('access', 'USER_APP_CODES'))
-    .replace('    layout {', '    serverSideCondition {\n        type: itemIsNotNull\n        item: P73_USER_NAME\n    }\n'
-                              '    layout {', 1),
-    button('add-all', 'Add all applications', 'access', 10, slot='regionBody', action='da',
-           cond=cond_item_null(P + 'USER_NAME', null=False)),
-    button('clear', 'Clear', 'access', 20, slot='regionBody', action='da',
-           cond=cond_item_null(P + 'USER_NAME', null=False)),
-    multi_combobox(P + 'ADMIN_APPS', 'Applications as App Admin', 'access', 50,
-                   'select v.app_name || \' (\' || v.app_code || \')\' as d, v.app_code as r\n  from ptl_admin_app_v v\n'
-                   ' where v.is_active = \'Y\'\n order by upper(v.app_name), v.app_code',
-                   form_src('access', 'ADMIN_APP_CODES'))
-    .replace('    layout {', '    serverSideCondition {\n        type: itemIsNotNull\n        item: P73_USER_NAME\n    }\n'
-                              '    layout {', 1)
+    dom_id(static_region('hint', 'Hint', 20, 'Pick a user to see and change their applications.',
+                         template='@/blank-with-attributes'), 'ptl-uaa-hint'),
+    dom_id(region('access', 'Access of the user', 'staticContent', 30, tmpl_opts='#DEFAULT#')
+           .replace('templateOptions: #DEFAULT#\n    }', 'templateOptions: #DEFAULT#\n        cssClasses: u-hidden\n    }', 1),
+           'ptl-uaa-access'),
+    item(P + 'STATUS_TEXT', 'displayOnly', 'Status', 'access', 10, template='@/optional-above'),
+    multi_combobox(P + 'USER_APPS', 'Applications as App User', 'access', 20, APPS_LOV, None),
+    button('add-all', 'Add all applications', 'access', 10, slot='regionBody', action='da'),
+    button('clear', 'Clear', 'access', 20, slot='regionBody', action='da'),
+    multi_combobox(P + 'ADMIN_APPS', 'Applications as App Admin', 'access', 40, APPS_LOV, None)
     .replace('Type to search, pick one or more. Remove one with its x.',
              'An application in both lists makes the user App Admin of it.'),
-    item(P + 'ROLE_APP_NAMES', 'displayOnly', 'Also has through roles', 'access', 60,
-         cond_item_null(P + 'USER_NAME', null=False), template='@/optional-above',
-         source=form_src('access', 'ROLE_APP_NAMES'),
-         help_text='Read only. Roles are kept for the existing role-based access (Roles (legacy)).'),
-    button('save', 'Save', 'access', 30, slot='regionBody', hot=True,
-           cond=cond_item_null(P + 'USER_NAME', null=False)),
-    form_init('access'),
+    dom_id(region('roles', 'Also has through roles', 'staticContent', 50, parent='access'), 'ptl-uaa-roles'),
+    button('save', 'Save', 'access', 30, slot='regionBody', hot=True),
+    process('load-user-access', 'LOAD_USER_ACCESS',
+            "begin\n   apex_util.prn(p_clob   => ptl_access_pkg.get_user_access_json(p_user_name => apex_application.g_x01),\n"
+            "                 p_escape => false);\nend;", 10, point='ajaxCallback'),
     process('save-access', 'Save user app access',
             f"begin\n   ptl_access_pkg.set_user_apps(\n      p_user_name  => :{P}USER_NAME,\n"
             f"      p_admin_apps => :{P}ADMIN_APPS,\n      p_user_apps  => :{P}USER_APPS\n   );\nend;",
             20, when_button='save', success='Access saved. The user sees the change on the next page view.'),
     branch(10, 'USER-APP-ACCESS', name='Back to the same user'),
-    da_on('user-changed', 'Load the picked user', 10, 'event: change\nselectionType: items\nitems: P73_USER_NAME',
-          [('native-submit', 'action: submitPage\n' + ACT_EXEC + '\n' + block('settings', 'showProcessing: true'))]),
     da_on('add-all-apps', 'Add all applications', 20, 'event: click\nselectionType: button\nbutton: @add-all',
           [('native-set-all', 'action: setValue\n' + ACT_EXEC + '\n' + block(
               'settings', 'type: sqlQuery\nsqlQuery:' + code(
@@ -1139,14 +1136,13 @@ pages['p00073-user-app-access.apx'] = page(73, 'User app access', 'USER-APP-ACCE
     da_on('clear-apps', 'Clear the App User list', 30, 'event: click\nselectionType: button\nbutton: @clear',
           [('native-clear', 'action: clear\n' + ACT_EXEC + '\n'
             + block('affectedElements', 'selectionType: items\nitems: P73_USER_APPS'))]),
-], comment=CMT_C + ' Module Admin only: replaces the direct access of the user (set_user_apps).')
+], comment=CMT_C + ' Module Admin only: replaces the direct access of the user (set_user_apps).', extra_props=ACCESS_JS)
 
 # 75 Users of my app (App Admin of the selected application, or the Module Admin)
 P = 'P75_'
 MY_APPS = ('select v.app_name || \' (\' || v.app_code || \')\' as d, v.app_code as r\n  from ptl_admin_app_v v\n'
            f' where v.is_active = \'Y\'\n   and ptl_access_pkg.is_app_admin(p_user_name => {ME}, p_app_code => v.app_code) = \'Y\'\n'
            ' order by upper(v.app_name), v.app_code')
-NEW_USER = f":{P}EMAIL is not null and :{P}FOUND is null"
 pages['p00075-users-of-my-app.apx'] = page(75, 'Users of my app', 'USERS-OF-MY-APP', 'Users of my app', [
     region('pick', 'Application', 'staticContent', 10),
     item(P + 'APP_CODE', 'selectList', 'Application', 'pick', 10,
@@ -1163,23 +1159,21 @@ pages['p00075-users-of-my-app.apx'] = page(75, 'Users of my app', 'USERS-OF-MY-A
     region('add', 'Add user', 'staticContent', 30),
     item(P + 'EMAIL', 'textField', 'E-mail', 'add', 10, template='@/optional-above', maxlen=320,
          help_text='A known e-mail links the existing user; a new e-mail creates the user.'),
-    item(P + 'FOUND', 'displayOnly', 'Found', 'add', 20, cond_item_null(P + 'FOUND', null=False),
-         template='@/optional-above'),
-    item(P + 'FULL_NAME', 'textField', 'Full name', 'add', 30, cond_expr(NEW_USER), template='@/optional-above',
-         maxlen=200),
-    item(P + 'TEMP_PASSWORD', 'textField', 'Temporary password', 'add', 40, cond_expr(NEW_USER),
+    item(P + 'FOUND', 'displayOnly', None, 'add', 20, template='@/optional-above'),
+    item(P + 'FULL_NAME', 'textField', 'Full name', 'add', 30, template='@/optional-above', maxlen=200),
+    item(P + 'TEMP_PASSWORD', 'textField', 'Temporary password', 'add', 40,
          block('sessionState', 'storage: request'), template='@/optional-above', maxlen=128,
          help_text='At least 8 characters with letters and a number. The user must change it at the first sign-in.'),
-    button('generate', 'Generate', 'add', 10, slot='regionBody', action='da', cond=cond_expr(NEW_USER)),
+    button('generate', 'Generate', 'add', 10, slot='regionBody', action='da', static_id='ptl-generate'),
     item(P + 'ACCESS_LEVEL', 'selectList', 'Level', 'add', 50, lov_static([('App User', 'APP_USER'), ('App Admin', 'APP_ADMIN')]),
          block('default', 'type: static\nstaticValue: APP_USER'), template='@/optional-above'),
     button('add-user', 'Add user', 'add', 20, slot='regionBody', hot=True),
     process('default-app', 'Application to show', f"begin\n   :{P}APP_CODE := ptl_access_pkg.admin_app_or_default(\n"
             f"                      p_user_name => {ME},\n                      p_app_code  => :{P}APP_CODE);\nend;",
             10, point='beforeHeader'),
-    process('find-user', 'Known e-mail', f"begin\n   :{P}FOUND := ptl_access_pkg.find_user_by_email(p_email => :{P}EMAIL);\n"
-            f"   if :{P}FOUND is not null then\n      :{P}FOUND := :{P}FOUND || ' - access will be linked';\n   end if;\nend;",
-            20, point='beforeHeader'),
+    process('find-user', 'FIND_USER',
+            "begin\n   apex_util.prn(p_clob   => ptl_access_pkg.find_user_json(p_email => apex_application.g_x01),\n"
+            "                 p_escape => false);\nend;", 10, point='ajaxCallback'),
     process('add-user', 'Add user', f"declare\n   l_user ptl_user.user_name%type;\nbegin\n"
             f"   l_user := ptl_access_pkg.create_user_for_app(\n      p_app_code      => :{P}APP_CODE,\n"
             f"      p_email         => :{P}EMAIL,\n      p_full_name     => :{P}FULL_NAME,\n"
@@ -1187,8 +1181,6 @@ pages['p00075-users-of-my-app.apx'] = page(75, 'Users of my app', 'USERS-OF-MY-A
             f"   :{P}EMAIL := null;\n   :{P}FULL_NAME := null;\n   :{P}FOUND := null;\nend;",
             20, when_button='add-user', success='User added to the application.'),
     branch(10, 'USERS-OF-MY-APP', name='Back to the list'),
-    da_on('email-changed', 'Look up the e-mail', 10, 'event: change\nselectionType: items\nitems: P75_EMAIL',
-          [('native-submit', 'action: submitPage\n' + ACT_EXEC + '\n' + block('settings', 'showProcessing: true'))]),
     da_on('generate-password', 'Generate a temporary password', 20,
           'event: click\nselectionType: button\nbutton: @generate',
           [('native-generate', 'action: executeServerSideCode\n' + ACT_EXEC + '\n' + block(
@@ -1197,7 +1189,8 @@ pages['p00075-users-of-my-app.apx'] = page(75, 'Users of my app', 'USERS-OF-MY-A
               + f'\nitemsToReturn: {P}TEMP_PASSWORD'))]),
     refresh_da('app-users'),
 ], comment=CMT_C + ' App Admin of the selected application (or the Module Admin); the list and every action are '
-                   'limited to that application by ptl_access_pkg.')
+                   'limited to that application by ptl_access_pkg. Fix C-1: the e-mail lookup is an Ajax call.',
+   extra_props=ACCESS_JS)
 
 # 76 App user (dialog): change the level or remove the direct access
 P = 'P76_'
@@ -1559,7 +1552,8 @@ def main():
     # static files: admin css/js
     sf = (DST / 'shared-components/static-files.apx').read_text()
     sf = re.sub(r'file "ptl-shell\.[^"]*" \(.*?\n\)\n\n?', '', sf, flags=re.S)
-    for f, mime in ((f'ptl-admin.{VERSION}.min.css', 'text/css'), (f'ptl-admin.{VERSION}.min.js', 'application/javascript')):
+    for f, mime in ((f'ptl-admin.{VERSION}.min.css', 'text/css'), (f'ptl-admin.{VERSION}.min.js', 'application/javascript'),
+                    (f'ptl-access.{VERSION}.min.js', 'application/javascript')):
         sf += f'\nfile "{f}" (\n    mimeType: {mime}\n    charSet: utf-8\n)\n'
     (DST / 'shared-components/static-files.apx').write_text(sf)
     print('generated', len(pages), 'pages into', DST)

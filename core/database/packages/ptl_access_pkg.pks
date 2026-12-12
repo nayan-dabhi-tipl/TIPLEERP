@@ -108,6 +108,14 @@ create or replace package ptl_access_pkg is
    -- Name of the user with this e-mail (or user name), null when there is none. For the Add user form.
    function find_user_by_email(p_email in ptl_user.email%type) return ptl_user.full_name%type;
 
+   -- Fix C-1: the access of one user for the page User app access (Ajax, no page reload). Module Admin only.
+   -- {"user": user name, "label": "Full name - e-mail (status)", "status": status text, "userApps": [codes],
+   --  "adminApps": [codes], "roleApps": ["Name (CODE)"]}; {"user": null} when the user does not exist.
+   function get_user_access_json(p_user_name in ptl_user.user_name%type) return clob;
+
+   -- Fix C-1: e-mail lookup of the Add user form (Ajax). {"name": full name or null}. Console users only.
+   function find_user_json(p_email in ptl_user.email%type) return clob;
+
    -- A temporary password that meets the password rules (letters and digits, at least 12 characters)
    function generate_password return varchar2;
 
