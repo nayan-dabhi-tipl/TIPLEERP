@@ -22,6 +22,7 @@ create or replace package body ptl_admin_pkg is
    co_type_date          constant ptl_config_param.data_type%type := 'DATE';
    co_date_format        constant varchar2(10 char) := 'YYYY-MM-DD';
    co_bytes_per_kb       constant pls_integer := 1024;
+   co_bytes_per_mb       constant pls_integer := 1048576;
    co_hex_pattern        constant varchar2(30 char) := '^#[0-9a-f]{6}$';
    co_design_item        constant varchar2(2 char) := 'D_';
    co_code_pattern       constant varchar2(40 char) := '^[A-Z][A-Z0-9_]{0,29}$';
@@ -337,7 +338,12 @@ create or replace package body ptl_admin_pkg is
          return 'The file is empty.';
       end if;
       if l_len > l_max then
-         return l_what || ' is larger than ' || round(l_max / co_bytes_per_kb) || ' KB. Please use a smaller file.';
+         -- a whole number of MB is shown in MB (2 MB), anything else in KB (500 KB)
+         return l_what || ' is larger than '
+                || case when mod(l_max, co_bytes_per_mb) = 0
+                        then to_char(l_max / co_bytes_per_mb) || ' MB'
+                        else to_char(round(l_max / co_bytes_per_kb)) || ' KB' end
+                || '. Please use a smaller file.';
       end if;
       l_real := ptl_brand_pkg.detect_mime_type(p_content);
       if l_real is null then
@@ -426,6 +432,13 @@ create or replace package body ptl_admin_pkg is
                                     o_height => o_height);
    end read_upload;
 
+   -- the brand slots the console may change: the two logos and the picture of each sign-in layout (D-164)
+   function is_brand_slot(p_asset_code in varchar2) return boolean is
+   begin
+      return p_asset_code in (ptl_brand_pkg.co_asset_logo, ptl_brand_pkg.co_asset_logo_dark)
+             or ptl_brand_pkg.is_signin_bg_slot(p_asset_code) = co_yes;
+   end is_brand_slot;
+
    procedure save_brand_upload(
       p_asset_code  in ptl_brand_asset.asset_code%type,
       p_upload_name in varchar2
@@ -439,13 +452,12 @@ create or replace package body ptl_admin_pkg is
       l_old_file  ptl_brand_asset.file_name%type;
    begin
       assert_admin;
-      if l_code not in (ptl_brand_pkg.co_asset_logo, ptl_brand_pkg.co_asset_logo_dark,
-                        ptl_brand_pkg.co_asset_signin_bg) then
+      if not is_brand_slot(l_code) then
          refuse('Unknown brand file ' || p_asset_code || '.');
       end if;
       read_upload(
          p_upload_name => p_upload_name,
-         p_purpose     => case when l_code = ptl_brand_pkg.co_asset_signin_bg then co_purpose_background
+         p_purpose     => case when ptl_brand_pkg.is_signin_bg_slot(l_code) = co_yes then co_purpose_background
                                else co_purpose_logo end,
          o_file_name   => l_file_name,
          o_mime_type   => l_mime_type,
@@ -484,8 +496,7 @@ create or replace package body ptl_admin_pkg is
       l_old_file ptl_brand_asset.file_name%type;
    begin
       assert_admin;
-      if l_code not in (ptl_brand_pkg.co_asset_logo, ptl_brand_pkg.co_asset_logo_dark,
-                        ptl_brand_pkg.co_asset_signin_bg) then
+      if not is_brand_slot(l_code) then
          refuse('Unknown brand file ' || p_asset_code || '.');
       end if;
       select ba.file_name into l_old_file from ptl_brand_asset ba where ba.asset_code = l_code for update;
@@ -542,6 +553,43 @@ create or replace package body ptl_admin_pkg is
          log_unexpected(p_routine => 'set_signin_layout', p_context => p_layout_code);
          raise;
    end set_signin_layout;
+
+   -- the picture slot of a layout, or the refusal when the code names no layout
+   function signin_bg_slot_of(p_layout_code in varchar2) return varchar2 is
+      l_slot ptl_brand_asset.asset_code%type := ptl_brand_pkg.get_signin_bg_asset_code(p_layout_code);
+   begin
+      if l_slot is null then
+         refuse('Choose one of the sign-in layouts.');
+      end if;
+      return l_slot;
+   end signin_bg_slot_of;
+
+   procedure save_signin_background(
+      p_layout_code in ptl_signin_layout.signin_layout_code%type,
+      p_upload_name in varchar2
+   ) is
+   begin
+      assert_admin;
+      save_brand_upload(p_asset_code => signin_bg_slot_of(p_layout_code), p_upload_name => p_upload_name);
+   exception
+      when e_not_admin or e_invalid_value or e_not_found then
+         raise;
+      when others then
+         log_unexpected(p_routine => 'save_signin_background', p_context => p_layout_code);
+         raise;
+   end save_signin_background;
+
+   procedure remove_signin_background(p_layout_code in ptl_signin_layout.signin_layout_code%type) is
+   begin
+      assert_admin;
+      remove_brand_asset(p_asset_code => signin_bg_slot_of(p_layout_code));
+   exception
+      when e_not_admin or e_invalid_value or e_not_found then
+         raise;
+      when others then
+         log_unexpected(p_routine => 'remove_signin_background', p_context => p_layout_code);
+         raise;
+   end remove_signin_background;
 
    function app_logo_key(p_app_code in varchar2, p_variant_code in varchar2) return varchar2 is
    begin
@@ -1108,7 +1156,7 @@ create or replace package body ptl_admin_pkg is
    procedure render_signin_preview(p_layout_code in varchar2) is
       l_current ptl_signin_layout.signin_layout_code%type := upper(substr(p_layout_code, 1, 30));
       l_brand   varchar2(32767) := ptl_portal_pkg.get_header_html(p_logo_url => null);
-      l_bg_url  varchar2(4000 char) := ptl_brand_pkg.get_asset_url(ptl_brand_pkg.co_asset_signin_bg);
+      l_bg_url  varchar2(4000 char);
    begin
       if l_current is null then
          l_current := ptl_brand_pkg.get_signin_layout;
@@ -1120,6 +1168,8 @@ create or replace package body ptl_admin_pkg is
           where sl.is_active = co_yes
           order by sl.display_seq
       ) loop
+         -- the own picture of the layout (D-164), null when none is uploaded
+         l_bg_url := ptl_brand_pkg.get_asset_url(ptl_brand_pkg.get_signin_bg_asset_code(r.signin_layout_code));
          -- a miniature of the layout (decorative shapes in the colours of the theme in effect), the real brand markup
          htp.p('<figure class="ptl-slp-item" data-ptl-layout="' || apex_escape.html_attribute(r.signin_layout_code)
                || '"' || case when r.signin_layout_code <> l_current then ' hidden' end || '>');
@@ -1135,8 +1185,8 @@ create or replace package body ptl_admin_pkg is
          htp.p('</div><figcaption><strong>' || apex_escape.html(r.layout_name) || '</strong> '
                || apex_escape.html(r.description)
                || case when r.uses_background = co_yes then
-                          case when l_bg_url is null then ' Without a picture the theme gradient is used.'
-                               else ' The uploaded picture is used.' end end
+                          case when l_bg_url is null then ' No picture yet: the theme gradient is used.'
+                               else ' Its own uploaded picture is used.' end end
                || '</figcaption></figure>');
       end loop;
       htp.p('</div>');

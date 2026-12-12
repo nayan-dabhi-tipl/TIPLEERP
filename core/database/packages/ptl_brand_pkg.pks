@@ -4,7 +4,7 @@ create or replace package ptl_brand_pkg is
    --   - the company logo (HEADER_LOGO, optional HEADER_LOGO_DARK) and the logo of each application (ptl_app_logo,
    --     LIGHT and optional DARK) as escaped <img> markup with the url of the master application process PTL_ASSET;
    --   - the sign-in layout in effect (parameter SIGNIN_LAYOUT_CODE, checked against ptl_signin_layout) and its
-   --     background picture (SIGNIN_BACKGROUND);
+   --     own background picture (Phase A, D-164: one slot per layout, SIGNIN_BG_<layout code>);
    --   - serve_asset writes a file to the http response with its checked Content-Type, nosniff, a sandbox CSP and a
    --     cache rule bound to the version in the url (a new upload changes the url, so it shows at once);
    --   - read_image_size and detect_mime_type are used by ptl_admin_pkg when a file is uploaded.
@@ -12,7 +12,11 @@ create or replace package ptl_brand_pkg is
    -- =================================================================================================
    co_asset_logo      constant ptl_brand_asset.asset_code%type := 'HEADER_LOGO';
    co_asset_logo_dark constant ptl_brand_asset.asset_code%type := 'HEADER_LOGO_DARK';
+   -- the shared picture of module-v2b, retired by upgrade 0013 (D-164); kept so older callers still compile, it is
+   -- no longer served or accepted
    co_asset_signin_bg constant ptl_brand_asset.asset_code%type := 'SIGNIN_BACKGROUND';
+   -- prefix of the picture slot of each sign-in layout: SIGNIN_BG_<layout code> (D-164)
+   co_asset_signin_bg_prefix constant varchar2(10 char) := 'SIGNIN_BG_';
    co_variant_light   constant ptl_app_logo.variant_code%type := 'LIGHT';
    co_variant_dark    constant ptl_app_logo.variant_code%type := 'DARK';
    co_layout_default  constant ptl_signin_layout.signin_layout_code%type := 'SPLIT';
@@ -29,8 +33,14 @@ create or replace package ptl_brand_pkg is
    -- 'Y' when the layout shows the background picture (ptl_signin_layout.uses_background)
    function layout_uses_background(p_layout_code in varchar2) return varchar2;
 
-   -- url of a brand asset file (HEADER_LOGO, HEADER_LOGO_DARK, SIGNIN_BACKGROUND) with its version; null when the slot
-   -- has no file or when there is no APEX session
+   -- the picture slot of a sign-in layout (SIGNIN_BG_<layout code>); null when the code names no layout
+   function get_signin_bg_asset_code(p_layout_code in varchar2) return varchar2;
+
+   -- 'Y' when p_asset_code is the picture slot of a sign-in layout (SIGNIN_BG_<code of a ptl_signin_layout row>)
+   function is_signin_bg_slot(p_asset_code in varchar2) return varchar2;
+
+   -- url of a brand asset file (HEADER_LOGO, HEADER_LOGO_DARK or the picture slot of a sign-in layout) with its
+   -- version; null when the slot has no file or when there is no APEX session
    function get_asset_url(p_asset_code in ptl_brand_asset.asset_code%type) return varchar2;
 
    -- url of an application logo with its version; null when there is none or no APEX session
@@ -53,8 +63,8 @@ create or replace package ptl_brand_pkg is
       p_class    in varchar2 default null
    ) return varchar2;
 
-   -- markup of the background picture of the sign-in page for the given layout (decorative, alt=""), null when the
-   -- layout uses none or no picture is uploaded
+   -- markup of the own background picture of the given sign-in layout (decorative, alt="", class lgbg), null when
+   -- the layout uses none or no picture is uploaded for it (the page then shows the theme gradient)
    function get_signin_background_html(p_layout_code in varchar2) return varchar2;
 
    -- JSON {"light":"<url>","dark":"<url>|null"} of an application logo for the scripts of the portal and the
@@ -74,8 +84,8 @@ create or replace package ptl_brand_pkg is
    );
 
    -- Ajax entry point of the master application process PTL_ASSET (GET, also on the public sign-in page):
-   -- x01 = kind.code.variant.version (friendly urls pass only x01): kind B brand asset or A application logo, code
-   -- asset code or application code, variant LIGHT/DARK (A only, else empty), version the row_version. An unknown, empty or not allowed file answers 404. Never raises for a missing file.
+   -- x01 = kind.code.variant.version (friendly urls pass only x01): kind B brand asset (logos, sign-in layout
+   -- pictures) or A application logo, code asset code or application code, variant LIGHT/DARK (A only, else empty), version the row_version. An unknown, empty or not allowed file answers 404. Never raises for a missing file.
    procedure serve_asset;
 end ptl_brand_pkg;
 /

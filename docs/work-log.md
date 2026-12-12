@@ -1175,3 +1175,48 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 - Lighthouse (`check_lighthouse.js --console`): Accessibility and Best Practices 100 on sign-in, landing and four console screens, desktop and mobile; the business application part FAILS because the copied sample user is granted only the uninstalled DEMO applications. `check_theme_coverage.js`: all PASS (117).
 - Suite R once without the fixture window (`mv2b`, 73 min): 15 of 30 steps failed. Fixed: C-09 allow-list (neutral scrim `#000000b8`, SVG namespace and example.org URIs of the brand tests); upgrade proof setup (counted all `ptl_user_pref` rows; the client tables `ptl_app_logo` and the CLIENT rows of `ptl_theme_design_token` were empty) with invisible test rows removed by the cleanup; two SQL steps had only failed on DNS. `module_v2b_brand_tests` added to suite R. Reruns `mv2b2`..`mv2b5` PASS. 11 steps need the sample users or DEMO applications and are not proved (open item). Files: `core/tools/core_clean_allowlist.txt`, `core/database/tests/upgrade_probe/proof_setup.sql`, `proof_cleanup.sql`, `tools/test/run_suite_r.sh`, `tools/test/check_logos.js`, `docs/phases/module-v1/README.md`, `test-results.md`.
 - Close: backup `~/dcm-backups/20261211-163323` (`MANIFEST.sha256` 854 lines, `sha256sum -c` OK, 17 applications exported); final state 0 `ZZ` users, themes, roles and objects, 0 invalid objects, 0 error-log rows today, fixture window closed (13 client, 0 sample applications active), 1138/1139 not installed, 14 applications at starter 1.3.0 (starter and 13 DCM). Screenshots `~/ptl-screenshots/module-v2b/` (80). Tag `module-v2b-ready`. D-160 to D-163 stay PROPOSED for the project lead. Demo safe: yes (every import followed by a demo check; full demo check PASS).
+
+## 2026-12-12 - Phase A (project lead's brief: grouped Admin Console menu, one sign-in picture per layout)
+- Rules of the brief: development only; no test, demo check, suite R, Lighthouse, screenshot, fixture window or backup was
+  run (the project lead tests in the browser). One Claude Code session was running (checked first).
+- Decisions: D-160 to D-163 marked ACCEPTED (project lead, 2026-12-12); new D-164 (one picture per sign-in layout, placed
+  per layout, phones too) and D-165 (console menu in five groups, links by page alias), both ACCEPTED; CR-04 records the
+  change to the closed module-v2b work.
+- Database (core 1.5.0 -> 1.6.0): `core/database/upgrade/0013_signin_background_per_layout.sql` - every layout
+  `uses_background` = Y and new descriptions; slots `SIGNIN_BG_<layout>` in `ptl_brand_asset`; rule of
+  `SIGNIN_BG_MAX_SIZE_KB` max/default 2048; reviewed migration block: the old `SIGNIN_BACKGROUND` picture copied to
+  `SIGNIN_BG_HERO` (509,910 bytes, 1672 x 941), the old row removed after the proven copy, the parameter 1024 -> 2048.
+  Two reviewed C-06 entries in `core/tools/c06_allowlist.txt` (the guarded delete; the scanner reads
+  `ptl_signin_layout.uses_background` of a `comment on column` as a foreign name). `ptl_brand_pkg` (slot functions
+  `get_signin_bg_asset_code`, `is_signin_bg_slot`; `get_asset_url`, `get_signin_background_html` and `serve_asset` use the
+  layout slot; key pattern up to 50 characters), `ptl_admin_pkg` (`save_signin_background`, `remove_signin_background`;
+  upload/remove accept the layout slots; size message in MB; the preview shows each layout's own picture), new view
+  `ptl_admin_signin_layout_v` (baseline manifest, class code).
+- Applied on DEV with `core/tools/upgrade_core.sh`: 0013 and the five code files OK, recorded in `ptl_install_version`;
+  the runner's client snapshot (C-07) reported `PTL_BRAND_ASSET` (1 row removed) and `PTL_CONFIG_PARAM` (hash) as changed,
+  exactly the two changes of D-164, so its exit code was 1. 0 invalid objects afterwards.
+- CSS (assets 1.7.0 -> 1.8.0): `ptl-login.css` - SPLIT picture in the brand panel under a scrim, CENTERED_CARD picture
+  behind the whole page with a soft scrim and a solid card, MINIMAL_CORPORATE 220 px band (gradient without a picture),
+  phone banner of 170 px (CENTERED_CARD: page background); `ptl-admin.css` - miniatures with each layout's picture,
+  card thumbnails (`ptl-slc-*`). Old 1.7.0 files removed from `core/assets/dist` and the core applications.
+- Admin Console (`core/tools/build_admin_console.py`, regenerated): side navigation `NAV_GROUPS` (5 groups, 14 pages,
+  links by page alias); page 11 "Sign-in page" = layout choice + preview + native Cards region (one card per layout,
+  thumbnail, file and size, "Active layout" badge, action to page 12); new dialog page 12 `SIGN-IN-PICTURE` (preview,
+  dropzone "JPG, PNG or WebP up to 2 MB, recommended 1920 x 1080", Upload / Replace / Remove, branch back to page 11).
+  Starter 1.3.0 -> 1.4.0 (its sign-in CSS changed).
+- Imports with `tools/apex_import.sh` (SQLcl 26.3.2 of the VS Code extension): 1102 PTL-ADMIN and 1101 PTL-PORTAL,
+  validation and import successful (one ORA-17868 DNS failure of the validation, repeated). Dictionary: pages 11 and 12,
+  19 menu entries (5 top level), 16 static files of version 1.8.0, 0 invalid objects.
+- Not done in this step (follow-up): master 1100 and starter 1103 changed in source only (not imported); the 13 DCM
+  applications and the two sample applications still carry the 1.7.0 sign-in CSS and starter 1.3.0 - until
+  `core/tools/sync_apps.py` and their imports run, their own sign-in pages show a layout picture only for HERO and
+  SIDE_PANEL from 761 px (as before), never a broken image. Upgrade proof (C-07) and suite R need to know the intended
+  client changes of 0013 before the next regression run.
+- Files: `core/database/upgrade/0013_signin_background_per_layout.sql`, `core/database/VERSION`,
+  `core/database/baseline/manifest.txt`, `core/database/packages/ptl_brand_pkg.pks/.pkb`,
+  `core/database/packages/ptl_admin_pkg.pks/.pkb`, `core/database/ddl/views/ptl_admin_signin_layout_v.sql`,
+  `core/tools/c06_allowlist.txt`, `core/tools/core_clean_allowlist.txt` (neutral scrims of D-164, C-09 clean),
+  `core/tools/build_admin_console.py`, `core/assets/VERSION`, `core/assets/css/ptl-login.css`,
+  `core/assets/css/ptl-admin.css`, `core/assets/dist/*.1.8.0.*`, `core/apex/ptl-admin/` (generated),
+  `core/apex/ptl-portal/`, `core/apex/ptl-master/`, `core/apex/ptl-starter/` (version and static files),
+  `docs/decision-log.md`, `docs/change-requests.md`, `docs/work-log.md`.

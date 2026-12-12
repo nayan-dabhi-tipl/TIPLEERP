@@ -61,8 +61,9 @@ core/database/tests/module_v2_menu_tests.sql	hex	#000000
 
 # module-v2b (D-160): the sign-in layouts HERO and SIDE_PANEL lay a neutral black scrim (0.72) over a background picture so
 # the white text keeps its contrast; the minifier writes it as #000000b8. Neutral black with alpha only, no client colour.
-core/assets/dist/ptl-login.*.min.css	hex	^#000000b8$
-core/apex/*/shared-components/static-files/ptl-login.*.min.css	hex	^#000000b8$
+# Phase A (D-164): the CENTERED_CARD page scrim (0.5 to 0.62) is written as #00000080 and #0000009e.
+core/assets/dist/ptl-login.*.min.css	hex	^#000000(b8|80|9e)$
+core/apex/*/shared-components/static-files/ptl-login.*.min.css	hex	^#000000(b8|80|9e)$
 # module-v2b (D-163): the upload tests feed SVG text to the checks; the SVG and XLink namespace URIs are part of the SVG
 # format, and example.org (reserved for documentation, RFC 2606) is the refused external reference. No client host.
 core/database/tests/module_v2b_brand_tests.sql	host	^https?://(www\.w3\.org/(2000/svg|1999/xlink)|example\.org/)

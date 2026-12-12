@@ -138,17 +138,28 @@ list navigation-menu (
 list admin-menu (
     name: Admin Console Menu
 
+    entry grp-overview (
+        label: Overview
+        icon {
+            imageIconCssClasses: fa-home
+        }
+        layout {
+            sequence: 100
+        }
+    )
+
     entry home (
         label: Dashboard
         icon {
             imageIconCssClasses: fa-dashboard
         }
         layout {
-            sequence: 10
+            sequence: 110
+            parentEntry: @grp-overview
         }
         link {
             target: {
-                page: 1
+                page: HOME
             }
         }
         isCurrent {
@@ -157,79 +168,13 @@ list admin-menu (
         }
     )
 
-    entry branding (
-        label: Branding
+    entry grp-applications (
+        label: Applications
         icon {
-            imageIconCssClasses: fa-image
+            imageIconCssClasses: fa-th-large
         }
         layout {
-            sequence: 20
-        }
-        link {
-            target: {
-                page: 10
-            }
-        }
-        isCurrent {
-            type: pages
-            pages: 10
-        }
-    )
-
-    entry sign-in (
-        label: Sign-in page
-        icon {
-            imageIconCssClasses: fa-sign-in
-        }
-        layout {
-            sequence: 30
-        }
-        link {
-            target: {
-                page: 11
-            }
-        }
-        isCurrent {
-            type: pages
-            pages: 11
-        }
-    )
-
-    entry themes (
-        label: Themes
-        icon {
-            imageIconCssClasses: fa-paint-brush
-        }
-        layout {
-            sequence: 40
-        }
-        link {
-            target: {
-                page: 20
-            }
-        }
-        isCurrent {
-            type: pages
-            pages: 20
-        }
-    )
-
-    entry customizer (
-        label: Theme customizer
-        icon {
-            imageIconCssClasses: fa-palette
-        }
-        layout {
-            sequence: 50
-        }
-        link {
-            target: {
-                page: 21
-            }
-        }
-        isCurrent {
-            type: pages
-            pages: 21
+            sequence: 200
         }
     )
 
@@ -239,11 +184,12 @@ list admin-menu (
             imageIconCssClasses: fa-cubes
         }
         layout {
-            sequence: 60
+            sequence: 210
+            parentEntry: @grp-applications
         }
         link {
             target: {
-                page: 30
+                page: APPLICATIONS
             }
         }
         isCurrent {
@@ -261,11 +207,12 @@ list admin-menu (
             imageIconCssClasses: fa-bars
         }
         layout {
-            sequence: 70
+            sequence: 220
+            parentEntry: @grp-applications
         }
         link {
             target: {
-                page: 40
+                page: MENUS
             }
         }
         isCurrent {
@@ -284,11 +231,12 @@ list admin-menu (
             imageIconCssClasses: fa-tags
         }
         layout {
-            sequence: 80
+            sequence: 230
+            parentEntry: @grp-applications
         }
         link {
             target: {
-                page: 50
+                page: CATEGORIES
             }
         }
         isCurrent {
@@ -300,39 +248,28 @@ list admin-menu (
         }
     )
 
-    entry roles (
-        label: Roles and access
+    entry grp-access (
+        label: Users & access
         icon {
-            imageIconCssClasses: fa-key
+            imageIconCssClasses: fa-users
         }
         layout {
-            sequence: 90
-        }
-        link {
-            target: {
-                page: 60
-            }
-        }
-        isCurrent {
-            type: pages
-            pages: [
-                60
-                61
-            ]
+            sequence: 300
         }
     )
 
     entry users (
         label: Users
         icon {
-            imageIconCssClasses: fa-users
+            imageIconCssClasses: fa-user
         }
         layout {
-            sequence: 100
+            sequence: 310
+            parentEntry: @grp-access
         }
         link {
             target: {
-                page: 70
+                page: USERS
             }
         }
         isCurrent {
@@ -345,17 +282,144 @@ list admin-menu (
         }
     )
 
+    entry roles (
+        label: Roles and access
+        icon {
+            imageIconCssClasses: fa-key
+        }
+        layout {
+            sequence: 320
+            parentEntry: @grp-access
+        }
+        link {
+            target: {
+                page: ROLES
+            }
+        }
+        isCurrent {
+            type: pages
+            pages: [
+                60
+                61
+            ]
+        }
+    )
+
+    entry grp-look (
+        label: Look & feel
+        icon {
+            imageIconCssClasses: fa-desktop
+        }
+        layout {
+            sequence: 400
+        }
+    )
+
+    entry branding (
+        label: Branding
+        icon {
+            imageIconCssClasses: fa-image
+        }
+        layout {
+            sequence: 410
+            parentEntry: @grp-look
+        }
+        link {
+            target: {
+                page: BRANDING
+            }
+        }
+        isCurrent {
+            type: pages
+            pages: 10
+        }
+    )
+
+    entry sign-in (
+        label: Sign-in page
+        icon {
+            imageIconCssClasses: fa-sign-in
+        }
+        layout {
+            sequence: 420
+            parentEntry: @grp-look
+        }
+        link {
+            target: {
+                page: SIGN-IN
+            }
+        }
+        isCurrent {
+            type: pages
+            pages: [
+                11
+                12
+            ]
+        }
+    )
+
+    entry themes (
+        label: Themes
+        icon {
+            imageIconCssClasses: fa-paint-brush
+        }
+        layout {
+            sequence: 430
+            parentEntry: @grp-look
+        }
+        link {
+            target: {
+                page: THEMES
+            }
+        }
+        isCurrent {
+            type: pages
+            pages: 20
+        }
+    )
+
+    entry customizer (
+        label: Theme customizer
+        icon {
+            imageIconCssClasses: fa-palette
+        }
+        layout {
+            sequence: 440
+            parentEntry: @grp-look
+        }
+        link {
+            target: {
+                page: THEME-CUSTOMIZER
+            }
+        }
+        isCurrent {
+            type: pages
+            pages: 21
+        }
+    )
+
+    entry grp-system (
+        label: System
+        icon {
+            imageIconCssClasses: fa-cog
+        }
+        layout {
+            sequence: 500
+        }
+    )
+
     entry parameters (
         label: Parameters
         icon {
             imageIconCssClasses: fa-sliders
         }
         layout {
-            sequence: 110
+            sequence: 510
+            parentEntry: @grp-system
         }
         link {
             target: {
-                page: 80
+                page: PARAMETERS
             }
         }
         isCurrent {
@@ -373,11 +437,12 @@ list admin-menu (
             imageIconCssClasses: fa-toggle-on
         }
         layout {
-            sequence: 120
+            sequence: 520
+            parentEntry: @grp-system
         }
         link {
             target: {
-                page: 85
+                page: FEATURES
             }
         }
         isCurrent {
@@ -395,11 +460,12 @@ list admin-menu (
             imageIconCssClasses: fa-plug
         }
         layout {
-            sequence: 130
+            sequence: 530
+            parentEntry: @grp-system
         }
         link {
             target: {
-                page: 87
+                page: HOOKS
             }
         }
         isCurrent {
@@ -417,11 +483,12 @@ list admin-menu (
             imageIconCssClasses: fa-history
         }
         layout {
-            sequence: 140
+            sequence: 540
+            parentEntry: @grp-system
         }
         link {
             target: {
-                page: 90
+                page: CHANGE-LOG
             }
         }
         isCurrent {

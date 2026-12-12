@@ -103,5 +103,7 @@ INSTALL	code	ddl/views/ptl_admin_apex_page_v.sql
 INSTALL	code	ddl/views/ptl_admin_hook_v.sql
 INSTALL	code	ddl/views/ptl_admin_change_v.sql
 INSTALL	code	ddl/views/ptl_admin_summary_v.sql
+# Phase A (D-164): the sign-in layouts with their own picture; uses ptl_brand_pkg
+INSTALL	code	ddl/views/ptl_admin_signin_layout_v.sql
 INSTALL	code	packages/ptl_admin_pkg.pks
 INSTALL	code	packages/ptl_admin_pkg.pkb

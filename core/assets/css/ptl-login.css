@@ -7,8 +7,11 @@
    ptl_signin_layout); the layout rules select the page grid with main:has(.ptl-sl--<layout>), only from 761 px up,
    so on a phone every layout is the same simple stacked form. Glass, radius, shadow and motion follow the design
    profile through --ptl-g-* / --ptl-d-* (set only by a GLASS profile; the fallbacks are the solid colour tokens).
-   A picture (img.lgbg, HERO and SIDE_PANEL) always lies under a black scrim of at least 0.6 with white text;
-   without a picture the panel is a gradient of the hero tokens with the hero ink.
+   Phase A (D-164): every layout shows its OWN picture (img.lgbg, ptl_brand_asset SIGNIN_BG_<layout>), placed for
+   the layout: SPLIT the brand panel, CENTERED_CARD the whole page behind the card, HERO the full page, SIDE_PANEL the
+   brand side, MINIMAL_CORPORATE a 220 px band across the top. Text on a picture always lies under a black scrim
+   (at least 0.5) and turns white; without a picture the same place shows a gradient of the theme colours. On a
+   phone (up to 760 px) the picture is a 170 px banner above the brand text (CENTERED_CARD: the page background).
    Source of the minified, versioned file ptl-login.<VERSION>.min.css (tools/build-assets.sh).
    ================================================================================================== */
 /* BEGIN generated default theme (core/tools/gen_theme_defaults.py from ptl_theme_token_data.sql): do not edit */
@@ -55,11 +58,20 @@ body.ptl-login .ptl-lg-form .t-Region-buttons-left,body.ptl-login .ptl-lg-form .
 body.ptl-login .ptl-lg-form .t-Button--hot{display:flex;align-items:center;justify-content:center;width:100%;height:46px;padding:0 18px;border-radius:8px;border:1px solid var(--ptl-btn);background:var(--ptl-btn);color:var(--ptl-btnink);font:600 15px Inter,system-ui,sans-serif;box-shadow:none}
 body.ptl-login .ptl-lg-form .t-Button--hot .t-Button-label{color:var(--ptl-btnink)}
 body.ptl-login .ptl-lg-form .t-Button--hot:hover{background:color-mix(in srgb,var(--ptl-btn) 88%,black)}
-/* ---------------------------------------------------------------- sign-in layouts (module-v2b), desktop only */
+/* ---------------------------------------------------------------- sign-in layouts (module-v2b, Phase A D-164) */
 body.ptl-login .lgb{position:relative;isolation:isolate}
 body.ptl-login .lgb .lgbg{display:none}
 body.ptl-login .lgcopy{max-width:36em}
 @keyframes ptl-sl-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* CENTERED_CARD with a picture (every width): the picture covers the whole page (main is its containing block and
+   its stacking context), a soft scrim lies on it, brand text turns white and the form stays a solid card */
+body.ptl-login main.t-Body-contentInner:has(.ptl-sl--centered-card .lgbg){position:relative;isolation:isolate}
+body.ptl-login main.t-Body-contentInner:has(.ptl-sl--centered-card .lgbg)>div:has(>.ptl-sl--centered-card){position:static}
+body.ptl-login .lgb.ptl-sl--centered-card:has(.lgbg){position:static;isolation:auto;background:none}
+body.ptl-login .ptl-sl--centered-card .lgbg{display:block;position:absolute;inset:0;z-index:-2;width:100%;height:100%;max-width:none;object-fit:cover}
+body.ptl-login main.t-Body-contentInner:has(.ptl-sl--centered-card .lgbg)::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgb(0 0 0/.5),rgb(0 0 0/.62))}
+body.ptl-login .ptl-sl--centered-card:has(.lgbg),body.ptl-login .ptl-sl--centered-card:has(.lgbg) .ptl-brand,body.ptl-login .ptl-sl--centered-card:has(.lgbg) .lgsub,body.ptl-login .ptl-sl--centered-card:has(.lgbg) h1,body.ptl-login .ptl-sl--centered-card:has(.lgbg) p{color:white}
+body.ptl-login main.t-Body-contentInner:has(.ptl-sl--centered-card .lgbg) .ptl-lg-form{background:color-mix(in srgb,var(--ptl-surf) 92%,transparent)}
 @media(min-width:761px){
 /* shared: a picture under a scrim, or the hero gradient */
 body.ptl-login .ptl-sl--hero,body.ptl-login .ptl-sl--side-panel{background:radial-gradient(circle at 85% 12%,color-mix(in srgb,var(--ptl-acc) 22%,transparent),transparent 50%),linear-gradient(140deg,var(--ptl-hero),color-mix(in srgb,var(--ptl-hero) 78%,var(--ptl-hd)));color:var(--ptl-heroink)}
@@ -68,6 +80,13 @@ body.ptl-login .ptl-sl--hero:has(.lgbg),body.ptl-login .ptl-sl--side-panel:has(.
 body.ptl-login .ptl-sl--hero:has(.lgbg)::after,body.ptl-login .ptl-sl--side-panel:has(.lgbg)::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgb(0 0 0/.6),rgb(0 0 0/.72))}
 body.ptl-login .ptl-sl--hero .ptl-brand,body.ptl-login .ptl-sl--side-panel .ptl-brand,body.ptl-login .ptl-sl--hero p,body.ptl-login .ptl-sl--side-panel p,body.ptl-login .ptl-sl--hero .lgsub,body.ptl-login .ptl-sl--side-panel .lgsub{color:inherit}
 body.ptl-login .ptl-sl--hero .lgpic,body.ptl-login .ptl-sl--side-panel .lgpic,body.ptl-login .ptl-sl--centered-card .lgpic,body.ptl-login .ptl-sl--minimal-corporate .lgpic{display:none}
+/* SPLIT (D-164): its picture fills the brand panel under the same scrim; without one a soft gradient of the header colour */
+body.ptl-login .ptl-sl--split{background:linear-gradient(160deg,var(--ptl-hd),color-mix(in srgb,var(--ptl-hd) 85%,var(--ptl-mark)))}
+body.ptl-login .ptl-sl--split .lgbg{display:block;position:absolute;inset:0;z-index:-2;width:100%;height:100%;max-width:none;object-fit:cover}
+body.ptl-login .ptl-sl--split:has(.lgbg){color:white}
+body.ptl-login .ptl-sl--split:has(.lgbg)::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgb(0 0 0/.6),rgb(0 0 0/.72))}
+body.ptl-login .ptl-sl--split:has(.lgbg) .ptl-brand,body.ptl-login .ptl-sl--split:has(.lgbg) p,body.ptl-login .ptl-sl--split:has(.lgbg) .lgsub{color:inherit}
+body.ptl-login .ptl-sl--split:has(.lgbg) .lgpic{display:none}
 /* the form as a card (CENTERED_CARD, HERO): the colour tokens, or glass when the profile has glass */
 body.ptl-login main.t-Body-contentInner:has(.ptl-sl--centered-card) .ptl-lg-form,body.ptl-login main.t-Body-contentInner:has(.ptl-sl--hero) .ptl-lg-form{background:var(--ptl-g-panel,var(--ptl-surf));-webkit-backdrop-filter:var(--ptl-g-blur,none);backdrop-filter:var(--ptl-g-blur,none);border:1px solid var(--ptl-g-edge,var(--ptl-line));border-radius:var(--ptl-d-r1,16px);box-shadow:var(--ptl-g-hi,0 0 0 transparent),var(--ptl-d-sh2,0 18px 40px color-mix(in srgb,var(--ptl-ink) 16%,transparent));padding:36px 36px 32px;max-width:440px;animation:ptl-sl-in .28s ease-out both}
 /* CENTERED_CARD: brand and heading above one card in the middle of a soft page */
@@ -93,7 +112,12 @@ body.ptl-login main.t-Body-contentInner:has(.ptl-sl--side-panel){grid-template-c
 body.ptl-login .ptl-sl--side-panel{justify-content:space-between}
 body.ptl-login main.t-Body-contentInner:has(.ptl-sl--side-panel) .ptl-lg-form{max-width:none;min-height:100vh;border-radius:0;background:var(--ptl-surf);border-left:1px solid var(--ptl-line);box-shadow:-12px 0 32px color-mix(in srgb,var(--ptl-ink) 10%,transparent);padding:48px 40px}
 /* MINIMAL_CORPORATE: a plain page, an accent rule, brand and form in one narrow left-aligned column */
-body.ptl-login main.t-Body-contentInner:has(.ptl-sl--minimal-corporate){grid-template-columns:minmax(0,400px);justify-content:center;align-content:center;gap:0;padding:56px 24px;background:var(--ptl-surf);border-top:4px solid var(--ptl-bar)}
+body.ptl-login main.t-Body-contentInner:has(.ptl-sl--minimal-corporate){grid-template-columns:minmax(0,400px);justify-content:center;align-content:center;gap:0;padding:calc(220px + 40px) 24px 56px;background:var(--ptl-surf);border-top:4px solid var(--ptl-bar);position:relative;isolation:isolate}
+/* the band across the top (D-164): its picture, or a gradient of the hero colours; no text lies on it */
+body.ptl-login main.t-Body-contentInner:has(.ptl-sl--minimal-corporate)::before{content:"";position:absolute;top:0;left:0;right:0;height:220px;z-index:-2;background:radial-gradient(circle at 85% 20%,color-mix(in srgb,var(--ptl-acc) 22%,transparent),transparent 50%),linear-gradient(140deg,var(--ptl-hero),color-mix(in srgb,var(--ptl-hero) 78%,var(--ptl-hd)))}
+body.ptl-login main.t-Body-contentInner:has(.ptl-sl--minimal-corporate)>div:has(>.ptl-sl--minimal-corporate){position:static}
+body.ptl-login .lgb.ptl-sl--minimal-corporate{position:static;isolation:auto}
+body.ptl-login .ptl-sl--minimal-corporate .lgbg{display:block;position:absolute;top:0;left:0;z-index:-1;width:100%;height:220px;max-width:none;object-fit:cover}
 body.ptl-login .ptl-sl--minimal-corporate{min-height:0;background:none;color:var(--ptl-ink);padding:0 0 24px;margin-bottom:28px;gap:20px;border-bottom:1px solid var(--ptl-line)}
 body.ptl-login .ptl-sl--minimal-corporate .ptl-brand{color:var(--ptl-ink)}
 body.ptl-login .ptl-sl--minimal-corporate .lgsub{color:var(--ptl-mute)}
@@ -108,6 +132,12 @@ body.ptl-login .lgb{padding:28px 20px;gap:20px}
 body.ptl-login .lgpic{display:none}
 body.ptl-login .lgb .lgsub::before{content:none}
 body.ptl-login .ptl-lg-form{padding:28px 20px 40px;max-width:none}
+/* phone (D-164): the picture of SPLIT, HERO, SIDE_PANEL and MINIMAL_CORPORATE is a banner above the brand text, which
+   stays on the plain header colour (no text on the picture) */
+body.ptl-login .ptl-sl--split .lgbg,body.ptl-login .ptl-sl--hero .lgbg,body.ptl-login .ptl-sl--side-panel .lgbg,body.ptl-login .ptl-sl--minimal-corporate .lgbg{display:block;order:-1;position:static;width:calc(100% + 40px);max-width:none;height:170px;margin:-28px -20px 0;object-fit:cover}
+/* phone, CENTERED_CARD with a picture: brand text on the scrim, the form as a solid card */
+body.ptl-login main.t-Body-contentInner:has(.ptl-sl--centered-card .lgbg){padding-bottom:24px}
+body.ptl-login main.t-Body-contentInner:has(.ptl-sl--centered-card .lgbg) .ptl-lg-form{background:var(--ptl-surf);border-radius:16px;margin:0 16px;width:auto;padding:24px 20px}
 }
 @media(prefers-reduced-motion:reduce){body.ptl-login *{animation:none!important;transition:none!important}}
 /* The page template skip link does nothing on this page (DEF-03-07); the form is the first control anyway. */

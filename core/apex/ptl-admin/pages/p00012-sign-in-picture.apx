@@ -1,0 +1,287 @@
+page 12 (
+    name: Sign-in picture
+    alias: SIGN-IN-PICTURE
+    title: Sign-in picture
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        chained: false
+        resizable: false
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+    comments {
+        comments: module-v1 STEP 5 (D-148). Admin Console page; every change goes through ptl_admin_pkg (validation, change log). Phase A (D-164).
+    }
+
+    region picture (
+        name: Picture of the layout
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 90
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P12_LAYOUT (
+        type: hidden
+        layout {
+            sequence: 5
+            region: @picture
+            slot: regionBody
+        }
+    )
+
+    region picture-preview (
+        name: Current picture
+        type: plSqlDynamicContent
+        layout {
+            sequence: 10
+            parentRegion: @picture
+            slot: subRegions
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_admin_pkg.render_signin_preview(p_layout_code => :P12_LAYOUT);
+                end;
+                ```
+        }
+    )
+
+    pageItem P12_PICTURE (
+        type: fileUpload
+        label {
+            label: New picture
+            alignment: left
+        }
+        display {
+            displayAs: blockDropzone
+            dropzoneDesc: JPG, PNG or WebP up to 2 MB, recommended 1920 x 1080
+        }
+        storage {
+            type: appTempFiles
+            maxFileSize: 2048
+        }
+        layout {
+            sequence: 20
+            region: @picture
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional
+            templateOptions: #DEFAULT#
+        }
+        help {
+            inlineHelpText: JPG, PNG or WebP (not SVG), at most 2 MB (parameter SIGNIN_BG_MAX_SIZE_KB); recommended 1920 x 1080 pixels. The file content is checked, not only its name. Text on the picture lies under a dark overlay; without a picture the layout uses a gradient of the theme colours.
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            action: definedByDynamicAction
+            executeValidations: false
+        }
+    )
+
+    button remove (
+        buttonName: REMOVE
+        label: Remove picture
+        layout {
+            sequence: 20
+            region: @buttons
+            slot: previous
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--danger
+            ]
+        }
+        behavior {
+            type: standard
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: Remove the picture of this layout? The theme gradient is used instead.
+            style: danger
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: ptl_brand_pkg.get_asset_url(ptl_brand_pkg.get_signin_bg_asset_code(p_layout_code => :P12_LAYOUT)) is not null
+        }
+    )
+
+    button upload (
+        buttonName: UPLOAD
+        label: Upload picture
+        layout {
+            sequence: 30
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            warnOnUnsavedChanges: doNotCheck
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: not (ptl_brand_pkg.get_asset_url(ptl_brand_pkg.get_signin_bg_asset_code(p_layout_code => :P12_LAYOUT)) is not null)
+        }
+    )
+
+    button replace (
+        buttonName: REPLACE
+        label: Replace picture
+        layout {
+            sequence: 30
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            warnOnUnsavedChanges: doNotCheck
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: ptl_brand_pkg.get_asset_url(ptl_brand_pkg.get_signin_bg_asset_code(p_layout_code => :P12_LAYOUT)) is not null
+        }
+    )
+
+    process save-picture (
+        name: Save the picture of the layout
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_admin_pkg.save_signin_background(
+                      p_layout_code => :P12_LAYOUT,
+                      p_upload_name => :P12_PICTURE
+                   );
+                end;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        successMessage {
+            successMessage: Picture saved.
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: UPLOAD,REPLACE
+        }
+    )
+
+    process remove-picture (
+        name: Remove the picture of the layout
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_admin_pkg.remove_signin_background(p_layout_code => :P12_LAYOUT);
+                end;
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        successMessage {
+            successMessage: Picture removed.
+        }
+        serverSideCondition {
+            whenButtonPressed: @remove
+        }
+    )
+
+    branch (
+        name: Back to the Sign-in page
+        execution {
+            sequence: 10
+        }
+        behavior {
+            target: {
+                page: SIGN-IN
+            }
+        }
+    )
+
+    dynamicAction cancel-dialog (
+        name: Cancel Dialog
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @cancel
+        }
+
+        action native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)

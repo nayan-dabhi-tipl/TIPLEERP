@@ -406,37 +406,134 @@ pages['p00010-branding.apx'] = page(10, 'Branding', 'BRANDING', 'Branding', [
             when_button='remove_dark_logo', success='Dark mode logo removed.'),
 ], comment=CMT)
 
-# 11 Sign-in page (module-v2b): layout of the sign-in page of every application, background picture
+# 11 Sign-in page (module-v2b; Phase A D-164): layout of the sign-in page of every application and one card per layout
+# with the thumbnail of its own background picture; the picture is changed in the dialog page 12
 P = 'P11_'
+SIGNIN_CARDS = textwrap.dedent('''\
+    region layouts (
+        name: Background picture of each layout
+        type: cards
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/cards-container
+            templateOptions: #DEFAULT#
+        }
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select v.signin_layout_code, v.layout_name, v.description, v.picture_text, v.active_badge,
+                       v.picture_url, v.is_current, v.action_label
+                  from ptl_admin_signin_layout_v v
+                 order by v.display_seq
+                ```
+        }
+        componentAppearance {
+            layout: grid
+            gridColumns: 3
+        }
+        card {
+            cssClasses: ptl-slc ptl-slc--&IS_CURRENT.
+            primaryKeyColumn1: SIGNIN_LAYOUT_CODE
+        }
+        title {
+            column: LAYOUT_NAME
+        }
+        subtitle {
+            column: PICTURE_TEXT
+        }
+        body {
+            column: DESCRIPTION
+        }
+        iconAndBadge {
+            badgeColumn: ACTIVE_BADGE
+        }
+        media {
+            advancedFormatting: true
+            htmlExpression:
+                ```html
+                {if PICTURE_URL/}<img class="ptl-slc-img" src="&PICTURE_URL." alt="" loading="lazy" decoding="async">{else/}<span class="ptl-slc-none"><span class="fa fa-image" aria-hidden="true"></span>Theme gradient</span>{endif/}
+                ```
+            position: first
+        }
+        messages {
+            whenNoDataFound: No sign-in layouts.
+        }
+
+        action picture (
+            type: button
+            label: &ACTION_LABEL.
+            layout {
+                sequence: 10
+                position: primary
+            }
+            appearance {
+                displayType: textWithIcon
+                icon: fa-image
+            }
+            behavior {
+                type: redirectThisApp
+                target: {
+                    page: SIGN-IN-PICTURE
+                    clearCache: 12
+                    items: {
+                        P12_LAYOUT: &SIGNIN_LAYOUT_CODE.
+                    }
+                }
+            }
+        )
+    )''')
 pages['p00011-sign-in.apx'] = page(11, 'Sign-in page', 'SIGN-IN', 'Sign-in page', [
-    region('layout', 'Layout', 'staticContent', 10),
+    region('layout', 'Layout in use', 'staticContent', 10),
     item(P + 'LAYOUT', 'radioGroup', 'Layout of the sign-in page', 'layout', 10,
          block('settings', 'noOfCols: 1'),
          lov_sql('select sl.layout_name as d, sl.signin_layout_code as r\n  from ptl_signin_layout sl\n'
                  " where sl.is_active = 'Y'\n order by sl.display_seq"),
          template='@/optional', required=True, source=fn_src('ptl_brand_pkg.get_signin_layout'),
-         help_text='The same sign-in page is used by every application. It follows the company default theme and mode. On a phone every layout is a simple stacked form.'),
+         help_text='The same sign-in page is used by every application. It follows the company default theme and mode. Each layout shows its own picture (see the cards below); on a phone the picture is a banner above the form.'),
     plsql_region('preview', 'Preview', 20, f"begin\n   ptl_admin_pkg.render_signin_preview(p_layout_code => :{P}LAYOUT);\nend;"),
     button('save', 'Save layout', 'layout', 10, slot='next', hot=True),
-    region('background', 'Background picture (Hero and Side panel layouts)', 'staticContent', 30),
-    item(P + 'BACKGROUND', 'fileUpload', 'Background picture', 'background', 10,
-         block('display', 'displayAs: blockDropzone\ndropzoneDesc: PNG, JPG or WebP up to 1 MB'),
-         block('storage', 'type: appTempFiles\nmaxFileSize: 1024'), template='@/optional',
-         help_text='PNG, JPG or WebP (not SVG), at most the size of the parameter SIGNIN_BG_MAX_SIZE_KB. A dark overlay keeps the text readable. Without a picture the layout uses a gradient of the theme colours.'),
-    button('upload_bg', 'Upload picture', 'background', 10, slot='next', hot=True),
-    button('remove_bg', 'Remove picture', 'background', 20, slot='previous',
-           confirm='Remove the background picture? The theme gradient is used instead.', danger=True, validate=False,
-           cond=cond_expr('ptl_brand_pkg.get_asset_url(ptl_brand_pkg.co_asset_signin_bg) is not null')),
+    SIGNIN_CARDS,
     process('save-layout', 'Save layout', f"begin\n   ptl_admin_pkg.set_signin_layout(p_layout_code => :{P}LAYOUT);\nend;",
             10, when_button='save', success='Sign-in layout saved.'),
-    process('upload-bg', 'Upload background picture',
-            f"begin\n   ptl_admin_pkg.save_brand_upload(\n      p_asset_code  => ptl_brand_pkg.co_asset_signin_bg,\n"
-            f"      p_upload_name => :{P}BACKGROUND\n   );\nend;",
-            20, when_button='upload_bg', success='Background picture saved.'),
-    process('remove-bg', 'Remove background picture',
-            "begin\n   ptl_admin_pkg.remove_brand_asset(p_asset_code => ptl_brand_pkg.co_asset_signin_bg);\nend;", 30,
-            when_button='remove_bg', success='Background picture removed.'),
-], comment=CMT + ' module-v2b.')
+], comment=CMT + ' module-v2b, Phase A (D-164).')
+
+# 12 Sign-in picture (Phase A D-164): upload, replace or remove the own picture of one sign-in layout (dialog of page 11)
+P = 'P12_'
+HAS_PICTURE = (f'ptl_brand_pkg.get_asset_url(ptl_brand_pkg.get_signin_bg_asset_code(p_layout_code => :{P}LAYOUT))'
+               ' is not null')
+pages['p00012-sign-in-picture.apx'] = page(12, 'Sign-in picture', 'SIGN-IN-PICTURE', 'Sign-in picture', [
+    region('picture', 'Picture of the layout', 'staticContent', 10, 'contentBody', '@/blank-with-attributes'),
+    buttons_region(),
+    item(P + 'LAYOUT', 'hidden', None, 'picture', 5),
+    plsql_region('picture-preview', 'Current picture', 10,
+                 f"begin\n   ptl_admin_pkg.render_signin_preview(p_layout_code => :{P}LAYOUT);\nend;",
+                 template='@/blank-with-attributes', parent='picture'),
+    item(P + 'PICTURE', 'fileUpload', 'New picture', 'picture', 20,
+         block('display', 'displayAs: blockDropzone\ndropzoneDesc: JPG, PNG or WebP up to 2 MB, recommended 1920 x 1080'),
+         block('storage', 'type: appTempFiles\nmaxFileSize: 2048'), template='@/optional',
+         help_text='JPG, PNG or WebP (not SVG), at most 2 MB (parameter SIGNIN_BG_MAX_SIZE_KB); recommended 1920 x 1080 pixels. The file content is checked, not only its name. Text on the picture lies under a dark overlay; without a picture the layout uses a gradient of the theme colours.'),
+    button('cancel', 'Cancel', 'buttons', 10, slot='close', action='da', validate=False),
+    button('remove', 'Remove picture', 'buttons', 20, slot='previous',
+           confirm='Remove the picture of this layout? The theme gradient is used instead.', danger=True,
+           validate=False, cond=cond_expr(HAS_PICTURE)),
+    button('upload', 'Upload picture', 'buttons', 30, hot=True, cond=cond_expr(f'not ({HAS_PICTURE})')),
+    button('replace', 'Replace picture', 'buttons', 30, hot=True, cond=cond_expr(HAS_PICTURE)),
+    process('save-picture', 'Save the picture of the layout',
+            f"begin\n   ptl_admin_pkg.save_signin_background(\n      p_layout_code => :{P}LAYOUT,\n"
+            f"      p_upload_name => :{P}PICTURE\n   );\nend;",
+            10, when_request='UPLOAD,REPLACE', success='Picture saved.'),
+    process('remove-picture', 'Remove the picture of the layout',
+            f"begin\n   ptl_admin_pkg.remove_signin_background(p_layout_code => :{P}LAYOUT);\nend;",
+            20, when_button='remove', success='Picture removed.'),
+    # back to the Sign-in page: a branch from a dialog to a normal page closes the dialog and reloads page 11
+    branch(10, 'SIGN-IN', name='Back to the Sign-in page'),
+    cancel_da(),
+], modal=True, comment=CMT + ' Phase A (D-164).')
 
 # 20 Themes (5b)
 P = 'P20_'
@@ -1063,16 +1160,33 @@ pages['p00090-change-log.apx'] = page(90, 'Change log', 'CHANGE-LOG', 'Change lo
 ], comment=CMT + ' Read only.')
 
 # ------------------------------------------------------------------ write the application
-NAV = [('home', 'Dashboard', 'fa-dashboard', 1), ('branding', 'Branding', 'fa-image', 10),
-       ('sign-in', 'Sign-in page', 'fa-sign-in', 11), ('themes', 'Themes', 'fa-paint-brush', 20),
-       ('customizer', 'Theme customizer', 'fa-palette', 21), ('applications', 'Applications', 'fa-cubes', 30),
-       ('menus', 'Menus', 'fa-bars', 40), ('categories', 'Menu categories', 'fa-tags', 50),
-       ('roles', 'Roles and access', 'fa-key', 60), ('users', 'Users', 'fa-users', 70),
-       ('parameters', 'Parameters', 'fa-sliders', 80), ('features', 'Feature switches', 'fa-toggle-on', 85),
-       ('hooks', 'Hooks', 'fa-plug', 87), ('change-log', 'Change log', 'fa-history', 90)]
+# side navigation in five groups (Phase A, D-165): a group is a label without a link (Universal Theme opens and marks
+# the group of the current page, class is-current--top); every page link uses the page alias, never the number.
+# (entry id, label, icon, page alias, page number for the current-page check)
+NAV_GROUPS = [
+    ('grp-overview', 'Overview', 'fa-home', [
+        ('home', 'Dashboard', 'fa-dashboard', 'HOME', 1)]),
+    ('grp-applications', 'Applications', 'fa-th-large', [
+        ('applications', 'Applications', 'fa-cubes', 'APPLICATIONS', 30),
+        ('menus', 'Menus', 'fa-bars', 'MENUS', 40),
+        ('categories', 'Menu categories', 'fa-tags', 'CATEGORIES', 50)]),
+    ('grp-access', 'Users & access', 'fa-users', [
+        ('users', 'Users', 'fa-user', 'USERS', 70),
+        ('roles', 'Roles and access', 'fa-key', 'ROLES', 60)]),
+    ('grp-look', 'Look & feel', 'fa-desktop', [
+        ('branding', 'Branding', 'fa-image', 'BRANDING', 10),
+        ('sign-in', 'Sign-in page', 'fa-sign-in', 'SIGN-IN', 11),
+        ('themes', 'Themes', 'fa-paint-brush', 'THEMES', 20),
+        ('customizer', 'Theme customizer', 'fa-palette', 'THEME-CUSTOMIZER', 21)]),
+    ('grp-system', 'System', 'fa-cog', [
+        ('parameters', 'Parameters', 'fa-sliders', 'PARAMETERS', 80),
+        ('features', 'Feature switches', 'fa-toggle-on', 'FEATURES', 85),
+        ('hooks', 'Hooks', 'fa-plug', 'HOOKS', 87),
+        ('change-log', 'Change log', 'fa-history', 'CHANGE-LOG', 90)]),
+]
 
 
-EXTRA_CURRENT = {30: [31], 40: [41, 42], 50: [51], 60: [61], 70: [71, 72], 80: [81], 85: [86], 87: [88]}
+EXTRA_CURRENT = {11: [12], 30: [31], 40: [41, 42], 50: [51], 60: [61], 70: [71, 72], 80: [81], 85: [86], 87: [88]}
 
 
 def pages_arr(pg):
@@ -1139,19 +1253,32 @@ def main():
     lists = (DST / 'shared-components/lists.apx').read_text()
     lists = re.sub(r'    entry menu-(customize|reset) \(.*?\n    \)\n\n?', '', lists, flags=re.S)
     entries = []
-    for i, (eid, label, icon, pg) in enumerate(NAV, 1):
+    for g, (gid, glabel, gicon, children) in enumerate(NAV_GROUPS, 1):
         entries.append(textwrap.dedent(f'''\
+            entry {gid} (
+                label: {glabel}
+                icon {{
+                    imageIconCssClasses: {gicon}
+                }}
+                layout {{
+                    sequence: {g * 100}
+                }}
+            )
+        '''))
+        for i, (eid, label, icon, alias, pg) in enumerate(children, 1):
+            entries.append(textwrap.dedent(f'''\
             entry {eid} (
                 label: {label}
                 icon {{
                     imageIconCssClasses: {icon}
                 }}
                 layout {{
-                    sequence: {i * 10}
+                    sequence: {g * 100 + i * 10}
+                    parentEntry: @{gid}
                 }}
                 link {{
                     target: {{
-                        page: {pg}
+                        page: {alias}
                     }}
                 }}
                 isCurrent {{
@@ -1159,7 +1286,7 @@ def main():
                     pages: {pages_arr(pg)}
                 }}
             )
-        '''))
+            '''))
     lists += '\nlist admin-menu (\n    name: Admin Console Menu\n\n' + '\n'.join(ind(e, 4) for e in entries) + '\n)\n'
     (DST / 'shared-components/lists.apx').write_text(lists)
     # static files: admin css/js

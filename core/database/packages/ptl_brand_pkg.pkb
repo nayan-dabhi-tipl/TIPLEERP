@@ -7,7 +7,7 @@ create or replace package body ptl_brand_pkg is
    co_process_request  constant varchar2(40 char)  := 'APPLICATION_PROCESS=PTL_ASSET';
    co_code_pattern     constant varchar2(40 char)  := '^[A-Z][A-Z0-9_]{0,29}$';
    co_sep              constant varchar2(1 char)   := '.';
-   co_key_pattern      constant varchar2(60 char)  := '^([AB])\.([A-Z0-9_]{1,30})\.([A-Z]{0,5})\.([0-9]{1,12})$';
+   co_key_pattern      constant varchar2(60 char)  := '^([AB])\.([A-Z0-9_]{1,50})\.([A-Z]{0,5})\.([0-9]{1,12})$';
    co_class_pattern    constant varchar2(40 char)  := '^[a-z0-9 _-]{0,100}$';
    co_max_side         constant pls_integer        := 20000;
    co_jpeg_max_markers constant pls_integer        := 200;
@@ -198,12 +198,47 @@ create or replace package body ptl_brand_pkg is
          raise;
    end layout_uses_background;
 
+   -- ---------------------------------------------------------------- picture slot of each layout (D-164)
+   function get_signin_bg_asset_code(p_layout_code in varchar2) return varchar2 is
+      l_found ptl_signin_layout.signin_layout_code%type;
+   begin
+      select max(sl.signin_layout_code)
+        into l_found
+        from ptl_signin_layout sl
+       where sl.signin_layout_code = upper(substr(trim(p_layout_code), 1, 30));
+      return case when l_found is not null then co_asset_signin_bg_prefix || l_found end;
+   exception
+      when others then
+         log_unexpected(p_routine => 'get_signin_bg_asset_code', p_context => p_layout_code);
+         raise;
+   end get_signin_bg_asset_code;
+
+   function is_signin_bg_slot(p_asset_code in varchar2) return varchar2 is
+      l_code varchar2(50 char) := upper(substr(p_asset_code, 1, 50));
+   begin
+      if l_code is null or substr(l_code, 1, length(co_asset_signin_bg_prefix)) <> co_asset_signin_bg_prefix then
+         return 'N';
+      end if;
+      return case when get_signin_bg_asset_code(substr(l_code, length(co_asset_signin_bg_prefix) + 1)) = l_code
+                  then co_yes else 'N' end;
+   exception
+      when others then
+         log_unexpected(p_routine => 'is_signin_bg_slot', p_context => p_asset_code);
+         raise;
+   end is_signin_bg_slot;
+
+   -- the brand slots that are served and may hold a file: the two logos and the picture of each sign-in layout
+   function is_served_slot(p_asset_code in varchar2) return boolean is
+   begin
+      return p_asset_code in (co_asset_logo, co_asset_logo_dark) or is_signin_bg_slot(p_asset_code) = co_yes;
+   end is_served_slot;
+
    -- ---------------------------------------------------------------- urls and markup
    function get_asset_url(p_asset_code in ptl_brand_asset.asset_code%type) return varchar2 is
-      l_code ptl_brand_asset.asset_code%type := upper(p_asset_code);
+      l_code ptl_brand_asset.asset_code%type := upper(substr(p_asset_code, 1, 50));
       l_file t_file;
    begin
-      if l_code not in (co_asset_logo, co_asset_logo_dark, co_asset_signin_bg) then
+      if not is_served_slot(l_code) then
          return null;
       end if;
       l_file := brand_file(l_code);
@@ -298,14 +333,15 @@ create or replace package body ptl_brand_pkg is
    end get_app_logo_html;
 
    function get_signin_background_html(p_layout_code in varchar2) return varchar2 is
+      l_slot ptl_brand_asset.asset_code%type := get_signin_bg_asset_code(p_layout_code);
       l_file t_file;
       l_url  varchar2(4000 char);
    begin
-      if layout_uses_background(p_layout_code) <> co_yes then
+      if l_slot is null or layout_uses_background(p_layout_code) <> co_yes then
          return null;
       end if;
-      l_file := brand_file(co_asset_signin_bg);
-      l_url := get_asset_url(co_asset_signin_bg);
+      l_file := brand_file(l_slot);
+      l_url := get_asset_url(l_slot);
       if l_url is null then
          return null;
       end if;
@@ -498,7 +534,7 @@ create or replace package body ptl_brand_pkg is
       l_stored  number;
       l_content blob;
    begin
-      if l_kind = co_kind_brand and l_code in (co_asset_logo, co_asset_logo_dark, co_asset_signin_bg) then
+      if l_kind = co_kind_brand and is_served_slot(l_code) then
          select max(ba.mime_type), max(ba.row_version)
            into l_mime, l_stored
            from ptl_brand_asset ba
@@ -518,10 +554,10 @@ create or replace package body ptl_brand_pkg is
              where al.app_code = l_code and al.variant_code = l_variant;
          end if;
       end if;
-      -- only the four checked picture types are ever served; the background picture is never SVG
+      -- only the four checked picture types are ever served; a sign-in background picture is never SVG
       if l_content is null or dbms_lob.getlength(l_content) = 0
          or l_mime not in (co_mime_png, co_mime_jpeg, co_mime_webp, co_mime_svg)
-         or (l_code = co_asset_signin_bg and l_mime = co_mime_svg) then
+         or (l_kind = co_kind_brand and l_mime = co_mime_svg and is_signin_bg_slot(l_code) = co_yes) then
          not_found;
          return;
       end if;

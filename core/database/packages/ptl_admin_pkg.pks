@@ -66,9 +66,10 @@ create or replace package ptl_admin_pkg is
 
    procedure remove_logo;
 
-   -- module-v2b: the three brand slots HEADER_LOGO, HEADER_LOGO_DARK (logo rules: PNG, SVG, JPG, WebP up to
-   -- LOGO_MAX_SIZE_KB) and SIGNIN_BACKGROUND (PNG, JPG, WebP up to SIGNIN_BG_MAX_SIZE_KB, never SVG). The real type is
-   -- read from the content; the size in pixels is stored for the page (no layout shift).
+   -- module-v2b: the brand slots HEADER_LOGO, HEADER_LOGO_DARK (logo rules: PNG, SVG, JPG, WebP up to
+   -- LOGO_MAX_SIZE_KB) and, since Phase A (D-164), the picture slot of each sign-in layout SIGNIN_BG_<layout code>
+   -- (PNG, JPG, WebP up to SIGNIN_BG_MAX_SIZE_KB, never SVG). The real type is read from the content; the size in
+   -- pixels is stored for the page (no layout shift).
    procedure save_brand_upload(
       p_asset_code  in ptl_brand_asset.asset_code%type,
       p_upload_name in varchar2
@@ -84,6 +85,14 @@ create or replace package ptl_admin_pkg is
 
    -- module-v2b: layout of the sign-in page of every application (an active code of ptl_signin_layout)
    procedure set_signin_layout(p_layout_code in ptl_signin_layout.signin_layout_code%type);
+
+   -- Phase A (D-164): the own background picture of one sign-in layout (upload or replace, remove); the checks of
+   -- save_brand_upload; every change in the change log
+   procedure save_signin_background(
+      p_layout_code in ptl_signin_layout.signin_layout_code%type,
+      p_upload_name in varchar2
+   );
+   procedure remove_signin_background(p_layout_code in ptl_signin_layout.signin_layout_code%type);
 
    -- module-v2b: logo of an application, variant LIGHT or DARK (the logo rules; DARK only when LIGHT exists);
    -- removing LIGHT removes DARK too

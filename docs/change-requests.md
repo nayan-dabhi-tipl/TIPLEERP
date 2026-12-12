@@ -5,6 +5,7 @@ A change request does not change code until its status is **Confirmed**; the dec
 
 | Id | Date | From | Title | Status | Planned |
 |---|---|---|---|---|---|
+| CR-04 | 2026-12-12 | Project lead | Phase A: Admin Console menu in groups; one sign-in background picture per layout (also on phones) | **CONFIRMED and BUILT 2026-12-12 (D-164, D-165)**; tested by the project lead in the browser | Phase A (after module-v2b) |
 | CR-03 | 2026-12-04 | Project lead | After sign-in, open the page the user asked for (deep linking), safely | **CONFIRMED 2026-12-04 (D-118); BUILT 2026-12-10 in module-v2 PART D (D-158)**: starter `deepLinking: true`, copied to every business application; `check_access.js` part 4 expects the requested page | Phase 04 |
 | CR-02 | 2026-12-04 | Project lead | Ready-made themes with Light and Dark mode, chosen by the user | **RECORDED 2026-12-04 (D-113); ownership clarified 2026-12-07 (D-137).** Q-CR02-1 (the "Original wireframe" colours) answered the same day, see below | User-facing theme switcher only for this demo task |
 | CR-01 | 2026-12-03 | Manager (via the project lead) | The portal landing page scrolls too much | **CLOSED 2026-12-04, review PASS (D-112)**: built, tested and checked in real Chrome (`docs/phases/cr-01-one-screen-landing/`, T01 to T12) | One small step after Phase 03b and before Phase 03c (about 1 day) |
@@ -71,6 +72,18 @@ Risks: nested scrolling is an accessibility cost (WCAG 2.1.1 keyboard, 1.4.10 re
 | 2 | `portal.css` (and `portal.js` only if needed for the scroll regions); static files version bump; rebuild |
 | 3 | Re-measure with the method above for the three users at the six sizes: page height equals the viewport (overflow 0) at 1366x650, 1366x768, 1440x780, 1440x900, 1920x950 and 1920x1080 for RAHUL, PRIYA and AMIT with and without history; the two regions scroll inside; 360, 400, 768, 1024 px unchanged |
 | 4 | axe 0 violations, CSP clean, Lighthouse Accessibility 100 and Best Practices 100, keyboard reach of the two scroll regions, 200% zoom; project lead looks in real Chrome |
+
+## CR-04 - Grouped Admin Console menu and one sign-in picture per layout
+
+### Request (project lead, 2026-12-12, Phase A)
+Changes the closed module-v2b work (D-160): the Admin Console side navigation is grouped in five groups with links by page
+alias, and every sign-in layout gets its own background picture with a placement designed for it, shown on phones too.
+
+### Built (2026-12-12)
+- Upgrade `0013_signin_background_per_layout.sql` (core 1.6.0), `ptl_brand_pkg`, `ptl_admin_pkg`, view
+  `ptl_admin_signin_layout_v`, `ptl-login.css` and `ptl-admin.css` (assets 1.8.0), console pages 11 and 12, list
+  "Admin Console Menu". Details in D-164 and D-165 and in `docs/work-log.md` (2026-12-12, Phase A).
+- Tests: by the project lead in the browser (the brief excluded automated tests for this step).
 
 ## CR-03 - Deep linking after sign-in
 

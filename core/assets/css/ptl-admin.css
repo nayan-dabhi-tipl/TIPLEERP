@@ -161,3 +161,16 @@
 .ptl-slp--minimal-corporate .ptl-slp-h { margin-top: 4px; height: 8px; width: 60%; }
 .ptl-slp--minimal-corporate .ptl-slp-t { height: 4px; opacity: .4; }
 .ptl-slp--minimal-corporate .ptl-slp-form { width: 46%; padding: 3% 0; align-self: start; }
+/* Phase A (D-164): every layout miniature shows its own picture in the place the sign-in page uses for it */
+.ptl-slp--split .ptl-slp-bg { display: block; right: auto; width: 47.6%; }
+.ptl-slp--split:has(.ptl-slp-bg) .ptl-slp-brand { color: white; background: rgb(0 0 0 / .6); }
+.ptl-slp--centered-card .ptl-slp-bg { display: block; filter: brightness(.55); }
+.ptl-slp--centered-card:has(.ptl-slp-bg) .ptl-slp-brand { color: white; }
+.ptl-slp--minimal-corporate { padding-top: 18%; }
+.ptl-slp--minimal-corporate::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 28%; z-index: -3; background: linear-gradient(140deg, var(--ptl-hero), color-mix(in srgb, var(--ptl-hero) 78%, var(--ptl-hd))); }
+.ptl-slp--minimal-corporate .ptl-slp-bg { display: block; bottom: auto; height: 28%; }
+/* Sign-in page: one card per layout with the thumbnail of its own picture (native Cards region, css class ptl-slc) */
+.ptl-slc-img, .ptl-slc-none { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px 6px 0 0; }
+.ptl-slc-none { display: grid; place-content: center; gap: 6px; text-align: center; font-weight: 600; font-size: 13px; background: radial-gradient(circle at 85% 12%, color-mix(in srgb, var(--ptl-acc) 22%, transparent), transparent 50%), linear-gradient(140deg, var(--ptl-hero), color-mix(in srgb, var(--ptl-hero) 78%, var(--ptl-hd))); color: var(--ptl-heroink); }
+.ptl-slc-none .fa { font-size: 22px; }
+.ptl-slc--Y { outline: 2px solid var(--ptl-acc); outline-offset: 2px; border-radius: 8px; }
