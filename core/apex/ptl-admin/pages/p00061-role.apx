@@ -182,6 +182,7 @@ page 61 (
             multiSelection: true
             infiniteScroll: false
             fetchOnSearch: false
+            manualEntriesItem: P61_APP_CODES_MANUAL
         }
         multipleValues {
             type: delimitedList
@@ -213,6 +214,30 @@ page 61 (
         }
         help {
             inlineHelpText: Type to search, pick one or more. Remove one with its x.
+        }
+    )
+
+    pageItem P61_APP_CODES_MANUAL (
+        type: hidden
+        layout {
+            sequence: 51
+            region: @role
+            slot: regionBody
+        }
+    )
+
+    validation p61-app-codes-listed (
+        name: Only listed values in Applications this role grants
+        execution {
+            sequence: 50
+        }
+        validation {
+            type: expression
+            language: plsql
+            plsqlExpression: :P61_APP_CODES_MANUAL is null
+        }
+        error {
+            errorMessage: Applications this role grants: pick values from the list. Typed text that is not in the list is not saved.
         }
     )
 

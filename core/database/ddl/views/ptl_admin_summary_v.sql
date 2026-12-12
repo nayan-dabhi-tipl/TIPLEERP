@@ -36,5 +36,10 @@ select 90, 'Invalid database objects',
   from dual
 union all
 select 100, 'Core version',
-       (select max(iv.module_version) keep (dense_rank last order by iv.id) from ptl_install_version iv)
+       -- Fix C-2: the version of the last numbered upgrade script applied (class code rows carry the baseline 1.0.0)
+       coalesce((select max(iv.module_version) keep (dense_rank last order by iv.script_name)
+                   from ptl_install_version iv
+                  where iv.script_name like 'upgrade/%'
+                    and iv.status = 'OK'),
+                (select max(iv.module_version) keep (dense_rank last order by iv.id) from ptl_install_version iv))
   from dual;

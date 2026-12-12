@@ -354,10 +354,11 @@ YN = [('Yes', 'Y'), ('No', 'N')]
 def multi_combobox(name, label, reg, seq, sql, src):
     """Small fix 1: a native Combobox with multiple values shown as chips, in place of a shuttle. The session value
     stays the colon separated list of codes (same as the shuttle), so the load and save processes are unchanged.
-    Only list values: no manual entries item, and the save APIs refuse a code that is not in the list.
+    Only list values: typed text goes to <item>_MANUAL and is refused (Fix C-2); the save APIs refuse unknown codes.
     Search while typing is the Combobox's own case-insensitive search over the loaded list."""
-    return item(name, 'combobox', label, reg, seq,
-                block('settings', 'multiSelection: true\ninfiniteScroll: false\nfetchOnSearch: false'),
+    combo = item(name, 'combobox', label, reg, seq,
+                block('settings', 'multiSelection: true\ninfiniteScroll: false\nfetchOnSearch: false\n'
+                                  f'manualEntriesItem: {name}_MANUAL'),
                 block('multipleValues', 'type: delimitedList\nseparator: :'),
                 block('lov', 'type: sqlQuery\nsqlQuery:' + code('sql', sql)),
                 template='@/optional-above', source=src,
@@ -365,6 +366,18 @@ def multi_combobox(name, label, reg, seq, sql, src):
         .replace('    appearance {\n        template: @/optional-above\n        templateOptions: #DEFAULT#\n    }',
                  '    appearance {\n        template: @/optional-above\n        templateOptions: #DEFAULT#\n'
                  '        cssClasses: ptl-multi\n    }')
+    # Fix C-2: a list with a display column needs a "Manual Entries Item" (APEX refuses to render the page without
+    # one; displayExtraValues is not a Combobox property in APEXlang). Typed text that is not in the list lands in
+    # <item>_MANUAL and the validation refuses it, so nothing typed is dropped without a word.
+    manual = item(f'{name}_MANUAL', 'hidden', None, reg, seq + 1)
+    check = '\n'.join([f'validation {name.lower().replace("_", "-")}-listed (',
+                       f'    name: Only listed values in {label}',
+                       ind(block('execution', f'sequence: {seq}'), 4),
+                       ind(block('validation', f'type: expression\nlanguage: plsql\nplsqlExpression: :{name}_MANUAL is null'), 4),
+                       ind(block('error', f'errorMessage: {label}: pick values from the list. Typed text that is not '
+                                          'in the list is not saved.'), 4),
+                       ')'])
+    return combo + '\n\n' + manual + '\n\n' + check
 
 
 def switch(name, label, reg, seq, src=None, help_text=None):

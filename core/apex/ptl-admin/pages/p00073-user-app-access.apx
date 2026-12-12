@@ -154,6 +154,7 @@ page 73 (
             multiSelection: true
             infiniteScroll: false
             fetchOnSearch: false
+            manualEntriesItem: P73_USER_APPS_MANUAL
         }
         multipleValues {
             type: delimitedList
@@ -181,6 +182,30 @@ page 73 (
         }
         help {
             inlineHelpText: Type to search, pick one or more. Remove one with its x.
+        }
+    )
+
+    pageItem P73_USER_APPS_MANUAL (
+        type: hidden
+        layout {
+            sequence: 21
+            region: @access
+            slot: regionBody
+        }
+    )
+
+    validation p73-user-apps-listed (
+        name: Only listed values in Applications as App User
+        execution {
+            sequence: 20
+        }
+        validation {
+            type: expression
+            language: plsql
+            plsqlExpression: :P73_USER_APPS_MANUAL is null
+        }
+        error {
+            errorMessage: Applications as App User: pick values from the list. Typed text that is not in the list is not saved.
         }
     )
 
@@ -230,6 +255,7 @@ page 73 (
             multiSelection: true
             infiniteScroll: false
             fetchOnSearch: false
+            manualEntriesItem: P73_ADMIN_APPS_MANUAL
         }
         multipleValues {
             type: delimitedList
@@ -257,6 +283,30 @@ page 73 (
         }
         help {
             inlineHelpText: An application in both lists makes the user App Admin of it.
+        }
+    )
+
+    pageItem P73_ADMIN_APPS_MANUAL (
+        type: hidden
+        layout {
+            sequence: 41
+            region: @access
+            slot: regionBody
+        }
+    )
+
+    validation p73-admin-apps-listed (
+        name: Only listed values in Applications as App Admin
+        execution {
+            sequence: 40
+        }
+        validation {
+            type: expression
+            language: plsql
+            plsqlExpression: :P73_ADMIN_APPS_MANUAL is null
+        }
+        error {
+            errorMessage: Applications as App Admin: pick values from the list. Typed text that is not in the list is not saved.
         }
     )
 

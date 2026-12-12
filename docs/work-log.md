@@ -1301,3 +1301,19 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 - No tests run (project lead's rule). Files: core/database/packages/ptl_access_pkg.pks/.pkb, core/assets/js/ptl-access.js,
   core/assets/dist/ptl-access.1.8.0.min.js, core/tools/build_admin_console.py, core/tools/build-assets.sh,
   core/apex/ptl-admin/*, docs/work-log.md.
+
+## 2026-12-12 - Fix C-2: User app access page error, dashboard core version
+
+- Error YNNRQ9RZ (ptl_error_log id 112, DEMO_ADMIN, page 73, rendering item P73_USER_APPS): APEX "Manual Entries
+  Item needs to be set if the provided LOV has a display value configured". A multi-select Combobox whose list has a
+  display column must name a Manual Entries Item; the same error hit pages 61 and 71 (ids 107, 108, CR-05 helper).
+- Fix in the generator helper `multi_combobox` (pages 61, 71, 73): a hidden item `<item>_MANUAL` as Manual Entries
+  Item and a validation that refuses typed text not in the list (displayExtraValues is not a Combobox property in
+  APEXlang). Pages 75, 76, the Ajax callbacks, ptl_access_pkg and ptl-access.js reviewed: no error of this kind.
+- Dashboard "Core version": `ptl_admin_summary_v` reads the module version of the last numbered upgrade script
+  applied (class code rows are recorded with the baseline 1.0.0). Shows 1.7.0.
+- Errors of the last 7 days: 13 x ERR-1002 on the PTL-PORTAL sign-in page (2026-12-10, unknown request items X02,
+  X03, X04, FOO, P_X01, X1, V sent by APEX_PUBLIC_ROUTER: old probe/test noise, unchanged); 2 x pages 61/71 and
+  4 x page 73 (fixed here).
+- Imported 1102; 0 invalid objects. No tests run (project lead's rule). Files: core/tools/build_admin_console.py,
+  core/apex/ptl-admin/*, core/database/ddl/views/ptl_admin_summary_v.sql, docs/work-log.md.

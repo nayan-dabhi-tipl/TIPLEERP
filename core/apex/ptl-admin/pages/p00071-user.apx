@@ -258,6 +258,7 @@ page 71 (
             multiSelection: true
             infiniteScroll: false
             fetchOnSearch: false
+            manualEntriesItem: P71_ROLE_CODES_MANUAL
         }
         multipleValues {
             type: delimitedList
@@ -289,6 +290,30 @@ page 71 (
         }
         help {
             inlineHelpText: Type to search, pick one or more. Remove one with its x.
+        }
+    )
+
+    pageItem P71_ROLE_CODES_MANUAL (
+        type: hidden
+        layout {
+            sequence: 71
+            region: @user
+            slot: regionBody
+        }
+    )
+
+    validation p71-role-codes-listed (
+        name: Only listed values in Roles of this user
+        execution {
+            sequence: 70
+        }
+        validation {
+            type: expression
+            language: plsql
+            plsqlExpression: :P71_ROLE_CODES_MANUAL is null
+        }
+        error {
+            errorMessage: Roles of this user: pick values from the list. Typed text that is not in the list is not saved.
         }
     )
 
