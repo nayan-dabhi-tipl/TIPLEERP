@@ -39,6 +39,31 @@ page 31 (
         }
     )
 
+    region not-found (
+        name: Application not found
+        type: plSqlDynamicContent
+        layout {
+            sequence: 1
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_registry_pkg.render_app_not_found;
+                end;
+                ```
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: ptl_registry_pkg.app_exists(p_app_code => :P31_APP_CODE) = 'N'
+        }
+    )
+
     region status (
         name: Status
         type: staticContent
@@ -50,6 +75,10 @@ page 31 (
             template: @/standard
             templateOptions: #DEFAULT#
             cssClasses: ptl-card t-Form--stretchInputs
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: ptl_registry_pkg.app_exists(p_app_code => :P31_APP_CODE) = 'Y'
         }
     )
 
@@ -314,6 +343,10 @@ page 31 (
             templateOptions: #DEFAULT#
             cssClasses: ptl-card t-Form--stretchInputs
         }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: ptl_registry_pkg.app_exists(p_app_code => :P31_APP_CODE) = 'Y'
+        }
     )
 
     region schema-body (
@@ -363,6 +396,10 @@ page 31 (
         }
         edit {
             enabled: false
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: ptl_registry_pkg.app_exists(p_app_code => :P31_APP_CODE) = 'Y'
         }
     )
 
@@ -762,6 +799,10 @@ page 31 (
             template: @/standard
             templateOptions: #DEFAULT#
             cssClasses: ptl-card t-Form--stretchInputs
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: ptl_registry_pkg.app_exists(p_app_code => :P31_APP_CODE) = 'Y'
         }
     )
 
@@ -1179,6 +1220,10 @@ page 31 (
         behavior {
             target: {
                 page: APPLICATION
+                clearCache: APPLICATION
+                items: {
+                    P31_APP_CODE: &P31_APP_CODE.
+                }
             }
         }
     )

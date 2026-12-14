@@ -129,7 +129,9 @@ create or replace package ptl_registry_pkg is
    -- Module Admin only.
    procedure provision_app(p_app_code in ptl_app.app_code%type);
 
-   -- The background run, called only by its own scheduler job (refused elsewhere). Part 1 (job PTL_PROV_<code>_1):
+   -- The background run, called only by its own scheduler job (refused elsewhere). Each part first opens an APEX
+   -- session of the Admin Console for p_requested_by, the Module Admin who started the run (fix 2b-2), and checks its
+   -- workspace; a FAILED message ends with the context the job had [workspace ...]. Part 1 (job PTL_PROV_<code>_1):
    -- 2 the robot creates the schema with APP_SCHEMA_QUOTA_MB; 3 the portal grants the objects of
    -- ptl_app_schema_object and the robot makes their synonyms; then it starts part 2 (job PTL_PROV_<code>_2, a new
    -- session that APEX sees the new workspace schema in): 4 the copy of the starter is installed; 5 APP_USERS and
@@ -138,12 +140,17 @@ create or replace package ptl_registry_pkg is
    -- schema made in this run (with its grants and synonyms), and the grants only while the schema is still there;
    -- the status is FAILED "Failed at step N: <error> Undone: <each part and its result>". Never raises.
    procedure run_provision(
-      p_app_code in varchar2,
-      p_part     in varchar2
+      p_app_code     in varchar2,
+      p_part         in varchar2,
+      p_requested_by in varchar2
    );
 
    -- Y while a background run of the application has a scheduler job (waiting or running)
    function provision_running(p_app_code in ptl_app.app_code%type) return varchar2;
+
+   -- Y when an application with this code exists; page 31 shows render_app_not_found otherwise (fix 2b-2)
+   function app_exists(p_app_code in ptl_app.app_code%type) return varchar2;
+   procedure render_app_not_found;
 
    -- Y when the application may be removed: Registered, In setup, Failed, or Provisioning with a stopped run (no
    -- job), and never live

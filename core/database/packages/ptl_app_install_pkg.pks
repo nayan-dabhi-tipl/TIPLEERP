@@ -61,6 +61,17 @@ create or replace package ptl_app_install_pkg is
    -- Y when APEX lists the schema as a parsing schema of the portal's workspace (a diagnostic for a failed install)
    function in_workspace(p_schema in varchar2) return varchar2;
 
+   -- ---------------------------------------------------------------- APEX session of a job (fix 2b-2)
+   -- A scheduler job has no APEX session, and its database session user is not a schema of the workspace (on this
+   -- database the web gateway user that created the job), so apex_application_install.set_workspace refused it
+   -- ("Invalid workspace ID"). open_apex_session creates an APEX session of the Admin Console (ADMIN_APP_ID, page
+   -- HOME) for p_user_name before any other apex_* call and checks that its workspace is WORKSPACE_ID (else
+   -- e_install with the context); in a page request it only checks the page's own session. close_apex_session
+   -- deletes the session it made. workspace_context describes the context for an error message.
+   procedure open_apex_session(p_user_name in varchar2);
+   procedure close_apex_session;
+   function workspace_context return varchar2;
+
    -- ---------------------------------------------------------------- APEX application
    -- Installs a copy of the starter (STARTER_APP_ID, exported with apex_export) into WORKSPACE_NAME with the id
    -- p_app_id, a new offset, the parsing schema p_schema, the name and the alias. Before the install the export gets

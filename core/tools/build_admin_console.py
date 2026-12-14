@@ -253,9 +253,15 @@ def refresh_da(reg):
     )''')
 
 
-def branch(seq, page, name='Branch back', when_button=None):
+def branch(seq, page, name='Branch back', when_button=None, items=None):
+    """items (fix 2b-2): page items the target gets, for example {'P31_APP_CODE': '&P31_APP_CODE.'}; needed for a
+    page whose key item is not kept in session state between requests"""
+    tgt = f'target: {{\n    page: {page}\n}}'
+    if items:
+        it = '\n'.join(f'        {k}: {v}' for k, v in items.items())
+        tgt = f'target: {{\n    page: {page}\n    clearCache: {page}\n    items: {{\n{it}\n    }}\n}}'
     out = ['branch (', f'    name: {name}', ind(block('execution', f'sequence: {seq}'), 4),
-           ind(block('behavior', f'target: {{\n    page: {page}\n}}'), 4)]
+           ind(block('behavior', tgt), 4)]
     if when_button:
         out.append(ind(block('serverSideCondition', f'whenButtonPressed: @{when_button}'), 4))
     out.append(')')
@@ -436,6 +442,12 @@ def with_css(comp, css):
     a = comp.index('    appearance {')
     b = comp.index('\n    }', a)
     return comp[:b] + f'\n        cssClasses: {css}' + comp[b:]
+
+
+def with_cond(comp, cond):
+    """adds a server-side condition block to a region (fix 2b-2)"""
+    assert comp.endswith('\n)')
+    return comp[:-2] + '\n' + ind(cond.strip('\n'), 4) + '\n)'
 
 
 def card(rid, name, seq, css='', dom=None, parent=None, opts=None, template='@/standard'):
@@ -879,8 +891,12 @@ STATUS_ACTIONS = [  # button id, label, action constant, slot, hot, danger, conf
      'Archive this application? It is hidden from every user. Its schema and data are kept.',
      ('live', 'setup', 'registered', 'failed', 'disabled', 'provisioning'), 'Application archived.'),
 ]
+APP_FOUND = cond_expr(f"ptl_registry_pkg.app_exists(p_app_code => :{P}APP_CODE) = 'Y'")
 pages['p00031-application.apx'] = page(31, 'Application', 'APPLICATION', 'Application', [
-    card('status', 'Status', 5),
+    # fix 2b-2: a code that names no application shows a short message instead of an empty form
+    plsql_region('not-found', 'Application not found', 1, "begin\n   ptl_registry_pkg.render_app_not_found;\nend;",
+                 cond=cond_expr(f"ptl_registry_pkg.app_exists(p_app_code => :{P}APP_CODE) = 'N'")),
+    with_cond(card('status', 'Status', 5), APP_FOUND),
     plsql_region('status-body', 'Status details', 10,
                  f"begin\n   ptl_registry_pkg.render_status_card(p_app_code => :{P}APP_CODE);\nend;",
                  template='@/blank-with-attributes', parent='status'),
@@ -899,13 +915,13 @@ pages['p00031-application.apx'] = page(31, 'Application', 'APPLICATION', 'Applic
                                target_page=77, cond=status_is('live', 'setup', 'registered', 'failed', 'provisioning')),
                         77, {'P77_APP_CODE': f'&{P}APP_CODE.'}),
     # Phase 7 step 2b (D-175): the schema of the application, live from the robot when the robot made it
-    card('schema', 'Schema', 7),
+    with_cond(card('schema', 'Schema', 7), APP_FOUND),
     plsql_region('schema-body', 'Schema details', 10,
                  f"begin\n   ptl_registry_pkg.render_schema_card(p_app_code => :{P}APP_CODE);\nend;",
                  template='@/blank-with-attributes', parent='schema'),
-    with_css(region('app', 'Details', 'form', 10, 'body', '@/standard',
+    with_cond(with_css(region('app', 'Details', 'form', 10, 'body', '@/standard',
            block('source', 'location: localDatabase\ntype: sqlQuery\nsqlQuery:' + code('sql', 'select v.app_code, v.app_name, v.description, v.app_group_name, v.apex_app_alias,\n       v.home_page_alias, v.icon_class, v.color_hex, v.display_seq, v.is_active, v.row_version,\n       v.link_status, v.status_code\n  from ptl_admin_app_v v')) + '\n' + block('edit', 'enabled: false')),
-             'ptl-card t-Form--stretchInputs'),
+             'ptl-card t-Form--stretchInputs'), APP_FOUND),
     item(P + 'APP_CODE', 'textField', 'Code', 'app', 10, read_only_when_saved(), required=True, maxlen=30, source=form_src('app', 'APP_CODE', pk=True),
          template='@/required-above', help_text='Capital letters, digits and _. Cannot be changed later.'),
     item(P + 'APP_NAME', 'textField', 'Name', 'app', 20, required=True, maxlen=200, source=form_src('app', 'APP_NAME'),
@@ -937,7 +953,7 @@ pages['p00031-application.apx'] = page(31, 'Application', 'APPLICATION', 'Applic
     item(P + 'STATUS_CODE', 'hidden', None, 'app', 120, source=form_src('app', 'STATUS_CODE')),
     button('cancel', 'Cancel', 'app', 10, slot='close', action='redirect', target_page=30),
     button('save', 'Save', 'app', 20, slot='create', hot=True, cond=cond_item_null(P + 'ROW_VERSION', null=False)),
-    card('logo', 'Logo', 20),
+    with_cond(card('logo', 'Logo', 20), APP_FOUND),
     plsql_region('logo-preview', 'Logo preview', 10, f"begin\n   ptl_admin_pkg.render_app_logo_preview(p_app_code => :{P}APP_CODE);\nend;",
                  template='@/blank-with-attributes', parent='logo'),
     item(P + 'LOGO', 'fileUpload', 'Logo (light mode)', 'logo', 20,
@@ -980,7 +996,7 @@ pages['p00031-application.apx'] = page(31, 'Application', 'APPLICATION', 'Applic
               60 + i * 10, when_button=b, success=succ)
       for i, (b, label, act, _, _, _, _, _, succ) in enumerate(STATUS_ACTIONS)],
     branch(10, 'APPLICATIONS', name='Back to the list after Save', when_button='save'),
-    branch(20, 'APPLICATION', name='Stay on the application'),
+    branch(20, 'APPLICATION', name='Stay on the application', items={'P31_APP_CODE': f'&{P}APP_CODE.'}),
 ], comment=CMT + ' Phase 4 (D-170): the detail page of one application with its status actions (ptl_registry_pkg).')
 
 # 40 Menus (5d)

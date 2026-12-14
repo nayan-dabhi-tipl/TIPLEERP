@@ -1568,3 +1568,26 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 - Files: core/database/packages/{ptl_registry_pkg,ptl_app_install_pkg}.pk[sb], ptl_env_pkg.pkb,
   core/database/admin_setup/README.md, core/assets/{ADMIN_VERSION,js/ptl-admin.js,dist/*},
   core/tools/build_admin_console.py, core/apex/ptl-admin/*, docs/{decision-log.md,work-log.md}.
+
+## 2026-12-14 - Phase 7 fix 2b-2: workspace context in the provisioning job
+
+- Diagnosis (read only) of the Retry of "ZZ Test": job PTL_PROV_ZZ_TEST_1 and _2 both ended SUCCEEDED (the run
+  catches its error); ptl_error_log 118/119: "ORA-20987: APEX - Invalid workspace ID." raised by
+  `apex_application_install.set_workspace` (WWV_FLOW_APPLICATION_INSTALL line 104 -> 95, ptl_app_install_pkg line
+  321), after `apex_util.set_workspace` and `apex_export.get_application` had passed. The job steps' change log rows
+  and the error log show ORDS_PLSQL_GATEWAY as user: the job runs with the web gateway user as session user, no
+  workspace schema, and without an APEX session. APEX listed ERP_ZZ_TEST in the workspace (fix 2b-1 worked); the
+  undo dropped the schema cleanly. State: ZZ_TEST FAILED, no user ERP_ZZ_TEST, no application 1123, no job left.
+- `ptl_app_install_pkg`: `open_apex_session` (apex_session.create_session on the Admin Console page HOME for the
+  Module Admin who started the run, workspace checked against WORKSPACE_ID), `close_apex_session`,
+  `workspace_context`; `install_app` and `remove_app` check the workspace first (no `apex_util.set_workspace`).
+- `ptl_registry_pkg`: `run_provision` gets `p_requested_by` (third job argument), opens the APEX session before any
+  apex_* call, closes it after the run and after the undo; a FAILED message ends with the job's context; new
+  `app_exists` and `render_app_not_found`.
+- Admin Console: page 31 branch "Stay on the application" passes P31_APP_CODE (Retry setup opened an empty page);
+  "Application not found" region instead of an empty form. The other way into page 31 (Register, the list link)
+  already passes the code.
+- Applied with the upgrade runner (4 code files; client data unchanged; refresh read the robot's `get_config`);
+  0 invalid objects; imported 1102. No test, no Retry, no registration, no static check of any kind.
+- Files: core/database/packages/{ptl_app_install_pkg,ptl_registry_pkg}.pk[sb], core/tools/build_admin_console.py,
+  core/apex/ptl-admin/{application.apx,pages/p00031-application.apx}, docs/{decision-log.md,work-log.md}.

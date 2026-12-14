@@ -23,10 +23,12 @@ create or replace package body ptl_registry_pkg is
    co_job_action    constant varchar2(60 char) := 'ptl_registry_pkg.run_provision';
    co_part_schema   constant varchar2(1 char) := '1';
    co_part_app      constant varchar2(1 char) := '2';
-   co_error_max     constant pls_integer := 500;   -- the error part of a FAILED message
-   co_undo_max      constant pls_integer := 450;   -- the Undone part of a FAILED message
+   co_error_max     constant pls_integer := 600;   -- the error part of a FAILED message
+   co_cause_max     constant pls_integer := 280;   -- the database error inside it (the job context follows)
+   co_undo_max      constant pls_integer := 340;   -- the Undone part of a FAILED message
    co_undo_err_max  constant pls_integer := 160;   -- one error inside the Undone part
    co_poll_seconds  constant pls_integer := 5;     -- pages 30 and 31 reload while a run is going on
+   co_page_applications constant varchar2(30 char) := 'APPLICATIONS';   -- Admin Console page 30 (page alias)
 
    -- ---------------------------------------------------------------- helpers
    procedure log_unexpected(p_routine in varchar2, p_context in varchar2 default null) is
@@ -619,8 +621,9 @@ create or replace package body ptl_registry_pkg is
 
    -- creates and starts the job of one part; CREATE_JOB commits
    procedure start_part(
-      p_app_code in varchar2,
-      p_part     in varchar2
+      p_app_code     in varchar2,
+      p_part         in varchar2,
+      p_requested_by in varchar2
    ) is
       l_job varchar2(128 char) := job_name(p_app_code, p_part);
    begin
@@ -628,7 +631,7 @@ create or replace package body ptl_registry_pkg is
          job_name            => l_job,
          job_type            => 'STORED_PROCEDURE',
          job_action          => co_job_action,
-         number_of_arguments => 2,
+         number_of_arguments => 3,
          enabled             => false,
          auto_drop           => true,
          comments            => 'Provisioning of ' || p_app_code || ', part ' || p_part || ' (D-175)'
@@ -636,6 +639,8 @@ create or replace package body ptl_registry_pkg is
       begin
          dbms_scheduler.set_job_argument_value(job_name => l_job, argument_position => 1, argument_value => p_app_code);
          dbms_scheduler.set_job_argument_value(job_name => l_job, argument_position => 2, argument_value => p_part);
+         dbms_scheduler.set_job_argument_value(job_name => l_job, argument_position => 3,
+                                               argument_value => p_requested_by);
          dbms_scheduler.enable(name => l_job);
       exception
          when others then
@@ -781,7 +786,7 @@ create or replace package body ptl_registry_pkg is
       l_step := '1 Start';
       save_progress(l_code, co_status_provisioning, 'Step 2 of 6: creating schema ' || l_schema || '...',
                     'Step 1 of 6: provisioning started by ' || ptl_session_pkg.get_user_name);
-      start_part(l_code, co_part_schema);
+      start_part(l_code, co_part_schema, ptl_session_pkg.get_user_name);
    exception
       when e_not_allowed or e_not_found or e_wrong_status then
          raise;
@@ -793,8 +798,9 @@ create or replace package body ptl_registry_pkg is
    end provision_app;
 
    procedure run_provision(
-      p_app_code in varchar2,
-      p_part     in varchar2
+      p_app_code     in varchar2,
+      p_part         in varchar2,
+      p_requested_by in varchar2
    ) is
       l_code    ptl_app.app_code%type := upper(trim(p_app_code));
       l_status  varchar2(20 char);
@@ -811,6 +817,9 @@ create or replace package body ptl_registry_pkg is
       if p_part not in (co_part_schema, co_part_app) or not in_own_job(l_code, p_part) then
          raise_application_error(co_err_not_allowed, 'run_provision runs only in its own provisioning job.');
       end if;
+      -- before any apex_* call: an APEX session in the portal's workspace for the Module Admin who started the run
+      l_step := case p_part when co_part_schema then '2 Create schema' else '4 Install application' end;
+      ptl_app_install_pkg.open_apex_session(p_user_name => p_requested_by);
       begin
          select a.status_code, a.app_name, a.schema_name, a.apex_app_id, a.apex_app_alias
            into l_status, l_name, l_schema, l_app_id, l_alias
@@ -818,9 +827,11 @@ create or replace package body ptl_registry_pkg is
           where a.app_code = l_code;
       exception
          when no_data_found then
+            ptl_app_install_pkg.close_apex_session;
             return;   -- removed meanwhile: nothing to do
       end;
       if l_status <> co_status_provisioning then
+         ptl_app_install_pkg.close_apex_session;
          return;      -- archived meanwhile: the run stops
       end if;
 
@@ -843,7 +854,7 @@ create or replace package body ptl_registry_pkg is
                        'Step 3 of 6: grants and synonyms for ' || ptl_app_install_pkg.object_list);
          -- part 2 in a new session
          l_step := '4 Install application';
-         start_part(l_code, co_part_app);
+         start_part(l_code, co_part_app, p_requested_by);
       else
          -- 4. the APEX application, a copy of the starter
          l_step := '4 Install application';
@@ -866,12 +877,14 @@ create or replace package body ptl_registry_pkg is
          l_step := '6 Ready';
          save_progress(l_code, co_status_setup, co_msg_ready, 'Step 6 of 6: ready for set-up');
       end if;
+      ptl_app_install_pkg.close_apex_session;
    exception
       when e_not_allowed then
          raise;
       when others then
-         l_error := substr(sqlerrm, 1, co_error_max);
-         log_unexpected(p_routine => 'run_provision', p_context => l_code || ' / step ' || l_step);
+         l_error := substr(sqlerrm, 1, co_cause_max);
+         log_unexpected(p_routine => 'run_provision', p_context => l_code || ' / step ' || l_step || ' / '
+                                                             || ptl_app_install_pkg.workspace_context);
          rollback;
          if l_step = '4 Install application' and p_part = co_part_app then
             -- names the most likely cause of a refused parsing schema
@@ -883,8 +896,27 @@ create or replace package body ptl_registry_pkg is
                   log_unexpected(p_routine => 'run_provision in_workspace', p_context => l_code);
             end;
          end if;
+         -- the context the job had, for the next reader of the message (fix 2b-2)
+         l_error := substr(l_error || ' [' || ptl_app_install_pkg.workspace_context || ']', 1, co_error_max);
+         -- the undo uses the job's APEX session (removing an application needs it); closed afterwards
          save_failure(l_code, l_step, l_error, undo_run(l_code, l_app_id, l_schema, l_made, l_granted));
+         ptl_app_install_pkg.close_apex_session;
    end run_provision;
+
+   function app_exists(p_app_code in ptl_app.app_code%type) return varchar2 is
+      l_count pls_integer;
+   begin
+      select count(*) into l_count from ptl_app a where a.app_code = upper(p_app_code);
+      return case when l_count > 0 then co_yes else co_no end;
+   end app_exists;
+
+   procedure render_app_not_found is
+   begin
+      htp.p('<div class="ptl-note"><span class="fa fa-info-circle ptl-note-icon" aria-hidden="true"></span><div><p>'
+            || esc('Application not found. It may have been removed, or the link did not name an application.')
+            || '</p><p><a href="' || esc(apex_page.get_url(p_page => co_page_applications)) || '">'
+            || esc('Back to Applications') || '</a></p></div></div>');
+   end render_app_not_found;
 
    function can_remove(p_app_code in ptl_app.app_code%type) return varchar2 is
       l_count pls_integer;
