@@ -8,10 +8,18 @@
 --    user PTL_PROVISIONER (NO AUTHENTICATION: nobody can sign in as it) with direct grants only,
 --    tables PTL_PROVISION_LOG and PTL_PROVISION_JOB_RESULT and the package PTL_PROVISION in that schema,
 --    EXECUTE on the package for the portal schema only (no PUBLIC grant).
--- At the end it creates the schema ERP_ZZ_SETUP_TEST through the package, checks it and drops it again (self-test).
+-- It ends with "SETUP OK (steps 1-5)" and "Robot not proven yet - run selftest.sql": the self-test is the separate
+-- script selftest.sql (creates ERP_ZZ_SETUP_TEST through the package, checks it and drops it again).
 -- The names below are the installation values; change them only if the portal team tells you to.
 -- =====================================================================================================================
 set serveroutput on
+
+-- state for the result section: only the end of step 5 sets STEPS_OK, so a block that did not compile or did not
+-- finish can never be reported as OK (also not with a state left over from an earlier run in this session)
+begin
+   dbms_application_info.set_client_info('PTL_SETUP:STARTED');
+end;
+/
 
 declare
    -- ------------------------------------------------------------------ installation values
@@ -85,7 +93,7 @@ declare
    end placeholders;
 begin
    dbms_output.enable(null);
-   dbms_application_info.set_client_info('PTL_SETUP:RUNNING');
+   dbms_application_info.set_client_info('PTL_SETUP:STEPS_RUNNING');
    p('PTL SETUP - ' || to_char(systimestamp, 'YYYY-MM-DD HH24:MI:SS TZR') || ' - run by ' || user);
    if user <> 'ADMIN' then
       raise_application_error(-20800, 'Run setup.sql as ADMIN (now: ' || user || ').');
@@ -658,6 +666,7 @@ end ptl_provision;~');
    if l_count > 0 then
       raise_application_error(-20800, co_robot || ' objects are granted to PUBLIC.');
    end if;
+   dbms_application_info.set_client_info('PTL_SETUP:STEPS_OK');   -- the only place that sets it
 exception
    when others then
       dbms_application_info.set_client_info('PTL_SETUP:FAILED');
@@ -668,144 +677,26 @@ exception
 end;
 /
 
--- ------------------------------------------------------------------ 6. self-test
--- The package is called with dynamic SQL, so this block also runs (and says why it skips) when the package is missing.
-declare
-   co_test   constant varchar2(128) := 'ERP_ZZ_SETUP_TEST';
-   l_state   varchar2(64);
-   l_step    varchar2(200);
-   l_count   pls_integer;
-   l_info    clob;
-   l_caller  varchar2(128);
-   l_ws      varchar2(128);
-   l_mark    number;   -- last log_id of ptl_provision_log before this test
-
-   -- the robot's log lines of this test (every statement with its SQL text); dynamic, the table is the robot's
-   procedure print_log is
-      type t_text is table of varchar2(4000);
-      l_lines t_text;
-   begin
-      execute immediate 'select to_char(l.log_id) || '' '' || rpad(l.action_code, 16) || rpad(l.status_code, 6)'
-                        || ' || l.detail from ptl_provisioner.ptl_provision_log l'
-                        || ' where l.schema_name = :s and l.log_id > :m order by l.log_id'
-         bulk collect into l_lines using co_test, coalesce(l_mark, 0);
-      p('   robot log of this test (ptl_provisioner.ptl_provision_log):');
-      for i in 1 .. l_lines.count loop
-         p('      ' || l_lines(i));
-      end loop;
-   exception
-      when others then
-         p('   (the robot log could not be read: ' || sqlerrm || ')');
-   end print_log;
-
-   procedure p(p_text in varchar2 default null) is
-   begin
-      dbms_output.put_line(p_text);
-   end p;
-
-   procedure check_true(p_ok in boolean, p_what in varchar2) is
-   begin
-      l_step := p_what;
-      if not p_ok then
-         raise_application_error(-20800, 'check failed: ' || p_what);
-      end if;
-      p('   ok: ' || p_what);
-   end check_true;
-
-   procedure call_robot(p_call in varchar2, p_schema in varchar2) is
-   begin
-      execute immediate 'begin ptl_provisioner.ptl_provision.' || p_call || '; end;' using p_schema;
-   end call_robot;
-begin
-   dbms_output.enable(null);
-   dbms_application_info.read_client_info(l_state);
-   p;
-   p('== 6. SELF-TEST ' || rpad('=', 85, '='));
-   if l_state is null or l_state <> 'PTL_SETUP:RUNNING' then
-      p('   skipped: setup did not finish ('
-        || coalesce(l_state, 'run setup.sql as one script with Run Script') || ')');
-      return;
-   end if;
-   l_step := 'read the installation values from the package';
-   execute immediate 'begin :c := ptl_provisioner.ptl_provision.co_caller;'
-                     || ' :w := ptl_provisioner.ptl_provision.co_workspace; end;'
-      using out l_caller, out l_ws;
-   execute immediate 'select max(l.log_id) from ptl_provisioner.ptl_provision_log l' into l_mark;
-
-   -- a test schema left by an earlier failed run is removed first, through the package (so only when the robot made
-   -- it; otherwise the package refuses and the self-test stops here with that message)
-   select count(*) into l_count from dba_users d where d.username = co_test;
-   if l_count > 0 then
-      l_step := 'remove the test schema ' || co_test || ' of an earlier run through the package';
-      call_robot('drop_app_schema(:s)', co_test);
-      p('   removed the test schema of an earlier run');
-   end if;
-
-   l_step := 'create ' || co_test || ' through the package';
-   call_robot('create_app_schema(:s, 10)', co_test);
-   p('   ok: ' || l_step);
-
-   select count(*) into l_count from dba_users d where d.username = co_test and d.authentication_type = 'NONE';
-   check_true(l_count = 1, 'schema exists with NO AUTHENTICATION');
-   select count(*)
-     into l_count
-     from dba_tables d
-    where d.owner = co_test
-      and d.table_name in ('APP_USERS', 'APP_SETTINGS');
-   check_true(l_count = 2, 'tables APP_USERS and APP_SETTINGS exist');
-   select count(*)
-     into l_count
-     from dba_tab_privs d
-    where d.owner = co_test
-      and d.grantee = l_caller
-      and d.privilege in ('SELECT', 'INSERT', 'UPDATE', 'DELETE');
-   check_true(l_count = 8, 'SELECT, INSERT, UPDATE, DELETE on both tables for ' || l_caller);
-   select count(*) into l_count from dba_proxies d where d.proxy = l_caller and d.client = co_test;
-   check_true(l_count = 1, 'proxy CONNECT THROUGH ' || l_caller);
-   l_step := 'schema_info';
-   execute immediate 'begin :i := ptl_provisioner.ptl_provision.schema_info(:s); end;' using out l_info, co_test;
-   p('   schema_info: ' || dbms_lob.substr(l_info, 400, 1));
-   check_true(json_value(l_info, '$.inWorkspace') = 'true', 'assigned to APEX workspace ' || l_ws);
-
-   l_step := 'drop ' || co_test || ' through the package';
-   call_robot('drop_app_schema(:s)', co_test);
-   select count(*) into l_count from dba_users d where d.username = co_test;
-   check_true(l_count = 0, 'test schema dropped again');
-   print_log;
-   p('SELF-TEST OK');
-exception
-   when others then
-      dbms_application_info.set_client_info('PTL_SETUP:FAILED');
-      p('SELF-TEST FAILED at step "' || l_step || '":');
-      p('   ' || sqlerrm);
-      print_log;
-      -- remove the test schema when the robot made it (best effort; the next run removes it otherwise)
-      begin
-         select count(*) into l_count from dba_users d where d.username = co_test;
-         if l_count > 0 then
-            call_robot('drop_app_schema(:s)', co_test);
-            p('   the test schema was dropped again');
-         end if;
-      exception
-         when others then
-            p('   the test schema could not be dropped: ' || sqlerrm);
-      end;
-      p('The robot is installed but not proven. Send this whole output to the portal team.');
-end;
-/
-
--- ------------------------------------------------------------------ 7. result
+-- ------------------------------------------------------------------ 6. result
+-- OK only when the step 1-5 block reached its end. The self-test is selftest.sql: until it says SELF-TEST OK the robot
+-- is not proven.
 declare
    l_state varchar2(64);
 begin
    dbms_application_info.read_client_info(l_state);
    dbms_output.put_line(null);
-   dbms_output.put_line('== 7. RESULT ' || rpad('=', 88, '='));
-   if l_state = 'PTL_SETUP:RUNNING' then
-      dbms_output.put_line('SETUP OK');
-      dbms_output.put_line('Send this whole output to the portal team.');
+   dbms_output.put_line('== 6. RESULT ' || rpad('=', 88, '='));
+   if l_state = 'PTL_SETUP:STEPS_OK' then
+      dbms_output.put_line('SETUP OK (steps 1-5)');
+      dbms_output.put_line('Robot not proven yet - run selftest.sql (as ADMIN, Run Script) and send both outputs.');
    else
-      dbms_output.put_line('SETUP NOT OK (' || coalesce(l_state, 'unknown state') || ') - see the messages above.');
+      dbms_output.put_line('SETUP NOT OK (' || case coalesce(l_state, '-')
+                              when 'PTL_SETUP:STARTED' then 'the step 1-5 block did not run: see the error above'
+                              when 'PTL_SETUP:STEPS_RUNNING' then 'the step 1-5 block did not finish'
+                              when 'PTL_SETUP:FAILED' then 'stopped: see SETUP STOPPED above'
+                              else 'unknown state ' || coalesce(l_state, '(none)')
+                           end || ').');
+      dbms_output.put_line('Send this whole output to the portal team.');
    end if;
    dbms_application_info.set_client_info(null);
 end;

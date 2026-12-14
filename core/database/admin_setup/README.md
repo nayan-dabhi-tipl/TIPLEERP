@@ -1,6 +1,6 @@
 # One-time ADMIN setup of the ERP portal (the provisioning "robot")
 
-For the database administrator. Three scripts, run once, signed in as **ADMIN**. Decision D-173.
+For the database administrator. Four scripts, run in this order, signed in as **ADMIN**. Decision D-173.
 
 ## Why
 
@@ -16,9 +16,16 @@ locked "robot" that can do exactly that and nothing more. The portal calls the r
 - `setup.sql`: creates the user `PTL_PROVISIONER` **with no password** (`NO AUTHENTICATION`). It gives the user only the
   privileges it needs, as direct grants, plus `APEX_ADMINISTRATOR_ROLE` and (optional) `SELECT_CATALOG_ROLE` for its
   scheduler jobs only (see "Direct grants, dictionary and APEX" below). It creates two log tables
-  and the package `PTL_PROVISIONER.PTL_PROVISION`, and grants EXECUTE on that package to `WKSP_TIPLERP` only. Then it
-  runs a self-test: it creates the schema `ERP_ZZ_SETUP_TEST` through the package, checks it and drops it again. It ends
-  with `SETUP OK`. It is safe to run again, also after a run that stopped half way (see "Running it again").
+  and the package `PTL_PROVISIONER.PTL_PROVISION`, and grants EXECUTE on that package to `WKSP_TIPLERP` only. It ends
+  with `SETUP OK (steps 1-5)` and `Robot not proven yet - run selftest.sql`, or with `SETUP NOT OK (...)`. It prints OK
+  only when all five steps ran to the end. It is safe to run again, also after a run that stopped half way (see
+  "Running it again").
+- `selftest.sql`: proves the robot. It creates the schema `ERP_ZZ_SETUP_TEST` through the package, checks it (no
+  password, quota, developer privileges, proxy through `WKSP_TIPLERP`, APEX workspace `TIPLERP`, both tables and their
+  grants, `schema_info`), drops it again through the package and checks that it is gone and out of the workspace. It
+  prints the robot's log lines of the run and ends with exactly `SELF-TEST OK` or
+  `SELF-TEST FAILED at <step>: <error> / SQL: <statement>`. It can be run on its own, as often as needed, without
+  running setup.sql again.
 - `uninstall.sql`: removes `PTL_PROVISIONER` and everything it owns. It refuses while an `ERP_` schema made by the robot
   still exists (it lists them).
 
@@ -44,7 +51,9 @@ The package can do only four things:
 1. Sign in to Database Actions as **ADMIN** and open **SQL**.
 2. Open `precheck.sql` (or paste its content), then click **Run Script** (F5), not "Run Statement".
 3. Copy the whole **Script Output** and send it to the portal team. Continue only when it says `PRECHECK RESULT: OK`.
-4. Do the same with `setup.sql`. It should end with `SELF-TEST OK` and `SETUP OK`. Send the output back.
+4. Do the same with `setup.sql`. It should end with `SETUP OK (steps 1-5)`. Send the output back.
+5. Do the same with `selftest.sql`. It should end with `SELF-TEST OK`. Send the output back. Only then is the robot
+   proven.
 
 Run each script as one script, with Run Script. If it stops, it says at which step and why. Nothing after that step is
 done. Fix the cause or send the output, then run it again.
@@ -62,9 +71,9 @@ the package is compiled again with `create or replace`. If the package does not 
 compile error itself (type, line, position, text from `dba_errors`) and stops with `SETUP STOPPED`; send that output.
 `precheck.sql` also shows the state of an earlier run (package status, number of compile errors, roles of the robot).
 
-A test schema `ERP_ZZ_SETUP_TEST` left by an earlier run is removed first, through the package (so only when the robot
-made it). Every statement the robot runs on a new schema is written to `PTL_PROVISIONER.PTL_PROVISION_LOG` on its own
-line (step, `OK` or the error, and the SQL text, at most 1000 characters); the self-test prints these lines, so a failure
+When setup.sql already said `SETUP OK (steps 1-5)`, only `selftest.sql` needs to run (again). It removes a test schema
+`ERP_ZZ_SETUP_TEST` left by an earlier run first, through the package (so only when the robot made it). Every statement the robot runs on a new schema is written to `PTL_PROVISIONER.PTL_PROVISION_LOG` on its own
+line (step, `OK` or the error, and the SQL text, at most 1000 characters); selftest.sql prints these lines, so a failure
 shows the exact statement.
 
 ## Which privilege each statement on a new schema uses
@@ -104,7 +113,7 @@ job owned by `PTL_PROVISIONER`**. A job runs with the default roles of its owner
 dictionary query), writes its result to the table `PTL_PROVISION_JOB_RESULT`, and is dropped automatically. The package waits up to
 120 seconds for the result.
 
-Nobody can use the role in any other way: the robot has no password and no session of its own. The self-test proves
+Nobody can use the role in any other way: the robot has no password and no session of its own. selftest.sql proves
 that the job approach works on this database. If the self-test fails at the APEX step, send the output; do not
 work around it.
 

@@ -1461,3 +1461,22 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 - Files: core/database/admin_setup/{README.md,precheck.sql,setup.sql}, core/database/packages/ptl_registry_pkg.pkb,
   core/database/install/install_core.sql, core/tools/core_clean_allowlist.txt,
   clients/dcm/data/ptl_config_param_dcm_data.sql, docs/decision-log.md, docs/work-log.md.
+
+## 2026-12-14 - Phase 7 step 1 fix 3: separate self-test, honest result
+
+- Files only: nothing was run, no ADMIN connection, no database change, no tests.
+- Third ADMIN run: steps 1-5 done; the self-test block did not compile (PLS-00313 'P' not declared): its helper
+  `print_log` called `p`, which was declared after it. The result section still said SETUP OK, because it trusted a
+  state flag set at the start of the step block.
+- New `core/database/admin_setup/selftest.sql`, runnable on its own as ADMIN (Run Script): removes a leftover
+  ERP_ZZ_SETUP_TEST through the package, creates it through create_app_schema, checks no password, quota, the 10
+  developer privileges, proxy, APEX workspace, tables and grants, schema_info, drops it through drop_app_schema and checks
+  it is gone and out of the workspace, prints the robot log lines of the run; last line exactly `SELF-TEST OK` or
+  `SELF-TEST FAILED at <step>: <error> / SQL: <statement>` (a block that did not run gives FAILED too). Every helper is
+  declared before use; the package is called only dynamically; log lines are capped at 4000 characters.
+- `setup.sql`: the self-test block is removed; a first block resets the state, only the end of step 5 sets STEPS_OK,
+  and the result prints `SETUP OK (steps 1-5)` + `Robot not proven yet - run selftest.sql`, else `SETUP NOT OK (...)`.
+- Review of precheck.sql, setup.sql (steps 1-5, package source) and uninstall.sql for the same kind of mistake: no
+  other undeclared name, scope, END or quoting error found; the one more fix is the 4000-character cap of the log lines.
+- README: script order precheck -> setup -> selftest; D-173 sentence on the self-test updated.
+- Files: core/database/admin_setup/{README.md,setup.sql,selftest.sql}, docs/decision-log.md, docs/work-log.md.
