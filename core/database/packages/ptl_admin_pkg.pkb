@@ -1390,16 +1390,10 @@ create or replace package body ptl_admin_pkg is
          raise_application_error(co_err_duplicate, 'Another application already uses the alias ' || l_alias || '.');
       end if;
       if p_row_version is null then
-         select count(*) into l_count from ptl_app a where a.app_code = l_code;
-         if l_count > 0 then
-            raise_application_error(co_err_duplicate, 'An application with code ' || l_code || ' already exists.');
-         end if;
-         insert into ptl_app (app_code, app_name, description, app_group_name, apex_app_alias, home_page_alias,
-                              icon_class, color_hex, display_seq, is_active)
-         values (l_code, trim(p_app_name), trim(p_description), trim(p_app_group_name), l_alias, l_home,
-                 trim(p_icon_class), l_color, p_display_seq, l_active);
-         log_create('ptl_app', l_key, trim(p_app_name) || ' (' || l_alias || ')');
-         return;
+         -- Phase 6 (D-177): a new application comes only from ptl_registry_pkg (Register application); this
+         -- procedure changes the details of an existing one
+         refuse('A new application is created with Register application. Here only an existing application can '
+                || 'be changed.');
       end if;
       begin
          select a.app_name, a.description, a.app_group_name, a.apex_app_alias, a.home_page_alias, a.icon_class,

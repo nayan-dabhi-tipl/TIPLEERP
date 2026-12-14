@@ -53,6 +53,7 @@ create or replace package ptl_registry_pkg is
    co_err_not_found     constant pls_integer := -20703;
    co_err_no_app_id     constant pls_integer := -20704;
    co_err_wrong_status  constant pls_integer := -20705;
+   co_err_entry         constant pls_integer := -20706;   -- an insert into ptl_app outside this package (D-177)
    e_not_allowed   exception;
    e_invalid_value exception;
    e_not_found     exception;
@@ -63,6 +64,8 @@ create or replace package ptl_registry_pkg is
    pragma exception_init(e_not_found, -20703);
    pragma exception_init(e_no_app_id, -20704);
    pragma exception_init(e_wrong_status, -20705);
+   e_entry         exception;
+   pragma exception_init(e_entry, -20706);
 
    -- The text of a status for the Admin Console (Registered, Provisioning, In setup, Live, ...)
    function status_label(p_status_code in varchar2) return varchar2 deterministic;
@@ -112,6 +115,37 @@ create or replace package ptl_registry_pkg is
       p_admin_password  in varchar2,
       p_theme_value     in varchar2
    ) return ptl_app.app_code%type;
+
+   -- ---------------------------------------------------------------- single entry point (Phase 6, D-177)
+   -- A ptl_app row is created only by this package: register_app (Register application in the Admin Console, every
+   -- new business application) and add_repo_app (an application whose APEX source is kept in the repository). The
+   -- trigger ptl_app_entry_bi refuses every other insert (e_entry); insert_allowed tells it whether this package is
+   -- inserting right now. ptl_admin_pkg.save_app only updates existing rows.
+   function insert_allowed return varchar2;
+
+   -- Y when a provisioning run of this portal created the schema (its step 2 line is in the change log); the health
+   -- check (ptl_health_pkg) treats any other schema with the prefix as external and never touches it
+   function made_by_portal(p_schema in varchar2) return varchar2;
+
+   -- An application kept in the repository (its APEX application is made with core/tools/new_app.py and imported
+   -- with tools/apex_import.sh): used by new_app.py --register, the client list loader (ptl_loader_pkg), the demo
+   -- data (samples/demo) and the tests. Inserts the row only when the code is new and returns its id; an existing
+   -- row is returned unchanged. The status follows is_active (no lifecycle, as every row from before 1.9.0: LIVE or
+   -- DISABLED). Refused in an APEX session (pages use register_app) and for a core alias (PTL-...), a bad code or an
+   -- alias or App ID another application uses.
+   function add_repo_app(
+      p_app_code        in ptl_app.app_code%type,
+      p_app_name        in ptl_app.app_name%type,
+      p_apex_app_alias  in ptl_app.apex_app_alias%type,
+      p_icon_class      in ptl_app.icon_class%type,
+      p_color_hex       in ptl_app.color_hex%type,
+      p_display_seq     in ptl_app.display_seq%type,
+      p_description     in ptl_app.description%type default null,
+      p_app_group_name  in ptl_app.app_group_name%type default null,
+      p_home_page_alias in ptl_app.home_page_alias%type default null,
+      p_is_active       in ptl_app.is_active%type default 'Y',
+      p_apex_app_id     in ptl_app.apex_app_id%type default null
+   ) return ptl_app.id%type;
 
    -- Admin Console markup (escaped, D-063 route R3): the status card of the application page (badge, next step,
    -- App ID, schema, registration) and the read-only list "What the new app gets" of Register application

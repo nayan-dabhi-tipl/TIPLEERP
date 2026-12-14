@@ -59,13 +59,10 @@ begin
    insert into ptl_role (role_code, role_name, is_active) values (co_role, 'ZZ menu test role', 'Y')
    returning id into l_role_id;
    insert into ptl_user_role (user_id, role_id) values (l_user_id, l_role_id);
-   insert into ptl_app (app_code, app_name, apex_app_alias, icon_class, color_hex, display_seq)
-   values (co_app_a, 'ZZ menu test A', 'ZZMS-A', 'fa-cube', '#000000', 998)
-   returning id into l_app_id;
+   -- Phase 6 (D-177): a ptl_app row is created only through ptl_registry_pkg (trigger ptl_app_entry_bi)
+   l_app_id := ptl_registry_pkg.add_repo_app(co_app_a, 'ZZ menu test A', 'ZZMS-A', 'fa-cube', '#000000', 998);
    insert into ptl_role_app (role_id, app_id) values (l_role_id, l_app_id);
-   insert into ptl_app (app_code, app_name, apex_app_alias, icon_class, color_hex, display_seq)
-   values (co_app_b, 'ZZ menu test B', 'ZZMS-B', 'fa-cube', '#000000', 999)
-   returning id into l_app_id;
+   l_app_id := ptl_registry_pkg.add_repo_app(co_app_b, 'ZZ menu test B', 'ZZMS-B', 'fa-cube', '#000000', 999);
    insert into ptl_role_app (role_id, app_id) values (l_role_id, l_app_id);
 
    -- the lookup texts of upgrade 0011

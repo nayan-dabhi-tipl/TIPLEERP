@@ -31,6 +31,30 @@ page 1 (
         }
     )
 
+    region health (
+        name: Health
+        type: plSqlDynamicContent
+        layout {
+            sequence: 3
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_health_pkg.render_overview_tile;
+                end;
+                ```
+        }
+        security {
+            authorizationScheme: @ptl-module-admin
+        }
+    )
+
     region summary (
         name: Overview
         type: classicReport

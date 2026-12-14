@@ -141,26 +141,26 @@ create or replace package body ptl_loader_pkg is
          if l_other > 0 then
             refuse('alias ' || a.alias || ' is already used by another application');
          end if;
-         merge into ptl_app t
-         using (
-            select a.code as app_code, a.name as app_name, a.description as description, upper(a.alias) as apex_app_alias,
-                   a.icon as icon_class, a.color as color_hex, a.seq as display_seq
-              from dual
-         ) s
-         on (t.app_code = s.app_code)
-         when matched then
-            -- icon and colour are set only when the application is new: a later choice (client data script, admin)
-            -- is never overwritten by a second load (D-135)
-            update set t.app_name       = s.app_name,
-                       t.description    = s.description,
-                       t.apex_app_alias = s.apex_app_alias,
-                       t.display_seq    = s.display_seq,
-                       t.is_active      = co_yes
-         when not matched then
-            insert (app_code, app_name, description, apex_app_alias, home_page_alias, icon_class, color_hex, display_seq,
-                    is_active)
-            values (s.app_code, s.app_name, s.description, s.apex_app_alias, ptl_shell_pkg.co_home_page_alias, s.icon_class,
-                    s.color_hex, s.display_seq, co_yes);
+         -- an application that is loaded again keeps its icon and colour (a later choice is never overwritten by a
+         -- second load, D-135); a new application is created only through ptl_registry_pkg (Phase 6, D-177)
+         update ptl_app t
+            set t.app_name       = a.name,
+                t.description    = a.description,
+                t.apex_app_alias = upper(a.alias),
+                t.display_seq    = a.seq,
+                t.is_active      = co_yes
+          where t.app_code = a.code;
+         if sql%rowcount = 0 then
+            l_app_id := ptl_registry_pkg.add_repo_app(
+                           p_app_code       => a.code,
+                           p_app_name       => a.name,
+                           p_apex_app_alias => upper(a.alias),
+                           p_icon_class     => a.icon,
+                           p_color_hex      => a.color,
+                           p_display_seq    => a.seq,
+                           p_description    => a.description
+                        );
+         end if;
          select x.id
            into l_app_id
            from ptl_app x

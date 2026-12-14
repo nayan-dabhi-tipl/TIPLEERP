@@ -36,6 +36,7 @@ open the record again and repeat your change.
 | Parameters | Configuration values, checked against their rules (number range, list, pattern). |
 | Feature switches | Turn optional portal features on or off. |
 | Hooks | Client procedures that the core calls at fixed points (for the client's developer). |
+| Health check | Run check lists what needs attention: unregistered or missing APEX applications, schemas, stopped set-ups, App IDs. Mark as known with a reason. |
 | Change log | Every change made in the console, newest first, with filters. |
 
 ## 3. Branding
@@ -109,7 +110,8 @@ Every application uses the same sign-in page; its layout is chosen here for the 
 - **APEX application:** choose an application of the workspace. You may also enter an alias of an application that is
   **not built yet**: the tile and all its menus then open the **Coming soon** page. When the developer later creates
   the APEX application with that alias, the links work without any change here.
-- New APEX applications are created by the developer with `new_app.py` (see the Developer Guide), never in the console.
+- A new application is made with **Register application** (D-177); the application page changes existing ones only.
+  Applications kept in the repository are made by the developer with `new_app.py --register` (see the Developer Guide).
 - **Deactivate** hides the application for everyone; nothing is deleted, its history stays.
 - **Order** is the position on the portal strip; **Colour** is a `#rrggbb` value; **Icon** is a Font APEX class
   (`fa-...`).
@@ -160,6 +162,33 @@ Every application uses the same sign-in page; its layout is chosen here for the 
   - A hook that fails is logged and the portal continues; after HOOK_MAX_FAILURES failures in a row it is switched
     off. A hook slower than HOOK_SLOW_MS is logged as slow.
   - Only the POST_AUTH point may refuse a sign-in when the hook fails ("Deny on error"); every other point continues.
+
+## 8a. Health check
+
+System > **Health check** (Module Admin only). **Run check** looks at the applications, the APEX applications of the
+workspace, the schemas with the application prefix and the App IDs. It only reads; it never creates, changes, grants
+or drops anything. The Dashboard tile "Health: N errors, N warnings" shows the result of the last run.
+
+| Finding | Severity | Action |
+|---|---|---|
+| Unregistered APEX application (in the workspace, no application uses it; core applications left out) | Warning | Register / link (Register application with Link to an existing application pre-selected) |
+| Sample application (alias DEMO-...) not registered | Info | Register / link |
+| APEX application missing for an application in set-up | Error | Open application (Retry setup or Remove application) |
+| APEX application missing for a live application | Warning | Mark as known |
+| Robot schema without application (the portal created it, nothing uses it) | Warning | Mark as known |
+| External schema - not managed by the portal (has the prefix, not created by the portal) | Info | Mark as known only; the portal never touches it |
+| Schema problem (missing, not in the workspace, no proxy, a grant or synonym of the portal objects missing) | Error | Open application, or Mark as known for a live one |
+| Provisioning stopped (no job for 5 minutes) | Error | Open application |
+| App ID outside APP_ID_RANGE | Warning | Open application, or Mark as known for a live one |
+| One APEX application used by two applications | Error | Mark as known |
+
+**Mark as known** asks for a reason; the finding is then shown greyed as Known and not counted. **Unmark** counts it
+again. Both are in the Change log. Applications that are disabled or archived are not reported. There is no delete
+or drop button on this page.
+
+**New applications** are made only with **Register application**. The Applications page changes existing ones only;
+the database refuses any other insert (ORA-20706). Applications kept in the repository (made with `new_app.py`,
+the client list loader and the demo data) use `ptl_registry_pkg.add_repo_app` from SQLcl, never from a page.
 
 ## 9. What the console never does
 

@@ -201,7 +201,8 @@ create or replace package ptl_admin_pkg is
    function contrast_report(p_tokens_json in clob) return t_contrast pipelined;
 
    -- ---------------------------------------------------------------- 5c applications
-   -- p_row_version null = create
+   -- changes the details of an existing application; p_row_version null (create) is refused since Phase 6: a new
+   -- application comes only from ptl_registry_pkg (D-177)
    procedure save_app(
       p_app_code        in ptl_app.app_code%type,
       p_app_name        in ptl_app.app_name%type,

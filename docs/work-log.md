@@ -1619,3 +1619,27 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 - Files: core/database/{ddl/jobs/ptl_provision_jobs.sql,baseline/manifest.txt,admin_setup/README.md},
   core/database/packages/{ptl_app_install_pkg,ptl_registry_pkg}.pk[sb], core/tools/build_admin_console.py,
   core/apex/ptl-admin/{application.apx,pages/p00031-application.apx}, docs/{decision-log.md,work-log.md}.
+
+## 2026-12-14 - Phase 6: health check and applications only through registration (D-177)
+
+- Inventory of every insert into `ptl_app`: `ptl_registry_pkg.register_app` (kept), `ptl_admin_pkg.save_app` create
+  branch (now refused), `ptl_loader_pkg.apply_lists` merge (now update, or `add_repo_app`), `core/tools/new_app.py`
+  `register()` (now `add_repo_app`), `samples/demo/data/ptl_app_data.sql` (now 30 `add_repo_app` calls), the tests
+  (`module_v1_admin_tests.sql` AC-07 with new AC-07a, `module_v2_menu_tests.sql`, `module_v2_hook_tests.sql`,
+  `module_v2b_brand_tests.sql`, `tools/test/shoot_premium.js`, `tools/test/check_theme_coverage.js`, the JS cleanups
+  also remove the change log row), `core/tools/restore_client_data.py` (trigger off during its merge), the historical
+  `clients/dcm/migration/migrate_dcm_to_ptl.sql` (left, never run again). `ptl_app_icon_dcm_data.sql` only updates.
+- `ptl_registry_pkg`: `insert_allowed`, `add_repo_app`, `made_by_portal`, `schema_step_text`; new trigger
+  `ptl_app_entry_bi` (ORA-20706). Manifest: loader body after the registry spec.
+- Upgrade `0019_health_check.sql` (core 1.12.0): `ptl_health_run`, `ptl_health_finding`, `ptl_health_known` with audit
+  triggers; `ptl_health_pkg`, view `ptl_admin_health_v`; table registry updated.
+- Admin Console: page 84 Health check, page 89 Mark as known, System nav entry, Dashboard tile; `ptl-admin.css`
+  badges and summary (ADMIN_VERSION 1.14.0).
+- Applied with the upgrade runner (0019 + code; client data unchanged; 0 invalid objects); imported 1102. No test,
+  no check run, no registration, nothing provisioned.
+- Files: core/database/{upgrade/0019_health_check.sql,ddl/triggers/ptl_app_entry_bi.sql,ddl/triggers/ptl_health_*_biu.sql,
+  ddl/views/ptl_admin_health_v.sql,baseline/manifest.txt,ptl_table_owner.csv,VERSION},
+  core/database/packages/{ptl_health_pkg,ptl_registry_pkg,ptl_admin_pkg}.pk[sb], ptl_loader_pkg.pkb,
+  core/tools/{build_admin_console.py,new_app.py,restore_client_data.py}, core/assets (css, dist, ADMIN_VERSION),
+  core/apex/ptl-admin, samples/demo/data/ptl_app_data.sql, core/database/tests, tools/test, core/docs/admin-guide.md,
+  docs/{decision-log.md,change-requests.md,work-log.md}.

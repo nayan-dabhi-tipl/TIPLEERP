@@ -159,15 +159,22 @@ def run_import(app_id, out, validate_only):
 
 
 def register(a):
-    """Inserts the ptl_app row only when no row has this code or alias; never updates (D-087 upgrade rule 3 style)."""
+    """Adds the ptl_app row only when no row has this code or alias; never updates (D-087 upgrade rule 3 style).
+    Phase 6 (D-177): a row is created only through ptl_registry_pkg (trigger ptl_app_entry_bi); an application kept in
+    the repository uses ptl_registry_pkg.add_repo_app (checks the code, the alias and the App ID, writes the change
+    log)."""
     where = 'app_code = %s or upper(apex_app_alias) = %s' % (q(a.code), q(a.alias))
     if int(sqlcl('select count(*) from ptl_app where %s;' % where)[0]) > 0:
         return 'row exists, unchanged (never updated)'
-    sqlcl('insert into ptl_app (app_code, app_name, apex_app_alias, icon_class, color_hex, display_seq)\n'
-          'select %s, %s, %s, %s, %s, %s from dual\n where not exists (select null from ptl_app where %s);\ncommit;' % (
-              q(a.code), q(a.name), q(a.alias), q(a.icon), q(a.color),
-              str(a.seq) if a.seq else '(select coalesce(max(display_seq), 0) + 10 from ptl_app)', where))
-    return 'row inserted'
+    seq = str(a.seq) if a.seq else 'null'
+    sqlcl('declare\n   l_id  ptl_app.id%%type;\n   l_seq ptl_app.display_seq%%type := %s;\nbegin\n'
+          '   if l_seq is null then\n      select coalesce(max(p.display_seq), 0) + 10 into l_seq from ptl_app p;\n'
+          '   end if;\n'
+          '   l_id := ptl_registry_pkg.add_repo_app(\n      p_app_code       => %s,\n      p_app_name       => %s,\n'
+          '      p_apex_app_alias => %s,\n      p_icon_class     => %s,\n      p_color_hex      => %s,\n'
+          '      p_display_seq    => l_seq,\n      p_apex_app_id    => %d\n   );\n   commit;\nend;\n/' % (
+              seq, q(a.code), q(a.name), q(a.alias), q(a.icon), q(a.color), a.id))
+    return 'row added (ptl_registry_pkg.add_repo_app)'
 
 
 def main(argv=None):

@@ -43,7 +43,9 @@ async function cleanup(starterCode) {
     `delete from ptl_role_app where role_id in (select id from ptl_role where role_code = '${ROLE}');\n` +
     `delete from ptl_role where role_code = '${ROLE}';\n` +
     `delete from ptl_activity_log where app_id in (select id from ptl_app where app_code = '${starterCode}');\n` +
-    `delete from ptl_app where app_code = '${starterCode}' and description = 'ZZTC temporary row';\ncommit;`);
+    `delete from ptl_app where app_code = '${starterCode}' and description = 'ZZTC temporary row';\n` +
+    // Phase 6 (D-177): add_repo_app writes a change log row for the temporary application
+    `delete from ptl_change_log where table_name = 'ptl_app' and business_key = '${starterCode}';\ncommit;`);
 }
 
 async function axe(page) {
@@ -131,8 +133,10 @@ function defaultColours(page) {
   try {
     await cleanup(starterCode);
     await db.run(
-      `insert into ptl_app (app_code, app_name, description, apex_app_alias, icon_class, color_hex, display_seq) ` +
-      `values ('${starterCode}', 'ZZ theme coverage', 'ZZTC temporary row', '${starter.toUpperCase()}', 'fa-adjust', '#1f2937', 999);\n` +
+      // Phase 6 (D-177): a ptl_app row is created only through ptl_registry_pkg (trigger ptl_app_entry_bi)
+      `declare l_id number; begin l_id := ptl_registry_pkg.add_repo_app(p_app_code => '${starterCode}', ` +
+      `p_app_name => 'ZZ theme coverage', p_apex_app_alias => '${starter.toUpperCase()}', p_icon_class => 'fa-adjust', ` +
+      `p_color_hex => '#1f2937', p_display_seq => 999, p_description => 'ZZTC temporary row'); end;\n/\n` +
       `insert into ptl_role (role_code, role_name) values ('${ROLE}', 'ZZ theme coverage');\n` +
       `insert into ptl_role_app (role_id, app_id) select r.id, a.id from ptl_role r cross join ptl_app a ` +
       `where r.role_code = '${ROLE}' and a.app_code = '${starterCode}';\n` +

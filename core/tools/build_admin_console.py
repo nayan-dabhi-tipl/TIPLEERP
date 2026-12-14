@@ -316,6 +316,9 @@ def ir(rid, name, seq, sql, cols, link=None, slot='body', link_icon=None):
              ind(block('heading', f'heading: {head}'), 8), ind(block('layout', f'sequence: {i}'), 8)]
         if kind == 'html':
             c.append(ind(block('security', 'escapeSpecialChars: true'), 8))
+        if kind == 'markup':
+            # Phase 6 (D-177): markup a package built and escaped itself (D-063 route R3), for example action links
+            c.append(ind(block('security', 'escapeSpecialChars: false'), 8))
         c.append('    )')
         out.append('\n'.join(c))
     out.append(')')
@@ -353,13 +356,16 @@ PAGE_AUTH = {1: None, 75: 'ptl-app-admin', 76: 'ptl-app-admin', 77: 'ptl-app-adm
 # UI fix 1: icon and subtitle of the page heading (Hero region) of every normal page (docs/ui-standard.md)
 PAGE_ICON = {1: 'fa-dashboard', 10: 'fa-image', 11: 'fa-sign-in', 20: 'fa-paint-brush', 21: 'fa-palette',
              30: 'fa-cubes', 40: 'fa-bars', 42: 'fa-refresh', 50: 'fa-tags', 60: 'fa-key', 70: 'fa-user',
-             31: 'fa-cube', 32: 'fa-plus-circle', 73: 'fa-user-plus', 75: 'fa-users', 77: 'fa-gear', 80: 'fa-sliders', 82: 'fa-server', 85: 'fa-toggle-on', 87: 'fa-plug', 90: 'fa-history'}
-NARROW_PAGES = {31, 32, 73, 75, 77}
+             31: 'fa-cube', 32: 'fa-plus-circle', 73: 'fa-user-plus', 75: 'fa-users', 77: 'fa-gear', 80: 'fa-sliders', 82: 'fa-server', 84: 'fa-heartbeat', 89: 'fa-flag-o', 85: 'fa-toggle-on', 87: 'fa-plug', 90: 'fa-history'}
+NARROW_PAGES = {31, 32, 73, 75, 77, 89}
 PAGE_SUBTITLE = {31: 'Status, details and logo of one application',
                  32: 'Add a new application to the portal and name its App Admin',
                  73: 'Give one user access to many applications',
                  75: 'Add the users of your application and set their level',
-                 77: 'The default theme of your application and whether users may choose their own'}
+                 77: 'The default theme of your application and whether users may choose their own',
+                 84: 'Applications, APEX applications, schemas and App IDs that need attention; the check changes '
+                     'nothing',
+                 89: 'Accept one finding of the health check as known, with the reason'}
 
 
 def page(pid, name, alias, title, comps, modal=False, comment=None, extra_props=''):
@@ -472,6 +478,9 @@ CMT = 'module-v1 STEP 5 (D-148). Admin Console page; every change goes through p
 # 1 Dashboard
 MODULE_ADMIN_ONLY = block('security', 'authorizationScheme: @ptl-module-admin')
 pages['p00001-home.apx'] = page(1, 'Dashboard', 'HOME', 'Admin Console', [
+    # Phase 6 (D-177): the health tile, from the stored last run of the check (nothing is checked on a page view)
+    plsql_region('health', 'Health', 3, "begin\n   ptl_health_pkg.render_overview_tile;\nend;",
+                 template='@/blank-with-attributes', cond=MODULE_ADMIN_ONLY),
     classic('summary', 'Overview', 10,
             'select s.summary_label, s.summary_value\n  from ptl_admin_summary_v s\n order by s.display_seq',
             [('SUMMARY_LABEL', 'Figure', 'text'), ('SUMMARY_VALUE', 'Value', 'text')], cond=MODULE_ADMIN_ONLY),
@@ -1807,6 +1816,56 @@ pages['p00034-remove-application.apx'] = page(34, 'Remove application', 'REMOVE-
                        'ptl_registry_pkg.remove_app.')
 
 
+# 84 Health check (Phase 6, D-177): Module Admin only. Run check runs ptl_health_pkg.run_check in the page request
+# (read only on what it checks, no job); the findings of the last run with an action per row. No delete or drop.
+CMT_HEALTH = ('Phase 6 (D-177). Admin Console page, Module Admin only; the check and Mark as known go through '
+              'ptl_health_pkg. Nothing is deleted or dropped from here.')
+pages['p00084-health-check.apx'] = page(84, 'Health check', 'HEALTH-CHECK', 'Health check', [
+    card('summary', 'Summary', 10),
+    plsql_region('summary-body', 'Summary of the last run', 10, "begin\n   ptl_health_pkg.render_summary;\nend;",
+                 template='@/blank-with-attributes', parent='summary'),
+    button('run_check', 'Run check', 'summary', 10, slot='next', hot=True),
+    with_css(ir('findings', 'Findings', 20,
+                'select h.finding_id, h.type_label, h.severity_label, h.badge_code, h.object_name, h.explanation,\n'
+                '       h.known_reason, h.action_html, h.severity_seq, h.display_seq\n'
+                '  from ptl_admin_health_v h\n'
+                ' order by h.type_label, h.severity_seq, h.display_seq',
+                [('FINDING_ID', 'Id', 'hidden'), ('TYPE_LABEL', 'Type', 'text'),
+                 ('SEVERITY_LABEL', 'Severity', ('badge', 'BADGE_CODE')), ('BADGE_CODE', 'Code', 'hidden'),
+                 ('OBJECT_NAME', 'Object', 'break'), ('EXPLANATION', 'What was found', 'text'),
+                 ('KNOWN_REASON', 'Known because', 'text'), ('ACTION_HTML', 'Action', 'markup'),
+                 ('SEVERITY_SEQ', 'Order', 'hidden'), ('DISPLAY_SEQ', 'Seq', 'hidden')]),
+             'ptl-card ptl-health-findings'),
+    process('run-check', 'Run check', "begin\n   ptl_health_pkg.run_check;\nend;", 10, when_button='run_check',
+            success='The check ran. Nothing was changed.'),
+    branch(90, 'HEALTH-CHECK', name='Stay on the health check'),
+], comment=CMT_HEALTH)
+
+# 89 Mark as known (Phase 6, D-177): a normal narrow page (links from the report carry the finding id with a
+# checksum); the reason is required; Unmark takes the known record away again. Both write the change log.
+P = 'P89_'
+KNOWN = f"ptl_health_pkg.finding_known(p_finding_id => :{P}FINDING_ID) = 'Y'"
+pages['p00089-health-known.apx'] = page(89, 'Mark as known', 'HEALTH-KNOWN', 'Mark as known', [
+    card('finding', 'Finding', 10),
+    plsql_region('finding-body', 'The finding', 10,
+                 f"begin\n   ptl_health_pkg.render_finding(p_finding_id => :{P}FINDING_ID);\nend;",
+                 template='@/blank-with-attributes', parent='finding'),
+    item(P + 'FINDING_ID', 'hidden', None, 'finding', 20),
+    item(P + 'REASON', 'textarea', 'Reason', 'finding', 30, required=True, maxlen=1000, template='@/required-above',
+         help_text='Why this finding is accepted, for example: schema of the content system, created by the DBA.'),
+    button('cancel', 'Cancel', 'finding', 10, slot='close', action='redirect', target_page=84),
+    button('mark', 'Mark as known', 'finding', 20, slot='next', hot=True),
+    button('unmark', 'Unmark', 'finding', 30, slot='previous', validate=False,
+           confirm='Show this finding as a problem again?', cond=cond_expr(KNOWN)),
+    process('mark-known', 'Mark as known', f"begin\n   ptl_health_pkg.mark_known(\n"
+            f"      p_finding_id => :{P}FINDING_ID,\n      p_reason     => :{P}REASON\n   );\nend;", 10,
+            when_button='mark', success='Marked as known.'),
+    process('unmark-known', 'Unmark', f"begin\n   ptl_health_pkg.unmark_known(p_finding_id => :{P}FINDING_ID);\nend;",
+            20, when_button='unmark', success='The finding counts as a problem again.'),
+    branch(90, 'HEALTH-CHECK', name='Back to the health check'),
+], comment=CMT_HEALTH)
+
+
 NAV_GROUPS = [
     ('grp-overview', 'Overview', 'fa-home', [
         ('home', 'Dashboard', 'fa-dashboard', 'HOME', 1)]),
@@ -1829,6 +1888,7 @@ NAV_GROUPS = [
         ('environment', 'Environment settings', 'fa-server', 'ENVIRONMENT', 82),
         ('features', 'Feature switches', 'fa-toggle-on', 'FEATURES', 85),
         ('hooks', 'Hooks', 'fa-plug', 'HOOKS', 87),
+        ('health', 'Health check', 'fa-heartbeat', 'HEALTH-CHECK', 84),
         ('change-log', 'Change log', 'fa-history', 'CHANGE-LOG', 90)]),
     # Phase C (D-166): the group of the App Admin (the Module Admin sees it too)
     ('grp-my-apps', 'My applications', 'fa-user-shield', [
@@ -1851,7 +1911,7 @@ def nav_guard(eid):
     return ind(out, 16)
 
 
-EXTRA_CURRENT = {11: [12], 30: [31], 40: [41, 42], 50: [51], 60: [61], 70: [71, 72], 75: [76], 80: [81], 82: [83], 85: [86], 87: [88]}
+EXTRA_CURRENT = {11: [12], 30: [31], 40: [41, 42], 50: [51], 60: [61], 70: [71, 72], 75: [76], 80: [81], 82: [83], 84: [89], 85: [86], 87: [88]}
 
 
 def pages_arr(pg):

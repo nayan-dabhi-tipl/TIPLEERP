@@ -17,6 +17,7 @@ create or replace package body ptl_registry_pkg is
    co_message_max   constant pls_integer := 1000;   -- ptl_app.status_message
    co_column_step   constant varchar2(30 char) := 'provision_step';   -- change log column of a provisioning step
    co_table_app     constant varchar2(30 char) := 'ptl_app';
+   g_insert_allowed boolean := false;   -- true only while this package inserts a ptl_app row (D-177)
    co_no            constant varchar2(1 char) := 'N';
    -- background run (fix 2b-1): job names PTL_PROV_<code>_<part>, the job runs run_provision
    -- the jobs of ddl/jobs/ptl_provision_jobs.sql (fix 2b-3): made by the portal schema, they run as it
@@ -360,12 +361,20 @@ create or replace package body ptl_registry_pkg is
       end if;
 
       select coalesce(max(a.display_seq), 0) + co_display_step into l_seq from ptl_app a;
-      insert into ptl_app (app_code, app_name, description, app_group_name, apex_app_alias, icon_class, color_hex,
-                           display_seq, is_active, lifecycle_code, status_message, apex_app_id, schema_name,
-                           registered_by, registered_on)
-      values (l_code, l_name, trim(p_description), trim(p_app_group_name), l_alias, l_icon, lower(p_color_hex),
-              l_seq, co_yes, l_status, l_message, l_app_id, l_schema,
-              ptl_session_pkg.get_user_name, systimestamp);
+      g_insert_allowed := true;   -- the single entry point (trigger ptl_app_entry_bi, D-177)
+      begin
+         insert into ptl_app (app_code, app_name, description, app_group_name, apex_app_alias, icon_class, color_hex,
+                              display_seq, is_active, lifecycle_code, status_message, apex_app_id, schema_name,
+                              registered_by, registered_on)
+         values (l_code, l_name, trim(p_description), trim(p_app_group_name), l_alias, l_icon, lower(p_color_hex),
+                 l_seq, co_yes, l_status, l_message, l_app_id, l_schema,
+                 ptl_session_pkg.get_user_name, systimestamp);
+         g_insert_allowed := false;
+      exception
+         when others then
+            g_insert_allowed := false;
+            raise;
+      end;
       ptl_change_pkg.log_change(
          p_table_name   => co_table_app,
          p_business_key => l_code,
@@ -405,6 +414,105 @@ create or replace package body ptl_registry_pkg is
          log_unexpected(p_routine => 'register_app', p_context => p_app_code || ' / ' || l_admin);
          raise;
    end register_app;
+
+   -- ---------------------------------------------------------------- the schemas the portal made (Phase 6)
+   -- the change log line of step 2 of a provisioning run: the portal's own record that the robot made a schema
+   function schema_step_text(p_schema in varchar2) return varchar2 is
+   begin
+      return 'Step 2 of 6: schema ' || p_schema || ' created';
+   end schema_step_text;
+
+   function made_by_portal(p_schema in varchar2) return varchar2 is
+      l_text  varchar2(200 char) := schema_step_text(upper(p_schema));
+      l_count pls_integer;
+   begin
+      select count(*)
+        into l_count
+        from ptl_change_log c
+       where c.table_name = co_table_app
+         and c.column_name = co_column_step
+         and c.new_value = l_text;
+      return case when l_count > 0 then co_yes else co_no end;
+   end made_by_portal;
+
+   -- ---------------------------------------------------------------- single entry point (Phase 6, D-177)
+   function insert_allowed return varchar2 is
+   begin
+      return case when g_insert_allowed then co_yes else co_no end;
+   end insert_allowed;
+
+   function add_repo_app(
+      p_app_code        in ptl_app.app_code%type,
+      p_app_name        in ptl_app.app_name%type,
+      p_apex_app_alias  in ptl_app.apex_app_alias%type,
+      p_icon_class      in ptl_app.icon_class%type,
+      p_color_hex       in ptl_app.color_hex%type,
+      p_display_seq     in ptl_app.display_seq%type,
+      p_description     in ptl_app.description%type default null,
+      p_app_group_name  in ptl_app.app_group_name%type default null,
+      p_home_page_alias in ptl_app.home_page_alias%type default null,
+      p_is_active       in ptl_app.is_active%type default 'Y',
+      p_apex_app_id     in ptl_app.apex_app_id%type default null
+   ) return ptl_app.id%type is
+      l_code  ptl_app.app_code%type := upper(trim(p_app_code));
+      l_alias ptl_app.apex_app_alias%type := upper(trim(p_apex_app_alias));
+      l_id    ptl_app.id%type;
+      l_count pls_integer;
+   begin
+      if sys_context('APEX$SESSION', 'APP_SESSION') is not null then
+         raise_application_error(co_err_not_allowed, 'In the Admin Console a new application is made with Register '
+            || 'application; add_repo_app is for scripts and tools of the repository.');
+      end if;
+      begin
+         select a.id into l_id from ptl_app a where a.app_code = l_code;
+         return l_id;   -- exists: unchanged (insert only, D-087 rule 3 style)
+      exception
+         when no_data_found then
+            null;   -- a new application: inserted below
+      end;
+      if l_code is null or not regexp_like(l_code, co_code_pattern) then
+         refuse('Application code: capital letters, digits and _, starting with a letter, at most 30.');
+      end if;
+      if l_alias is null or l_alias like co_core_alias then
+         refuse('Give the APEX alias of the application; an alias starting with PTL- belongs to the core.');
+      end if;
+      select count(*)
+        into l_count
+        from ptl_app a
+       where upper(a.apex_app_alias) = l_alias
+          or a.apex_app_id = p_apex_app_id;
+      if l_count > 0 then
+         refuse('Another application already uses the alias ' || l_alias
+                || case when p_apex_app_id is not null then ' or the App ID ' || p_apex_app_id end || '.');
+      end if;
+      g_insert_allowed := true;
+      begin
+         insert into ptl_app (app_code, app_name, description, app_group_name, apex_app_alias, home_page_alias,
+                              icon_class, color_hex, display_seq, is_active, apex_app_id)
+         values (l_code, trim(p_app_name), trim(p_description), trim(p_app_group_name), l_alias,
+                 upper(coalesce(trim(p_home_page_alias), ptl_shell_pkg.co_home_page_alias)), trim(p_icon_class),
+                 lower(trim(p_color_hex)), p_display_seq, coalesce(p_is_active, co_yes), p_apex_app_id)
+         returning id into l_id;
+         g_insert_allowed := false;
+      exception
+         when others then
+            g_insert_allowed := false;
+            raise;
+      end;
+      ptl_change_pkg.log_change(
+         p_table_name   => co_table_app,
+         p_business_key => l_code,
+         p_action_code  => ptl_change_pkg.co_action_create,
+         p_new_value    => trim(p_app_name) || ' (' || l_alias || ', kept in the repository)'
+      );
+      return l_id;
+   exception
+      when e_not_allowed or e_invalid_value then
+         raise;
+      when others then
+         log_unexpected(p_routine => 'add_repo_app', p_context => p_app_code);
+         raise;
+   end add_repo_app;
 
    function esc(p_text in varchar2) return varchar2 is
    begin
@@ -881,7 +989,7 @@ create or replace package body ptl_registry_pkg is
          );
          l_made := true;
          save_progress(l_code, co_status_provisioning, 'Step 3 of 6: granting the portal objects to ' || l_schema
-                       || '...', 'Step 2 of 6: schema ' || l_schema || ' created');
+                       || '...', schema_step_text(l_schema));
          -- 3. grants of the portal's own objects, then the robot's synonyms for the same list
          l_step := '3 Grants and synonyms';
          l_granted := true;

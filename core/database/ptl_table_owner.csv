@@ -43,3 +43,6 @@ ptl_user_custom_theme,K,active,,themes a user made from four colours; at most TH
 ptl_app_theme,K,active,,default theme and mode of an application and whether its users may choose their own (0015 Phase D D-169)
 ptl_env_config,K,active,value_type;category;is_editable;description,environment values: detected / set by the Module Admin / robot / default (0017 Phase 7 step 2a D-176)
 ptl_app_schema_object,R,active,object_type;privilege_code;note;is_active;display_seq,portal objects granted to an application schema with a synonym at provisioning (0018 Phase 7 step 2b D-175)
+ptl_health_run,L,active,,one run of the health check with its counts (0019 Phase 6 D-177)
+ptl_health_finding,T,active,,findings of the latest health check run; replaced by the next run (0019 Phase 6 D-177)
+ptl_health_known,K,active,,health check findings the Module Admin marked as known with the reason (0019 Phase 6 D-177)

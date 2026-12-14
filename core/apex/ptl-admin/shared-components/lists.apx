@@ -603,13 +603,39 @@ list admin-menu (
         }
     )
 
+    entry health (
+        label: Health check
+        icon {
+            imageIconCssClasses: fa-heartbeat
+        }
+        layout {
+            sequence: 550
+            parentEntry: @grp-system
+        }
+        link {
+            target: {
+                page: HEALTH-CHECK
+            }
+        }
+        isCurrent {
+            type: pages
+            pages: [
+                84
+                89
+            ]
+        }
+        security {
+            authorizationScheme: @ptl-module-admin
+        }
+    )
+
     entry change-log (
         label: Change log
         icon {
             imageIconCssClasses: fa-history
         }
         layout {
-            sequence: 550
+            sequence: 560
             parentEntry: @grp-system
         }
         link {

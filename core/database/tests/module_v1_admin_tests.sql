@@ -136,8 +136,18 @@ begin
    report('AC-06', l_n = 1, 'an edit writes one change log row per changed column with old and new value');
 
    -- applications: an application without an APEX application yet
-   ptl_admin_pkg.save_app(co_app, 'Test application', null, 'Test group', 'ZZACT-APP', 'HOME', 'fa-cube', '#000000',
-                          990, 'Y', null);
+   -- Phase 6 (D-177): save_app only changes an existing row; a new row comes from ptl_registry_pkg
+   l_raised := 0;
+   begin
+      ptl_admin_pkg.save_app(co_app, 'Test application', null, 'Test group', 'ZZACT-APP', 'HOME', 'fa-cube',
+                             '#000000', 990, 'Y', null);
+   exception
+      when ptl_admin_pkg.e_invalid_value then
+         l_raised := 1;
+   end;
+   report('AC-07a', l_raised = 1, 'save_app refuses a new application (only Register application creates one)');
+   l_n := ptl_registry_pkg.add_repo_app(co_app, 'Test application', 'ZZACT-APP', 'fa-cube', '#000000', 990,
+                                        p_app_group_name => 'Test group', p_home_page_alias => 'HOME');
    select count(*) into l_n from ptl_admin_app_v v where v.app_code = co_app and v.apex_app_id is null;
    report('AC-07', l_n = 1, 'an application without an APEX application is accepted (its menus open Coming soon)');
    l_raised := 0;

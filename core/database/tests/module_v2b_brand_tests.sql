@@ -338,12 +338,17 @@ begin
           'remove logo: no picture, the header shows the short-name badge');
 
    -- BR-17: an application logo replaces the icon; without one nothing is returned (the icon stays)
-   insert into ptl_app (app_code, app_name, apex_app_alias, home_page_alias, icon_class, color_hex, display_seq,
-                        is_active)
-   select co_app, 'ZZ test app', 'ZZBRT-APP', 'HOME', 'fa-cube', a.color_hex, 999, 'N'
-     from ptl_app a
-    order by a.display_seq
-    fetch first 1 row only;
+   -- Phase 6 (D-177): a ptl_app row is created only through ptl_registry_pkg (trigger ptl_app_entry_bi)
+   l_app_id := ptl_registry_pkg.add_repo_app(
+      p_app_code        => co_app,
+      p_app_name        => 'ZZ test app',
+      p_apex_app_alias  => 'ZZBRT-APP',
+      p_icon_class      => 'fa-cube',
+      p_color_hex       => '#000000',
+      p_display_seq     => 999,
+      p_home_page_alias => 'HOME',
+      p_is_active       => 'N'
+   );
    l_ok := ptl_brand_pkg.get_app_logo_html(co_app, null) is null and ptl_brand_pkg.get_app_logo_json(co_app) is null;
    insert into ptl_app_logo (app_code, variant_code, file_name, mime_type, content, image_width, image_height)
    values (co_app, 'LIGHT', 'a.png', 'image/png', l_png, 120, 40);

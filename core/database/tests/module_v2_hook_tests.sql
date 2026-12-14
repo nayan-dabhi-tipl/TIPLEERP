@@ -123,9 +123,8 @@ begin
    insert into ptl_role (role_code, role_name, is_active) values (co_role, 'ZZ hook test role', 'Y')
    returning id into l_role_id;
    insert into ptl_user_role (user_id, role_id) values (l_user_id, l_role_id);
-   insert into ptl_app (app_code, app_name, apex_app_alias, icon_class, color_hex, display_seq)
-   values (co_app, 'ZZ hook test application', 'ZZHK-APP', 'fa-cube', '#000000', 999)
-   returning id into l_app_id;
+   -- Phase 6 (D-177): a ptl_app row is created only through ptl_registry_pkg (trigger ptl_app_entry_bi)
+   l_app_id := ptl_registry_pkg.add_repo_app(co_app, 'ZZ hook test application', 'ZZHK-APP', 'fa-cube', '#000000', 999);
    insert into ptl_role_app (role_id, app_id) values (l_role_id, l_app_id);
    select min(c.category_code) into l_category from ptl_menu_category c;
    insert into ptl_menu (app_id, menu_code, menu_name, category_code, apex_page_alias, icon_class, display_seq)

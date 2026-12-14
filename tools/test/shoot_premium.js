@@ -53,7 +53,9 @@ async function cleanup() {
     `delete from ptl_role_app where role_id in (select id from ptl_role where role_code = '${ROLE}');\n` +
     `delete from ptl_role where role_code = '${ROLE}';\n` +
     `delete from ptl_activity_log where app_id in (select id from ptl_app where description = '${MARK}');\n` +
-    `delete from ptl_app where app_code = '${STARTER_CODE}' and description = '${MARK}';\ncommit;`);
+    `delete from ptl_app where app_code = '${STARTER_CODE}' and description = '${MARK}';\n` +
+    // Phase 6 (D-177): add_repo_app writes a change log row for the temporary application
+    `delete from ptl_change_log where table_name = 'ptl_app' and business_key = '${STARTER_CODE}';\ncommit;`);
 }
 
 async function setup(password, starterAlias) {
@@ -64,8 +66,10 @@ async function setup(password, starterAlias) {
     `insert into ptl_user_role (user_id, role_id) select nu.id, ur.role_id from ptl_user nu\n` +
     `  join ptl_user su on su.user_name = '${SOURCE}' join ptl_user_role ur on ur.user_id = su.id\n` +
     ` where nu.user_name = '${USER}';\n` +
-    `insert into ptl_app (app_code, app_name, description, apex_app_alias, icon_class, color_hex, display_seq) ` +
-    `values ('${STARTER_CODE}', 'Component gallery', '${MARK}', '${starterAlias.toUpperCase()}', 'fa-table', '#1f2937', 999);\n` +
+    // Phase 6 (D-177): a ptl_app row is created only through ptl_registry_pkg (trigger ptl_app_entry_bi)
+    `declare l_id number; begin l_id := ptl_registry_pkg.add_repo_app(p_app_code => '${STARTER_CODE}', ` +
+    `p_app_name => 'Component gallery', p_apex_app_alias => '${starterAlias.toUpperCase()}', p_icon_class => 'fa-table', ` +
+    `p_color_hex => '#1f2937', p_display_seq => 999, p_description => '${MARK}'); end;\n/\n` +
     `insert into ptl_role (role_code, role_name) values ('${ROLE}', 'ZZ screenshots');\n` +
     `insert into ptl_role_app (role_id, app_id) select r.id, a.id from ptl_role r cross join ptl_app a ` +
     `where r.role_code = '${ROLE}' and a.app_code = '${STARTER_CODE}';\n` +
