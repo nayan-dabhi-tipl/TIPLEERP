@@ -23,8 +23,10 @@ create or replace package body ptl_app_install_pkg is
    co_salt_length     constant pls_integer := 64;
    e_not_granted      exception;   -- ORA-01927: cannot REVOKE privileges you did not grant
    e_no_user          exception;   -- ORA-01917: user or role does not exist
+   e_no_grantee       exception;   -- ORA-01918: user does not exist
    pragma exception_init(e_not_granted, -1927);
    pragma exception_init(e_no_user, -1917);
+   pragma exception_init(e_no_grantee, -1918);
 
    -- ---------------------------------------------------------------- helpers
    procedure log_unexpected(p_routine in varchar2, p_context in varchar2 default null) is
@@ -182,8 +184,9 @@ create or replace package body ptl_app_install_pkg is
          raise;
    end grant_objects;
 
-   procedure revoke_objects(p_schema in varchar2) is
+   function revoke_objects(p_schema in varchar2) return varchar2 is
       l_schema varchar2(128 char) := checked_schema(p_schema);
+      l_left   varchar2(4000 char);
    begin
       for r in (
          select o.object_name, o.privilege_code
@@ -194,17 +197,28 @@ create or replace package body ptl_app_install_pkg is
             execute immediate 'revoke ' || case r.privilege_code when 'SELECT' then 'select' else 'execute' end
                               || ' on ' || dbms_assert.simple_sql_name(r.object_name) || ' from ' || l_schema;
          exception
-            when e_not_granted or e_no_user then
+            when e_not_granted or e_no_user or e_no_grantee then
                null;   -- nothing to take back (not granted, or the schema is gone)
+            when others then
+               -- one object must not stop the others (ORA-04021: the package is in use by a running session)
+               log_unexpected(p_routine => 'revoke_objects', p_context => l_schema || ' / ' || r.object_name);
+               l_left := substr(l_left || case when l_left is not null then ', ' end || r.object_name || ' ('
+                                || regexp_substr(sqlerrm, 'ORA-[0-9]{5}') || ')', 1, 4000);
          end;
       end loop;
-   exception
-      when e_check then
-         raise;
-      when others then
-         log_unexpected(p_routine => 'revoke_objects', p_context => p_schema);
-         raise;
+      return l_left;
    end revoke_objects;
+
+   function in_workspace(p_schema in varchar2) return varchar2 is
+      l_count pls_integer;
+   begin
+      select count(*)
+        into l_count
+        from apex_workspace_schemas w
+       where w.workspace_name = ptl_env_pkg.get(p_key => ptl_env_pkg.co_workspace_name)
+         and w.schema = upper(p_schema);
+      return case when l_count > 0 then co_yes else co_no end;
+   end in_workspace;
 
    -- ---------------------------------------------------------------- export changes
    -- replaces the quoted value that follows p_tag (within co_value_window characters after p_pos) by p_value
@@ -287,6 +301,9 @@ create or replace package body ptl_app_install_pkg is
       l_schema varchar2(128 char) := checked_schema(p_schema);
       l_files  apex_t_export_files;
    begin
+      -- runs in a scheduler job session (fix 2b-1, D-175): the workspace is set here, after the robot has added the
+      -- new schema to it, so APEX reads the workspace's parsing schemas with the new schema in them
+      apex_util.set_workspace(p_workspace => ptl_env_pkg.get(p_key => ptl_env_pkg.co_workspace_name));
       l_files := apex_export.get_application(
                     p_application_id          => ptl_env_pkg.get_number(p_key => ptl_env_pkg.co_starter_app_id),
                     p_split                   => false,

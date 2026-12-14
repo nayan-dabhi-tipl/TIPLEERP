@@ -46,6 +46,28 @@ page 30 (
         }
     )
 
+    region poll (
+        name: Provisioning progress
+        type: plSqlDynamicContent
+        layout {
+            sequence: 20
+            parentRegion: @filter
+            slot: subRegions
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_registry_pkg.render_poll_marker;
+                end;
+                ```
+        }
+    )
+
     pageItem P30_STATUS (
         type: selectList
         label {

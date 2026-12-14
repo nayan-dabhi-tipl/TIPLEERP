@@ -371,7 +371,9 @@ create or replace package body ptl_env_pkg is
          end if;
       elsif p_key = co_instance_url then
          if not regexp_like(l_value, co_url_pattern) then
-            refuse('Enter an address starting with https:// (no spaces).');
+            -- the example is the detected address of this instance, not a literal (C-09, fix 2b-1)
+            refuse('Enter a full web address without spaces, in the form of '
+                   || coalesce(get(p_key => co_instance_url, p_required => 'N'), 'the detected instance URL') || '.');
          end if;
       end if;
       return l_value;

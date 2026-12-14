@@ -176,7 +176,9 @@ A value set by the Module Admin (source `ADMIN_SET`) is never overwritten by a d
 
 The portal calls the robot only from `ptl_app_install_pkg` (dynamic calls to `<ROBOT_OWNER>.PTL_PROVISION`, the owner
 read from `PTL_ENV_CONFIG`), and only when the Module Admin registers an application with **Create automatically**,
-presses **Retry setup**, opens the **Schema** card of an application or removes an application.
+presses **Retry setup**, opens the **Schema** card of an application or removes an application. A registration runs
+in the background in two scheduler jobs of the portal schema (`PTL_PROV_<code>_1` for steps 2-3, `PTL_PROV_<code>_2`
+for steps 4-6), so the APEX install runs in a new session after the robot added the schema to the workspace.
 
 | Portal action | Robot call | What else the portal does |
 |---|---|---|
@@ -186,7 +188,7 @@ presses **Retry setup**, opens the **Schema** card of an application or removes 
 | Step 4 | - | exports the starter application and installs it with the schema as parsing schema |
 | Step 5 | - | writes `APP_USERS` and `APP_SETTINGS` in the schema (the robot granted the portal DML on them) |
 | Schema card (page 31) | `schema_info(<schema>)` | shows exists, made by the robot, workspace, proxy, objects, quota |
-| Undo after an error / Remove application | `drop_app_schema(<schema>)` | removes the APEX application and revokes the grants first |
+| Undo after an error / Remove application | `drop_app_schema(<schema>)` | removes the APEX application first; the drop takes the grants and synonyms with it |
 
 The robot keeps its own limits: a schema without its prefix, one it did not make, or one that holds more than its
 two tables and the synonyms is refused, and the portal shows the refusal as it is. Every step of a run is in the

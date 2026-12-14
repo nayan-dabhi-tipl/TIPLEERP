@@ -53,14 +53,21 @@ create or replace package ptl_app_install_pkg is
    -- the active rows of ptl_app_schema_object as a comma separated list (the robot's create_synonyms format)
    function object_list return varchar2;
    procedure grant_objects(p_schema in varchar2);
-   -- revokes what grant_objects gave; a privilege that is not there is skipped
-   procedure revoke_objects(p_schema in varchar2);
+   -- revokes what grant_objects gave and never raises for one object (fix 2b-1): a privilege that is not there or a
+   -- grantee that is gone is skipped; any other error (for example ORA-04021 while the package is in use) is logged
+   -- and the next object is tried. Returns null when everything is revoked, else "OBJECT (ORA-nnnnn), ...".
+   -- Only needed while the schema exists: dropping the schema takes its grants with it.
+   function revoke_objects(p_schema in varchar2) return varchar2;
+   -- Y when APEX lists the schema as a parsing schema of the portal's workspace (a diagnostic for a failed install)
+   function in_workspace(p_schema in varchar2) return varchar2;
 
    -- ---------------------------------------------------------------- APEX application
    -- Installs a copy of the starter (STARTER_APP_ID, exported with apex_export) into WORKSPACE_NAME with the id
    -- p_app_id, a new offset, the parsing schema p_schema, the name and the alias. Before the install the export gets
    -- the application's name (substitution APP_NAME), its code (application setting APP_CODE) and a new checksum salt,
    -- and the starter's theme coverage test page is left out: the changes core/tools/new_app.py makes to a file copy.
+   -- Must run in a database session that starts after the robot added p_schema to the workspace (a scheduler job
+   -- session, fix 2b-1): inside the page request APEX refused the new schema as parsing schema.
    procedure install_app(
       p_app_id   in number,
       p_alias    in varchar2,

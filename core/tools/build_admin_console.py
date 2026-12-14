@@ -825,6 +825,9 @@ STATUS_PAIRS = [('Registered', 'REGISTERED'), ('Provisioning', 'PROVISIONING'), 
                 ('Disabled', 'DISABLED'), ('Archived', 'ARCHIVED'), ('Failed', 'FAILED')]
 pages['p00030-applications.apx'] = page(30, 'Applications', 'APPLICATIONS', 'Applications', [
     card('filter', 'Show', 5),
+    # fix 2b-1 (D-175): while a provisioning run is going on, a marker makes ptl-admin.js reload the list
+    plsql_region('poll', 'Provisioning progress', 20, "begin\n   ptl_registry_pkg.render_poll_marker;\nend;",
+                 template='@/blank-with-attributes', parent='filter'),
     item(P + 'STATUS', 'selectList', 'Status', 'filter', 10, lov_static(STATUS_PAIRS, 'All statuses'),
          block('settings', 'pageActionOnSelection: submitPage\nexecuteValidations: false'), template='@/optional-above'),
     with_css(ir('apps', 'Applications', 10,
@@ -868,7 +871,7 @@ STATUS_ACTIONS = [  # button id, label, action constant, slot, hot, danger, conf
      'The application is live: every user with access sees it now.'),
     ('enable', 'Enable', 'enable', 'create', True, False, None, ('disabled',), 'Application enabled.'),
     ('retry', 'Retry setup', 'retry', 'create', True, False, None, ('failed', 'registered'),
-     'Setup run finished: the status below shows the result.'),
+     'Setup started in the background: this page shows each step.'),
     ('disable', 'Disable', 'disable', 'close', False, True,
      'Disable this application? It is hidden from every user until it is enabled again.',
      ('live', 'setup', 'registered', 'failed'), 'Application disabled.'),
@@ -1740,8 +1743,9 @@ pages['p00032-register-application.apx'] = page(32, 'Register application', 'REG
             f"   :{P}NEW_CODE := l_code;\n"
             "   apex_application.g_print_success_message := ptl_registry_pkg.next_step_message(p_app_code => l_code);\nend;",
             20, when_button='register'),
-    # Phase 7 step 2b (D-175): Create automatically runs after the registration; provision_app commits it first and
-    # never raises for a failed step (status FAILED with the reason); the application page shows the result
+    # Phase 7 step 2b and fix 2b-1 (D-175): Create automatically after the registration; provision_app commits it,
+    # checks and starts the background run (never raises for a failed step: status FAILED with the reason); the
+    # application page shows each step
     process('provision', 'Create schema and application',
             f"begin\n   if :{P}APEX_MODE = ptl_registry_pkg.co_apex_create then\n"
             f"      ptl_registry_pkg.provision_app(p_app_code => :{P}NEW_CODE);\n"

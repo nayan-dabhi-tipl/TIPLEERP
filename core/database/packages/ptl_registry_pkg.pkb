@@ -17,6 +17,16 @@ create or replace package body ptl_registry_pkg is
    co_message_max   constant pls_integer := 1000;   -- ptl_app.status_message
    co_column_step   constant varchar2(30 char) := 'provision_step';   -- change log column of a provisioning step
    co_table_app     constant varchar2(30 char) := 'ptl_app';
+   co_no            constant varchar2(1 char) := 'N';
+   -- background run (fix 2b-1): job names PTL_PROV_<code>_<part>, the job runs run_provision
+   co_job_prefix    constant varchar2(30 char) := 'PTL_PROV_';
+   co_job_action    constant varchar2(60 char) := 'ptl_registry_pkg.run_provision';
+   co_part_schema   constant varchar2(1 char) := '1';
+   co_part_app      constant varchar2(1 char) := '2';
+   co_error_max     constant pls_integer := 500;   -- the error part of a FAILED message
+   co_undo_max      constant pls_integer := 450;   -- the Undone part of a FAILED message
+   co_undo_err_max  constant pls_integer := 160;   -- one error inside the Undone part
+   co_poll_seconds  constant pls_integer := 5;     -- pages 30 and 31 reload while a run is going on
 
    -- ---------------------------------------------------------------- helpers
    procedure log_unexpected(p_routine in varchar2, p_context in varchar2 default null) is
@@ -412,7 +422,19 @@ create or replace package body ptl_registry_pkg is
          if r.status_message is not null then
             htp.p('<p class="ptl-status-msg">' || esc(r.status_message) || '</p>');
          end if;
-         htp.p('</div><dl class="ptl-facts">');
+         htp.p('</div>');
+         if r.status_code = co_status_provisioning then
+            if provision_running(p_app_code) = co_yes then
+               htp.p('<p class="ptl-progress" data-ptl-poll-seconds="' || co_poll_seconds || '">'
+                     || '<span class="fa fa-spinner fa-anim-spin" aria-hidden="true"></span>'
+                     || esc('Running in the background. This page refreshes every ' || co_poll_seconds
+                            || ' seconds until the run ends; you may leave it and come back.') || '</p>');
+            else
+               htp.p('<p class="ptl-note">' || esc('The background run stopped without a result. Use Remove '
+                     || 'application, then register the application again.') || '</p>');
+            end if;
+         end if;
+         htp.p('<dl class="ptl-facts">');
          fact('App ID', to_char(r.apex_app_id));
          fact('Schema', r.schema_name);
          fact('APEX application', r.link_status);
@@ -460,6 +482,9 @@ create or replace package body ptl_registry_pkg is
                 when co_status_setup then
                    l_name || ' is ready for set-up: schema ' || l_schema || ', APEX application ' || l_app_id
                    || '. Its App Admin can now add users and check the app settings; then use Go live.'
+                when co_status_provisioning then
+                   l_name || ' is registered. Its schema and APEX application are being created in the background; '
+                   || 'this page shows each step.'
                 when co_status_failed then
                    l_name || ' is registered, but creating it failed. The reason is on this page; fix it and '
                    || 'use Retry setup, or Remove application.'
@@ -568,32 +593,172 @@ create or replace package body ptl_registry_pkg is
       return null;
    end provision_problem;
 
-   procedure provision_app(p_app_code in ptl_app.app_code%type) is
-      l_code      ptl_app.app_code%type := upper(trim(p_app_code));
-      l_status    varchar2(20 char);
-      l_name      ptl_app.app_name%type;
-      l_schema    ptl_app.schema_name%type;
-      l_app_id    ptl_app.apex_app_id%type;
-      l_alias     ptl_app.apex_app_alias%type;
-      l_problem   varchar2(1000 char);
-      l_step      varchar2(100 char);
-      l_made      boolean := false;   -- the robot made the schema in this run
-      l_granted   boolean := false;
-      l_error     varchar2(1000 char);
-      l_undone    varchar2(1000 char);
+   -- ---------------------------------------------------------------- background run (fix 2b-1, D-175)
+   -- The run is two scheduler jobs of this schema: part 1 (steps 2-3: schema, grants, synonyms) and part 2 (steps
+   -- 4-6: install, users, settings). Part 2 is a new database session that starts after the robot added the schema
+   -- to the APEX workspace: inside the page request APEX refused the new schema as parsing schema.
+   function job_name(
+      p_app_code in varchar2,
+      p_part     in varchar2
+   ) return varchar2 is
+   begin
+      return co_job_prefix || p_app_code || '_' || p_part;
+   end job_name;
 
-      procedure undo(p_what in varchar2, p_ok in boolean) is
+   function provision_running(p_app_code in ptl_app.app_code%type) return varchar2 is
+      l_job_1 varchar2(128 char) := job_name(upper(p_app_code), co_part_schema);
+      l_job_2 varchar2(128 char) := job_name(upper(p_app_code), co_part_app);
+      l_count pls_integer;
+   begin
+      select count(*)
+        into l_count
+        from user_scheduler_jobs j
+       where j.job_name in (l_job_1, l_job_2);
+      return case when l_count > 0 then co_yes else co_no end;
+   end provision_running;
+
+   -- creates and starts the job of one part; CREATE_JOB commits
+   procedure start_part(
+      p_app_code in varchar2,
+      p_part     in varchar2
+   ) is
+      l_job varchar2(128 char) := job_name(p_app_code, p_part);
+   begin
+      dbms_scheduler.create_job(
+         job_name            => l_job,
+         job_type            => 'STORED_PROCEDURE',
+         job_action          => co_job_action,
+         number_of_arguments => 2,
+         enabled             => false,
+         auto_drop           => true,
+         comments            => 'Provisioning of ' || p_app_code || ', part ' || p_part || ' (D-175)'
+      );
       begin
-         l_undone := substr(l_undone || case when l_undone is not null then '; ' end || p_what
-                            || case when p_ok then ' done' else ' FAILED (see the error log)' end, 1, 600);
-      end undo;
+         dbms_scheduler.set_job_argument_value(job_name => l_job, argument_position => 1, argument_value => p_app_code);
+         dbms_scheduler.set_job_argument_value(job_name => l_job, argument_position => 2, argument_value => p_part);
+         dbms_scheduler.enable(name => l_job);
+      exception
+         when others then
+            log_unexpected(p_routine => 'start_part', p_context => l_job);
+            -- a job that can not start must not stay behind (provision_running would show it as running)
+            dbms_scheduler.drop_job(job_name => l_job, force => true);
+            raise;
+      end;
+   end start_part;
+
+   -- true only inside the scheduler job of this part (run_provision is in the specification for the job only)
+   function in_own_job(
+      p_app_code in varchar2,
+      p_part     in varchar2
+   ) return boolean is
+      l_job   varchar2(128 char) := job_name(p_app_code, p_part);
+      l_count pls_integer;
+   begin
+      select count(*)
+        into l_count
+        from user_scheduler_running_jobs r
+       where r.job_name = l_job
+         and r.session_id = to_number(sys_context('USERENV', 'SID'));
+      return l_count > 0;
+   end in_own_job;
+
+   -- undoes a failed run and returns what happened to each part. Order: the APEX application, the schema made in
+   -- this run (dropping it takes its grants and synonyms with it), then - only while the schema is still there - the
+   -- grants. Every part is tried on its own and never raises.
+   function undo_run(
+      p_app_code in varchar2,
+      p_app_id   in number,
+      p_schema   in varchar2,
+      p_made     in boolean,
+      p_granted  in boolean
+   ) return varchar2 is
+      l_done varchar2(1000 char);
+      l_left varchar2(4000 char);
+
+      procedure note(p_text in varchar2) is
+      begin
+         l_done := substr(l_done || case when l_done is not null then '; ' end || p_text, 1, co_undo_max);
+      end note;
+
+      function short_error return varchar2 is
+      begin
+         return substr(sqlerrm, 1, co_undo_err_max);
+      end short_error;
+   begin
+      if p_schema is null then
+         return null;
+      end if;
+      begin
+         if ptl_app_install_pkg.app_installed(p_app_id, p_schema) = co_yes then
+            ptl_app_install_pkg.remove_app(p_app_id => p_app_id, p_schema => p_schema);
+            note('APEX application ' || p_app_id || ' removed');
+         end if;
+      exception
+         when others then
+            log_unexpected(p_routine => 'undo_run app', p_context => p_app_code);
+            note('APEX application ' || p_app_id || ' NOT removed: ' || short_error);
+      end;
+      if p_made then
+         begin
+            ptl_app_install_pkg.drop_schema(p_schema => p_schema);
+            note('schema ' || p_schema || ' dropped with its grants and synonyms');
+         exception
+            when others then
+               log_unexpected(p_routine => 'undo_run schema', p_context => p_app_code);
+               note('schema ' || p_schema || ' NOT dropped: ' || short_error);
+         end;
+      end if;
+      if p_granted then
+         begin
+            if ptl_app_install_pkg.schema_exists(p_schema) = co_yes then
+               l_left := ptl_app_install_pkg.revoke_objects(p_schema => p_schema);
+               note(case when l_left is null then 'grants revoked'
+                         else 'grants NOT revoked: ' || substr(l_left, 1, co_undo_err_max) end);
+            end if;
+         exception
+            when others then
+               log_unexpected(p_routine => 'undo_run grants', p_context => p_app_code);
+               note('grants NOT revoked: ' || short_error);
+         end;
+      end if;
+      return l_done;
+   end undo_run;
+
+   -- the FAILED status of a run; never raises (the run's error is logged already)
+   procedure save_failure(
+      p_app_code in varchar2,
+      p_step     in varchar2,
+      p_error    in varchar2,
+      p_undone   in varchar2
+   ) is
+   begin
+      save_progress(p_app_code, co_status_failed,
+                    'Failed at step ' || p_step || ': ' || substr(p_error, 1, co_error_max)
+                    || case when p_undone is not null then ' Undone: ' || p_undone || '.' end,
+                    'Provisioning failed at step ' || p_step || ': ' || substr(p_error, 1, co_error_max)
+                    || case when p_undone is not null then ' Undone: ' || p_undone || '.' end);
+   exception
+      when others then
+         log_unexpected(p_routine => 'save_failure', p_context => p_app_code || ' / ' || p_step);
+         rollback;
+   end save_failure;
+
+   procedure provision_app(p_app_code in ptl_app.app_code%type) is
+      l_code    ptl_app.app_code%type := upper(trim(p_app_code));
+      l_status  varchar2(20 char);
+      l_schema  ptl_app.schema_name%type;
+      l_app_id  ptl_app.apex_app_id%type;
+      l_alias   ptl_app.apex_app_alias%type;
+      l_problem varchar2(1000 char);
+      l_step    varchar2(100 char);
+      l_error   varchar2(1000 char);
    begin
       assert_module_admin;
-      -- the registration (or the Retry) is saved first: the robot's DDL and the APEX install commit
+      -- the registration (or the Retry) is saved first: the background run works on the saved row
       commit;
       begin
-         select a.status_code, a.app_name, a.schema_name, a.apex_app_id, a.apex_app_alias
-           into l_status, l_name, l_schema, l_app_id, l_alias
+         select a.status_code, a.schema_name, a.apex_app_id, a.apex_app_alias
+           into l_status, l_schema, l_app_id, l_alias
            from ptl_app a
           where a.app_code = l_code;
       exception
@@ -612,91 +777,114 @@ create or replace package body ptl_registry_pkg is
                        || l_problem);
          return;
       end if;
-
-      -- 1. status PROVISIONING
+      -- 1. status PROVISIONING, then the background run starts
       l_step := '1 Start';
-      save_progress(l_code, co_status_provisioning, 'Creating schema ' || l_schema || '...',
-                    'Step 1 of 6: provisioning started');
-      -- 2. the schema, made by the robot
-      l_step := '2 Create schema';
-      ptl_app_install_pkg.create_schema(
-         p_schema   => l_schema,
-         p_quota_mb => ptl_env_pkg.get_number(p_key => ptl_env_pkg.co_app_schema_quota_mb)
-      );
-      l_made := true;
-      save_progress(l_code, co_status_provisioning, 'Granting the portal objects to ' || l_schema || '...',
-                    'Step 2 of 6: schema ' || l_schema || ' created');
-      -- 3. grants of the portal's own objects, then the robot's synonyms for the same list
-      l_step := '3 Grants and synonyms';
-      l_granted := true;
-      ptl_app_install_pkg.grant_objects(p_schema => l_schema);
-      ptl_app_install_pkg.create_synonyms(p_schema => l_schema);
-      save_progress(l_code, co_status_provisioning, 'Installing application ' || l_app_id || '...',
-                    'Step 3 of 6: grants and synonyms for ' || ptl_app_install_pkg.object_list);
-      -- 4. the APEX application, a copy of the starter
-      l_step := '4 Install application';
-      ptl_app_install_pkg.install_app(
-         p_app_id   => l_app_id,
-         p_alias    => l_alias,
-         p_name     => l_name,
-         p_app_code => l_code,
-         p_schema   => l_schema
-      );
-      save_progress(l_code, co_status_provisioning, 'Writing the app users and settings...',
-                    'Step 4 of 6: APEX application ' || l_app_id || ' (' || l_alias || ') installed');
-      -- 5. the App Admins into APP_USERS, logo and default theme into APP_SETTINGS
-      l_step := '5 Users and settings';
-      ptl_app_install_pkg.sync_users(p_app_code => l_code);
-      ptl_app_install_pkg.write_settings(p_app_code => l_code);
-      save_progress(l_code, co_status_provisioning, 'Finishing...', 'Step 5 of 6: APP_USERS and APP_SETTINGS written');
-      -- 6. ready
-      l_step := '6 Ready';
-      save_progress(l_code, co_status_setup, co_msg_ready, 'Step 6 of 6: ready for set-up');
+      save_progress(l_code, co_status_provisioning, 'Step 2 of 6: creating schema ' || l_schema || '...',
+                    'Step 1 of 6: provisioning started by ' || ptl_session_pkg.get_user_name);
+      start_part(l_code, co_part_schema);
    exception
       when e_not_allowed or e_not_found or e_wrong_status then
          raise;
       when others then
-         l_error := substr(sqlerrm, 1, 600);
+         l_error := substr(sqlerrm, 1, co_error_max);
          log_unexpected(p_routine => 'provision_app', p_context => l_code || ' / step ' || l_step);
          rollback;
-         -- undo in reverse order; each part is tried on its own
-         if l_schema is not null and l_made then
-            begin
-               if ptl_app_install_pkg.app_installed(l_app_id, l_schema) = co_yes then
-                  ptl_app_install_pkg.remove_app(p_app_id => l_app_id, p_schema => l_schema);
-                  undo('APEX application removed', true);
-               end if;
-            exception
-               when others then
-                  log_unexpected(p_routine => 'provision_app undo app', p_context => l_code);
-                  undo('APEX application removal', false);
-            end;
-         end if;
-         if l_granted then
-            begin
-               ptl_app_install_pkg.revoke_objects(p_schema => l_schema);
-               undo('grants revoked', true);
-            exception
-               when others then
-                  log_unexpected(p_routine => 'provision_app undo grants', p_context => l_code);
-                  undo('grant revoke', false);
-            end;
-         end if;
-         if l_made then
-            begin
-               ptl_app_install_pkg.drop_schema(p_schema => l_schema);
-               undo('schema dropped', true);
-            exception
-               when others then
-                  log_unexpected(p_routine => 'provision_app undo schema', p_context => l_code);
-                  undo('schema drop', false);
-            end;
-         end if;
-         save_progress(l_code, co_status_failed,
-                       'Failed at step ' || l_step || ': ' || l_error
-                       || case when l_undone is not null then ' Undone: ' || l_undone || '.' end,
-                       'Provisioning failed at step ' || l_step || ': ' || l_error);
+         save_failure(l_code, l_step, l_error, null);
    end provision_app;
+
+   procedure run_provision(
+      p_app_code in varchar2,
+      p_part     in varchar2
+   ) is
+      l_code    ptl_app.app_code%type := upper(trim(p_app_code));
+      l_status  varchar2(20 char);
+      l_name    ptl_app.app_name%type;
+      l_schema  ptl_app.schema_name%type;
+      l_app_id  ptl_app.apex_app_id%type;
+      l_alias   ptl_app.apex_app_alias%type;
+      l_step    varchar2(100 char);
+      -- part 2 runs only after part 1 made the schema and granted the objects
+      l_made    boolean := p_part = co_part_app;
+      l_granted boolean := p_part = co_part_app;
+      l_error   varchar2(1000 char);
+   begin
+      if p_part not in (co_part_schema, co_part_app) or not in_own_job(l_code, p_part) then
+         raise_application_error(co_err_not_allowed, 'run_provision runs only in its own provisioning job.');
+      end if;
+      begin
+         select a.status_code, a.app_name, a.schema_name, a.apex_app_id, a.apex_app_alias
+           into l_status, l_name, l_schema, l_app_id, l_alias
+           from ptl_app a
+          where a.app_code = l_code;
+      exception
+         when no_data_found then
+            return;   -- removed meanwhile: nothing to do
+      end;
+      if l_status <> co_status_provisioning then
+         return;      -- archived meanwhile: the run stops
+      end if;
+
+      if p_part = co_part_schema then
+         -- 2. the schema, made by the robot
+         l_step := '2 Create schema';
+         ptl_app_install_pkg.create_schema(
+            p_schema   => l_schema,
+            p_quota_mb => ptl_env_pkg.get_number(p_key => ptl_env_pkg.co_app_schema_quota_mb)
+         );
+         l_made := true;
+         save_progress(l_code, co_status_provisioning, 'Step 3 of 6: granting the portal objects to ' || l_schema
+                       || '...', 'Step 2 of 6: schema ' || l_schema || ' created');
+         -- 3. grants of the portal's own objects, then the robot's synonyms for the same list
+         l_step := '3 Grants and synonyms';
+         l_granted := true;
+         ptl_app_install_pkg.grant_objects(p_schema => l_schema);
+         ptl_app_install_pkg.create_synonyms(p_schema => l_schema);
+         save_progress(l_code, co_status_provisioning, 'Step 4 of 6: installing application ' || l_app_id || '...',
+                       'Step 3 of 6: grants and synonyms for ' || ptl_app_install_pkg.object_list);
+         -- part 2 in a new session
+         l_step := '4 Install application';
+         start_part(l_code, co_part_app);
+      else
+         -- 4. the APEX application, a copy of the starter
+         l_step := '4 Install application';
+         ptl_app_install_pkg.install_app(
+            p_app_id   => l_app_id,
+            p_alias    => l_alias,
+            p_name     => l_name,
+            p_app_code => l_code,
+            p_schema   => l_schema
+         );
+         save_progress(l_code, co_status_provisioning, 'Step 5 of 6: writing the app users and settings...',
+                       'Step 4 of 6: APEX application ' || l_app_id || ' (' || l_alias || ') installed');
+         -- 5. the App Admins into APP_USERS, logo and default theme into APP_SETTINGS
+         l_step := '5 Users and settings';
+         ptl_app_install_pkg.sync_users(p_app_code => l_code);
+         ptl_app_install_pkg.write_settings(p_app_code => l_code);
+         save_progress(l_code, co_status_provisioning, 'Step 6 of 6: finishing...',
+                       'Step 5 of 6: APP_USERS and APP_SETTINGS written');
+         -- 6. ready
+         l_step := '6 Ready';
+         save_progress(l_code, co_status_setup, co_msg_ready, 'Step 6 of 6: ready for set-up');
+      end if;
+   exception
+      when e_not_allowed then
+         raise;
+      when others then
+         l_error := substr(sqlerrm, 1, co_error_max);
+         log_unexpected(p_routine => 'run_provision', p_context => l_code || ' / step ' || l_step);
+         rollback;
+         if l_step = '4 Install application' and p_part = co_part_app then
+            -- names the most likely cause of a refused parsing schema
+            begin
+               l_error := substr(l_error || ' (APEX lists ' || l_schema || ' in the workspace: '
+                                 || ptl_app_install_pkg.in_workspace(l_schema) || ')', 1, co_error_max);
+            exception
+               when others then
+                  log_unexpected(p_routine => 'run_provision in_workspace', p_context => l_code);
+            end;
+         end if;
+         save_failure(l_code, l_step, l_error, undo_run(l_code, l_app_id, l_schema, l_made, l_granted));
+   end run_provision;
 
    function can_remove(p_app_code in ptl_app.app_code%type) return varchar2 is
       l_count pls_integer;
@@ -705,9 +893,10 @@ create or replace package body ptl_registry_pkg is
         into l_count
         from ptl_app a
        where a.app_code = upper(p_app_code)
-         and a.status_code in (co_status_registered, co_status_setup, co_status_failed)
-         and a.live_on is null;
-      return case when l_count > 0 then co_yes else 'N' end;
+         and a.status_code in (co_status_registered, co_status_setup, co_status_failed, co_status_provisioning)
+         and a.live_on is null
+         and (a.status_code <> co_status_provisioning or provision_running(a.app_code) = co_no);
+      return case when l_count > 0 then co_yes else co_no end;
    end can_remove;
 
    -- Y when the application's schema was made by the robot (its prefix and the robot's own log say so)
@@ -750,7 +939,8 @@ create or replace package body ptl_registry_pkg is
       end;
       if can_remove(l_code) = 'N' then
          raise_application_error(co_err_wrong_status, 'Only an application that never went live (Registered, In '
-            || 'setup or Failed) can be removed. Use Disable or Archive for the others.');
+            || 'setup, Failed, or Provisioning with a stopped run) can be removed. Use Disable or Archive for the '
+            || 'others.');
       end if;
       if p_confirm_name is null or trim(p_confirm_name) <> l_name then
          refuse('Type the name of the application exactly as shown: ' || l_name);
@@ -773,9 +963,9 @@ create or replace package body ptl_registry_pkg is
             ptl_app_install_pkg.remove_app(p_app_id => l_app_id, p_schema => l_schema);
             l_done := 'APEX application ' || l_app_id || ' removed';
          end if;
-         -- 2. the grants of the portal's objects
-         ptl_app_install_pkg.revoke_objects(p_schema => l_schema);
-         -- 3. the schema, by the robot (it refuses a schema that holds objects it did not make: shown as is)
+         -- 2. the schema, by the robot (it refuses a schema that holds objects it did not make: shown as is); dropping
+         -- it takes the grants of the portal's objects and the synonyms with it (fix 2b-1: no separate revoke, which
+         -- waited on packages in use with ORA-04021)
          begin
             ptl_app_install_pkg.drop_schema(p_schema => l_schema);
          exception
@@ -787,8 +977,8 @@ create or replace package body ptl_registry_pkg is
                              'Removal stopped at the schema: ' || l_problem);
                raise_application_error(co_err_wrong_status, l_problem);
          end;
-         l_done := substr(l_done || case when l_done is not null then ', ' end || 'grants revoked, schema '
-                          || l_schema || ' dropped', 1, 1000);
+         l_done := substr(l_done || case when l_done is not null then ', ' end || 'schema ' || l_schema
+                          || ' dropped with its grants and synonyms', 1, 1000);
       end if;
       -- 4. the portal rows of the application (it never went live: its activity rows are set-up visits only)
       delete from ptl_activity_log l
@@ -839,11 +1029,31 @@ create or replace package body ptl_registry_pkg is
    begin
       htp.p('<div id="ptl-register-progress" class="ptl-progress" role="status" aria-live="polite" hidden>'
             || '<span class="fa fa-spinner fa-anim-spin" aria-hidden="true"></span><div><p>'
-            || esc('Registering. With Create automatically this takes one to two minutes; please keep this page open.')
-            || '</p><ol><li>' || esc('Creating the schema...') || '</li><li>'
-            || esc('Granting the portal objects...') || '</li><li>' || esc('Installing the application...')
-            || '</li><li>' || esc('Done: the application page opens with the result.') || '</li></ol></div></div>');
+            || esc('Registering...') || '</p><ol><li>' || esc('The application is saved.') || '</li><li>'
+            || esc('With Create automatically the schema and the application are made in the background.')
+            || '</li><li>' || esc('The application page opens and shows each step.')
+            || '</li></ol></div></div>');
    end render_register_progress;
+
+   procedure render_poll_marker is
+      l_count pls_integer;
+   begin
+      select count(*)
+        into l_count
+        from ptl_app a
+       where a.status_code = co_status_provisioning
+         and provision_running(a.app_code) = co_yes;
+      if l_count > 0 then
+         htp.p('<p class="ptl-progress" data-ptl-poll-seconds="' || co_poll_seconds || '">'
+               || '<span class="fa fa-spinner fa-anim-spin" aria-hidden="true"></span>'
+               || esc(l_count || ' application(s) in Provisioning. This list refreshes every ' || co_poll_seconds
+                      || ' seconds while a run is going on.') || '</p>');
+      end if;
+   exception
+      when others then
+         log_unexpected(p_routine => 'render_poll_marker');
+         raise;
+   end render_poll_marker;
 
    procedure render_schema_card(p_app_code in ptl_app.app_code%type) is
       l_schema  ptl_app.schema_name%type;
@@ -998,7 +1208,7 @@ create or replace package body ptl_registry_pkg is
          log_status(l_code, l_old, l_new);
       end if;
       if l_action = co_action_retry then
-         -- provision_app commits this change first, then runs every step from the start (D-175)
+         -- provision_app commits this change first, then starts the background run from the start (D-175)
          provision_app(p_app_code => l_code);
       end if;
    exception

@@ -1099,7 +1099,7 @@ page 31 (
             sequence: 80
         }
         successMessage {
-            successMessage: Setup run finished: the status below shows the result.
+            successMessage: Setup started in the background: this page shows each step.
         }
         serverSideCondition {
             whenButtonPressed: @retry

@@ -1542,3 +1542,29 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
   ptl_table_owner.csv,VERSION,admin_setup/README.md}, core/assets/{ADMIN_VERSION,css/ptl-admin.css,js/ptl-admin.js,
   dist/*}, core/tools/build_admin_console.py, core/apex/ptl-admin/*, docs/{decision-log.md,work-log.md,
   change-requests.md}.
+
+## 2026-12-14 - Phase 7 fix 2b-1: install step and undo
+
+- Diagnosis (read only) of the first registration "ZZ Test" (FAILED at step 4, reference CJF137N6): the real error was
+  "Workspace <id> has no privileges to parse as schema ERP_ZZ_TEST" from `apex_application_install.install` (APEX
+  internal assert IS_WORKSPACE_SCHEMA), in the page request, seconds after the robot had added the schema to the
+  workspace in its own job session; APEX put it on the page's error stack, so the page showed a generic error too.
+  The undo's revoke failed with ORA-04021 (lock timeout on a portal package in use). State left: `ptl_app` ZZ_TEST
+  FAILED with App ID 1123 reserved; no user ERP_ZZ_TEST, no APEX application 1123 / ZZ-TEST, no grants or synonyms
+  left; the drop removed the grants.
+- `ptl_registry_pkg`: the run moves to two scheduler jobs (`PTL_PROV_<code>_1` steps 2-3, `PTL_PROV_<code>_2` steps
+  4-6, `run_provision`, only inside its own job); `provision_app` checks, sets PROVISIONING and starts part 1, never
+  raises for a step; new `undo_run` (APEX application, schema drop with its grants, revoke only while the schema is
+  still there, every part reported), `save_failure`, `provision_running`, `render_poll_marker`; Remove application
+  drops without a separate revoke and also removes a PROVISIONING row whose run stopped.
+- `ptl_app_install_pkg`: `revoke_objects` is a function that never raises for one object; `install_app` sets the
+  workspace itself; new `in_workspace` (diagnostic in a failed step 4 message).
+- `ptl_env_pkg`: the INSTANCE_URL message names the detected address instead of an `https://` literal (C-09).
+- Admin Console (assets 1.13.1): pages 30 and 31 reload every 5 seconds while a run is going on; page 32 progress
+  panel only after a real submit, hidden again (values kept) when errors come back; texts for the background run.
+- Applied with the upgrade runner (5 code files OK; client data of 22 K/L tables unchanged; the runner's refresh read
+  the robot's `get_config`); 0 invalid objects. Imported 1102 with `tools/apex_import.sh`. No test, no registration,
+  no call of PTL_PROVISION, no static check, no screenshot (nothing new is visible without a run).
+- Files: core/database/packages/{ptl_registry_pkg,ptl_app_install_pkg}.pk[sb], ptl_env_pkg.pkb,
+  core/database/admin_setup/README.md, core/assets/{ADMIN_VERSION,js/ptl-admin.js,dist/*},
+  core/tools/build_admin_console.py, core/apex/ptl-admin/*, docs/{decision-log.md,work-log.md}.

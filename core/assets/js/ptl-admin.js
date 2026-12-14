@@ -6,9 +6,12 @@
       figure per layout, data-ptl-layout = layout code); nothing is saved until Save.
    4. UI fix 1: options of a Combobox or Popup LOV list are shown on one line with an ellipsis; the full text is set as
       the tooltip (title) of every option when the list opens.
-   5. Phase 7 step 2b (D-175): Register application with Create automatically - when the page is really submitted
-      (after the validations of the browser), the progress panel #ptl-register-progress (markup of ptl_registry_pkg)
-      is shown and the Register button is disabled, so the run of one to two minutes is visible and not started twice. */
+   5. Phase 7 step 2b and fix 2b-1 (D-175): Register application - when the page is really submitted (after the
+      validations of the browser), the progress panel #ptl-register-progress (markup of ptl_registry_pkg) is shown and
+      the Register button is disabled; when errors come back (server validation or error, the page is not reloaded and
+      keeps the values) the panel is hidden and the button enabled again.
+   6. Fix 2b-1: while a provisioning run is going on, an element with data-ptl-poll-seconds (pages 30 and 31) makes
+      the page reload itself after that many seconds, so each step shows up. */
 (function () {
    'use strict';
    var HEX = /^#[0-9a-fA-F]{6}$/;
@@ -83,18 +86,52 @@
       }).observe(document.documentElement, { childList: true, subtree: true });
    }
 
-   // 5. progress of Register application (the panel is rendered hidden; apexpagesubmit fires right before the submit)
+   // 5. progress of Register application (the panel is rendered hidden; apexpagesubmit fires right before the submit,
+   //    after the validations of the browser)
+   var ERRORS = '#APEX_ERROR_MESSAGE .a-Notification-item, #APEX_ERROR_MESSAGE li, .t-Form-error:not(:empty), '
+      + '.a-Form-error:not(:empty)';
+   var errorWatch = null;
+
+   function resetRegister() {
+      var panel = document.getElementById('ptl-register-progress');
+      var button = document.getElementById('ptl-register');
+      if (panel) { panel.hidden = true; }
+      if (button) { button.disabled = false; }
+      if (errorWatch) { errorWatch.disconnect(); errorWatch = null; }
+   }
+
    function onSubmit(ev, request) {
       var req = request || (document.querySelector('input[name="p_request"]') || {}).value || '';
       var panel = document.getElementById('ptl-register-progress');
       if (!panel || req !== 'REGISTER') { return; }
+      if (apex.message && apex.message.clearErrors) {
+         apex.message.clearErrors();   // errors of an earlier try must not count as new ones
+      }
       panel.hidden = false;
       var button = document.getElementById('ptl-register');
       if (button) { button.disabled = true; }
       if (panel.scrollIntoView) { panel.scrollIntoView({ block: 'center' }); }
+      if (window.MutationObserver && !errorWatch) {
+         // the page stays when the server sends errors back: they are added to the page, the panel goes away
+         errorWatch = new MutationObserver(function (records) {
+            var added = records.some(function (r) { return r.addedNodes.length > 0; });
+            if (added && document.querySelector(ERRORS)) { resetRegister(); }
+         });
+         errorWatch.observe(document.body, { childList: true, subtree: true });
+      }
    }
    if (window.apex && apex.jQuery) {
       apex.jQuery(document).on('apexpagesubmit', onSubmit);
+   }
+
+   // 6. reload while a provisioning run is going on (the marker is only rendered while its job exists)
+   var polling = false;
+   function poll() {
+      var marker = document.querySelector('[data-ptl-poll-seconds]');
+      var seconds = marker ? parseInt(marker.getAttribute('data-ptl-poll-seconds'), 10) : 0;
+      if (polling || !(seconds > 0)) { return; }
+      polling = true;
+      window.setTimeout(function () { window.location.reload(); }, seconds * 1000);
    }
 
    document.addEventListener('input', onChange);
@@ -103,8 +140,10 @@
    document.addEventListener('click', copyCss);
    if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', applyAll);
+      document.addEventListener('DOMContentLoaded', poll);
    } else {
       applyAll();
+      poll();
    }
    window.addEventListener('load', applyAll);
 })();
