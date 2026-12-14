@@ -172,6 +172,29 @@ No file needs to be edited for a new database or APEX instance.
 Every upgrade of the portal runs the detection again (the upgrade runner calls `ptl_env_pkg.refresh_all` at the end).
 A value set by the Module Admin (source `ADMIN_SET`) is never overwritten by a detection.
 
+## How the portal uses the robot (D-175)
+
+The portal calls the robot only from `ptl_app_install_pkg` (dynamic calls to `<ROBOT_OWNER>.PTL_PROVISION`, the owner
+read from `PTL_ENV_CONFIG`), and only when the Module Admin registers an application with **Create automatically**,
+presses **Retry setup**, opens the **Schema** card of an application or removes an application.
+
+| Portal action | Robot call | What else the portal does |
+|---|---|---|
+| Pre-check before a run | `get_config` (through `ptl_env_pkg.load_robot_config`) | robot reachable, same prefix and workspace, quota at most `MAX_QUOTA_MB`, schema not yet there |
+| Step 2 | `create_app_schema(<schema>, APP_SCHEMA_QUOTA_MB)` | - |
+| Step 3 | `create_synonyms(<schema>, <list>)` | grants EXECUTE/SELECT on the rows of `PTL_APP_SCHEMA_OBJECT` to the schema first |
+| Step 4 | - | exports the starter application and installs it with the schema as parsing schema |
+| Step 5 | - | writes `APP_USERS` and `APP_SETTINGS` in the schema (the robot granted the portal DML on them) |
+| Schema card (page 31) | `schema_info(<schema>)` | shows exists, made by the robot, workspace, proxy, objects, quota |
+| Undo after an error / Remove application | `drop_app_schema(<schema>)` | removes the APEX application and revokes the grants first |
+
+The robot keeps its own limits: a schema without its prefix, one it did not make, or one that holds more than its
+two tables and the synonyms is refused, and the portal shows the refusal as it is. Every step of a run is in the
+application's change log (column `provision_step`) and the robot's own `PTL_PROVISION_LOG`.
+
+Developers open a new schema without a password through the proxy: user `<PORTAL_SCHEMA>[<schema>]` with the
+`<PORTAL_SCHEMA>` password (SQL Developer, SQLcl).
+
 ## Environment keys
 
 All in the portal table `PTL_ENV_CONFIG`, shown on Admin Console > System > Environment settings, read in code only

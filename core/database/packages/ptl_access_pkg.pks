@@ -129,8 +129,9 @@ create or replace package ptl_access_pkg is
    -- A temporary password that meets the password rules (letters and digits, at least 12 characters)
    function generate_password return varchar2;
 
-   -- Hook for a later phase, not used yet: it will copy the users of an application into the table APP_USERS
-   -- of the application's own schema. It does nothing today and is called by nobody.
+   -- Phase 7 step 2b (D-175): copies the users with direct access of the application into the table APP_USERS of
+   -- the application's own schema (made by the robot); nothing for an application without one. Every add, remove and
+   -- level change of this package copies them too (same transaction). Module Admin or the application's App Admin.
    procedure sync_app_users(p_app_code in ptl_app.app_code%type);
 end ptl_access_pkg;
 /

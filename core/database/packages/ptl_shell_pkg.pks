@@ -17,6 +17,11 @@ create or replace package ptl_shell_pkg is
    -- co_home_page_alias for SQL (a package constant can not be read in SQL on 19c)
    function get_home_page_alias return varchar2;
 
+   -- the URL of the home page of the current application (Phase 7 step 2b, D-175: the menu view ptl_app_menu_list_v
+   -- calls this instead of apex_page, so the view uses only objects of the portal schema and SELECT on it can be
+   -- granted to an application schema)
+   function get_home_url return varchar2;
+
    -- the code of the current business application (application setting APP_CODE); null outside APEX
    function get_app_code return varchar2;
 

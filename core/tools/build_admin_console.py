@@ -262,13 +262,17 @@ def branch(seq, page, name='Branch back', when_button=None):
     return '\n'.join(out)
 
 
-def ir(rid, name, seq, sql, cols, link=None, slot='body'):
-    """cols: list of (COLUMN, heading, kind) kind: text | hidden | html"""
+def ir(rid, name, seq, sql, cols, link=None, slot='body', link_icon=None):
+    """cols: list of (COLUMN, heading, kind) kind: text | hidden | html | nowrap | break | ('badge', CODE) | ('link', ...)
+    link_icon (Phase 7 step 2b): (ICON_COLUMN, LABEL_COLUMN) - the icon class and the accessible label of the row link
+    come from the query (for example fa-edit / fa-eye), so a read-only row shows a view icon instead of the pencil"""
     extra = block('source', 'location: localDatabase\ntype: sqlQuery\nsqlQuery:' + code('sql', sql))
     if link:
         page, items = link
         it = '\n'.join(f'{k}: \\#{v}#\\' for k, v in items.items())
-        extra += '\n' + block('link', 'linkColumn: customTarget\ntarget: {\n    page: %s\n    clearCache: %s\n    items: {\n%s\n    }\n}\nlinkIcon: <span role="img" aria-label="Edit" class="fa fa-edit" title="Edit"></span>' % (page, page, ind(it, 8)))
+        icon = ('<span role="img" aria-label="Edit" class="fa fa-edit" title="Edit"></span>' if not link_icon else
+                f'<span role="img" aria-label="#{link_icon[1]}#" class="fa #{link_icon[0]}#" title="#{link_icon[1]}#"></span>')
+        extra += '\n' + block('link', 'linkColumn: customTarget\ntarget: {\n    page: %s\n    clearCache: %s\n    items: {\n%s\n    }\n}\nlinkIcon: %s' % (page, page, ind(it, 8), icon))
     extra += '\n' + block('pagination', 'type: rowRangesXToY')
     extra += '\n' + block('messages', 'whenNoDataFound: No rows found.')
     out = [region(rid, name, 'interactiveReport', seq, slot, '@/standard', extra)[:-1]]
@@ -288,6 +292,14 @@ def ir(rid, name, seq, sql, cols, link=None, slot='body'):
             c = [f'    column {col} (', '        type: plainText', ind(block('source', 'dataType: STRING'), 8),
                  ind(block('heading', f'heading: {head}'), 8), ind(block('layout', f'sequence: {i}'), 8),
                  ind(block('columnFormatting', f'htmlExpression: <span class="ptl-badge ptl-badge--#{kind[1]}#">#{col}#</span>'), 8),
+                 '    )']
+            out.append('\n'.join(c))
+            continue
+        if kind in ('nowrap', 'break'):
+            # Phase 7 step 2b: a value on one line (dates) or a long value that may break anywhere (ptl-admin.css)
+            c = [f'    column {col} (', '        type: plainText', ind(block('source', 'dataType: STRING'), 8),
+                 ind(block('heading', f'heading: {head}'), 8), ind(block('layout', f'sequence: {i}'), 8),
+                 ind(block('columnFormatting', f'htmlExpression: <span class="ptl-{kind}">#{col}#</span>'), 8),
                  '    )']
             out.append('\n'.join(c))
             continue
@@ -855,7 +867,8 @@ STATUS_ACTIONS = [  # button id, label, action constant, slot, hot, danger, conf
     ('go_live', 'Go live', 'go_live', 'create', True, False, None, ('setup',),
      'The application is live: every user with access sees it now.'),
     ('enable', 'Enable', 'enable', 'create', True, False, None, ('disabled',), 'Application enabled.'),
-    ('retry', 'Retry setup', 'retry', 'create', True, False, None, ('failed',), 'The setup will run again.'),
+    ('retry', 'Retry setup', 'retry', 'create', True, False, None, ('failed', 'registered'),
+     'Setup run finished: the status below shows the result.'),
     ('disable', 'Disable', 'disable', 'close', False, True,
      'Disable this application? It is hidden from every user until it is enabled again.',
      ('live', 'setup', 'registered', 'failed'), 'Application disabled.'),
@@ -871,12 +884,22 @@ pages['p00031-application.apx'] = page(31, 'Application', 'APPLICATION', 'Applic
     *[button(b, label, 'status', 10 + i * 10, slot=slot, hot=hot, danger=danger, confirm=conf, validate=False,
              cond=status_is(*sts))
       for i, (b, label, _, slot, hot, danger, conf, sts, _) in enumerate(STATUS_ACTIONS)],
+    # Phase 7 step 2b (D-175): Remove application (dialog 34 with the typed name) for an application never live
+    redirect_with_items(button('remove', 'Remove application', 'status', 55, slot='close', action='redirect',
+                               target_page=34, danger=True,
+                               cond=cond_expr(f"ptl_registry_pkg.can_remove(p_app_code => :{P}APP_CODE) = 'Y'")),
+                        34, {'P34_APP_CODE': f'&{P}APP_CODE.'}),
     redirect_with_items(button('users', 'Users of this app', 'status', 60, slot='create', action='redirect',
                                target_page=75, cond=status_is('live', 'setup', 'registered', 'failed', 'provisioning')),
                         75, {'P75_APP_CODE': f'&{P}APP_CODE.'}),
     redirect_with_items(button('settings', 'App settings', 'status', 70, slot='create', action='redirect',
                                target_page=77, cond=status_is('live', 'setup', 'registered', 'failed', 'provisioning')),
                         77, {'P77_APP_CODE': f'&{P}APP_CODE.'}),
+    # Phase 7 step 2b (D-175): the schema of the application, live from the robot when the robot made it
+    card('schema', 'Schema', 7),
+    plsql_region('schema-body', 'Schema details', 10,
+                 f"begin\n   ptl_registry_pkg.render_schema_card(p_app_code => :{P}APP_CODE);\nend;",
+                 template='@/blank-with-attributes', parent='schema'),
     with_css(region('app', 'Details', 'form', 10, 'body', '@/standard',
            block('source', 'location: localDatabase\ntype: sqlQuery\nsqlQuery:' + code('sql', 'select v.app_code, v.app_name, v.description, v.app_group_name, v.apex_app_alias,\n       v.home_page_alias, v.icon_class, v.color_hex, v.display_seq, v.is_active, v.row_version,\n       v.link_status, v.status_code\n  from ptl_admin_app_v v')) + '\n' + block('edit', 'enabled: false')),
              'ptl-card t-Form--stretchInputs'),
@@ -1471,14 +1494,19 @@ pages['p00082-environment-settings.apx'] = page(82, 'Environment settings', 'ENV
             "begin\n   ptl_env_pkg.redetect;\nend;", 10, when_button='redetect',
             success='Environment values detected again and the robot checked.'),
     ir('env', 'Environment values', 20,
-       'select e.category_seq, e.category_label, e.config_key, e.config_value, e.source_code, e.source_label,\n'
-       '       e.editable_label, e.description, to_char(e.detected_on, \'YYYY-MM-DD HH24:MI\') as detected_on\n'
+       'select e.category_seq, e.category_label, e.config_key, e.config_value, e.source_code, e.source_badge,\n'
+       '       e.source_label, e.editable_label, e.description,\n'
+       '       to_char(e.detected_on, \'DD Mon YYYY HH24:MI\') as detected_text,\n'
+       '       case e.is_editable when \'Y\' then \'fa-edit\' else \'fa-eye\' end as link_icon,\n'
+       '       case e.is_editable when \'Y\' then \'Edit \' else \'View \' end || e.config_key as link_label\n'
        '  from ptl_admin_env_v e\n order by e.category_seq, e.config_key',
        [('CATEGORY_SEQ', 'Order', 'hidden'), ('CATEGORY_LABEL', 'Group', 'text'), ('CONFIG_KEY', 'Key', 'text'),
-        ('CONFIG_VALUE', 'Value', 'text'), ('SOURCE_CODE', 'Source code', 'hidden'),
-        ('SOURCE_LABEL', 'Source', ('badge', 'SOURCE_BADGE')), ('EDITABLE_LABEL', 'Editable', 'text'),
-        ('DESCRIPTION', 'What it is', 'text'), ('DETECTED_ON', 'Detected', 'text')],
-       link=(83, {'P83_CONFIG_KEY': 'CONFIG_KEY'})),
+        ('CONFIG_VALUE', 'Value', 'break'), ('SOURCE_CODE', 'Source code', 'hidden'),
+        ('SOURCE_BADGE', 'Source badge', 'hidden'),
+        ('SOURCE_LABEL', 'Source', ('badge', 'SOURCE_BADGE')), ('EDITABLE_LABEL', 'Editable', 'hidden'),
+        ('DESCRIPTION', 'What it is', 'text'), ('DETECTED_TEXT', 'Detected', 'nowrap'),
+        ('LINK_ICON', 'Link icon', 'hidden'), ('LINK_LABEL', 'Link label', 'hidden')],
+       link=(83, {'P83_CONFIG_KEY': 'CONFIG_KEY'}), link_icon=('LINK_ICON', 'LINK_LABEL')),
     refresh_da('env'),
 ], comment=CMT_ENV)
 P = 'P83_'
@@ -1639,7 +1667,7 @@ pages['p00032-register-application.apx'] = page(32, 'Register application', 'REG
          help_text='The accent colour of the tile.'),
     card('tech', 'Technical', 20),
     item(P + 'APEX_MODE', 'radioGroup', 'APEX application', 'tech', 10,
-         lov_static([('Create automatically (after the one-time ADMIN setup)', 'CREATE'),
+         lov_static([('Create automatically (schema and APEX application)', 'CREATE'),
                      ('Link an existing APEX application', 'LINK')]),
          block('default', 'type: static\nstaticValue: CREATE'), template='@/optional-above'),
     item(P + 'LINK_ALIAS', 'selectList', 'Existing APEX application', 'tech', 20,
@@ -1655,8 +1683,9 @@ pages['p00032-register-application.apx'] = page(32, 'Register application', 'REG
     item(P + 'CODE_MESSAGE', 'displayOnly', None, 'tech', 60, block('settings', 'sendOnPageSubmit: false'), block('advanced', 'cssClasses: ptl-field-error'),
          template='@/optional-above'),
     with_css(static_region('tech-note', 'About the technical values', 70,
-                           'The App ID is reserved when you register. The schema is created by the one-time ADMIN '
-                           'setup; until then the application waits with the status Registered.',
+                           'The App ID is reserved when you register. With Create automatically the schema and a copy '
+                           'of the starter application are made right after Register (one to two minutes); the '
+                           'application page then shows the result.',
                            slot='regionBody', template='@/blank-with-attributes', parent='tech'), 'ptl-note'),
     card('admin', 'App Admin', 30),
     item(P + 'ADMIN_EMAIL', 'textField', 'E-mail', 'admin', 10, template='@/required-above', required=True, maxlen=320,
@@ -1680,7 +1709,9 @@ pages['p00032-register-application.apx'] = page(32, 'Register application', 'REG
     plsql_region('gets-list', 'What the new app gets list', 10, "begin\n   ptl_registry_pkg.render_checklist;\nend;",
                  template='@/blank-with-attributes', parent='gets'),
     button('cancel', 'Cancel', 'gets', 10, slot='close', action='redirect', target_page=30),
-    button('register', 'Register application', 'gets', 20, slot='create', hot=True),
+    button('register', 'Register application', 'gets', 20, slot='create', hot=True, static_id='ptl-register'),
+    plsql_region('register-progress', 'Register progress', 20, "begin\n   ptl_registry_pkg.render_register_progress;\nend;",
+                 template='@/blank-with-attributes', parent='gets'),
     item(P + 'NEW_CODE', 'hidden', None, 'gets', 90),
     process('preview', 'PREVIEW',
             "begin\n   apex_util.prn(p_clob   => ptl_registry_pkg.preview_json(\n"
@@ -1709,6 +1740,14 @@ pages['p00032-register-application.apx'] = page(32, 'Register application', 'REG
             f"   :{P}NEW_CODE := l_code;\n"
             "   apex_application.g_print_success_message := ptl_registry_pkg.next_step_message(p_app_code => l_code);\nend;",
             20, when_button='register'),
+    # Phase 7 step 2b (D-175): Create automatically runs after the registration; provision_app commits it first and
+    # never raises for a failed step (status FAILED with the reason); the application page shows the result
+    process('provision', 'Create schema and application',
+            f"begin\n   if :{P}APEX_MODE = ptl_registry_pkg.co_apex_create then\n"
+            f"      ptl_registry_pkg.provision_app(p_app_code => :{P}NEW_CODE);\n"
+            f"      apex_application.g_print_success_message :=\n"
+            f"         ptl_registry_pkg.next_step_message(p_app_code => :{P}NEW_CODE);\n   end if;\nend;",
+            25, when_button='register'),
     REGISTER_BRANCH,
     da_on('generate-password', 'Generate a temporary password', 20,
           'event: click\nselectionType: button\nbutton: @generate',
@@ -1719,6 +1758,31 @@ pages['p00032-register-application.apx'] = page(32, 'Register application', 'REG
 ], comment='Phase 4 (D-170 to D-172). Admin Console page, Module Admin only; the registration is one call of '
            'ptl_registry_pkg.register_app (status, App Admin, theme, change log) plus the logos (ptl_admin_pkg).',
    extra_props=ACCESS_JS)
+
+# 34 Remove application (Phase 7 step 2b, D-175): Module Admin only, for an application that never went live
+# (ptl_registry_pkg.can_remove). The name must be typed exactly; ptl_registry_pkg.remove_app removes the APEX
+# application and the schema the robot made (the robot's refusal is shown as is), then the portal rows.
+P = 'P34_'
+pages['p00034-remove-application.apx'] = page(34, 'Remove application', 'REMOVE-APP', 'Remove application', [
+    plsql_region('summary', 'What is removed', 5,
+                 f"begin\n   ptl_registry_pkg.render_remove_summary(p_app_code => :{P}APP_CODE);\nend;",
+                 slot='contentBody', template='@/blank-with-attributes'),
+    region('confirm', 'Confirm', 'staticContent', 10, 'contentBody', '@/blank-with-attributes'),
+    buttons_region(),
+    item(P + 'APP_CODE', 'hidden', None, 'confirm', 10),
+    item(P + 'CONFIRM_NAME', 'textField', 'Type the name of the application to confirm', 'confirm', 20,
+         template='@/required-above', required=True, maxlen=200,
+         help_text='Exactly as shown on the application page. This cannot be undone.'),
+    button('cancel', 'Cancel', 'buttons', 10, slot='close', action='da', validate=False),
+    button('remove', 'Remove application', 'buttons', 20, hot=True, danger=True),
+    process('remove-app', 'Remove application',
+            f"begin\n   ptl_registry_pkg.remove_app(\n      p_app_code     => :{P}APP_CODE,\n"
+            f"      p_confirm_name => :{P}CONFIRM_NAME\n   );\nend;",
+            10, when_button='remove', success='Application removed.'),
+    branch(10, 'APPLICATIONS', name='Back to the applications', when_button='remove'),
+    cancel_da(),
+], modal=True, comment='Phase 7 step 2b (D-175). Admin Console dialog, Module Admin only; the removal is one call of '
+                       'ptl_registry_pkg.remove_app.')
 
 
 NAV_GROUPS = [

@@ -1511,3 +1511,34 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
   ptl_table_owner.csv,upgrade/c07_expected.txt,VERSION,admin_setup/*}, core/tools/{upgrade_core.py,
   build_admin_console.py,c06_allowlist.txt}, core/apex/ptl-admin/*, clients/dcm/data/ptl_config_param_dcm_data.sql,
   docs/decision-log.md, docs/work-log.md.
+
+## 2026-12-14 - Phase 7 step 2b: registration creates the schema and installs the app
+
+- D-173 ACCEPTED (robot upgraded and proven on DEV by the project lead). New D-175 (provisioning flow, undo, removal).
+- Upgrade `0018_app_provisioning.sql` (core 1.11.0): new core list table `ptl_app_schema_object` (class R; 12 packages
+  EXECUTE + view `ptl_app_menu_list_v` SELECT, inserted when missing) with the audit trigger
+  `ptl_app_schema_object_biu` (code file).
+- New package `ptl_app_install_pkg`: robot calls (create/drop schema, synonyms, schema_info) found through
+  `ptl_env_pkg`, grants and revokes from the list table, starter export + `apex_application_install` with the
+  new_app.py post-install edits, APP_USERS sync, APP_SETTINGS.
+- `ptl_registry_pkg`: `provision_app` (pre-checks, steps 1-6 each saved, undo in reverse order, FAILED with step and
+  error), `remove_app`, `can_remove`, `render_schema_card`, `render_register_progress`, `render_remove_summary`;
+  Retry also from REGISTERED. `ptl_access_pkg`: every direct access change syncs APP_USERS; `sync_app_users` real.
+- `ptl_shell_pkg.get_home_url`; `ptl_app_menu_list_v` uses it (the view may now be granted; ORA-01720).
+- `ptl_env_pkg`: constants for ROBOT_ALLOWED_WORKSPACE and ROBOT_PROXY_GRANTEE.
+- Admin Console (assets 1.13.0): page 32 Create automatically really runs (progress panel while the request runs,
+  then page 31); page 31 Schema card with live schema_info and the connect hint, Retry for FAILED and REGISTERED,
+  Remove application; new modal page 34 Remove application (typed name); page 82 pencil only on editable rows (eye
+  otherwise), Detected on one line, long values wrap, robot note stacked on the phone.
+- Applied with the upgrade runner (0018 and the code OK; C-07: the 22 client tables unchanged; the runner's
+  `refresh_all` read the robot's `get_config`, read only); 0 invalid objects. Imported 1102 with `tools/apex_import.sh`
+  (SQLcl 26.3.2 of VS Code). Visual self-review only: pages 82, 31, 32 at 1440 px and 390 px in
+  `~/ptl-screenshots/phase-7/`; temporary user ZZP7_1 removed; row counts compared: no difference.
+- Not done (brief): no test, no registration, no call of PTL_PROVISION; page 34 not screenshotted (no removable
+  application exists). The first real registration ("ZZ Test") is done by the project lead in the browser.
+- Files: core/database/{upgrade/0018_app_provisioning.sql,ddl/triggers/ptl_app_schema_object_biu.sql,
+  ddl/views/ptl_app_menu_list_v.sql,packages/ptl_app_install_pkg.pk[sb],packages/ptl_registry_pkg.pk[sb],
+  packages/ptl_access_pkg.pk[sb],packages/ptl_shell_pkg.pk[sb],packages/ptl_env_pkg.pks,baseline/manifest.txt,
+  ptl_table_owner.csv,VERSION,admin_setup/README.md}, core/assets/{ADMIN_VERSION,css/ptl-admin.css,js/ptl-admin.js,
+  dist/*}, core/tools/build_admin_console.py, core/apex/ptl-admin/*, docs/{decision-log.md,work-log.md,
+  change-requests.md}.

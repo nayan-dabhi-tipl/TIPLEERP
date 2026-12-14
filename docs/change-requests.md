@@ -243,3 +243,9 @@ the portal without registration; an application in set-up is seen only by its ad
   Archive, Users of this app, App settings; Save is offered only for an existing application, Active only for a live or disabled one.
   `ptl_admin_pkg.save_app` itself still creates rows (used by the existing admin tests and tools).
 - Core static files 1.10.0 (badge and banner in `portal.css` and `ptl-shell.css`); the 13 DCM applications synced and imported.
+
+### Note 2026-12-14 - Phase 7 step 2b (D-175)
+Within the confirmed scope of CR-08 (phase 7 puts the schema creation and the starter copy into `provision_app`): page 32 "Create
+automatically" now creates the schema and installs the application while the request runs (progress panel); page 31 gets a Schema card,
+Retry setup also for a REGISTERED row and the action Remove application; new modal page 34 Remove application (typed name, only for an
+application that never went live). Page 82: view icon on read-only rows. No change to the wireframe.

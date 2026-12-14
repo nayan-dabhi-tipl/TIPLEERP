@@ -182,6 +182,11 @@ create or replace package body ptl_access_pkg is
             p_new_value    => p_new_level
          );
       end if;
+      -- Phase 7 step 2b (D-175): an application with its own schema keeps a copy of its users in APP_USERS (same
+      -- transaction; nothing happens for an application without such a schema)
+      if coalesce(p_old_level, '-') <> coalesce(p_new_level, '-') then
+         ptl_app_install_pkg.sync_users(p_app_code => p_app_code);
+      end if;
    end write_row;
 
    -- ---------------------------------------------------------------- checks
@@ -775,10 +780,17 @@ create or replace package body ptl_access_pkg is
 
    procedure sync_app_users(p_app_code in ptl_app.app_code%type) is
    begin
-      -- Intentionally empty (Phase C, D-166): reserved for a later phase that copies the users of p_app_code
-      -- (ptl_app_user and role access) into the table APP_USERS of the application's own schema.
-      -- No caller exists yet; the procedure only checks that the caller may manage the application.
+      -- Phase 7 step 2b (D-175): the users with direct access of p_app_code into APP_USERS of its own schema
+      -- (ptl_app_install_pkg.sync_users). write_row calls the same copy after every add, remove or level change
+      -- (pages 73, 75, 76 and the registration); this call is for a full copy (provisioning).
       assert_app_admin(p_app_code);
+      ptl_app_install_pkg.sync_users(p_app_code => p_app_code);
+   exception
+      when e_not_allowed then
+         raise;
+      when others then
+         log_unexpected(p_routine => 'sync_app_users', p_context => p_app_code);
+         raise;
    end sync_app_users;
 end ptl_access_pkg;
 /

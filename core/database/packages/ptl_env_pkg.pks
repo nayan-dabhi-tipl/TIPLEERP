@@ -35,6 +35,8 @@ create or replace package ptl_env_pkg is
    co_robot_status        constant varchar2(60 char) := 'ROBOT_STATUS';
    co_robot_prefix        constant varchar2(60 char) := 'ROBOT_ALLOWED_SCHEMA_PREFIX';
    co_robot_max_quota_mb  constant varchar2(60 char) := 'ROBOT_MAX_QUOTA_MB';
+   co_robot_workspace     constant varchar2(60 char) := 'ROBOT_ALLOWED_WORKSPACE';
+   co_robot_grantee       constant varchar2(60 char) := 'ROBOT_PROXY_GRANTEE';
 
    -- sources
    co_source_detected  constant varchar2(10 char) := 'DETECTED';

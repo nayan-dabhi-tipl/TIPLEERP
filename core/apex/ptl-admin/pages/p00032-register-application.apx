@@ -19,7 +19,7 @@ page 32 (
         comments: Phase 4 (D-170 to D-172). Admin Console page, Module Admin only; the registration is one call of ptl_registry_pkg.register_app (status, App Admin, theme, change log) plus the logos (ptl_admin_pkg).
     }
     javaScript {
-        fileUrls: #APP_FILES#ptl-access.1.12.0.min.js
+        fileUrls: #APP_FILES#ptl-access.1.13.0.min.js
     }
 
     region page-title (
@@ -221,7 +221,7 @@ page 32 (
         }
         lov {
             type: staticValues
-            staticValues: STATIC:Create automatically (after the one-time ADMIN setup);CREATE,Link an existing APEX application;LINK
+            staticValues: STATIC:Create automatically (schema and APEX application);CREATE,Link an existing APEX application;LINK
             displayNullValue: false
         }
         default {
@@ -370,7 +370,7 @@ page 32 (
         source {
             htmlCode:
                 ```html
-                The App ID is reserved when you register. The schema is created by the one-time ADMIN setup; until then the application waits with the status Registered.
+                The App ID is reserved when you register. With Create automatically the schema and a copy of the starter application are made right after Register (one to two minutes); the application page then shows the result.
                 ```
         }
     )
@@ -673,6 +673,31 @@ page 32 (
             type: standard
             warnOnUnsavedChanges: doNotCheck
         }
+        advanced {
+            htmlDomId: ptl-register
+        }
+    )
+
+    region register-progress (
+        name: Register progress
+        type: plSqlDynamicContent
+        layout {
+            sequence: 20
+            parentRegion: @gets
+            slot: subRegions
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_registry_pkg.render_register_progress;
+                end;
+                ```
+        }
     )
 
     pageItem P32_NEW_CODE (
@@ -768,6 +793,29 @@ page 32 (
         }
         execution {
             sequence: 20
+        }
+        serverSideCondition {
+            whenButtonPressed: @register
+        }
+    )
+
+    process provision (
+        name: Create schema and application
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   if :P32_APEX_MODE = ptl_registry_pkg.co_apex_create then
+                      ptl_registry_pkg.provision_app(p_app_code => :P32_NEW_CODE);
+                      apex_application.g_print_success_message :=
+                         ptl_registry_pkg.next_step_message(p_app_code => :P32_NEW_CODE);
+                   end if;
+                end;
+                ```
+        }
+        execution {
+            sequence: 25
         }
         serverSideCondition {
             whenButtonPressed: @register

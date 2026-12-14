@@ -125,8 +125,11 @@ page 82 (
             type: sqlQuery
             sqlQuery:
                 ```sql
-                select e.category_seq, e.category_label, e.config_key, e.config_value, e.source_code, e.source_label,
-                       e.editable_label, e.description, to_char(e.detected_on, 'YYYY-MM-DD HH24:MI') as detected_on
+                select e.category_seq, e.category_label, e.config_key, e.config_value, e.source_code, e.source_badge,
+                       e.source_label, e.editable_label, e.description,
+                       to_char(e.detected_on, 'DD Mon YYYY HH24:MI') as detected_text,
+                       case e.is_editable when 'Y' then 'fa-edit' else 'fa-eye' end as link_icon,
+                       case e.is_editable when 'Y' then 'Edit ' else 'View ' end || e.config_key as link_label
                   from ptl_admin_env_v e
                  order by e.category_seq, e.config_key
                 ```
@@ -140,7 +143,7 @@ page 82 (
                     P83_CONFIG_KEY: \#CONFIG_KEY#\
                 }
             }
-            linkIcon: <span role="img" aria-label="Edit" class="fa fa-edit" title="Edit"></span>
+            linkIcon: <span role="img" aria-label="#LINK_LABEL#" class="fa #LINK_ICON#" title="#LINK_LABEL#"></span>
         }
         pagination {
             type: rowRangesXToY
@@ -200,6 +203,9 @@ page 82 (
             layout {
                 sequence: 4
             }
+            columnFormatting {
+                htmlExpression: <span class="ptl-break">#CONFIG_VALUE#</span>
+            }
         )
 
         column SOURCE_CODE (
@@ -215,6 +221,19 @@ page 82 (
             }
         )
 
+        column SOURCE_BADGE (
+            type: hidden
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Source badge
+            }
+            layout {
+                sequence: 6
+            }
+        )
+
         column SOURCE_LABEL (
             type: plainText
             source {
@@ -224,7 +243,7 @@ page 82 (
                 heading: Source
             }
             layout {
-                sequence: 6
+                sequence: 7
             }
             columnFormatting {
                 htmlExpression: <span class="ptl-badge ptl-badge--#SOURCE_BADGE#">#SOURCE_LABEL#</span>
@@ -232,7 +251,7 @@ page 82 (
         )
 
         column EDITABLE_LABEL (
-            type: plainText
+            type: hidden
             source {
                 dataType: STRING
             }
@@ -240,7 +259,7 @@ page 82 (
                 heading: Editable
             }
             layout {
-                sequence: 7
+                sequence: 8
             }
         )
 
@@ -253,20 +272,49 @@ page 82 (
                 heading: What it is
             }
             layout {
-                sequence: 8
+                sequence: 9
             }
         )
 
-        column DETECTED_ON (
+        column DETECTED_TEXT (
             type: plainText
             source {
-                dataType: DATE
+                dataType: STRING
             }
             heading {
                 heading: Detected
             }
             layout {
-                sequence: 9
+                sequence: 10
+            }
+            columnFormatting {
+                htmlExpression: <span class="ptl-nowrap">#DETECTED_TEXT#</span>
+            }
+        )
+
+        column LINK_ICON (
+            type: hidden
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Link icon
+            }
+            layout {
+                sequence: 11
+            }
+        )
+
+        column LINK_LABEL (
+            type: hidden
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Link label
+            }
+            layout {
+                sequence: 12
             }
         )
 

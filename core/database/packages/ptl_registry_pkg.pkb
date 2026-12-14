@@ -12,7 +12,10 @@ create or replace package body ptl_registry_pkg is
    co_icon_pattern  constant varchar2(30 char) := '^[a-z0-9 -]{1,100}$';
    co_color_pattern constant varchar2(30 char) := '^#[0-9a-fA-F]{6}$';
    co_core_alias    constant varchar2(10 char) := 'PTL-%';
-   co_msg_waiting   constant varchar2(100 char) := 'Waiting for the one-time ADMIN setup (schema + app creation)';
+   co_msg_waiting   constant varchar2(100 char) := 'Registered. Retry setup creates the schema and the app.';
+   co_msg_ready     constant varchar2(100 char) := 'Ready for set-up';
+   co_message_max   constant pls_integer := 1000;   -- ptl_app.status_message
+   co_column_step   constant varchar2(30 char) := 'provision_step';   -- change log column of a provisioning step
    co_table_app     constant varchar2(30 char) := 'ptl_app';
 
    -- ---------------------------------------------------------------- helpers
@@ -372,9 +375,8 @@ create or replace package body ptl_registry_pkg is
          );
       end if;
 
-      if l_mode = co_apex_create then
-         provision_app(p_app_code => l_code);
-      end if;
+      -- CREATE: the caller runs provision_app after this transaction (Phase 7 step 2b, D-175: the robot's DDL and the
+      -- APEX install commit, so they can not be part of the registration transaction)
       return l_code;
    exception
       when e_not_allowed or e_invalid_value or e_not_found or e_no_app_id
@@ -456,12 +458,14 @@ create or replace package body ptl_registry_pkg is
        where a.app_code = upper(p_app_code);
       return case l_status
                 when co_status_setup then
-                   l_name || ' is registered and linked to the APEX application ' || l_app_id
+                   l_name || ' is ready for set-up: schema ' || l_schema || ', APEX application ' || l_app_id
                    || '. Its App Admin can now add users and check the app settings; then use Go live.'
+                when co_status_failed then
+                   l_name || ' is registered, but creating it failed. The reason is on this page; fix it and '
+                   || 'use Retry setup, or Remove application.'
                 else
                    l_name || ' is registered (App ID ' || l_app_id || ', schema ' || l_schema
-                   || '). It waits for the one-time ADMIN setup that creates its schema and APEX application. '
-                   || 'Its App Admin already sees it on the landing page with the badge ' || co_label_in_setup || '.'
+                   || '). Use Retry setup to create its schema and APEX application.'
              end;
    exception
       when no_data_found then
@@ -471,45 +475,448 @@ create or replace package body ptl_registry_pkg is
          raise;
    end next_step_message;
 
+   -- ---------------------------------------------------------------- provisioning (Phase 7 step 2b, D-175)
+   -- status and message of the application, one change log line for the step, then COMMIT: every step must stay
+   -- visible (and the robot's DDL and the APEX install commit by themselves in between anyway)
+   procedure save_progress(
+      p_app_code in ptl_app.app_code%type,
+      p_status   in varchar2,
+      p_message  in varchar2,
+      p_step     in varchar2
+   ) is
+      l_old varchar2(20 char);
+   begin
+      select a.status_code into l_old from ptl_app a where a.app_code = p_app_code;
+      update ptl_app a
+         set a.lifecycle_code = p_status,
+             a.status_message = substr(p_message, 1, co_message_max)
+       where a.app_code = p_app_code;
+      if l_old <> p_status then
+         log_status(p_app_code, l_old, p_status);
+      end if;
+      ptl_change_pkg.log_change(
+         p_table_name   => co_table_app,
+         p_business_key => p_app_code,
+         p_action_code  => ptl_change_pkg.co_action_update,
+         p_column_name  => co_column_step,
+         p_new_value    => substr(p_step, 1, co_message_max)
+      );
+      commit;
+   end save_progress;
+
+   -- the reason why provisioning can not start, null when everything fits (nothing is created here)
+   function provision_problem(
+      p_schema in varchar2,
+      p_app_id in number,
+      p_alias  in varchar2
+   ) return varchar2 is
+      l_problem   varchar2(1000 char) := ptl_app_install_pkg.robot_problem;
+      l_prefix    varchar2(30 char);
+      l_quota     number;
+      l_max_quota number;
+      l_count     pls_integer;
+   begin
+      if l_problem is not null then
+         return l_problem;
+      end if;
+      l_prefix := ptl_env_pkg.get(p_key => ptl_env_pkg.co_app_schema_prefix);
+      if l_prefix <> coalesce(ptl_env_pkg.get(p_key => ptl_env_pkg.co_robot_prefix, p_required => 'N'), '-') then
+         return 'The schema prefix ' || l_prefix || ' is not the prefix the robot allows ('
+                || ptl_env_pkg.get(p_key => ptl_env_pkg.co_robot_prefix, p_required => 'N') || ').';
+      end if;
+      if p_schema is null or not regexp_like(p_schema, '^[A-Z][A-Z0-9_]{0,29}$') or p_schema not like l_prefix || '%'
+         or length(p_schema) <= length(l_prefix)
+      then
+         return 'The planned schema ' || coalesce(p_schema, '(none)') || ' does not start with ' || l_prefix
+                || ' or is not a valid name of at most 30 characters.';
+      end if;
+      if ptl_app_install_pkg.schema_exists(p_schema) = co_yes then
+         return 'A database user ' || p_schema || ' exists already. Remove the application and register it again.';
+      end if;
+      l_quota := ptl_env_pkg.get_number(p_key => ptl_env_pkg.co_app_schema_quota_mb);
+      l_max_quota := ptl_env_pkg.get_number(p_key => ptl_env_pkg.co_robot_max_quota_mb);
+      if l_quota is null or l_quota < 1 or l_quota > l_max_quota then
+         return 'The schema quota of ' || l_quota || ' MB is not between 1 and the robot''s largest quota of '
+                || l_max_quota || ' MB.';
+      end if;
+      if ptl_env_pkg.get(p_key => ptl_env_pkg.co_workspace_name)
+         <> coalesce(ptl_env_pkg.get(p_key => ptl_env_pkg.co_robot_workspace, p_required => 'N'), '-')
+         or ptl_env_pkg.get(p_key => ptl_env_pkg.co_portal_schema)
+            <> coalesce(ptl_env_pkg.get(p_key => ptl_env_pkg.co_robot_grantee, p_required => 'N'), '-')
+      then
+         return 'The robot serves the workspace ' || ptl_env_pkg.get(p_key => ptl_env_pkg.co_robot_workspace,
+                p_required => 'N') || ' and the schema ' || ptl_env_pkg.get(p_key => ptl_env_pkg.co_robot_grantee,
+                p_required => 'N') || ', not this portal. The DB administrator runs the robot setup again.';
+      end if;
+      if p_app_id is null
+         or p_app_id < ptl_env_pkg.get_range_part(p_key => ptl_env_pkg.co_app_id_range, p_part => 1)
+         or p_app_id > ptl_env_pkg.get_range_part(p_key => ptl_env_pkg.co_app_id_range, p_part => 2)
+      then
+         return 'The App ID ' || coalesce(to_char(p_app_id), '(none)') || ' is not in the range '
+                || ptl_env_pkg.get(p_key => ptl_env_pkg.co_app_id_range) || '.';
+      end if;
+      if apex_app_exists(p_app_id, p_alias) then
+         return 'An APEX application with the id ' || p_app_id || ' or the alias ' || p_alias || ' exists already.';
+      end if;
+      select count(*)
+        into l_count
+        from apex_applications x
+       where x.application_id = ptl_env_pkg.get_number(p_key => ptl_env_pkg.co_starter_app_id);
+      if l_count = 0 then
+         return 'The starter application (STARTER_APP_ID) is not installed in this workspace.';
+      end if;
+      return null;
+   end provision_problem;
+
    procedure provision_app(p_app_code in ptl_app.app_code%type) is
-      l_code    ptl_app.app_code%type := upper(trim(p_app_code));
-      l_status  varchar2(20 char);
-      l_message ptl_app.status_message%type;
+      l_code      ptl_app.app_code%type := upper(trim(p_app_code));
+      l_status    varchar2(20 char);
+      l_name      ptl_app.app_name%type;
+      l_schema    ptl_app.schema_name%type;
+      l_app_id    ptl_app.apex_app_id%type;
+      l_alias     ptl_app.apex_app_alias%type;
+      l_problem   varchar2(1000 char);
+      l_step      varchar2(100 char);
+      l_made      boolean := false;   -- the robot made the schema in this run
+      l_granted   boolean := false;
+      l_error     varchar2(1000 char);
+      l_undone    varchar2(1000 char);
+
+      procedure undo(p_what in varchar2, p_ok in boolean) is
+      begin
+         l_undone := substr(l_undone || case when l_undone is not null then '; ' end || p_what
+                            || case when p_ok then ' done' else ' FAILED (see the error log)' end, 1, 600);
+      end undo;
    begin
       assert_module_admin;
+      -- the registration (or the Retry) is saved first: the robot's DDL and the APEX install commit
+      commit;
       begin
-         select a.status_code, a.status_message
-           into l_status, l_message
+         select a.status_code, a.app_name, a.schema_name, a.apex_app_id, a.apex_app_alias
+           into l_status, l_name, l_schema, l_app_id, l_alias
            from ptl_app a
-          where a.app_code = l_code
-            for update;
+          where a.app_code = l_code;
       exception
          when no_data_found then
             raise_application_error(co_err_not_found, 'Application ' || l_code || ' does not exist.');
       end;
       if l_status <> co_status_registered then
-         raise_application_error(co_err_wrong_status, 'Only a registered application waits for its setup.');
+         raise_application_error(co_err_wrong_status, 'Only a registered application can be created.');
       end if;
-      -- PHASE 7: create the schema, install the starter copy, create APP_USERS and call
-      -- ptl_access_pkg.sync_app_users here (ADMIN-owned package), then set SETUP or FAILED.
-      update ptl_app a
-         set a.status_message = co_msg_waiting
-       where a.app_code = l_code;
-      ptl_change_pkg.log_change(
-         p_table_name   => co_table_app,
-         p_business_key => l_code,
-         p_action_code  => ptl_change_pkg.co_action_update,
-         p_column_name  => 'status_message',
-         p_old_value    => l_message,
-         p_new_value    => co_msg_waiting
+
+      -- 0. checks: nothing is made when something does not fit
+      l_step := '0 Check';
+      l_problem := provision_problem(l_schema, l_app_id, l_alias);
+      if l_problem is not null then
+         save_progress(l_code, co_status_failed, 'Not started: ' || l_problem, 'Provisioning not started: '
+                       || l_problem);
+         return;
+      end if;
+
+      -- 1. status PROVISIONING
+      l_step := '1 Start';
+      save_progress(l_code, co_status_provisioning, 'Creating schema ' || l_schema || '...',
+                    'Step 1 of 6: provisioning started');
+      -- 2. the schema, made by the robot
+      l_step := '2 Create schema';
+      ptl_app_install_pkg.create_schema(
+         p_schema   => l_schema,
+         p_quota_mb => ptl_env_pkg.get_number(p_key => ptl_env_pkg.co_app_schema_quota_mb)
       );
+      l_made := true;
+      save_progress(l_code, co_status_provisioning, 'Granting the portal objects to ' || l_schema || '...',
+                    'Step 2 of 6: schema ' || l_schema || ' created');
+      -- 3. grants of the portal's own objects, then the robot's synonyms for the same list
+      l_step := '3 Grants and synonyms';
+      l_granted := true;
+      ptl_app_install_pkg.grant_objects(p_schema => l_schema);
+      ptl_app_install_pkg.create_synonyms(p_schema => l_schema);
+      save_progress(l_code, co_status_provisioning, 'Installing application ' || l_app_id || '...',
+                    'Step 3 of 6: grants and synonyms for ' || ptl_app_install_pkg.object_list);
+      -- 4. the APEX application, a copy of the starter
+      l_step := '4 Install application';
+      ptl_app_install_pkg.install_app(
+         p_app_id   => l_app_id,
+         p_alias    => l_alias,
+         p_name     => l_name,
+         p_app_code => l_code,
+         p_schema   => l_schema
+      );
+      save_progress(l_code, co_status_provisioning, 'Writing the app users and settings...',
+                    'Step 4 of 6: APEX application ' || l_app_id || ' (' || l_alias || ') installed');
+      -- 5. the App Admins into APP_USERS, logo and default theme into APP_SETTINGS
+      l_step := '5 Users and settings';
+      ptl_app_install_pkg.sync_users(p_app_code => l_code);
+      ptl_app_install_pkg.write_settings(p_app_code => l_code);
+      save_progress(l_code, co_status_provisioning, 'Finishing...', 'Step 5 of 6: APP_USERS and APP_SETTINGS written');
+      -- 6. ready
+      l_step := '6 Ready';
+      save_progress(l_code, co_status_setup, co_msg_ready, 'Step 6 of 6: ready for set-up');
    exception
       when e_not_allowed or e_not_found or e_wrong_status then
          raise;
       when others then
-         log_unexpected(p_routine => 'provision_app', p_context => p_app_code);
-         raise;
+         l_error := substr(sqlerrm, 1, 600);
+         log_unexpected(p_routine => 'provision_app', p_context => l_code || ' / step ' || l_step);
+         rollback;
+         -- undo in reverse order; each part is tried on its own
+         if l_schema is not null and l_made then
+            begin
+               if ptl_app_install_pkg.app_installed(l_app_id, l_schema) = co_yes then
+                  ptl_app_install_pkg.remove_app(p_app_id => l_app_id, p_schema => l_schema);
+                  undo('APEX application removed', true);
+               end if;
+            exception
+               when others then
+                  log_unexpected(p_routine => 'provision_app undo app', p_context => l_code);
+                  undo('APEX application removal', false);
+            end;
+         end if;
+         if l_granted then
+            begin
+               ptl_app_install_pkg.revoke_objects(p_schema => l_schema);
+               undo('grants revoked', true);
+            exception
+               when others then
+                  log_unexpected(p_routine => 'provision_app undo grants', p_context => l_code);
+                  undo('grant revoke', false);
+            end;
+         end if;
+         if l_made then
+            begin
+               ptl_app_install_pkg.drop_schema(p_schema => l_schema);
+               undo('schema dropped', true);
+            exception
+               when others then
+                  log_unexpected(p_routine => 'provision_app undo schema', p_context => l_code);
+                  undo('schema drop', false);
+            end;
+         end if;
+         save_progress(l_code, co_status_failed,
+                       'Failed at step ' || l_step || ': ' || l_error
+                       || case when l_undone is not null then ' Undone: ' || l_undone || '.' end,
+                       'Provisioning failed at step ' || l_step || ': ' || l_error);
    end provision_app;
+
+   function can_remove(p_app_code in ptl_app.app_code%type) return varchar2 is
+      l_count pls_integer;
+   begin
+      select count(*)
+        into l_count
+        from ptl_app a
+       where a.app_code = upper(p_app_code)
+         and a.status_code in (co_status_registered, co_status_setup, co_status_failed)
+         and a.live_on is null;
+      return case when l_count > 0 then co_yes else 'N' end;
+   end can_remove;
+
+   -- Y when the application's schema was made by the robot (its prefix and the robot's own log say so)
+   function robot_schema(p_schema in varchar2) return boolean is
+      l_json json_object_t;
+   begin
+      if p_schema is null
+         or p_schema not like ptl_env_pkg.get(p_key => ptl_env_pkg.co_app_schema_prefix) || '%'
+         or ptl_app_install_pkg.schema_exists(p_schema) = 'N'
+      then
+         return false;
+      end if;
+      l_json := json_object_t.parse(ptl_app_install_pkg.schema_info(p_schema => p_schema));
+      return coalesce(l_json.get_boolean('createdByRobot'), false);
+   end robot_schema;
+
+   procedure remove_app(
+      p_app_code     in ptl_app.app_code%type,
+      p_confirm_name in varchar2
+   ) is
+      l_code    ptl_app.app_code%type := upper(trim(p_app_code));
+      l_id      ptl_app.id%type;
+      l_name    ptl_app.app_name%type;
+      l_schema  ptl_app.schema_name%type;
+      l_app_id  ptl_app.apex_app_id%type;
+      l_status  varchar2(20 char);
+      l_problem varchar2(1000 char);
+      l_robot   boolean := false;
+      l_done    varchar2(1000 char);
+   begin
+      assert_module_admin;
+      begin
+         select a.id, a.app_name, a.schema_name, a.apex_app_id, a.status_code
+           into l_id, l_name, l_schema, l_app_id, l_status
+           from ptl_app a
+          where a.app_code = l_code;
+      exception
+         when no_data_found then
+            raise_application_error(co_err_not_found, 'Application ' || l_code || ' does not exist.');
+      end;
+      if can_remove(l_code) = 'N' then
+         raise_application_error(co_err_wrong_status, 'Only an application that never went live (Registered, In '
+            || 'setup or Failed) can be removed. Use Disable or Archive for the others.');
+      end if;
+      if p_confirm_name is null or trim(p_confirm_name) <> l_name then
+         refuse('Type the name of the application exactly as shown: ' || l_name);
+      end if;
+
+      if l_schema like ptl_env_pkg.get(p_key => ptl_env_pkg.co_app_schema_prefix) || '%'
+         and ptl_app_install_pkg.schema_exists(l_schema) = co_yes
+      then
+         l_problem := ptl_app_install_pkg.robot_problem;
+         if l_problem is not null then
+            refuse(l_problem || ' Nothing was removed.');
+         end if;
+         l_robot := robot_schema(l_schema);
+      end if;
+      -- the registration is saved before the steps that commit by themselves
+      commit;
+      if l_robot then
+         -- 1. the APEX application made for this schema (a linked application of another schema is kept)
+         if ptl_app_install_pkg.app_installed(l_app_id, l_schema) = co_yes then
+            ptl_app_install_pkg.remove_app(p_app_id => l_app_id, p_schema => l_schema);
+            l_done := 'APEX application ' || l_app_id || ' removed';
+         end if;
+         -- 2. the grants of the portal's objects
+         ptl_app_install_pkg.revoke_objects(p_schema => l_schema);
+         -- 3. the schema, by the robot (it refuses a schema that holds objects it did not make: shown as is)
+         begin
+            ptl_app_install_pkg.drop_schema(p_schema => l_schema);
+         exception
+            when others then
+               l_problem := substr(sqlerrm, 1, 600);
+               save_progress(l_code, co_status_failed,
+                             'Removal stopped at the schema: ' || l_problem
+                             || case when l_done is not null then ' (' || l_done || ')' end,
+                             'Removal stopped at the schema: ' || l_problem);
+               raise_application_error(co_err_wrong_status, l_problem);
+         end;
+         l_done := substr(l_done || case when l_done is not null then ', ' end || 'grants revoked, schema '
+                          || l_schema || ' dropped', 1, 1000);
+      end if;
+      -- 4. the portal rows of the application (it never went live: its activity rows are set-up visits only)
+      delete from ptl_activity_log l
+       where l.app_id = l_id
+          or l.menu_id in (select m.id from ptl_menu m where m.app_id = l_id);
+      delete from ptl_user_pref p where p.app_id = l_id;
+      delete from ptl_role_app r where r.app_id = l_id;
+      delete from ptl_app_user u where u.app_id = l_id;
+      delete from ptl_app_theme t where t.app_id = l_id;
+      delete from ptl_app_logo g where g.app_code = l_code;
+      delete from ptl_menu m where m.app_id = l_id;
+      delete from ptl_app a where a.id = l_id;
+      ptl_change_pkg.log_change(
+         p_table_name   => co_table_app,
+         p_business_key => l_code,
+         p_action_code  => ptl_change_pkg.co_action_delete,
+         p_old_value    => substr(l_name || ' (' || l_status || ', APEX application ' || l_app_id || ', schema '
+                                  || l_schema || ')' || case when l_done is not null then '; ' || l_done end,
+                                  1, 4000)
+      );
+   exception
+      when e_not_allowed or e_invalid_value or e_not_found or e_wrong_status then
+         raise;
+      when others then
+         log_unexpected(p_routine => 'remove_app', p_context => p_app_code);
+         raise;
+   end remove_app;
+
+   procedure render_remove_summary(p_app_code in ptl_app.app_code%type) is
+   begin
+      for r in (
+         select a.app_name, a.schema_name, a.apex_app_id, a.status_code
+           from ptl_app a
+          where a.app_code = upper(p_app_code)
+      ) loop
+         htp.p('<div class="ptl-note ptl-note--warning"><span class="fa fa-warning ptl-note-icon" aria-hidden="true">'
+               || '</span><div><p>Remove ' || esc(r.app_name) || ' completely. This cannot be undone:</p><ul>'
+               || '<li>its APEX application ' || esc(to_char(r.apex_app_id))
+               || ' when it was created for this application (a linked application is kept)</li>'
+               || '<li>the grants of the portal objects and the schema ' || esc(coalesce(r.schema_name, '-'))
+               || ' when the robot created it (the robot refuses a schema that holds other objects)</li>'
+               || '<li>its access rows, theme, logos and menus in the portal</li></ul>'
+               || '<p>The change log keeps a record.</p></div></div>');
+      end loop;
+   end render_remove_summary;
+
+   procedure render_register_progress is
+   begin
+      htp.p('<div id="ptl-register-progress" class="ptl-progress" role="status" aria-live="polite" hidden>'
+            || '<span class="fa fa-spinner fa-anim-spin" aria-hidden="true"></span><div><p>'
+            || esc('Registering. With Create automatically this takes one to two minutes; please keep this page open.')
+            || '</p><ol><li>' || esc('Creating the schema...') || '</li><li>'
+            || esc('Granting the portal objects...') || '</li><li>' || esc('Installing the application...')
+            || '</li><li>' || esc('Done: the application page opens with the result.') || '</li></ol></div></div>');
+   end render_register_progress;
+
+   procedure render_schema_card(p_app_code in ptl_app.app_code%type) is
+      l_schema  ptl_app.schema_name%type;
+      l_status  varchar2(20 char);
+      l_portal  varchar2(128 char) := ptl_env_pkg.get(p_key => ptl_env_pkg.co_portal_schema, p_required => 'N');
+      l_prefix  varchar2(30 char) := ptl_env_pkg.get(p_key => ptl_env_pkg.co_app_schema_prefix, p_required => 'N');
+      l_json    json_object_t;
+
+      function yes_no(p_key in varchar2) return varchar2 is
+      begin
+         return case when l_json.get_boolean(p_key) then 'Yes'
+                     when l_json.get(p_key) is null or l_json.get(p_key).is_null then 'Unknown'
+                     else 'No' end;
+      end yes_no;
+
+      procedure note(p_text in varchar2) is
+      begin
+         htp.p('<p class="ptl-note">' || esc(p_text) || '</p>');
+      end note;
+   begin
+      select a.schema_name, a.status_code
+        into l_schema, l_status
+        from ptl_app a
+       where a.app_code = upper(p_app_code);
+      if l_schema is null then
+         note('No schema: the application was registered before Phase 7 and uses the portal schema.');
+         return;
+      end if;
+      if l_status = co_status_registered or l_schema not like l_prefix || '%' then
+         htp.p('<dl class="ptl-facts">');
+         fact('Schema', l_schema);
+         htp.p('</dl>');
+         note(case when l_status = co_status_registered then 'Planned: the schema is created when the application '
+                   || 'is created (Create automatically, or Retry setup).'
+                   else 'The schema of a linked APEX application: it is not managed by the provisioning robot.' end);
+         return;
+      end if;
+      -- the robot status of the last check (no refresh while the page renders)
+      if coalesce(ptl_env_pkg.get(p_key => ptl_env_pkg.co_robot_status, p_required => 'N'), '-')
+         <> ptl_env_pkg.co_robot_ok
+      then
+         htp.p('<dl class="ptl-facts">');
+         fact('Schema', l_schema);
+         htp.p('</dl>');
+         note('The provisioning robot was not reachable at the last check (Environment settings, Re-detect).');
+         return;
+      end if;
+      l_json := json_object_t.parse(ptl_app_install_pkg.schema_info(p_schema => l_schema));
+      htp.p('<dl class="ptl-facts">');
+      fact('Schema', l_schema);
+      fact('Exists', yes_no('exists'));
+      if l_json.get_boolean('exists') then
+         fact('Created by the robot', yes_no('createdByRobot'));
+         fact('In the APEX workspace', yes_no('inWorkspace'));
+         fact('Proxy for ' || l_portal, yes_no('proxyOk'));
+         fact('Objects', to_char(l_json.get_number('objectCount')));
+         fact('Quota / used', case when l_json.get_number('quotaMb') = -1 then 'Unlimited'
+                                   else to_char(l_json.get_number('quotaMb')) || ' MB' end
+                              || ' / ' || coalesce(to_char(l_json.get_number('usedMb')), '0') || ' MB');
+      end if;
+      htp.p('</dl>');
+      if l_json.get_boolean('exists') then
+         htp.p('<p class="ptl-hint">SQL Developer / SQLcl: user <code>' || esc(l_portal || '[' || l_schema || ']')
+               || '</code> with the ' || esc(l_portal) || ' password.</p>');
+      end if;
+   exception
+      when no_data_found then
+         note('The application does not exist (any more).');
+      when others then
+         -- reviewed (D-175): a status card shows the robot's error instead of breaking the application page
+         log_unexpected(p_routine => 'render_schema_card', p_context => p_app_code);
+         note('The schema status could not be read now: ' || sqlerrm);
+   end render_schema_card;
 
    procedure change_status(
       p_app_code in ptl_app.app_code%type,
@@ -571,8 +978,8 @@ create or replace package body ptl_registry_pkg is
          l_new := co_status_archived;
          l_message := 'Archived: hidden from every user. Its schema and data are kept.';
       elsif l_action = co_action_retry then
-         if l_old <> co_status_failed then
-            raise_application_error(co_err_wrong_status, 'Only a failed setup can be retried.');
+         if l_old not in (co_status_failed, co_status_registered) then
+            raise_application_error(co_err_wrong_status, 'Only a failed or registered setup can be run again.');
          end if;
          l_new := co_status_registered;
       else
@@ -587,8 +994,11 @@ create or replace package body ptl_registry_pkg is
              a.live_on        = case when l_new = co_status_live and a.live_on is null
                                      then systimestamp else a.live_on end
        where a.app_code = l_code;
-      log_status(l_code, l_old, l_new);
+      if l_old <> l_new then
+         log_status(l_code, l_old, l_new);
+      end if;
       if l_action = co_action_retry then
+         -- provision_app commits this change first, then runs every step from the start (D-175)
          provision_app(p_app_code => l_code);
       end if;
    exception

@@ -1,0 +1,92 @@
+create or replace package ptl_app_install_pkg is
+   -- =================================================================================================
+   -- ptl_app_install_pkg - the technical steps of making and removing a business application (Phase 7 step 2b,
+   -- D-175): calls of the provisioning robot (<ROBOT_OWNER>.PTL_PROVISION, D-173), grants of the portal's own objects
+   -- to the application schema, the APEX install of a copy of PTL-STARTER, and the copies of the users and settings
+   -- into the application schema's tables APP_USERS and APP_SETTINGS.
+   -- Called only by ptl_registry_pkg (provision_app, remove_app) and ptl_access_pkg (sync of the users), which check
+   -- the caller first. Every environment value comes from ptl_env_pkg (D-176): robot owner, workspace, starter id,
+   -- schema prefix; no value of a particular database is written here.
+   -- Dynamic SQL (reviewed exception, D-175, like the hooks of section 5.1): the robot's owner and the application
+   -- schema are known only at run time. Every name is checked (dbms_assert, the configured schema prefix, the robot's
+   -- package name), values are bind variables.
+   -- Transactions: the robot's DDL, the grants and the APEX install commit by themselves (DDL and APEX import always
+   -- do). sync_users and write_settings are DML only and do not commit.
+   -- =================================================================================================
+
+   -- keys of APP_SETTINGS written by write_settings
+   co_setting_theme      constant varchar2(30 char) := 'DEFAULT_THEME';
+   co_setting_logo_light constant varchar2(30 char) := 'LOGO_LIGHT';
+   co_setting_logo_dark  constant varchar2(30 char) := 'LOGO_DARK';
+
+   co_err_robot   constant pls_integer := -20190;
+   co_err_install constant pls_integer := -20191;
+   co_err_check   constant pls_integer := -20192;
+   e_robot   exception;
+   e_install exception;
+   e_check   exception;
+   pragma exception_init(e_robot, -20190);
+   pragma exception_init(e_install, -20191);
+   pragma exception_init(e_check, -20192);
+
+   -- Null when the robot answers now (get_config read again through ptl_env_pkg.load_robot_config), else the reason.
+   function robot_problem return varchar2;
+
+   -- The schema name checked: capital letters, digits and _, at most 30 characters, starting with APP_SCHEMA_PREFIX.
+   -- Raises e_check otherwise.
+   function checked_schema(p_schema in varchar2) return varchar2;
+
+   -- Y when a database user of this name exists, else N
+   function schema_exists(p_schema in varchar2) return varchar2;
+
+   -- ---------------------------------------------------------------- robot (each call commits: DDL)
+   procedure create_schema(
+      p_schema   in varchar2,
+      p_quota_mb in number
+   );
+   procedure create_synonyms(p_schema in varchar2);
+   procedure drop_schema(p_schema in varchar2);
+   -- JSON of the robot: schema, exists, createdByRobot, inWorkspace, proxyOk, objectCount, quotaMb, usedMb
+   function schema_info(p_schema in varchar2) return clob;
+
+   -- ---------------------------------------------------------------- grants of the portal's own objects
+   -- the active rows of ptl_app_schema_object as a comma separated list (the robot's create_synonyms format)
+   function object_list return varchar2;
+   procedure grant_objects(p_schema in varchar2);
+   -- revokes what grant_objects gave; a privilege that is not there is skipped
+   procedure revoke_objects(p_schema in varchar2);
+
+   -- ---------------------------------------------------------------- APEX application
+   -- Installs a copy of the starter (STARTER_APP_ID, exported with apex_export) into WORKSPACE_NAME with the id
+   -- p_app_id, a new offset, the parsing schema p_schema, the name and the alias. Before the install the export gets
+   -- the application's name (substitution APP_NAME), its code (application setting APP_CODE) and a new checksum salt,
+   -- and the starter's theme coverage test page is left out: the changes core/tools/new_app.py makes to a file copy.
+   procedure install_app(
+      p_app_id   in number,
+      p_alias    in varchar2,
+      p_name     in varchar2,
+      p_app_code in varchar2,
+      p_schema   in varchar2
+   );
+   -- Y when the workspace has the application p_app_id with the parsing schema p_schema (made by install_app)
+   function app_installed(
+      p_app_id in number,
+      p_schema in varchar2
+   ) return varchar2;
+   -- removes the APEX application p_app_id, only when its parsing schema is p_schema
+   procedure remove_app(
+      p_app_id in number,
+      p_schema in varchar2
+   );
+
+   -- ---------------------------------------------------------------- copies into the application schema (no commit)
+   -- Y when the portal can write the tables APP_USERS and APP_SETTINGS of p_schema (made by the robot)
+   function has_app_tables(p_schema in varchar2) return varchar2;
+   -- APP_USERS = the users with direct access of the application (ptl_app_user: level, name, e-mail, active). Access
+   -- that comes only from a role is not copied (the portal checks it at sign-in). Nothing happens for an application
+   -- without such a schema (linked applications, applications not provisioned yet).
+   procedure sync_users(p_app_code in varchar2);
+   -- APP_SETTINGS = DEFAULT_THEME (ptl_app_theme), LOGO_LIGHT and LOGO_DARK (ptl_app_logo); a missing one is removed
+   procedure write_settings(p_app_code in varchar2);
+end ptl_app_install_pkg;
+/

@@ -42,3 +42,4 @@ ptl_app_user,K,active,,direct application access APP_ADMIN or APP_USER (0014, Ph
 ptl_user_custom_theme,K,active,,themes a user made from four colours; at most THEME_CUSTOM_MAX per user (0015 Phase D D-168)
 ptl_app_theme,K,active,,default theme and mode of an application and whether its users may choose their own (0015 Phase D D-169)
 ptl_env_config,K,active,value_type;category;is_editable;description,environment values: detected / set by the Module Admin / robot / default (0017 Phase 7 step 2a D-176)
+ptl_app_schema_object,R,active,object_type;privilege_code;note;is_active;display_seq,portal objects granted to an application schema with a synonym at provisioning (0018 Phase 7 step 2b D-175)

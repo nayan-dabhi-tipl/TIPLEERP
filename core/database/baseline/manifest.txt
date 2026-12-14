@@ -86,6 +86,8 @@ INSTALL	code	packages/ptl_shell_pkg.pkb
 # Phase C (D-166): the one access check (role access UNION ptl_app_user of 0014); the portal and admin bodies call it
 # Phase 4 (D-170): the status constants of ptl_registry_pkg are read by the access check, the tiles and the switcher
 INSTALL	code	packages/ptl_registry_pkg.pks
+# Phase 7 step 2b (D-175): the access body copies the users into the application schema (spec only here)
+INSTALL	code	packages/ptl_app_install_pkg.pks
 INSTALL	code	packages/ptl_access_pkg.pks
 INSTALL	code	packages/ptl_access_pkg.pkb
 # Phase D (D-169): the theme body checks the App Admin of an application (ptl_access_pkg) for its default theme
@@ -120,6 +122,10 @@ INSTALL	code	ddl/views/ptl_admin_theme_choice_v.sql
 INSTALL	code	packages/ptl_env_pkg.pks
 INSTALL	code	packages/ptl_env_pkg.pkb
 INSTALL	code	ddl/views/ptl_admin_env_v.sql
+# Phase 7 step 2b (D-175): the objects granted to an application schema (0018), the robot calls and the APEX install;
+# read by the registry
+INSTALL	code	ddl/triggers/ptl_app_schema_object_biu.sql
+INSTALL	code	packages/ptl_app_install_pkg.pkb
 INSTALL	code	packages/ptl_registry_pkg.pkb
 INSTALL	code	packages/ptl_admin_pkg.pks
 INSTALL	code	packages/ptl_admin_pkg.pkb

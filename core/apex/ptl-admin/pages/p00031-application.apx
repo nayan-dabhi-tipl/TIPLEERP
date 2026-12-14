@@ -143,7 +143,7 @@ page 31 (
         }
         serverSideCondition {
             type: expression
-            plsqlExpression: :P31_STATUS_CODE in (ptl_registry_pkg.co_status_failed)
+            plsqlExpression: :P31_STATUS_CODE in (ptl_registry_pkg.co_status_failed, ptl_registry_pkg.co_status_registered)
         }
     )
 
@@ -209,6 +209,39 @@ page 31 (
         }
     )
 
+    button remove (
+        buttonName: REMOVE
+        label: Remove application
+        layout {
+            sequence: 55
+            region: @status
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--danger
+            ]
+        }
+        behavior {
+            type: standard
+            action: redirectThisApp
+            target: {
+                page: 34
+                clearCache: 34
+                items: {
+                    P34_APP_CODE: &P31_APP_CODE.
+                }
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: ptl_registry_pkg.can_remove(p_app_code => :P31_APP_CODE) = 'Y'
+        }
+    )
+
     button users (
         buttonName: USERS
         label: Users of this app
@@ -266,6 +299,42 @@ page 31 (
         serverSideCondition {
             type: expression
             plsqlExpression: :P31_STATUS_CODE in (ptl_registry_pkg.co_status_live, ptl_registry_pkg.co_status_setup, ptl_registry_pkg.co_status_registered, ptl_registry_pkg.co_status_failed, ptl_registry_pkg.co_status_provisioning)
+        }
+    )
+
+    region schema (
+        name: Schema
+        type: staticContent
+        layout {
+            sequence: 7
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+            cssClasses: ptl-card t-Form--stretchInputs
+        }
+    )
+
+    region schema-body (
+        name: Schema details
+        type: plSqlDynamicContent
+        layout {
+            sequence: 10
+            parentRegion: @schema
+            slot: subRegions
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_registry_pkg.render_schema_card(p_app_code => :P31_APP_CODE);
+                end;
+                ```
         }
     )
 
@@ -1030,7 +1099,7 @@ page 31 (
             sequence: 80
         }
         successMessage {
-            successMessage: The setup will run again.
+            successMessage: Setup run finished: the status below shows the result.
         }
         serverSideCondition {
             whenButtonPressed: @retry

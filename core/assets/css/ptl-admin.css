@@ -269,3 +269,17 @@
 .ptl-checklist li { display: flex; gap: 8px; align-items: flex-start; font-size: .875rem; line-height: 1.45; }
 .ptl-checklist .fa { color: var(--ptl-ok); margin-top: 3px; }
 .ptl-field-error { color: var(--ptl-bad); font-size: .875rem; }
+/* Phase 7 step 2b (D-175): one-line dates and long values in the Environment settings report, the connect hint of the
+   Schema card, the progress panel of Register application and the steps of the Remove application warning */
+.ptl-nowrap { white-space: nowrap; }
+.ptl-break { overflow-wrap: anywhere; }
+.ptl-hint { margin: 14px 0 0; font-size: .875rem; color: var(--ptl-mute); }
+.ptl-hint code { padding: 1px 6px; border-radius: 4px; background: var(--ptl-surf2); color: var(--ptl-ink); overflow-wrap: anywhere; }
+.ptl-progress { display: flex; gap: 12px; align-items: flex-start; margin-top: 14px; padding: 12px 14px; border-radius: 8px; border: 1px solid var(--ptl-acc); background: var(--ptl-accbg); color: var(--ptl-ink); font-size: .875rem; line-height: 1.45; }
+.ptl-progress[hidden] { display: none; }
+.ptl-progress .fa { color: var(--ptl-acc); margin-top: 3px; }
+.ptl-progress ol { margin: 6px 0 0; padding-left: 18px; }
+.ptl-note ul { margin: 6px 0; padding-left: 18px; }
+.ptl-note p { margin: 0; }
+/* the robot status line (badge, text, checked time) stacks on a phone instead of squeezing the text */
+@media (max-width: 640px) { .ptl-note:has(> .ptl-badge) { flex-direction: column; gap: 6px; } }

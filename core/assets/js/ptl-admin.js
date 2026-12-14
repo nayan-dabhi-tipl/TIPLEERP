@@ -5,7 +5,10 @@
    3. Sign-in page (module-v2b): choosing a layout in the radio group shows its miniature in .ptl-slp at once (one
       figure per layout, data-ptl-layout = layout code); nothing is saved until Save.
    4. UI fix 1: options of a Combobox or Popup LOV list are shown on one line with an ellipsis; the full text is set as
-      the tooltip (title) of every option when the list opens. */
+      the tooltip (title) of every option when the list opens.
+   5. Phase 7 step 2b (D-175): Register application with Create automatically - when the page is really submitted
+      (after the validations of the browser), the progress panel #ptl-register-progress (markup of ptl_registry_pkg)
+      is shown and the Register button is disabled, so the run of one to two minutes is visible and not started twice. */
 (function () {
    'use strict';
    var HEX = /^#[0-9a-fA-F]{6}$/;
@@ -78,6 +81,20 @@
       new MutationObserver(function (records) {
          records.forEach(function (r) { r.addedNodes.forEach(function (n) { if (n.nodeType === 1) { titles(n.parentNode || n); } }); });
       }).observe(document.documentElement, { childList: true, subtree: true });
+   }
+
+   // 5. progress of Register application (the panel is rendered hidden; apexpagesubmit fires right before the submit)
+   function onSubmit(ev, request) {
+      var req = request || (document.querySelector('input[name="p_request"]') || {}).value || '';
+      var panel = document.getElementById('ptl-register-progress');
+      if (!panel || req !== 'REGISTER') { return; }
+      panel.hidden = false;
+      var button = document.getElementById('ptl-register');
+      if (button) { button.disabled = true; }
+      if (panel.scrollIntoView) { panel.scrollIntoView({ block: 'center' }); }
+   }
+   if (window.apex && apex.jQuery) {
+      apex.jQuery(document).on('apexpagesubmit', onSubmit);
    }
 
    document.addEventListener('input', onChange);

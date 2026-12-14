@@ -3,20 +3,22 @@ create or replace package ptl_registry_pkg is
    -- ptl_registry_pkg - registration and life cycle of the business applications (Phase 4, D-170 to D-172).
    -- Only the Module Admin registers an application; no application reaches the portal without it.
    -- Status (ptl_app.status_code, D-170):
-   --    REGISTERED    registered; waits for the one-time ADMIN setup that creates its schema and APEX application
-   --    PROVISIONING  that setup is running (phase 7)
+   --    REGISTERED    registered; provision_app creates its schema and APEX application next (Retry setup: again)
+   --    PROVISIONING  provision_app is running (Phase 7 step 2b, D-175)
    --    SETUP         the APEX application exists (created, or an existing one was linked, D-172); the App Admin adds
    --                  users and checks the settings, then the Module Admin makes it live
    --    LIVE          open to every user with access
    --    DISABLED      hidden from everybody, can be enabled again
    --    ARCHIVED      hidden from everybody; its schema is never dropped
-   --    FAILED        the setup failed; Retry runs it again
+   --    FAILED        provision_app failed (the step and the error are in status_message, everything made was undone);
+   --                  Retry setup runs it again from the start
    -- REGISTERED, PROVISIONING, SETUP and FAILED are seen only by the Module Admin and the App Admins of the application,
    -- with the badge In setup (ptl_access_pkg.has_app_access). is_active follows the status (trigger ptl_app_status_biu).
    -- Planned names (D-171): schema <APP_SCHEMA_PREFIX><NAME> (at most 30 characters, _2, _3 ... when taken), APEX
    -- application id the first free number of APP_ID_RANGE, reserved on save. Both are environment values of
    -- ptl_env_config, read through ptl_env_pkg (D-176).
-   -- Every status change writes the change log. No commit: the caller controls the transaction.
+   -- Every status change writes the change log. No commit: the caller controls the transaction - except provision_app
+   -- and remove_app, which commit (the robot's DDL and the APEX install and removal commit by themselves, D-175).
    -- =================================================================================================
 
    co_status_registered   constant varchar2(20 char) := 'REGISTERED';
@@ -92,9 +94,9 @@ create or replace package ptl_registry_pkg is
 
    -- Registers an application in one transaction (no commit): the ptl_app row (REGISTERED, or SETUP when an existing
    -- APEX application is linked), the App Admin (ptl_access_pkg.create_user_for_app, level APP_ADMIN: a known e-mail
-   -- links the user, a new one creates it with the temporary password), the default theme and the change log; with
-   -- CREATE it calls provision_app. The logos are saved by the caller (ptl_admin_pkg.save_app_logo_upload) in the same
-   -- transaction. Returns the application code. Module Admin only.
+   -- links the user, a new one creates it with the temporary password), the default theme and the change log. The
+   -- logos are saved by the caller (ptl_admin_pkg.save_app_logo_upload) in the same transaction; with CREATE the caller
+   -- then runs provision_app (it commits that transaction first). Returns the application code. Module Admin only.
    function register_app(
       p_app_name        in ptl_app.app_name%type,
       p_app_code        in ptl_app.app_code%type,
@@ -118,18 +120,45 @@ create or replace package ptl_registry_pkg is
    -- The message shown after the registration: what happens next
    function next_step_message(p_app_code in ptl_app.app_code%type) return varchar2;
 
-   -- PHASE 7 STUB. Today it only records "Waiting for the one-time ADMIN setup" and leaves the status REGISTERED.
-   -- Phase 7 puts here, run by an ADMIN-owned package: create the schema schema_name, install the copy of PTL-STARTER
-   -- with the id apex_app_id, create the table APP_USERS in that schema, call ptl_access_pkg.sync_app_users, then
-   -- set SETUP (or FAILED with the error in status_message). Module Admin only.
+   -- Phase 7 step 2b (D-175): makes a REGISTERED application, every value from ptl_env_pkg (D-176). It commits the
+   -- caller's transaction first. 0: checks (robot reachable, schema name and prefix, quota within the robot's largest
+   -- quota, workspace and portal schema of the robot, App ID in APP_ID_RANGE and free, starter installed); a problem
+   -- gives FAILED "Not started: ..." and nothing is made. Then, each step in status_message and the change log
+   -- (column provision_step) and committed: 1 PROVISIONING; 2 the robot creates the schema with APP_SCHEMA_QUOTA_MB;
+   -- 3 the portal grants the objects of ptl_app_schema_object and the robot makes their synonyms; 4 the copy of the
+   -- starter is installed (ptl_app_install_pkg.install_app); 5 APP_USERS and APP_SETTINGS are written; 6 SETUP
+   -- "Ready for set-up". On an error everything made in this run is undone in reverse order (APEX application, grants,
+   -- schema) and the status is FAILED with the step, the error and what was undone; nothing is raised (the application
+   -- page shows the result). Module Admin only.
    procedure provision_app(p_app_code in ptl_app.app_code%type);
+
+   -- Y when the application may be removed: Registered, In setup or Failed, and never live
+   function can_remove(p_app_code in ptl_app.app_code%type) return varchar2;
+
+   -- Removes an application that never went live (can_remove), after the name was typed exactly (p_confirm_name):
+   -- when the robot made its schema, the APEX application of that schema, the grants, then the schema (the robot
+   -- refuses a schema with objects it did not make: its message is raised as is and the status becomes FAILED); a
+   -- linked APEX application is kept. Then the portal rows (activity of the set-up, preferences, role and user access,
+   -- theme, logos, menus, the application) and one change log line. Commits before the robot steps. Module Admin only.
+   procedure remove_app(
+      p_app_code     in ptl_app.app_code%type,
+      p_confirm_name in varchar2
+   );
+
+   -- Admin Console markup (escaped, R3): the warning of the Remove application dialog, and the Schema card of the
+   -- application page (live schema_info of the robot for a schema it made, and the connect hint
+   -- <PORTAL_SCHEMA>[<schema>]; a planned or linked schema is only named)
+   procedure render_remove_summary(p_app_code in ptl_app.app_code%type);
+   -- the progress panel of Register application (hidden; ptl-admin.js shows it when the page is submitted)
+   procedure render_register_progress;
+   procedure render_schema_card(p_app_code in ptl_app.app_code%type);
 
    -- One status action (co_action_*), checked against the current status:
    --    GO_LIVE  SETUP -> LIVE, only when the APEX application exists
    --    DISABLE  LIVE, SETUP, REGISTERED, FAILED -> DISABLED
    --    ENABLE   DISABLED -> LIVE when it was live before, else SETUP or REGISTERED
    --    ARCHIVE  every status but ARCHIVED -> ARCHIVED (the schema is never dropped)
-   --    RETRY    FAILED -> REGISTERED, then provision_app
+   --    RETRY    FAILED or REGISTERED -> REGISTERED, then provision_app (it commits)
    -- Writes the change log. Module Admin only.
    procedure change_status(
       p_app_code in ptl_app.app_code%type,

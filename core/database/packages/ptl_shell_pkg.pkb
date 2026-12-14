@@ -41,6 +41,15 @@ create or replace package body ptl_shell_pkg is
       return co_home_page_alias;
    end get_home_page_alias;
 
+   function get_home_url return varchar2 is
+   begin
+      return apex_page.get_url(p_page => co_home_page_alias);
+   exception
+      when others then
+         log_unexpected(p_routine => 'get_home_url');
+         raise;
+   end get_home_url;
+
    function get_app_code return varchar2 is
    begin
       if sys_context('APEX$SESSION', 'APP_ID') is null then
