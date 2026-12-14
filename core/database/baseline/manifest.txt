@@ -116,6 +116,10 @@ INSTALL	code	ddl/views/ptl_admin_app_user_v.sql
 # Phase D (D-169): the default theme choices of an application (TIPL themes and APEX styles)
 INSTALL	code	ddl/views/ptl_admin_theme_choice_v.sql
 # Phase 4 (D-170 to D-172): registration; calls ptl_access_pkg and ptl_theme_pkg, reads ptl_admin_app_v
+# Phase 7 step 2a (D-176): the environment values of ptl_env_config (0017); read by the registry
+INSTALL	code	packages/ptl_env_pkg.pks
+INSTALL	code	packages/ptl_env_pkg.pkb
+INSTALL	code	ddl/views/ptl_admin_env_v.sql
 INSTALL	code	packages/ptl_registry_pkg.pkb
 INSTALL	code	packages/ptl_admin_pkg.pks
 INSTALL	code	packages/ptl_admin_pkg.pkb

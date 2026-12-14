@@ -335,7 +335,7 @@ PAGE_AUTH = {1: None, 75: 'ptl-app-admin', 76: 'ptl-app-admin', 77: 'ptl-app-adm
 # UI fix 1: icon and subtitle of the page heading (Hero region) of every normal page (docs/ui-standard.md)
 PAGE_ICON = {1: 'fa-dashboard', 10: 'fa-image', 11: 'fa-sign-in', 20: 'fa-paint-brush', 21: 'fa-palette',
              30: 'fa-cubes', 40: 'fa-bars', 42: 'fa-refresh', 50: 'fa-tags', 60: 'fa-key', 70: 'fa-user',
-             31: 'fa-cube', 32: 'fa-plus-circle', 73: 'fa-user-plus', 75: 'fa-users', 77: 'fa-gear', 80: 'fa-sliders', 85: 'fa-toggle-on', 87: 'fa-plug', 90: 'fa-history'}
+             31: 'fa-cube', 32: 'fa-plus-circle', 73: 'fa-user-plus', 75: 'fa-users', 77: 'fa-gear', 80: 'fa-sliders', 82: 'fa-server', 85: 'fa-toggle-on', 87: 'fa-plug', 90: 'fa-history'}
 NARROW_PAGES = {31, 32, 73, 75, 77}
 PAGE_SUBTITLE = {31: 'Status, details and logo of one application',
                  32: 'Add a new application to the portal and name its App Admin',
@@ -1458,6 +1458,55 @@ pages['p00081-parameter.apx'] = page(81, 'Parameter', 'PARAMETER', 'Configuratio
     cancel_da(),
 ], modal=True, comment=CMT)
 
+# 82 / 83 Environment settings (Phase 7 step 2a, D-176): every environment value of ptl_env_config, grouped by category,
+# with its source; editable keys open the dialog 83 (validation and change log in ptl_env_pkg.set_value); Re-detect runs
+# ptl_env_pkg.redetect (detect + the robot's limits); the status line of the robot is rendered by the package (R3).
+CMT_ENV = 'Phase 7 step 2a (D-176). Admin Console page, Module Admin only; changes go through ptl_env_pkg.'
+pages['p00082-environment-settings.apx'] = page(82, 'Environment settings', 'ENVIRONMENT', 'Environment settings', [
+    card('robot', 'Provisioning robot', 5),
+    plsql_region('robot-status', 'Robot status', 10, "begin\n   ptl_env_pkg.render_robot_status;\nend;",
+                 template='@/blank-with-attributes', parent='robot'),
+    button('redetect', 'Re-detect', 'robot', 10, slot='edit', hot=True),
+    process('redetect', 'Re-detect',
+            "begin\n   ptl_env_pkg.redetect;\nend;", 10, when_button='redetect',
+            success='Environment values detected again and the robot checked.'),
+    ir('env', 'Environment values', 20,
+       'select e.category_seq, e.category_label, e.config_key, e.config_value, e.source_code, e.source_label,\n'
+       '       e.editable_label, e.description, to_char(e.detected_on, \'YYYY-MM-DD HH24:MI\') as detected_on\n'
+       '  from ptl_admin_env_v e\n order by e.category_seq, e.config_key',
+       [('CATEGORY_SEQ', 'Order', 'hidden'), ('CATEGORY_LABEL', 'Group', 'text'), ('CONFIG_KEY', 'Key', 'text'),
+        ('CONFIG_VALUE', 'Value', 'text'), ('SOURCE_CODE', 'Source code', 'hidden'),
+        ('SOURCE_LABEL', 'Source', ('badge', 'SOURCE_BADGE')), ('EDITABLE_LABEL', 'Editable', 'text'),
+        ('DESCRIPTION', 'What it is', 'text'), ('DETECTED_ON', 'Detected', 'text')],
+       link=(83, {'P83_CONFIG_KEY': 'CONFIG_KEY'})),
+    refresh_da('env'),
+], comment=CMT_ENV)
+P = 'P83_'
+pages['p00083-environment-value.apx'] = page(83, 'Environment value', 'ENVIRONMENT-VALUE', 'Environment value', [
+    region('env', 'Environment value', 'form', 10, 'contentBody', '@/blank-with-attributes',
+           block('source', 'location: localDatabase\ntype: sqlQuery\nsqlQuery:' + code('sql', 'select e.config_key, e.config_value, e.category_label, e.source_label, e.description,\n       e.is_editable\n  from ptl_admin_env_v e')) + '\n' + block('edit', 'enabled: false')),
+    buttons_region(),
+    item(P + 'CONFIG_KEY', 'displayOnly', 'Key', 'env', 10, source=form_src('env', 'CONFIG_KEY', pk=True)),
+    item(P + 'DESCRIPTION', 'displayOnly', 'What it is', 'env', 20, source=form_src('env', 'DESCRIPTION')),
+    item(P + 'CATEGORY_LABEL', 'displayOnly', 'Group', 'env', 30, source=form_src('env', 'CATEGORY_LABEL')),
+    item(P + 'SOURCE_LABEL', 'displayOnly', 'Source', 'env', 40, source=form_src('env', 'SOURCE_LABEL'),
+         start_new_row=False),
+    item(P + 'IS_EDITABLE', 'hidden', None, 'env', 45, source=form_src('env', 'IS_EDITABLE')),
+    item(P + 'CONFIG_VALUE', 'textField', 'Value', 'env', 50,
+         block('readOnly', f"type: expression\nplsqlExpression: coalesce(:{P}IS_EDITABLE, 'N') <> 'Y'"),
+         required=True, maxlen=4000, source=form_src('env', 'CONFIG_VALUE'),
+         help_text='Detected values and the robot\'s limits are read only here. A value you save is kept by Re-detect.'),
+    button('cancel', 'Cancel', 'buttons', 10, slot='close', action='da', validate=False),
+    button('save', 'Save', 'buttons', 20, hot=True,
+           cond=block('serverSideCondition', f'type: item=value\nitem: {P}IS_EDITABLE\nvalue: Y')),
+    form_init('env'),
+    process('save-env', 'Save environment value',
+            f"begin\n   ptl_env_pkg.set_value(p_key => :{P}CONFIG_KEY, p_value => :{P}CONFIG_VALUE);\nend;",
+            20, when_button='save', success='Environment value saved.'),
+    close_dialog(requests='SAVE'),
+    cancel_da(),
+], modal=True, comment=CMT_ENV)
+
 # 85 Feature switches (5f)
 pages['p00085-features.apx'] = page(85, 'Feature switches', 'FEATURES', 'Feature switches', [
     ir('features', 'Feature switches', 10,
@@ -1691,6 +1740,7 @@ NAV_GROUPS = [
         ('customizer', 'Theme customizer', 'fa-palette', 'THEME-CUSTOMIZER', 21)]),
     ('grp-system', 'System', 'fa-cog', [
         ('parameters', 'Parameters', 'fa-sliders', 'PARAMETERS', 80),
+        ('environment', 'Environment settings', 'fa-server', 'ENVIRONMENT', 82),
         ('features', 'Feature switches', 'fa-toggle-on', 'FEATURES', 85),
         ('hooks', 'Hooks', 'fa-plug', 'HOOKS', 87),
         ('change-log', 'Change log', 'fa-history', 'CHANGE-LOG', 90)]),
@@ -1715,7 +1765,7 @@ def nav_guard(eid):
     return ind(out, 16)
 
 
-EXTRA_CURRENT = {11: [12], 30: [31], 40: [41, 42], 50: [51], 60: [61], 70: [71, 72], 75: [76], 80: [81], 85: [86], 87: [88]}
+EXTRA_CURRENT = {11: [12], 30: [31], 40: [41, 42], 50: [51], 60: [61], 70: [71, 72], 75: [76], 80: [81], 82: [83], 85: [86], 87: [88]}
 
 
 def pages_arr(pg):

@@ -1,0 +1,300 @@
+page 82 (
+    name: Environment settings
+    alias: ENVIRONMENT
+    title: Environment settings
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        authorizationScheme: @ptl-module-admin
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+    comments {
+        comments: Phase 7 step 2a (D-176). Admin Console page, Module Admin only; changes go through ptl_env_pkg.
+    }
+
+    region page-title (
+        name: Environment settings
+        type: staticContent
+        layout {
+            sequence: 1
+            slot: body
+        }
+        appearance {
+            template: @/hero
+            icon: fa-server
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region robot (
+        name: Provisioning robot
+        type: staticContent
+        layout {
+            sequence: 5
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+            cssClasses: ptl-card t-Form--stretchInputs
+        }
+    )
+
+    region robot-status (
+        name: Robot status
+        type: plSqlDynamicContent
+        layout {
+            sequence: 10
+            parentRegion: @robot
+            slot: subRegions
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_env_pkg.render_robot_status;
+                end;
+                ```
+        }
+    )
+
+    button redetect (
+        buttonName: REDETECT
+        label: Re-detect
+        layout {
+            sequence: 10
+            region: @robot
+            slot: edit
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    process redetect (
+        name: Re-detect
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_env_pkg.redetect;
+                end;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        successMessage {
+            successMessage: Environment values detected again and the robot checked.
+        }
+        serverSideCondition {
+            whenButtonPressed: @redetect
+        }
+    )
+
+    region env (
+        name: Environment values
+        type: interactiveReport
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select e.category_seq, e.category_label, e.config_key, e.config_value, e.source_code, e.source_label,
+                       e.editable_label, e.description, to_char(e.detected_on, 'YYYY-MM-DD HH24:MI') as detected_on
+                  from ptl_admin_env_v e
+                 order by e.category_seq, e.config_key
+                ```
+        }
+        link {
+            linkColumn: customTarget
+            target: {
+                page: 83
+                clearCache: 83
+                items: {
+                    P83_CONFIG_KEY: \#CONFIG_KEY#\
+                }
+            }
+            linkIcon: <span role="img" aria-label="Edit" class="fa fa-edit" title="Edit"></span>
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: No rows found.
+        }
+
+
+        column CATEGORY_SEQ (
+            type: hidden
+            source {
+                dataType: NUMBER
+            }
+            heading {
+                heading: Order
+            }
+            layout {
+                sequence: 1
+            }
+        )
+
+        column CATEGORY_LABEL (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Group
+            }
+            layout {
+                sequence: 2
+            }
+        )
+
+        column CONFIG_KEY (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Key
+            }
+            layout {
+                sequence: 3
+            }
+        )
+
+        column CONFIG_VALUE (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Value
+            }
+            layout {
+                sequence: 4
+            }
+        )
+
+        column SOURCE_CODE (
+            type: hidden
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Source code
+            }
+            layout {
+                sequence: 5
+            }
+        )
+
+        column SOURCE_LABEL (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Source
+            }
+            layout {
+                sequence: 6
+            }
+            columnFormatting {
+                htmlExpression: <span class="ptl-badge ptl-badge--#SOURCE_BADGE#">#SOURCE_LABEL#</span>
+            }
+        )
+
+        column EDITABLE_LABEL (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Editable
+            }
+            layout {
+                sequence: 7
+            }
+        )
+
+        column DESCRIPTION (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: What it is
+            }
+            layout {
+                sequence: 8
+            }
+        )
+
+        column DETECTED_ON (
+            type: plainText
+            source {
+                dataType: DATE
+            }
+            heading {
+                heading: Detected
+            }
+            layout {
+                sequence: 9
+            }
+        )
+
+    )
+
+    dynamicAction env-dialog-closed (
+        name: Refresh after dialog
+        execution {
+            sequence: 20
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @env
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @env
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)

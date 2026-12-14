@@ -107,11 +107,8 @@ declare
    co_admin_user constant varchar2(255 char) := '&p_admin_user';
    co_base_url   constant varchar2(1000 char) := q'~&p_base_url~';
    co_app_id_base constant varchar2(10 char) := '&p_app_id_base';
-   -- the id plan (D-078): business applications from base + 10 to base + 99; the default base is 1100
-   co_default_base constant pls_integer := 1100;
-   l_shipped_range varchar2(30 char) := to_char(co_default_base + 10) || '-' || to_char(co_default_base + 99);
-   l_base_range    varchar2(30 char);
    l_created     varchar2(1 char);
+   l_errors      varchar2(4000 char);
 begin
    if co_admin_user is not null then
       l_created := ptl_portal_pkg.ensure_admin(p_user_name => co_admin_user);
@@ -129,18 +126,17 @@ begin
          dbms_output.put_line('PORTAL_BASE_URL already set, not changed');
       end if;
    end if;
-   -- APP_ID_RANGE follows the app_id_base parameter while it still holds the range of the default base (D-171)
+   -- APP_ID_RANGE (ptl_env_config, D-176) follows the app_id_base parameter (base + 10 to base + 99, D-078) while it
+   -- still holds a default; a value the Module Admin set is kept
    if co_app_id_base is not null then
-      l_base_range := to_char(to_number(co_app_id_base) + 10) || '-' || to_char(to_number(co_app_id_base) + 99);
-      if ptl_config_pkg.get_text(p_param_code => 'APP_ID_RANGE') = l_shipped_range
-         and l_base_range <> l_shipped_range
-      then
-         ptl_config_pkg.set_value(p_param_code => 'APP_ID_RANGE', p_param_value => l_base_range);
-         dbms_output.put_line('APP_ID_RANGE stored: ' || l_base_range);
-      else
-         dbms_output.put_line('APP_ID_RANGE not changed');
-      end if;
+      ptl_env_pkg.apply_app_id_base(p_base => to_number(co_app_id_base));
+      dbms_output.put_line('APP_ID_RANGE: ' || ptl_env_pkg.get(ptl_env_pkg.co_app_id_range));
    end if;
+   -- the environment values of this database and APEX instance, and the robot's limits when it is installed
+   l_errors := ptl_env_pkg.refresh_all;
+   dbms_output.put_line('environment values detected; robot: '
+      || coalesce(ptl_env_pkg.get(ptl_env_pkg.co_robot_status, 'N'), '-')
+      || case when l_errors is not null then ' (errors: ' || l_errors || ')' end);
    commit;
 end;
 /

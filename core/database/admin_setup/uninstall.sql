@@ -1,15 +1,16 @@
 -- =====================================================================================================================
 -- uninstall.sql - removes the provisioning robot of the ERP portal (Phase 7, D-173). Run as ADMIN in OCI Database
 -- Actions > SQL with "Run Script" (F5).
--- It refuses while any ERP_ schema made by the robot still exists (it lists them): those hold application data and
--- are never dropped here. Otherwise it drops PTL_PROVISIONER with everything it owns (package, log tables, jobs);
--- its grants go with it. Nothing else is touched.
--- The names below are the installation values; change them only if the portal team tells you to.
+-- It finds the robot (the owner of the package PTL_PROVISION, else the user PTL_PROVISIONER; D-176). It refuses while
+-- any application schema made by the robot still exists (it lists them): those hold application data and are never
+-- dropped here. Otherwise it drops the robot with everything it owns (package, log and config tables, jobs); its
+-- grants go with it. Nothing else is touched.
 -- =====================================================================================================================
 set serveroutput on
 
 declare
-   co_robot constant varchar2(128) := 'PTL_PROVISIONER';
+   co_robot_name constant varchar2(128) := 'PTL_PROVISIONER';   -- the product name setup.sql gives the robot
+   co_robot varchar2(128);
    l_count  pls_integer;
    l_left   varchar2(32767);
    l_rows   sys_refcursor;
@@ -26,6 +27,15 @@ begin
       raise_application_error(-20800, 'Run uninstall.sql as ADMIN (now: ' || user || ').');
    end if;
 
+   select count(*), max(o.owner)
+     into l_count, co_robot
+     from dba_objects o
+    where o.object_name = 'PTL_PROVISION'
+      and o.object_type = 'PACKAGE';
+   if l_count > 1 then
+      raise_application_error(-20800, l_count || ' schemas own a package PTL_PROVISION: ask the portal team.');
+   end if;
+   co_robot := dbms_assert.simple_sql_name(coalesce(co_robot, co_robot_name));
    p;
    p('== 1. Robot user ' || co_robot || ' ' || rpad('=', 70, '='));
    select count(*) into l_count from dba_users d where d.username = co_robot;

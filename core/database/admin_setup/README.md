@@ -1,49 +1,60 @@
 # One-time ADMIN setup of the ERP portal (the provisioning "robot")
 
-For the database administrator. Four scripts, run in this order, signed in as **ADMIN**. Decision D-173.
+For the database administrator. Signed in as **ADMIN**. Decisions D-173 (the robot) and D-176 (no value of a
+particular database in any script: everything is detected or kept in the robot's own configuration table).
 
 ## Why
 
-The portal schema (`WKSP_TIPLERP`) cannot create schemas, and it should not be able to. When the Module Admin registers
-a new application in the portal, that application needs its own schema `ERP_<NAME>`. These scripts install a small,
+The portal schema (the owner of the core table `PTL_APP`, for example `WKSP_<WORKSPACE>`) cannot create schemas, and
+it should not be able to. When the Module Admin registers a new application in the portal, that application needs its
+own schema `<PREFIX><NAME>` (prefix `ERP_` unless set otherwise). These scripts install a small,
 locked "robot" that can do exactly that and nothing more. The portal calls the robot; nobody can sign in as it.
 
 ## What the scripts do
 
 - `precheck.sql`: **reads only**. It shows who you are, the database and APEX versions, ADMIN's privileges and roles,
-  the APEX workspace `TIPLERP` and its schemas, the tablespace `DATA` and existing `ERP_` users. It ends with
+  the portal it found (schema, APEX workspace and its schemas, tablespace), the robot's configuration table if the
+  robot is installed, and the existing users with the robot's schema prefix. It ends with
   `PRECHECK RESULT: OK` or `PRECHECK RESULT: MISSING -> ...` with what to do for each missing item.
 - `setup.sql`: creates the user `PTL_PROVISIONER` **with no password** (`NO AUTHENTICATION`). It gives the user only the
   privileges it needs, as direct grants, plus `APEX_ADMINISTRATOR_ROLE` and (optional) `SELECT_CATALOG_ROLE` for its
-  scheduler jobs only (see "Direct grants, dictionary and APEX" below). It creates two log tables
-  and the package `PTL_PROVISIONER.PTL_PROVISION`, and grants EXECUTE on that package to `WKSP_TIPLERP` only. It ends
+  scheduler jobs only (see "Direct grants, dictionary and APEX" below). It detects the portal (step 0, see "Where the
+  values come from"), creates two log tables, the configuration table `PTL_ROBOT_CONFIG` and the package
+  `PTL_PROVISIONER.PTL_PROVISION`, and grants EXECUTE on that package to the portal schema only. It ends
   with `SETUP OK (steps 1-5)` and `Robot not proven yet - run selftest.sql`, or with `SETUP NOT OK (...)`. It prints OK
   only when all five steps ran to the end. It is safe to run again, also after a run that stopped half way (see
   "Running it again").
-- `selftest.sql`: proves the robot. It creates the schema `ERP_ZZ_SETUP_TEST` through the package, checks it (no
-  password, quota, developer privileges, proxy through `WKSP_TIPLERP`, APEX workspace `TIPLERP`, both tables and their
-  grants, `schema_info`), drops it again through the package and checks that it is gone and out of the workspace. It
+- `upgrade_robot_001.sql`: brings an installed robot to the design of D-176 (configuration table, limits read at
+  call time, `get_config`). It is setup.sql in UPGRADE mode: it refuses when there is no robot yet, keeps every
+  existing value of `PTL_ROBOT_CONFIG`, is safe to run again and ends with exactly `RESULT OK` or `RESULT FAILED`.
+- `selftest.sql`: proves the robot. It finds the robot, reads its limits with `get_config`, creates the schema
+  `<PREFIX>ZZ_SETUP_TEST` through the package, checks it (no password, quota, developer privileges, proxy through the
+  portal schema, the portal's APEX workspace, both tables and their grants, `schema_info`), drops it again through the package and checks that it is gone and out of the workspace. It
   prints the robot's log lines of the run and ends with exactly `SELF-TEST OK` or
   `SELF-TEST FAILED at <step>: <error> / SQL: <statement>`. It can be run on its own, as often as needed, without
   running setup.sql again.
-- `uninstall.sql`: removes `PTL_PROVISIONER` and everything it owns. It refuses while an `ERP_` schema made by the robot
+- `uninstall.sql`: removes the robot and everything it owns. It refuses while an application schema made by the robot
   still exists (it lists them).
 
 The package can do only four things:
 
-1. Create a schema whose name matches `ERP_` + 1 to 26 capital letters, digits or `_`. The schema gets no password, a
-   quota on `DATA`, the normal developer privileges and the tables `APP_USERS` and `APP_SETTINGS` (read and write for
-   the portal). It is added to the APEX workspace `TIPLERP`, and developers reach it through `WKSP_TIPLERP` (proxy).
+1. Create a schema whose name is the schema prefix + capital letters, digits or `_` (at most 30 characters). The
+   schema gets no password, a quota (at most `MAX_QUOTA_MB`) on the configured tablespace, the normal developer
+   privileges and the tables `APP_USERS` and `APP_SETTINGS` (read and write for the portal). It is added to the
+   portal's APEX workspace, and developers reach it through the portal schema (proxy).
 2. Create synonyms in such a schema that point to the portal's own `PTL_` objects.
 3. Drop such a schema, but only one it made itself, and only while that schema holds nothing else.
 4. Report the status of such a schema.
+5. Report its own limits (`get_config`, JSON; read by the portal's Environment settings page).
 
 ## What they will never do
 
 - Create, store or print a password. Every schema is `NO AUTHENTICATION`; developers connect as
-  `WKSP_TIPLERP[ERP_<NAME>]` with the portal's existing credentials.
-- Grant anything to `PUBLIC`, or share any schema with anyone other than `WKSP_TIPLERP`.
-- Touch a schema the robot did not create, or a schema whose name does not start with `ERP_`.
+  `<PORTAL_SCHEMA>[<PREFIX><NAME>]` with the portal's existing credentials.
+- Grant anything to `PUBLIC`, or share any schema with anyone other than the portal schema.
+- Touch a schema the robot did not create, or a schema whose name does not start with the schema prefix.
+- Let the portal change its limits: `PTL_ROBOT_CONFIG` belongs to the robot; only ADMIN changes it (with the override
+  block of setup.sql, or by an update as ADMIN).
 - Drop an application schema during uninstall.
 
 ## How to run (OCI Database Actions > SQL)
@@ -72,7 +83,7 @@ compile error itself (type, line, position, text from `dba_errors`) and stops wi
 `precheck.sql` also shows the state of an earlier run (package status, number of compile errors, roles of the robot).
 
 When setup.sql already said `SETUP OK (steps 1-5)`, only `selftest.sql` needs to run (again). It removes a test schema
-`ERP_ZZ_SETUP_TEST` left by an earlier run first, through the package (so only when the robot made it). Every statement the robot runs on a new schema is written to `PTL_PROVISIONER.PTL_PROVISION_LOG` on its own
+`<PREFIX>ZZ_SETUP_TEST` left by an earlier run first, through the package (so only when the robot made it). Every statement the robot runs on a new schema is written to `PTL_PROVISIONER.PTL_PROVISION_LOG` on its own
 line (step, `OK` or the error, and the SQL text, at most 1000 characters); selftest.sql prints these lines, so a failure
 shows the exact statement.
 
@@ -84,11 +95,11 @@ Only direct grants count inside the package. Every statement it runs on a new sc
 |---|---|
 | `create user ... no authentication ... quota` | CREATE USER |
 | `grant create session, ... to ERP_<NAME>` | each of these privileges WITH ADMIN OPTION |
-| `alter user ERP_<NAME> grant connect through WKSP_TIPLERP` | ALTER USER |
+| `alter user ERP_<NAME> grant connect through <PORTAL_SCHEMA>` | ALTER USER |
 | `create table ERP_<NAME>.app_users / app_settings (... primary key ...)` | CREATE ANY TABLE, and CREATE ANY INDEX for the primary key index (plus the new schema's quota) |
-| `grant select, insert, update, delete on ERP_<NAME>.<table> to WKSP_TIPLERP` | GRANT ANY OBJECT PRIVILEGE |
+| `grant select, insert, update, delete on ERP_<NAME>.<table> to <PORTAL_SCHEMA>` | GRANT ANY OBJECT PRIVILEGE |
 | `apex_instance_admin.add_schema` / `remove_schema` | APEX_ADMINISTRATOR_ROLE, in a scheduler job (CREATE JOB) |
-| `create synonym ERP_<NAME>.PTL_... for WKSP_TIPLERP.PTL_...` | CREATE ANY SYNONYM |
+| `create synonym ERP_<NAME>.PTL_... for <PORTAL_SCHEMA>.PTL_...` | CREATE ANY SYNONYM |
 | `drop user ERP_<NAME> cascade` | DROP USER |
 
 The tables have plain columns, a primary key and check constraints only: no comments, triggers, identity columns or
@@ -117,7 +128,72 @@ Nobody can use the role in any other way: the robot has no password and no sessi
 that the job approach works on this database. If the self-test fails at the APEX step, send the output; do not
 work around it.
 
-## Installation values
+## Where the values come from (D-176)
 
-They are at the top of each script: workspace `TIPLERP`, portal schema `WKSP_TIPLERP`, robot `PTL_PROVISIONER`,
-tablespace `DATA`, default quota 1024 MB per application schema. Change them only when the portal team asks.
+No script holds a value of a particular database. setup.sql step 0 finds them and prints them:
+
+| Value | Found as | Override at the top of setup.sql |
+|---|---|---|
+| Portal schema | the owner of the core table `PTL_APP` (stops when there is none or more than one) | `co_set_portal_schema` |
+| APEX workspace | the workspace of the application `PTL-PORTAL`, else the only workspace of the portal schema | `co_set_workspace` |
+| Tablespace | the default tablespace of the portal schema | `co_set_tablespace` |
+| Schema prefix | `ERP_` on the first run | `co_set_schema_prefix` |
+| Largest quota | 102400 MB on the first run | `co_set_max_quota_mb` |
+| Default quota | 1024 MB on the first run | `co_set_default_quota_mb` |
+
+They are written to `PTL_PROVISIONER.PTL_ROBOT_CONFIG` (keys `PROXY_GRANTEE`, `ALLOWED_WORKSPACE`,
+`DEFAULT_TABLESPACE`, `ALLOWED_SCHEMA_PREFIX`, `MAX_QUOTA_MB`, `DEFAULT_QUOTA_MB`). A later run of setup.sql or
+upgrade_robot_001.sql inserts a missing key and keeps every existing value; it changes a value only when the override
+is set at the top (it prints a warning when the detected value differs from the stored one). The package reads the table
+at every call, so a change takes effect at once. The portal has no grant on the table: it reads the limits only
+through `get_config`. The only fixed names are product names: the robot user `PTL_PROVISIONER`, the core table
+`PTL_APP` and the application alias `PTL-PORTAL`.
+
+## Upgrading an installed robot
+
+A robot installed before D-176 has its values written into the package. Run `upgrade_robot_001.sql` once (as ADMIN,
+Run Script). It ends with `RESULT OK` or `RESULT FAILED at <step>`. Then run `selftest.sql` again; it must end with
+`SELF-TEST OK`. In the portal, open Admin Console > System > Environment settings and press **Re-detect**: the robot
+line then shows "reachable" and the `ROBOT_` keys show the robot's limits.
+
+## Installing on a new Oracle Cloud database
+
+No file needs to be edited for a new database or APEX instance.
+
+1. **Portal** (portal team): install the core with `core/database/install/install_core.sql` (or the upgrade runner
+   `core/tools/upgrade_core.sh` on an existing install) and the APEX applications with `core/tools/install_apex.sh`.
+   At the end the installer detects the environment (`ptl_env_pkg.refresh_all`) and fills `PTL_ENV_CONFIG`; the robot
+   is shown as "not installed" until step 2.
+2. **Database administrator** (as ADMIN, Run Script, send every output back): `precheck.sql` until it says
+   `PRECHECK RESULT: OK`, then `setup.sql` (`SETUP OK (steps 1-5)`), then `selftest.sql` (`SELF-TEST OK`).
+3. **Module Admin** (portal team): Admin Console > System > Environment settings > **Re-detect**. Check the values;
+   set the editable ones (schema prefix, default quota, App ID range, instance URL) if the defaults do not fit.
+
+Every upgrade of the portal runs the detection again (the upgrade runner calls `ptl_env_pkg.refresh_all` at the end).
+A value set by the Module Admin (source `ADMIN_SET`) is never overwritten by a detection.
+
+## Environment keys
+
+All in the portal table `PTL_ENV_CONFIG`, shown on Admin Console > System > Environment settings, read in code only
+through `ptl_env_pkg.get` / `get_number`. Source: `DETECTED` (found by `ptl_env_pkg.detect`), `ROBOT` (copied from the
+robot's `get_config`), `DEFAULT` (shipped default), `ADMIN_SET` (changed on the page; never overwritten).
+
+| Key | Category | Source | Editable | Meaning |
+|---|---|---|---|---|
+| `DB_NAME` | ENVIRONMENT | DETECTED | no | database name |
+| `DB_VERSION` | ENVIRONMENT | DETECTED | no | full database version |
+| `DB_CLOUD_SERVICE` | ENVIRONMENT | DETECTED | no | Autonomous Database workload (OLTP, DWCS, ...) |
+| `DB_SERVICE_NAME` | ENVIRONMENT | DETECTED | no | service name of the session |
+| `DB_REGION` | ENVIRONMENT | ROBOT / DETECTED | no | cloud region (the portal schema cannot read it; the robot reports it) |
+| `PORTAL_SCHEMA` | ENVIRONMENT | DETECTED | no | schema of the portal |
+| `DEFAULT_TABLESPACE` | ENVIRONMENT | DETECTED | no | default tablespace of the portal schema |
+| `APEX_VERSION` | APEX | DETECTED | no | APEX release |
+| `WORKSPACE_NAME`, `WORKSPACE_ID` | APEX | DETECTED | no | the portal's workspace |
+| `MASTER_APP_ID`, `PORTAL_APP_ID`, `ADMIN_APP_ID`, `STARTER_APP_ID` | APEX | DETECTED | no | ids of the core applications, found by alias |
+| `INSTANCE_URL` | APEX | DETECTED (in an APEX session) | yes | base URL of the APEX instance |
+| `APP_ID_RANGE` | PROVISIONING | DEFAULT (install base + 10 to + 99) | yes | App ID range of new business applications |
+| `APP_SCHEMA_PREFIX` | PROVISIONING | DEFAULT `ERP_` | yes | prefix of new application schemas; must equal the robot's prefix |
+| `APP_SCHEMA_QUOTA_MB` | PROVISIONING | DEFAULT `1024` | yes | quota of a new application schema; at most the robot's largest quota |
+| `ROBOT_OWNER` | ROBOT | DETECTED | no | owner of the robot package the portal may execute |
+| `ROBOT_STATUS` | ROBOT | ROBOT | no | REACHABLE, NOT_INSTALLED or ERROR (with the error text) |
+| `ROBOT_ALLOWED_SCHEMA_PREFIX`, `ROBOT_MAX_QUOTA_MB`, `ROBOT_...` | ROBOT | ROBOT | no | the robot's limits from `get_config` |

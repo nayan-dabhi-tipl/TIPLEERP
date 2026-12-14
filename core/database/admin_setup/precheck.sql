@@ -2,16 +2,21 @@
 -- precheck.sql - READ-ONLY check before the one-time ADMIN setup of the ERP portal (Phase 7, D-173).
 -- Run as ADMIN in OCI Database Actions > SQL with "Run Script" (F5). It only reads: SELECT and dbms_output.
 -- No DDL, no DML, no grants. Send the whole output (Script Output panel) back to the portal team.
--- The names below are the installation values; change them only if the portal team tells you to.
+-- It finds the portal itself (D-176): the portal schema is the owner of the core table PTL_APP, the workspace is the
+-- one of the application PTL-PORTAL and the tablespace is the portal schema's default. Nothing to edit here.
 -- =====================================================================================================================
 set serveroutput on
 
 declare
-   -- ------------------------------------------------------------------ installation values
-   co_workspace   constant varchar2(128) := 'TIPLERP';           -- APEX workspace of the portal
-   co_caller      constant varchar2(128) := 'WKSP_TIPLERP';      -- schema of the portal (the only caller of the robot)
+   -- ------------------------------------------------------------------ product names (not database values)
    co_robot       constant varchar2(128) := 'PTL_PROVISIONER';   -- the robot schema that setup.sql creates
-   co_tablespace  constant varchar2(128) := 'DATA';              -- tablespace of the application schemas
+   co_core_table  constant varchar2(128) := 'PTL_APP';           -- a core table: its owner is the portal schema
+   co_portal_alias constant varchar2(30) := 'PTL-PORTAL';        -- alias of the portal application
+   -- ------------------------------------------------------------------ detected in section 1
+   co_workspace   varchar2(255);   -- APEX workspace of the portal
+   co_caller      varchar2(128);   -- schema of the portal (the only caller of the robot)
+   co_tablespace  varchar2(128);   -- tablespace of the application schemas
+   l_prefix       varchar2(30) := 'ERP_';   -- schema prefix of the robot (its PTL_ROBOT_CONFIG once installed)
    co_apex_role   constant varchar2(128) := 'APEX_ADMINISTRATOR_ROLE';
    co_catalog_role constant varchar2(128) := 'SELECT_CATALOG_ROLE';     -- optional: dictionary fallback of the robot
 
@@ -100,6 +105,27 @@ begin
       miss('This check did not run as ADMIN (it ran as ' || user || ').',
            'Sign in as ADMIN and run precheck.sql again.');
    end if;
+   -- the portal, detected the same way setup.sql does it
+   select count(*), max(t.owner) into l_count, co_caller from dba_tables t where t.table_name = co_core_table;
+   if l_count = 1 then
+      p('Portal schema ........... ' || co_caller || ' (owner of ' || co_core_table || ')');
+   else
+      p('Portal schema ........... NOT FOUND (' || l_count || ' owners of ' || co_core_table || ')');
+      miss(l_count || ' schemas own ' || co_core_table || ' (expected 1)',
+           case when l_count = 0 then 'Install the portal first.'
+                else 'Tell the portal team; setup.sql then needs co_set_portal_schema at its top.' end);
+      co_caller := null;
+   end if;
+   co_workspace := one('select max(a.workspace) from apex_applications a where a.owner = '
+                       || dbms_assert.enquote_literal(co_caller) || ' and a.alias = '
+                       || dbms_assert.enquote_literal(co_portal_alias));
+   if co_workspace is null or co_workspace like '(%' then   -- '(none)' or '(not readable ...)'
+      co_workspace := one('select max(w.workspace_name) from apex_workspace_schemas w where w.schema = '
+                          || dbms_assert.enquote_literal(co_caller));
+   end if;
+   p('Portal workspace ........ ' || coalesce(co_workspace, '(none)'));
+   select max(u.default_tablespace) into co_tablespace from dba_users u where u.username = co_caller;
+   p('Portal tablespace ....... ' || coalesce(co_tablespace, '(none)'));
 
    -- ------------------------------------------------------------------ 2
    head('2. Privileges of ' || user || ' (Y = held, ADMIN OPTION = may pass it on)');
@@ -244,12 +270,26 @@ begin
          p('   role ' || rpad(r.granted_role, 30) || ' default ' || r.default_role);
       end loop;
    end if;
-   p('Existing users named ERP_%:');
+   select count(*) into l_count from dba_users d where d.username = co_robot;
+   if l_count > 0 then
+      -- the robot's own limits (setup.sql keeps them; read only here)
+      begin
+         execute immediate 'select max(c.config_value) from ' || co_robot || '.ptl_robot_config c'
+                           || ' where c.config_key = ''ALLOWED_SCHEMA_PREFIX'''
+            into l_text;
+         l_prefix := coalesce(l_text, l_prefix);
+         p('   PTL_ROBOT_CONFIG ........ present (schema prefix ' || l_prefix || ')');
+      exception
+         when others then
+            p('   PTL_ROBOT_CONFIG ........ not there yet (setup.sql or upgrade_robot_001.sql creates it)');
+      end;
+   end if;
+   p('Existing users named ' || l_prefix || '%:');
    l_count := 0;
    for r in (
       select d.username, d.created, d.authentication_type
         from dba_users d
-       where d.username like 'ERP\_%' escape '\'
+       where d.username like replace(l_prefix, '_', '\_') || '%' escape '\'
        order by d.username
    ) loop
       p('   ' || rpad(r.username, 32) || to_char(r.created, 'YYYY-MM-DD') || '  ' || r.authentication_type);

@@ -2,12 +2,13 @@
 -- selftest.sql - proves the provisioning robot of the ERP portal (Phase 7, D-173). Run as ADMIN in OCI Database
 -- Actions > SQL with "Run Script" (F5), after setup.sql ended with "SETUP OK (steps 1-5)". Run it as often as needed;
 -- setup.sql does not have to run again.
--- It creates the schema ERP_ZZ_SETUP_TEST through PTL_PROVISIONER.PTL_PROVISION, checks it, drops it again through the
--- package and prints the robot's log lines of this run. A leftover ERP_ZZ_SETUP_TEST is removed first through the
--- package (the package refuses a schema it did not make). The last line is exactly one of:
+-- It finds the robot (the owner of the package PTL_PROVISION) and reads its limits with get_config (portal schema,
+-- workspace, tablespace, schema prefix): no value of a particular database is written here (D-176). It creates the
+-- schema <prefix>ZZ_SETUP_TEST through the package, checks it, drops it again through the package and prints the
+-- robot's log lines of this run. A leftover test schema is removed first through the package (the package refuses a
+-- schema it did not make). The last line is exactly one of:
 --    SELF-TEST OK
 --    SELF-TEST FAILED at <step>: <error> / SQL: <statement>
--- The names below are the installation values; change them only if the portal team tells you to.
 -- =====================================================================================================================
 set serveroutput on
 
@@ -18,10 +19,12 @@ end;
 /
 
 declare
-   -- ------------------------------------------------------------------ installation values
-   co_robot    constant varchar2(128) := 'PTL_PROVISIONER';     -- the robot schema
-   co_test     constant varchar2(128) := 'ERP_ZZ_SETUP_TEST';   -- the test schema (made and dropped again)
-   co_quota_mb constant pls_integer   := 10;                    -- quota of the test schema in MB
+   co_test_name constant varchar2(30)  := 'ZZ_SETUP_TEST';        -- the test schema is <prefix>ZZ_SETUP_TEST
+   co_quota_mb  constant pls_integer   := 10;                     -- quota of the test schema in MB
+
+   co_robot    varchar2(128);   -- found: the owner of the package PTL_PROVISION
+   co_test     varchar2(128);   -- <ALLOWED_SCHEMA_PREFIX>ZZ_SETUP_TEST
+   l_config    clob;
 
    type t_text is table of varchar2(4000);
 
@@ -134,14 +137,36 @@ begin
 
    p;
    p('== 1. The robot ' || rpad('=', 84, '='));
+   l_step := 'find the robot (the owner of the package PTL_PROVISION)';
+   l_sql := 'select owner from dba_objects where object_name = ''PTL_PROVISION'' and object_type = ''PACKAGE''';
+   select count(*), max(o.owner)
+     into l_left, co_robot
+     from dba_objects o
+    where o.object_name = 'PTL_PROVISION'
+      and o.object_type = 'PACKAGE';
+   if l_left <> 1 then
+      raise_application_error(-20800, l_left || ' schemas own a package PTL_PROVISION (expected 1): run setup.sql.');
+   end if;
+   co_robot := dbms_assert.simple_sql_name(co_robot);
+   p('   robot .................. ' || co_robot);
    check_count('package and body ' || co_robot || '.PTL_PROVISION are valid',
                'select count(*) from dba_objects o where o.owner = ' || lit(co_robot)
                || ' and o.object_name = ''PTL_PROVISION'' and o.status = ''VALID''', 2);
-   l_step := 'read the installation values from the package';
-   l_sql := 'begin :c := ' || co_robot || '.ptl_provision.co_caller; :w := ' || co_robot
-            || '.ptl_provision.co_workspace; :t := ' || co_robot || '.ptl_provision.co_tablespace; end;';
-   execute immediate l_sql using out l_caller, out l_ws, out l_ts;
-   p('   installation values: portal schema ' || l_caller || ', workspace ' || l_ws || ', tablespace ' || l_ts);
+   l_step := 'read the robot''s limits with get_config';
+   l_sql := 'begin :c := ' || co_robot || '.ptl_provision.get_config; end;';
+   l_in_robot := true;
+   execute immediate l_sql using out l_config;
+   l_in_robot := false;
+   p('   get_config: ' || dbms_lob.substr(l_config, 1000, 1));
+   l_json := json_object_t.parse(l_config);
+   l_caller := dbms_assert.simple_sql_name(l_json.get_string('PROXY_GRANTEE'));
+   l_ws := l_json.get_string('ALLOWED_WORKSPACE');
+   l_ts := dbms_assert.simple_sql_name(l_json.get_string('DEFAULT_TABLESPACE'));
+   co_test := dbms_assert.simple_sql_name(l_json.get_string('ALLOWED_SCHEMA_PREFIX') || co_test_name);
+   check_true('largest quota of the robot allows the test quota of ' || co_quota_mb || ' MB',
+              to_number(l_json.get_string('MAX_QUOTA_MB')) >= co_quota_mb);
+   p('   portal schema ' || l_caller || ', workspace ' || l_ws || ', tablespace ' || l_ts || ', test schema '
+     || co_test);
    l_step := 'read the position of the robot log';
    l_mark := num('select coalesce(max(l.log_id), 0) from ' || co_robot || '.ptl_provision_log l');
 

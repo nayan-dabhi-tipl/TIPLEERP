@@ -5,7 +5,6 @@ create or replace package body ptl_registry_pkg is
 
    co_module_name   constant varchar2(30 char) := 'ptl_registry_pkg';
    co_yes           constant varchar2(1 char) := 'Y';
-   co_schema_prefix constant varchar2(10 char) := 'ERP_';
    co_schema_max    constant pls_integer := 30;
    co_suffix_max    constant pls_integer := 99;
    co_display_step  constant pls_integer := 10;
@@ -169,7 +168,8 @@ create or replace package body ptl_registry_pkg is
       if l_part is null then
          return null;
       end if;
-      l_base := rtrim(substr(co_schema_prefix || l_part, 1, co_schema_max), '_');
+      -- the prefix is an environment value (APP_SCHEMA_PREFIX, D-176), the one the robot allows
+      l_base := rtrim(substr(ptl_env_pkg.get(ptl_env_pkg.co_app_schema_prefix) || l_part, 1, co_schema_max), '_');
       for i in 1 .. co_suffix_max loop
          l_name := case
                       when i = 1 then l_base
@@ -182,7 +182,7 @@ create or replace package body ptl_registry_pkg is
       refuse('No free schema name is left for ' || l_base || '. Choose another name.');
       return null;
    exception
-      when e_invalid_value then
+      when e_invalid_value or ptl_env_pkg.e_missing then
          raise;
       when others then
          log_unexpected(p_routine => 'plan_schema_name', p_context => p_app_name);
@@ -190,16 +190,15 @@ create or replace package body ptl_registry_pkg is
    end plan_schema_name;
 
    function next_app_id return ptl_app.apex_app_id%type is
-      l_range varchar2(4000 char) := ptl_config_pkg.get_text(p_param_code => co_param_app_id_range);
+      l_range varchar2(4000 char);
       l_low   pls_integer;
       l_high  pls_integer;
       l_id    ptl_app.apex_app_id%type;
    begin
-      l_low  := to_number(regexp_substr(l_range, '^\s*(\d+)\s*-\s*(\d+)\s*$', 1, 1, null, 1));
-      l_high := to_number(regexp_substr(l_range, '^\s*(\d+)\s*-\s*(\d+)\s*$', 1, 1, null, 2));
-      if l_low is null or l_high is null or l_high < l_low then
-         refuse('The parameter ' || co_param_app_id_range || ' must be two numbers first-last, the lower one first.');
-      end if;
+      -- the range is an environment value (APP_ID_RANGE in ptl_env_config, D-176)
+      l_range := ptl_env_pkg.get(ptl_env_pkg.co_app_id_range);
+      l_low   := ptl_env_pkg.get_range_part(ptl_env_pkg.co_app_id_range, 1);
+      l_high  := ptl_env_pkg.get_range_part(ptl_env_pkg.co_app_id_range, 2);
       select min(r.n)
         into l_id
         from (select l_low + level - 1 as n from dual connect by level <= l_high - l_low + 1) r
@@ -207,7 +206,7 @@ create or replace package body ptl_registry_pkg is
          and not exists (select null from apex_applications x where x.application_id = r.n);
       return l_id;
    exception
-      when e_invalid_value then
+      when e_invalid_value or ptl_env_pkg.e_missing or ptl_env_pkg.e_invalid then
          raise;
       when others then
          log_unexpected(p_routine => 'next_app_id', p_context => l_range);
@@ -329,7 +328,7 @@ create or replace package body ptl_registry_pkg is
          l_app_id := next_app_id;
          if l_app_id is null then
             raise_application_error(co_err_no_app_id, 'No free application id is left in ' || co_param_app_id_range
-               || ' (' || ptl_config_pkg.get_text(p_param_code => co_param_app_id_range) || ').');
+               || ' (' || ptl_env_pkg.get(ptl_env_pkg.co_app_id_range) || ').');
          end if;
          l_schema := plan_schema_name(l_name, l_code);
          if l_schema is null then

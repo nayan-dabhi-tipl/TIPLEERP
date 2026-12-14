@@ -1,16 +1,18 @@
 -- =====================================================================================================================
--- setup.sql - the one-time ADMIN setup of the ERP portal: the provisioning "robot" (Phase 7, D-173).
+-- setup.sql - the one-time ADMIN setup of the ERP portal: the provisioning "robot" (Phase 7, D-173, D-176).
 -- Run as ADMIN in OCI Database Actions > SQL with "Run Script" (F5), after precheck.sql reported OK.
 -- Safe to run again, also after a run that stopped half way: what exists is kept or replaced, nothing is dropped.
 -- It stops at the first error and says where; a compile error is listed line by line from dba_errors.
 -- No password is created or stored anywhere.
+-- It holds no value of a particular database: it DETECTS where the portal is (the schema that owns the core table
+-- PTL_APP, its APEX workspace and its default tablespace), prints what it found and stops with a clear message when the
+-- answer is not unique. Then the values can be set in the marked block below (no password there).
 -- What it makes:
 --    user PTL_PROVISIONER (NO AUTHENTICATION: nobody can sign in as it) with direct grants only,
---    tables PTL_PROVISION_LOG and PTL_PROVISION_JOB_RESULT and the package PTL_PROVISION in that schema,
---    EXECUTE on the package for the portal schema only (no PUBLIC grant).
+--    tables PTL_PROVISION_LOG, PTL_PROVISION_JOB_RESULT and PTL_ROBOT_CONFIG (the robot's limits, read only for the
+--    portal) and the package PTL_PROVISION in that schema, EXECUTE on the package for the portal schema only.
 -- It ends with "SETUP OK (steps 1-5)" and "Robot not proven yet - run selftest.sql": the self-test is the separate
--- script selftest.sql (creates ERP_ZZ_SETUP_TEST through the package, checks it and drops it again).
--- The names below are the installation values; change them only if the portal team tells you to.
+-- script selftest.sql (creates a test schema through the package, checks it and drops it again).
 -- =====================================================================================================================
 set serveroutput on
 
@@ -22,19 +24,38 @@ end;
 /
 
 declare
-   -- ------------------------------------------------------------------ installation values
-   co_workspace     constant varchar2(128) := 'TIPLERP';           -- APEX workspace of the portal
-   co_caller        constant varchar2(128) := 'WKSP_TIPLERP';      -- schema of the portal: the only caller of the robot
-   co_robot         constant varchar2(128) := 'PTL_PROVISIONER';   -- the robot schema
-   co_tablespace    constant varchar2(128) := 'DATA';              -- tablespace of the application schemas
+   -- ==================================================================================================================
+   -- VALUES THE DB ADMINISTRATOR MAY SET. Leave them null: then the portal schema, its workspace and its tablespace are
+   -- detected, and the robot's limits keep their current values (on the first run: prefix ERP_, largest quota 102400
+   -- MB, default quota 1024 MB). A value set here is written to PTL_PROVISIONER.PTL_ROBOT_CONFIG.
+   co_set_portal_schema    constant varchar2(128) := null;   -- the schema that owns the core table PTL_APP
+   co_set_workspace        constant varchar2(255) := null;   -- the APEX workspace of the portal
+   co_set_tablespace       constant varchar2(128) := null;   -- the tablespace of new application schemas
+   co_set_schema_prefix    constant varchar2(10)  := null;   -- prefix of every application schema, e.g. ERP_
+   co_set_max_quota_mb     constant pls_integer   := null;   -- largest quota in MB the robot gives a schema
+   co_set_default_quota_mb constant pls_integer   := null;   -- quota in MB when the portal gives none
+   -- ==================================================================================================================
+
+   -- names of the product (not of a database)
+   co_mode          constant varchar2(10)  := 'SETUP';               -- SETUP (setup.sql) or UPGRADE (upgrade_robot_*)
+   co_robot         constant varchar2(128) := 'PTL_PROVISIONER';     -- the robot schema this script creates
+   co_core_table    constant varchar2(128) := 'PTL_APP';             -- a core table: its owner is the portal schema
+   co_portal_alias  constant varchar2(30)  := 'PTL-PORTAL';          -- alias of the portal application
    co_apex_role     constant varchar2(128) := 'APEX_ADMINISTRATOR_ROLE';
    co_catalog_role  constant varchar2(128) := 'SELECT_CATALOG_ROLE';
-   co_robot_quota   constant varchar2(20)  := '100M';              -- for the robot's own log tables
-   co_default_quota constant pls_integer   := 1024;                -- MB per new application schema when none is given
+   co_robot_quota   constant varchar2(20)  := '100M';                -- for the robot's own tables
+   -- first values of the robot's limits (written only when PTL_ROBOT_CONFIG does not hold them yet)
+   co_first_prefix        constant varchar2(10) := 'ERP_';
+   co_first_max_quota_mb  constant pls_integer  := 102400;
+   co_first_def_quota_mb  constant pls_integer  := 1024;
 
-   l_step  varchar2(200);
-   l_count pls_integer;
-   l_src   clob;
+   l_step      varchar2(200);
+   l_count     pls_integer;
+   l_src       clob;
+   l_portal    varchar2(128);
+   l_workspace varchar2(255);
+   l_tablespace varchar2(128);
+   l_grantee   varchar2(128);
 
    procedure p(p_text in varchar2 default null) is
    begin
@@ -84,31 +105,126 @@ declare
 
    function placeholders(p_text in clob) return clob is
    begin
-      return replace(replace(replace(replace(replace(p_text,
-                '#WORKSPACE#', co_workspace),
-                '#CALLER#', co_caller),
-                '#ROBOT#', co_robot),
-                '#TABLESPACE#', co_tablespace),
-                '#DEFAULT_QUOTA#', to_char(co_default_quota));
+      return replace(p_text, '#ROBOT#', co_robot);
    end placeholders;
+
+   -- one limit of the robot in PTL_ROBOT_CONFIG (dynamic: the table is made by this script). A missing key gets
+   -- p_value. An existing key changes only when p_override (the administrator set the value above); a different
+   -- detected value is reported and the stored one kept, so a run never widens the robot's limits by itself.
+   procedure put_config(
+      p_key         in varchar2,
+      p_value       in varchar2,
+      p_override    in boolean,
+      p_description in varchar2
+   ) is
+      l_old varchar2(4000);
+   begin
+      execute immediate 'select max(c.config_value) from ' || co_robot || '.ptl_robot_config c where c.config_key = :k'
+         into l_old using p_key;
+      execute immediate 'select count(*) from ' || co_robot || '.ptl_robot_config c where c.config_key = :k'
+         into l_count using p_key;
+      if l_count = 0 then
+         execute immediate 'insert into ' || co_robot || '.ptl_robot_config (config_key, config_value, description)'
+                           || ' values (:k, :v, :d)' using p_key, p_value, p_description;
+         p('   ' || rpad(p_key, 24) || p_value || '   (new)');
+      elsif p_override and coalesce(l_old, '-') <> coalesce(p_value, '-') then
+         execute immediate 'update ' || co_robot || '.ptl_robot_config c set c.config_value = :v,'
+                           || ' c.updated_on = systimestamp, c.updated_by = user where c.config_key = :k'
+            using p_value, p_key;
+         p('   ' || rpad(p_key, 24) || p_value || '   (changed from ' || l_old || ', set in this script)');
+      elsif p_value is not null and coalesce(l_old, '-') <> p_value then
+         p('   ' || rpad(p_key, 24) || l_old || '   (kept; detected now: ' || p_value
+           || ' - set it in the block at the top to change it)');
+      else
+         p('   ' || rpad(p_key, 24) || l_old || '   (kept)');
+      end if;
+   end put_config;
+
+   function config_value(p_key in varchar2) return varchar2 is
+      l_value varchar2(4000);
+   begin
+      execute immediate 'select max(c.config_value) from ' || co_robot || '.ptl_robot_config c where c.config_key = :k'
+         into l_value using p_key;
+      return l_value;
+   end config_value;
 begin
    dbms_output.enable(null);
    dbms_application_info.set_client_info('PTL_SETUP:STEPS_RUNNING');
-   p('PTL SETUP - ' || to_char(systimestamp, 'YYYY-MM-DD HH24:MI:SS TZR') || ' - run by ' || user);
+   p('PTL ' || co_mode || ' - ' || to_char(systimestamp, 'YYYY-MM-DD HH24:MI:SS TZR') || ' - run by ' || user);
    if user <> 'ADMIN' then
-      raise_application_error(-20800, 'Run setup.sql as ADMIN (now: ' || user || ').');
+      raise_application_error(-20800, 'Run this script as ADMIN (now: ' || user || ').');
+   end if;
+
+   -- ------------------------------------------------------------------ 0
+   head('0. Where the portal is (detected)');
+   if co_set_portal_schema is not null then
+      l_portal := dbms_assert.simple_sql_name(upper(co_set_portal_schema));
+      p('   portal schema .......... ' || l_portal || '   (set at the top of this script)');
+   else
+      select count(*), max(t.owner) into l_count, l_portal from dba_tables t where t.table_name = co_core_table;
+      if l_count <> 1 then
+         for r in (select t.owner from dba_tables t where t.table_name = co_core_table order by t.owner) loop
+            p('   candidate: ' || r.owner);
+         end loop;
+         raise_application_error(-20800, case when l_count = 0
+            then 'No schema owns the table ' || co_core_table || ': install the portal first.'
+            else 'More than one schema owns ' || co_core_table || ': set co_set_portal_schema at the top.' end);
+      end if;
+      p('   portal schema .......... ' || l_portal || '   (owner of ' || co_core_table || ')');
+   end if;
+   if co_set_workspace is not null then
+      l_workspace := upper(co_set_workspace);
+      p('   APEX workspace ......... ' || l_workspace || '   (set at the top of this script)');
+   else
+      execute immediate 'select count(distinct a.workspace), max(a.workspace) from apex_applications a'
+                        || ' where a.owner = :o and a.alias = :a'
+         into l_count, l_workspace using l_portal, co_portal_alias;
+      if l_count <> 1 then
+         execute immediate 'select count(*), max(w.workspace_name) from apex_workspace_schemas w where w.schema = :o'
+            into l_count, l_workspace using l_portal;
+      end if;
+      if l_count <> 1 then
+         raise_application_error(-20800, 'The APEX workspace of ' || l_portal || ' is not unique (' || l_count
+            || ' found): set co_set_workspace at the top.');
+      end if;
+      p('   APEX workspace ......... ' || l_workspace || '   (of the application ' || co_portal_alias || ')');
+   end if;
+   if not regexp_like(l_workspace, '^[A-Z0-9_$#]{1,255}$') then
+      raise_application_error(-20800, 'Workspace name ' || l_workspace || ' has characters the robot does not accept.');
+   end if;
+   if co_set_tablespace is not null then
+      l_tablespace := dbms_assert.simple_sql_name(upper(co_set_tablespace));
+      p('   tablespace ............. ' || l_tablespace || '   (set at the top of this script)');
+   else
+      select max(u.default_tablespace) into l_tablespace from dba_users u where u.username = l_portal;
+      p('   tablespace ............. ' || l_tablespace || '   (default tablespace of ' || l_portal || ')');
+   end if;
+   select count(*) into l_count from dba_tablespaces t where t.tablespace_name = l_tablespace;
+   if l_count = 0 then
+      raise_application_error(-20800, 'Tablespace ' || l_tablespace || ' does not exist.');
+   end if;
+   if co_set_schema_prefix is not null and not regexp_like(upper(co_set_schema_prefix), '^[A-Z][A-Z0-9]{0,8}_$') then
+      raise_application_error(-20800,
+         'co_set_schema_prefix must be a capital letter, up to 8 capital letters or digits and a closing _.');
+   end if;
+   if co_set_max_quota_mb is not null and co_set_max_quota_mb < 1
+      or co_set_default_quota_mb is not null and co_set_default_quota_mb < 1
+   then
+      raise_application_error(-20800, 'The quotas must be at least 1 MB.');
    end if;
 
    -- ------------------------------------------------------------------ 1
    head('1. Robot user ' || co_robot);
    select count(*) into l_count from dba_users d where d.username = co_robot;
-   if l_count = 0 then
-      run('create user ' || co_robot || ' no authentication default tablespace ' || co_tablespace
-          || ' quota ' || co_robot_quota || ' on ' || co_tablespace);
+   if l_count = 0 and co_mode = 'UPGRADE' then
+      raise_application_error(-20800, co_robot || ' does not exist: run setup.sql instead of this upgrade.');
+   elsif l_count = 0 then
+      run('create user ' || co_robot || ' no authentication default tablespace ' || l_tablespace
+          || ' quota ' || co_robot_quota || ' on ' || l_tablespace);
    else
       p('   exists already: made sure it has no password and its quota');
       run('alter user ' || co_robot || ' no authentication');
-      run('alter user ' || co_robot || ' quota ' || co_robot_quota || ' on ' || co_tablespace);
+      run('alter user ' || co_robot || ' quota ' || co_robot_quota || ' on ' || l_tablespace);
    end if;
 
    -- ------------------------------------------------------------------ 2
@@ -168,29 +284,63 @@ begin
    else
       p('   PTL_PROVISION_JOB_RESULT exists already');
    end if;
+   -- the robot's limits (D-176): its own table, read only for the portal (no grant on it); the package reads them at
+   -- every call, so the portal can never widen what the robot may do
+   select count(*)
+     into l_count
+     from dba_tables d
+    where d.owner = co_robot
+      and d.table_name = 'PTL_ROBOT_CONFIG';
+   if l_count = 0 then
+      run('create table ' || co_robot || '.ptl_robot_config (
+              config_key   varchar2(60 char) not null,
+              config_value varchar2(4000 char),
+              description  varchar2(1000 char),
+              updated_on   timestamp with local time zone default systimestamp not null,
+              updated_by   varchar2(128 char) default user not null,
+              constraint ptl_pk_robot_config primary key (config_key)
+           )');
+   else
+      p('   PTL_ROBOT_CONFIG exists already (its values are kept unless set at the top)');
+   end if;
+   p('   limits of the robot (' || co_robot || '.PTL_ROBOT_CONFIG):');
+   put_config('PROXY_GRANTEE', l_portal, co_set_portal_schema is not null,
+              'The portal schema: the only caller, proxy of every application schema, grantee of its tables.');
+   put_config('ALLOWED_WORKSPACE', l_workspace, co_set_workspace is not null,
+              'The only APEX workspace application schemas are added to.');
+   put_config('DEFAULT_TABLESPACE', l_tablespace, co_set_tablespace is not null,
+              'Tablespace of every application schema.');
+   put_config('ALLOWED_SCHEMA_PREFIX', coalesce(upper(co_set_schema_prefix), co_first_prefix),
+              co_set_schema_prefix is not null, 'Every application schema name starts with it.');
+   put_config('MAX_QUOTA_MB', to_char(coalesce(co_set_max_quota_mb, co_first_max_quota_mb)),
+              co_set_max_quota_mb is not null, 'Largest quota in MB of an application schema.');
+   put_config('DEFAULT_QUOTA_MB', to_char(coalesce(co_set_default_quota_mb, co_first_def_quota_mb)),
+              co_set_default_quota_mb is not null, 'Quota in MB when the portal gives none.');
+   commit;
+   l_grantee := dbms_assert.simple_sql_name(config_value('PROXY_GRANTEE'));
+   if to_number(config_value('DEFAULT_QUOTA_MB')) > to_number(config_value('MAX_QUOTA_MB')) then
+      raise_application_error(-20800, 'DEFAULT_QUOTA_MB is larger than MAX_QUOTA_MB.');
+   end if;
 
    -- ------------------------------------------------------------------ 4
    head('4. Package ' || co_robot || '.PTL_PROVISION');
    l_src := placeholders(q'~create or replace package #ROBOT#.ptl_provision authid definer is
    -- =================================================================================================
-   -- ptl_provision - the provisioning robot of the ERP portal (Phase 7, D-173). Owned by #ROBOT#
-   -- (NO AUTHENTICATION), executed only by #CALLER#. It creates, describes and drops the application
-   -- schemas ERP_<NAME> and nothing else. Every call is written to ptl_provision_log.
+   -- ptl_provision - the provisioning robot of the ERP portal (Phase 7, D-173, D-176). Owned by #ROBOT#
+   -- (NO AUTHENTICATION), executed only by the portal schema (PROXY_GRANTEE). It creates, describes and
+   -- drops the application schemas <ALLOWED_SCHEMA_PREFIX><NAME> and nothing else. Every limit (workspace,
+   -- portal schema, prefix, quotas, tablespace) is read from #ROBOT#.PTL_ROBOT_CONFIG at every call; the
+   -- portal cannot change that table. Every call is written to ptl_provision_log.
    -- The DDL commits (as DDL always does): call it outside a transaction that must stay open.
    -- =================================================================================================
-   co_workspace        constant varchar2(128) := '#WORKSPACE#';
-   co_caller           constant varchar2(128) := '#CALLER#';
-   co_tablespace       constant varchar2(128) := '#TABLESPACE#';
-   co_default_quota_mb constant pls_integer := #DEFAULT_QUOTA#;
-   co_max_quota_mb     constant pls_integer := 102400;
-
-   -- the schema p_schema (^ERP_[A-Z0-9_]{1,26}$, must not exist): NO AUTHENTICATION, quota on the tablespace,
-   -- the developer privileges, proxy CONNECT THROUGH the caller, assigned to the APEX workspace, tables
-   -- APP_USERS and APP_SETTINGS with SELECT, INSERT, UPDATE, DELETE for the caller. A failure drops the
-   -- partly created schema again.
+   -- the schema p_schema (the allowed prefix + capital letters, digits or _, at most 30 characters, must not
+   -- exist): NO AUTHENTICATION, quota (null = DEFAULT_QUOTA_MB, at most MAX_QUOTA_MB) on DEFAULT_TABLESPACE,
+   -- the developer privileges, proxy CONNECT THROUGH the portal schema, assigned to ALLOWED_WORKSPACE, tables
+   -- APP_USERS and APP_SETTINGS with SELECT, INSERT, UPDATE, DELETE for the portal schema. A failure drops
+   -- the partly created schema again.
    procedure create_app_schema(
       p_schema   in varchar2,
-      p_quota_mb in pls_integer default co_default_quota_mb
+      p_quota_mb in pls_integer default null
    );
 
    -- private synonyms in a schema made by this package for the caller's PTL_ objects (comma separated names).
@@ -207,16 +357,23 @@ begin
    -- status for the Admin Console, JSON: schema, exists, createdByRobot, inWorkspace, proxyOk, objectCount,
    -- quotaMb, usedMb. Reads only (the workspace check runs as a short scheduler job, see the body).
    function schema_info(p_schema in varchar2) return clob;
+
+   -- the robot's limits as JSON (every key of PTL_ROBOT_CONFIG as text, VERSION, and DB_REGION when the dictionary
+   -- shows it), read by the portal (ptl_env_pkg.load_robot_config). Reads only.
+   function get_config return clob;
 end ptl_provision;~');
    compile_unit(l_src, 'PACKAGE');
 
    l_src := placeholders(q'~create or replace package body #ROBOT#.ptl_provision is
-   -- Only DIRECT privileges count inside this definer-rights package; roles are off. Therefore the body names no
+   -- Every limit comes from PTL_ROBOT_CONFIG at call time (cfg_*; D-176): nothing of a particular database is written
+   -- in this code. Only DIRECT privileges count inside this definer-rights package; roles are off. Therefore the body
+   -- names no
    -- DBA_ view and no APEX object statically (it always compiles): ALL_USERS is read directly; the other dictionary
    -- views are read with dynamic SQL in this session and, when that is refused, inside a one-off scheduler job of
    -- #ROBOT#, which runs with the owner's default roles (SELECT_CATALOG_ROLE, APEX_ADMINISTRATOR_ROLE). APEX calls
    -- always run in such a job (D-173).
-   co_schema_pattern constant varchar2(40) := '^ERP_[A-Z0-9_]{1,26}$';
+   co_schema_max     constant pls_integer := 30;
+   co_robot_version  constant varchar2(10) := '2';
    co_object_pattern constant varchar2(40) := '^PTL_[A-Z0-9_$#]{1,124}$';
    co_job_timeout_s  constant pls_integer := 120;
    co_max_objects    constant pls_integer := 100;
@@ -233,6 +390,7 @@ end ptl_provision;~');
    co_err_apex       constant pls_integer := -20805;
    co_err_failed     constant pls_integer := -20806;
    co_err_dictionary constant pls_integer := -20807;
+   co_err_config     constant pls_integer := -20808;
    e_no_view         exception;
    e_no_privilege    exception;
    pragma exception_init(e_no_view, -942);
@@ -254,13 +412,69 @@ end ptl_provision;~');
       commit;
    end log_event;
 
+   -- ---------------------------------------------------------------- limits (PTL_ROBOT_CONFIG)
+   function cfg(p_key in varchar2) return varchar2 is
+      l_value varchar2(4000);
+   begin
+      select max(c.config_value) into l_value from ptl_robot_config c where c.config_key = p_key;
+      if l_value is null then
+         raise_application_error(co_err_config, 'The robot setting ' || p_key || ' is missing in #ROBOT#.'
+            || 'PTL_ROBOT_CONFIG. The DB administrator runs setup.sql again.');
+      end if;
+      return l_value;
+   end cfg;
+
+   function cfg_grantee return varchar2 is
+   begin
+      return dbms_assert.simple_sql_name(cfg('PROXY_GRANTEE'));
+   end cfg_grantee;
+
+   function cfg_tablespace return varchar2 is
+   begin
+      return dbms_assert.simple_sql_name(cfg('DEFAULT_TABLESPACE'));
+   end cfg_tablespace;
+
+   function cfg_workspace return varchar2 is
+      l_value varchar2(4000) := cfg('ALLOWED_WORKSPACE');
+   begin
+      if not regexp_like(l_value, '^[A-Z0-9_$#]{1,255}$') then
+         raise_application_error(co_err_config, 'The robot setting ALLOWED_WORKSPACE is not a workspace name.');
+      end if;
+      return l_value;
+   end cfg_workspace;
+
+   function cfg_prefix return varchar2 is
+      l_value varchar2(4000) := cfg('ALLOWED_SCHEMA_PREFIX');
+   begin
+      if not regexp_like(l_value, '^[A-Z][A-Z0-9]{0,8}_$') then
+         raise_application_error(co_err_config, 'The robot setting ALLOWED_SCHEMA_PREFIX is not a valid prefix.');
+      end if;
+      return l_value;
+   end cfg_prefix;
+
+   function cfg_number(p_key in varchar2) return pls_integer is
+      l_value varchar2(4000) := cfg(p_key);
+   begin
+      if not regexp_like(l_value, '^[0-9]{1,7}$') then
+         raise_application_error(co_err_config, 'The robot setting ' || p_key || ' is not a whole number.');
+      end if;
+      return to_number(l_value);
+   end cfg_number;
+
+   function cfg_max_quota_mb return pls_integer is
+   begin
+      return cfg_number('MAX_QUOTA_MB');
+   end cfg_max_quota_mb;
+
    function checked_schema(p_schema in varchar2) return varchar2 is
       l_schema varchar2(128) := upper(trim(p_schema));
    begin
-      if l_schema is null or not regexp_like(l_schema, co_schema_pattern) then
+      if l_schema is null or length(l_schema) > co_schema_max
+         or not regexp_like(l_schema, '^' || cfg_prefix || '[A-Z0-9_]+$')
+      then
          raise_application_error(co_err_invalid,
-            'Schema name must be ERP_ followed by 1 to 26 capital letters, digits or _ (got: '
-            || substr(p_schema, 1, 60) || ').');
+            'Schema name must be ' || cfg_prefix || ' followed by capital letters, digits or _, at most '
+            || co_schema_max || ' characters (got: ' || substr(p_schema, 1, 60) || ').');
       end if;
       return dbms_assert.simple_sql_name(l_schema);
    end checked_schema;
@@ -378,19 +592,19 @@ end ptl_provision;~');
    function in_workspace(p_schema in varchar2) return varchar2 is
    begin
       return run_job('select case when count(*) > 0 then ''Y'' else ''N'' end into r from apex_workspace_schemas s'
-                     || ' where s.workspace_name = ''' || co_workspace || ''' and s.schema = ''' || p_schema || ''';');
+                     || ' where s.workspace_name = ''' || cfg_workspace || ''' and s.schema = ''' || p_schema || ''';');
    end in_workspace;
 
    procedure add_to_workspace(p_schema in varchar2) is
       l_result varchar2(4000);
-      l_call   varchar2(400) := 'apex_instance_admin.add_schema(p_workspace => ''' || co_workspace
+      l_call   varchar2(400) := 'apex_instance_admin.add_schema(p_workspace => ''' || cfg_workspace
                                 || ''', p_schema => ''' || p_schema || ''');';
    begin
       l_result := run_job(l_call);
       if l_result is null or l_result <> co_ok then
          g_failed_sql := sql_for_log('scheduler job: ' || l_call);
          log_event(co_action_create, p_schema, 'ERROR', 'APEX workspace: ' || l_result || ' | SQL: ' || g_failed_sql);
-         raise_application_error(co_err_apex, 'Adding ' || p_schema || ' to workspace ' || co_workspace || ' failed: '
+         raise_application_error(co_err_apex, 'Adding ' || p_schema || ' to workspace ' || cfg_workspace || ' failed: '
             || l_result);
       end if;
       log_event(co_action_create, p_schema, 'INFO', 'APEX workspace OK | SQL: scheduler job: ' || sql_for_log(l_call));
@@ -399,16 +613,16 @@ end ptl_provision;~');
    procedure remove_from_workspace(p_schema in varchar2) is
       l_result varchar2(4000);
       l_call   varchar2(1000) := 'declare n pls_integer; begin select count(*) into n from apex_workspace_schemas s'
-                                 || ' where s.workspace_name = ''' || co_workspace || ''' and s.schema = '''
+                                 || ' where s.workspace_name = ''' || cfg_workspace || ''' and s.schema = '''
                                  || p_schema || '''; if n > 0 then apex_instance_admin.remove_schema(p_workspace => '''
-                                 || co_workspace || ''', p_schema => ''' || p_schema || '''); end if; end;';
+                                 || cfg_workspace || ''', p_schema => ''' || p_schema || '''); end if; end;';
    begin
       l_result := run_job(l_call);
       if l_result is null or l_result <> co_ok then
          log_event(co_action_drop, p_schema, 'ERROR', 'APEX workspace: ' || l_result || ' | SQL: scheduler job: '
                    || sql_for_log(l_call));
          raise_application_error(co_err_apex,
-            'Removing ' || p_schema || ' from workspace ' || co_workspace || ' failed: ' || l_result);
+            'Removing ' || p_schema || ' from workspace ' || cfg_workspace || ' failed: ' || l_result);
       end if;
       log_event(co_action_drop, p_schema, 'INFO', 'APEX workspace OK | SQL: scheduler job: ' || sql_for_log(l_call));
    end remove_from_workspace;
@@ -416,8 +630,9 @@ end ptl_provision;~');
    -- ---------------------------------------------------------------- create
    procedure create_app_schema(
       p_schema   in varchar2,
-      p_quota_mb in pls_integer default co_default_quota_mb
+      p_quota_mb in pls_integer default null
    ) is
+      l_quota_mb pls_integer;
       l_schema  varchar2(128);
       l_created boolean := false;
       l_step    varchar2(400);
@@ -430,26 +645,27 @@ end ptl_provision;~');
       end step;
    begin
       l_schema := checked_schema(p_schema);
-      if p_quota_mb is null or p_quota_mb < 1 or p_quota_mb > co_max_quota_mb then
-         raise_application_error(co_err_invalid, 'Quota must be 1 to ' || co_max_quota_mb || ' MB.');
+      l_quota_mb := coalesce(p_quota_mb, cfg_number('DEFAULT_QUOTA_MB'));
+      if l_quota_mb < 1 or l_quota_mb > cfg_max_quota_mb then
+         raise_application_error(co_err_invalid, 'Quota must be 1 to ' || cfg_max_quota_mb || ' MB.');
       end if;
       if user_exists(l_schema) then
          raise_application_error(co_err_exists, 'Schema ' || l_schema || ' exists already.');
       end if;
-      log_event(co_action_create, l_schema, 'START', 'quota ' || p_quota_mb || ' MB');
+      log_event(co_action_create, l_schema, 'START', 'quota ' || l_quota_mb || ' MB');
       g_failed_sql := null;
       begin
          -- privilege of #ROBOT#: CREATE USER (CREATE USER also gives the quota)
-         step('create user', 'create user ' || l_schema || ' no authentication default tablespace ' || co_tablespace
-                             || ' quota ' || p_quota_mb || 'M on ' || co_tablespace);
+         step('create user', 'create user ' || l_schema || ' no authentication default tablespace ' || cfg_tablespace
+                             || ' quota ' || l_quota_mb || 'M on ' || cfg_tablespace);
          l_created := true;
          -- each privilege held WITH ADMIN OPTION
          step('developer privileges', 'grant create session, create table, create view, create sequence, '
                                       || 'create procedure, create trigger, create type, create synonym, '
                                       || 'create materialized view, create job to ' || l_schema);
          -- ALTER USER
-         step('proxy connect through ' || co_caller,
-              'alter user ' || l_schema || ' grant connect through ' || co_caller);
+         step('proxy connect through ' || cfg_grantee,
+              'alter user ' || l_schema || ' grant connect through ' || cfg_grantee);
          -- CREATE ANY TABLE for the table; CREATE ANY INDEX for the index of the primary key (made in the new schema);
          -- the new schema's quota. Plain columns, a primary key and check constraints only: no comment, trigger,
          -- identity column or sequence (they would need COMMENT ANY TABLE, CREATE ANY TRIGGER or CREATE ANY SEQUENCE).
@@ -474,12 +690,12 @@ end ptl_provision;~');
                                     || ' updated_on timestamp with local time zone default systimestamp not null,'
                                     || ' constraint app_settings_pk primary key (setting_key))');
          -- GRANT ANY OBJECT PRIVILEGE
-         step('grant APP_USERS to ' || co_caller,
-              'grant select, insert, update, delete on ' || l_schema || '.app_users to ' || co_caller);
-         step('grant APP_SETTINGS to ' || co_caller,
-              'grant select, insert, update, delete on ' || l_schema || '.app_settings to ' || co_caller);
+         step('grant APP_USERS to ' || cfg_grantee,
+              'grant select, insert, update, delete on ' || l_schema || '.app_users to ' || cfg_grantee);
+         step('grant APP_SETTINGS to ' || cfg_grantee,
+              'grant select, insert, update, delete on ' || l_schema || '.app_settings to ' || cfg_grantee);
          -- APEX_ADMINISTRATOR_ROLE, in a scheduler job (CREATE JOB)
-         l_step := 'APEX workspace ' || co_workspace;
+         l_step := 'APEX workspace ' || cfg_workspace;
          add_to_workspace(l_schema);
       exception
          when others then
@@ -498,8 +714,8 @@ end ptl_provision;~');
             end if;
             raise_application_error(co_err_failed, 'create_app_schema ' || l_schema || ' failed at ' || l_error);
       end;
-      log_event(co_action_create, l_schema, co_ok, 'quota ' || p_quota_mb || ' MB; APP_USERS, APP_SETTINGS; proxy '
-                || co_caller || '; workspace ' || co_workspace);
+      log_event(co_action_create, l_schema, co_ok, 'quota ' || l_quota_mb || ' MB; APP_USERS, APP_SETTINGS; proxy '
+                || cfg_grantee || '; workspace ' || cfg_workspace);
    end create_app_schema;
 
    -- ---------------------------------------------------------------- synonyms
@@ -522,14 +738,14 @@ end ptl_provision;~');
       for i in 1 .. l_total loop
          l_object := upper(trim(regexp_substr(p_object_list, '[^,]+', 1, i)));
          if not regexp_like(l_object, co_object_pattern) then
-            raise_application_error(co_err_invalid, 'Only PTL_ objects of ' || co_caller || ' (got: '
+            raise_application_error(co_err_invalid, 'Only PTL_ objects of ' || cfg_grantee || ' (got: '
                || substr(l_object, 1, 60) || ').');
          end if;
          l_object := dbms_assert.simple_sql_name(l_object);
-         if dict_value('select to_char(count(*)) from dba_objects o where o.owner = ''' || co_caller
+         if dict_value('select to_char(count(*)) from dba_objects o where o.owner = ''' || cfg_grantee
                        || ''' and o.object_name = ''' || l_object || ''' and o.object_type in (''TABLE'', ''VIEW'','
                        || ' ''PACKAGE'', ''PROCEDURE'', ''FUNCTION'', ''SEQUENCE'', ''TYPE'')') = '0' then
-            raise_application_error(co_err_invalid, l_object || ' is not an object of ' || co_caller || '.');
+            raise_application_error(co_err_invalid, l_object || ' is not an object of ' || cfg_grantee || '.');
          end if;
          -- an existing synonym is kept when it points to the same object; any other object of that name refuses
          l_target := dict_value('select max(s.table_owner || ''.'' || s.table_name) from dba_synonyms s'
@@ -538,11 +754,11 @@ end ptl_provision;~');
          if l_target is null then
             -- CREATE ANY SYNONYM; ORA-00955 here means another kind of object has that name
             run_step(co_action_synonym, l_schema, 'synonym ' || l_object,
-                     'create synonym ' || l_schema || '.' || l_object || ' for ' || co_caller || '.' || l_object);
+                     'create synonym ' || l_schema || '.' || l_object || ' for ' || cfg_grantee || '.' || l_object);
             l_done := substr(l_done || case when l_done is not null then ', ' end || l_object, 1, 3900);
-         elsif l_target <> co_caller || '.' || l_object then
+         elsif l_target <> cfg_grantee || '.' || l_object then
             raise_application_error(co_err_foreign, l_schema || '.' || l_object || ' exists already and is not '
-               || 'a synonym for ' || co_caller || '.' || l_object || '.');
+               || 'a synonym for ' || cfg_grantee || '.' || l_object || '.');
          end if;
       end loop;
       log_event(co_action_synonym, l_schema, co_ok, coalesce(l_done, '(all existed)'));
@@ -574,7 +790,7 @@ end ptl_provision;~');
             || ' and not (o.object_type = ''LOB'' and o.object_name in (select l.segment_name from dba_lobs l'
             || ' where l.owner = ''' || l_schema || ''' and l.table_name in (''APP_USERS'', ''APP_SETTINGS'')))'
             || ' and not (o.object_type = ''SYNONYM'' and o.object_name in (select s.synonym_name from dba_synonyms s'
-            || ' where s.owner = ''' || l_schema || ''' and s.table_owner = ''' || co_caller || ''''
+            || ' where s.owner = ''' || l_schema || ''' and s.table_owner = ''' || cfg_grantee || ''''
             || ' and s.table_name like ''PTL\_%'' escape ''\''))');
          if l_foreign is not null then
             raise_application_error(co_err_foreign, l_schema || ' holds objects the robot did not make: ' || l_foreign);
@@ -583,7 +799,7 @@ end ptl_provision;~');
          -- DROP USER
          run_step(co_action_drop, l_schema, 'drop user', 'drop user ' || l_schema || ' cascade');
       end if;
-      log_event(co_action_drop, l_schema, co_ok, 'removed from workspace ' || co_workspace || ' and dropped');
+      log_event(co_action_drop, l_schema, co_ok, 'removed from workspace ' || cfg_workspace || ' and dropped');
    exception
       when others then
          log_event(co_action_drop, l_schema, 'ERROR', sqlerrm);
@@ -616,14 +832,14 @@ end ptl_provision;~');
          l_ws := in_workspace(l_schema);
          -- proxy count | object count | quota MB (-1 unlimited) | used MB (whole MB), in one dictionary read
          l_facts := dict_value(
-            'select (select to_char(count(*)) from dba_proxies x where x.proxy = ''' || co_caller
+            'select (select to_char(count(*)) from dba_proxies x where x.proxy = ''' || cfg_grantee
             || ''' and x.client = ''' || l_schema || ''') || ''|'''
             || ' || (select to_char(count(*)) from dba_objects o where o.owner = ''' || l_schema
             || ''' and o.object_name not like ''BIN$%'') || ''|'''
             || ' || (select to_char(max(case when q.max_bytes < 0 then -1 else round(q.max_bytes / 1048576) end))'
             || ' || ''|'' || to_char(max(round(q.bytes / 1048576)))'
             || ' from dba_ts_quotas q where q.username = ''' || l_schema || ''' and q.tablespace_name = '''
-            || co_tablespace || ''') from dual');
+            || cfg_tablespace || ''') from dual');
          if l_ws in ('Y', 'N') then
             l_json.put('inWorkspace', l_ws = 'Y');
          else
@@ -642,6 +858,27 @@ end ptl_provision;~');
       end if;
       return l_json.to_clob;
    end schema_info;
+
+   -- ---------------------------------------------------------------- limits for the portal
+   function get_config return clob is
+      l_json   json_object_t := json_object_t();
+      l_region varchar2(4000);
+   begin
+      for r in (select c.config_key, c.config_value from ptl_robot_config c order by c.config_key) loop
+         l_json.put(r.config_key, r.config_value);
+      end loop;
+      l_json.put('VERSION', co_robot_version);
+      begin
+         l_region := dict_value('select max(json_value(p.cloud_identity, ''$.REGION'')) from v$pdbs p');
+         if l_region is not null then
+            l_json.put('DB_REGION', l_region);
+         end if;
+      exception
+         when others then
+            null;   -- the region is information only; get_config never fails because of it
+      end;
+      return l_json.to_clob;
+   end get_config;
 end ptl_provision;~');
    compile_unit(l_src, 'PACKAGE BODY');
    select count(*)
@@ -656,7 +893,7 @@ end ptl_provision;~');
 
    -- ------------------------------------------------------------------ 5
    head('5. Who may call the robot');
-   run('grant execute on ' || co_robot || '.ptl_provision to ' || co_caller);
+   run('grant execute on ' || co_robot || '.ptl_provision to ' || l_grantee);
    select count(*)
      into l_count
      from dba_tab_privs d
@@ -678,24 +915,27 @@ end;
 /
 
 -- ------------------------------------------------------------------ 6. result
--- OK only when the step 1-5 block reached its end. The self-test is selftest.sql: until it says SELF-TEST OK the robot
+-- OK only when the step 0-5 block reached its end. The self-test is selftest.sql: until it says SELF-TEST OK the robot
 -- is not proven.
 declare
+   co_mode constant varchar2(10) := 'SETUP';   -- SETUP (setup.sql) or UPGRADE (upgrade_robot_*.sql)
    l_state varchar2(64);
 begin
    dbms_application_info.read_client_info(l_state);
    dbms_output.put_line(null);
    dbms_output.put_line('== 6. RESULT ' || rpad('=', 88, '='));
    if l_state = 'PTL_SETUP:STEPS_OK' then
-      dbms_output.put_line('SETUP OK (steps 1-5)');
+      dbms_output.put_line(case co_mode when 'UPGRADE' then 'RESULT OK (robot upgraded)'
+                                        else 'SETUP OK (steps 1-5)' end);
       dbms_output.put_line('Robot not proven yet - run selftest.sql (as ADMIN, Run Script) and send both outputs.');
    else
-      dbms_output.put_line('SETUP NOT OK (' || case coalesce(l_state, '-')
-                              when 'PTL_SETUP:STARTED' then 'the step 1-5 block did not run: see the error above'
-                              when 'PTL_SETUP:STEPS_RUNNING' then 'the step 1-5 block did not finish'
-                              when 'PTL_SETUP:FAILED' then 'stopped: see SETUP STOPPED above'
-                              else 'unknown state ' || coalesce(l_state, '(none)')
-                           end || ').');
+      dbms_output.put_line(case co_mode when 'UPGRADE' then 'RESULT FAILED' else 'SETUP NOT OK' end || ' ('
+                           || case coalesce(l_state, '-')
+                                 when 'PTL_SETUP:STARTED' then 'the main block did not run: see the error above'
+                                 when 'PTL_SETUP:STEPS_RUNNING' then 'the main block did not finish'
+                                 when 'PTL_SETUP:FAILED' then 'stopped: see SETUP STOPPED above'
+                                 else 'unknown state ' || coalesce(l_state, '(none)')
+                              end || ').');
       dbms_output.put_line('Send this whole output to the portal team.');
    end if;
    dbms_application_info.set_client_info(null);

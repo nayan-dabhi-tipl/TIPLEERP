@@ -438,8 +438,36 @@ class Runner:
                 return 1
             print('  client data of %d K/L table(s): unchanged%s' %
                   (len(pre[0]), (' (declared additions: ' + ', '.join(declared) + ')') if declared else ''))
+        self.refresh_env()
         print('PASS upgrade_core: %d script(s) applied, 0 invalid objects' % len(pending))
         return 0
+
+    def refresh_env(self):
+        """Phase 7 step 2a (D-176): after every upgrade the environment values of ptl_env_config are detected again and
+        the robot's limits copied (ptl_env_pkg.refresh_all, which never raises). Runs after the C-07 comparison, so the
+        detected values are not a change of client data. Skipped while ptl_env_pkg does not exist yet."""
+        rc, raw = self.sql_checked(
+            "set serveroutput on\n"
+            "declare\n   l_count pls_integer;\n   l_errors varchar2(4000);\n   l_status varchar2(4000);\nbegin\n"
+            "   select count(*) into l_count from user_objects o\n"
+            "    where o.object_name = 'PTL_ENV_PKG' and o.object_type = 'PACKAGE BODY' and o.status = 'VALID';\n"
+            "   if l_count = 0 then\n      dbms_output.put_line('ENV skipped: ptl_env_pkg is not installed');\n"
+            "   else\n      execute immediate 'begin :e := ptl_env_pkg.refresh_all; end;' using out l_errors;\n"
+            "      commit;\n"
+            "      execute immediate 'select max(e.config_value) from ptl_env_config e where e.config_key = :k'\n"
+            "         into l_status using 'ROBOT_STATUS';\n"
+            "      dbms_output.put_line('ENV detected; robot ' || coalesce(l_status, '-')\n"
+            "         || case when l_errors is not null then '; errors: ' || l_errors end);\n"
+            "   end if;\nend;\n/")
+        # an error found by refresh_all (for example a robot without get_config) is reported, not fatal: it is on the
+        # line that starts with "ENV"; an ORA- or SP2- on any other line is an error of this block itself
+        out = [l.strip() for l in raw.splitlines() if l.strip()]
+        bad = [l for l in out if not l.startswith('ENV ') and re.search(r'ORA-\d+|SP2-\d+', l)]
+        if bad:
+            raise SystemExit('upgrade_core: database error: ' + bad[0])
+        for line in out:
+            if line.startswith('ENV '):
+                print('  ' + line)
 
 
 def main():

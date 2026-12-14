@@ -1480,3 +1480,34 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
   other undeclared name, scope, END or quoting error found; the one more fix is the 4000-character cap of the log lines.
 - README: script order precheck -> setup -> selftest; D-173 sentence on the self-test updated.
 - Files: core/database/admin_setup/{README.md,setup.sql,selftest.sql}, docs/decision-log.md, docs/work-log.md.
+
+## 2026-12-14 - Phase 7 step 2a: dynamic environment configuration
+
+- Inventory of hard-coded environment values: `docs/status/2026-12-14-hardcoded-values.md` (untracked status folder).
+- New core table `ptl_env_config` and package `ptl_env_pkg` (detect, get, get_number, get_range_part,
+  load_robot_config, refresh_all, apply_app_id_base, set_value, redetect, render_robot_status), view
+  `ptl_admin_env_v`; upgrade `0017_env_config.sql` (core 1.10.0) creates the table, inserts the defaults
+  APP_SCHEMA_PREFIX and APP_SCHEMA_QUOTA_MB and moves APP_ID_RANGE from `ptl_config_param` (D-176).
+- `ptl_registry_pkg` reads the schema prefix and the App ID range only through `ptl_env_pkg`; `install_core.sql` and
+  the upgrade runner (`upgrade_core.py`, `refresh_env`) run `ptl_env_pkg.refresh_all` at the end; the DCM range is an
+  update of the DEFAULT row in client data.
+- Admin Console generator: pages 82 Environment settings and 83 Environment value, nav entry in System.
+- Robot scripts: `PTL_ROBOT_CONFIG`, detection with override block, limits read at call time, `get_config`;
+  new `upgrade_robot_001.sql`; precheck, selftest, uninstall and README without database-specific names; README
+  sections "Installing on a new Oracle Cloud database" and "Environment keys". None of them was run.
+- C-06 allowlist: three entries for 0017 approved by the project lead (comment-on-column and trigger false positives,
+  the reviewed delete of the moved APP_ID_RANGE row). APP_ID_RANGE lives only in `ptl_env_config`.
+- Applied with the upgrade runner (core 1.10.0): 0017 and the code OK; C-07: 1 expected removal in PTL_CONFIG_PARAM,
+  every other client table unchanged. The first run stopped after the C-07 check because the robot's error text
+  (the installed robot has no `get_config` yet: ROBOT_STATUS = ERROR until `upgrade_robot_001.sql` runs) was read as a
+  database error; `refresh_env` now reports an error of `refresh_all` on its ENV line and fails only on an error of
+  its own block. 18 keys detected; 0 invalid objects.
+- Imported 1102 with `tools/apex_import.sh` (SQLcl 26.3.2 of VS Code through PTL_SQLCL). Visual self-review only:
+  screenshots at 1440 px and 390 px in `~/ptl-screenshots/phase-7/` (fixed: the Re-detect button left the screen on the
+  phone, now in the card header; the Changed by column was cut off, removed from the list). Temporary user ZZP7_1
+  removed; row counts compared: no difference. No test, no admin_setup script run, PTL_PROVISION not called.
+- Files: core/database/{upgrade/0017_env_config.sql,packages/ptl_env_pkg.pks,packages/ptl_env_pkg.pkb,
+  ddl/views/ptl_admin_env_v.sql,packages/ptl_registry_pkg.pk[sb],install/install_core.sql,baseline/manifest.txt,
+  ptl_table_owner.csv,upgrade/c07_expected.txt,VERSION,admin_setup/*}, core/tools/{upgrade_core.py,
+  build_admin_console.py,c06_allowlist.txt}, core/apex/ptl-admin/*, clients/dcm/data/ptl_config_param_dcm_data.sql,
+  docs/decision-log.md, docs/work-log.md.

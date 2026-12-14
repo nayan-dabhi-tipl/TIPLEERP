@@ -19,3 +19,8 @@ upgrade/0015_theme_levels_custom.sql	c01-foreign-object	^on$
 # 0016 (Phase 4, D-170): "comment on column ptl_app.<column>" and the trigger "update on ptl_app".
 upgrade/0016_app_registration_status.sql	c01-foreign-object	^ptl_app\.[a-z_]+$
 upgrade/0016_app_registration_status.sql	c01-foreign-object	^on$
+# 0017 (Phase 7 step 2a, D-176): "comment on column ptl_env_config.<column>" and the trigger "... on ptl_env_config".
+upgrade/0017_env_config.sql	c01-foreign-object	^ptl_env_config\.[a-z_]+$
+upgrade/0017_env_config.sql	c01-foreign-object	^on$
+# 0017: the reviewed move of APP_ID_RANGE to ptl_env_config (copied and compared before the delete; c07_expected.txt).
+upgrade/0017_env_config.sql	c01-client-destructive	^delete from ptl_config_param$

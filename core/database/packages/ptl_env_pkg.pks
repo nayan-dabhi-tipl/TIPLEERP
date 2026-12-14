@@ -1,0 +1,100 @@
+create or replace package ptl_env_pkg is
+   -- =================================================================================================
+   -- ptl_env_pkg - the environment values of this installation (Phase 7 step 2a, D-176), kept in ptl_env_config.
+   -- Every environment value (workspace, schemas, application ids, tablespace, versions, provisioning limits) is read
+   -- through get / get_number; no other code reads them any other way and no code holds them as literals.
+   --   detect            fills or refreshes the DETECTED keys from the dictionary and the APEX views; never changes a
+   --                     key the Module Admin set (ADMIN_SET), a shipped default (DEFAULT) or a robot value (ROBOT).
+   --   load_robot_config copies the provisioning robot's own limits (its get_config) into ROBOT rows, read only here;
+   --                     the robot's table stays the only place where they can be changed (by the DB administrator).
+   --   refresh_all       detect + load_robot_config; never raises (errors are logged); called by install_core.sql,
+   --                     the upgrade runner after every upgrade and the Admin Console button Re-detect.
+   -- No commit: the caller controls the transaction.
+   -- =================================================================================================
+
+   -- keys
+   co_db_name             constant varchar2(60 char) := 'DB_NAME';
+   co_db_version          constant varchar2(60 char) := 'DB_VERSION';
+   co_db_cloud_service    constant varchar2(60 char) := 'DB_CLOUD_SERVICE';
+   co_db_region           constant varchar2(60 char) := 'DB_REGION';
+   co_db_service          constant varchar2(60 char) := 'DB_SERVICE_NAME';
+   co_portal_schema       constant varchar2(60 char) := 'PORTAL_SCHEMA';
+   co_default_tablespace  constant varchar2(60 char) := 'DEFAULT_TABLESPACE';
+   co_instance_url        constant varchar2(60 char) := 'INSTANCE_URL';
+   co_apex_version        constant varchar2(60 char) := 'APEX_VERSION';
+   co_workspace_name      constant varchar2(60 char) := 'WORKSPACE_NAME';
+   co_workspace_id        constant varchar2(60 char) := 'WORKSPACE_ID';
+   co_master_app_id       constant varchar2(60 char) := 'MASTER_APP_ID';
+   co_portal_app_id       constant varchar2(60 char) := 'PORTAL_APP_ID';
+   co_admin_app_id        constant varchar2(60 char) := 'ADMIN_APP_ID';
+   co_starter_app_id      constant varchar2(60 char) := 'STARTER_APP_ID';
+   co_app_schema_prefix   constant varchar2(60 char) := 'APP_SCHEMA_PREFIX';
+   co_app_schema_quota_mb constant varchar2(60 char) := 'APP_SCHEMA_QUOTA_MB';
+   co_app_id_range        constant varchar2(60 char) := 'APP_ID_RANGE';
+   co_robot_owner         constant varchar2(60 char) := 'ROBOT_OWNER';
+   co_robot_status        constant varchar2(60 char) := 'ROBOT_STATUS';
+   co_robot_prefix        constant varchar2(60 char) := 'ROBOT_ALLOWED_SCHEMA_PREFIX';
+   co_robot_max_quota_mb  constant varchar2(60 char) := 'ROBOT_MAX_QUOTA_MB';
+
+   -- sources
+   co_source_detected  constant varchar2(10 char) := 'DETECTED';
+   co_source_admin_set constant varchar2(10 char) := 'ADMIN_SET';
+   co_source_robot     constant varchar2(10 char) := 'ROBOT';
+   co_source_default   constant varchar2(10 char) := 'DEFAULT';
+
+   -- ROBOT_STATUS values
+   co_robot_ok            constant varchar2(20 char) := 'REACHABLE';
+   co_robot_not_installed constant varchar2(20 char) := 'NOT_INSTALLED';
+   co_robot_error         constant varchar2(20 char) := 'ERROR';
+
+   co_err_missing     constant pls_integer := -20180;
+   co_err_invalid     constant pls_integer := -20181;
+   co_err_not_allowed constant pls_integer := -20182;
+
+   e_missing exception;
+   pragma exception_init(e_missing, -20180);
+   e_invalid exception;
+   pragma exception_init(e_invalid, -20181);
+   e_not_allowed exception;
+   pragma exception_init(e_not_allowed, -20182);
+
+   -- the value of p_key; raises -20180 with what to do when the key is missing or empty (p_required Y)
+   function get(
+      p_key      in varchar2,
+      p_required in varchar2 default 'Y'
+   ) return varchar2;
+
+   -- the value of p_key as a number; raises -20180 when missing, -20181 when it is not a number
+   function get_number(p_key in varchar2) return number;
+
+   -- first (p_part 1) or last (p_part 2) number of a RANGE key such as APP_ID_RANGE; -20181 when malformed
+   function get_range_part(
+      p_key  in varchar2,
+      p_part in pls_integer
+   ) return number;
+
+   procedure detect;
+
+   procedure load_robot_config;
+
+   -- detect + load_robot_config; never raises: an error is logged with ptl_log_pkg and returned as text (null = OK)
+   function refresh_all return varchar2;
+
+   -- the installer's application id base (install_core.sql): APP_ID_RANGE becomes base + 10 to base + 99 (D-078)
+   -- while it still holds a shipped or installer default (source DEFAULT); a value the Module Admin set is kept
+   procedure apply_app_id_base(p_base in number);
+
+   -- Admin Console (Module Admin only): a new value for an editable key, validated, written to the change log;
+   -- the source becomes ADMIN_SET
+   procedure set_value(
+      p_key   in varchar2,
+      p_value in varchar2
+   );
+
+   -- Admin Console button Re-detect (Module Admin only); raises when refresh_all reports an error
+   procedure redetect;
+
+   -- Admin Console status line of the robot (escaped markup, route R3, D-063)
+   procedure render_robot_status;
+end ptl_env_pkg;
+/

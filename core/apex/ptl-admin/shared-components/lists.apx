@@ -525,13 +525,39 @@ list admin-menu (
         }
     )
 
+    entry environment (
+        label: Environment settings
+        icon {
+            imageIconCssClasses: fa-server
+        }
+        layout {
+            sequence: 520
+            parentEntry: @grp-system
+        }
+        link {
+            target: {
+                page: ENVIRONMENT
+            }
+        }
+        isCurrent {
+            type: pages
+            pages: [
+                82
+                83
+            ]
+        }
+        security {
+            authorizationScheme: @ptl-module-admin
+        }
+    )
+
     entry features (
         label: Feature switches
         icon {
             imageIconCssClasses: fa-toggle-on
         }
         layout {
-            sequence: 520
+            sequence: 530
             parentEntry: @grp-system
         }
         link {
@@ -557,7 +583,7 @@ list admin-menu (
             imageIconCssClasses: fa-plug
         }
         layout {
-            sequence: 530
+            sequence: 540
             parentEntry: @grp-system
         }
         link {
@@ -583,7 +609,7 @@ list admin-menu (
             imageIconCssClasses: fa-history
         }
         layout {
-            sequence: 540
+            sequence: 550
             parentEntry: @grp-system
         }
         link {

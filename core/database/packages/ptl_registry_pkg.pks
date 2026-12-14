@@ -13,8 +13,9 @@ create or replace package ptl_registry_pkg is
    --    FAILED        the setup failed; Retry runs it again
    -- REGISTERED, PROVISIONING, SETUP and FAILED are seen only by the Module Admin and the App Admins of the application,
    -- with the badge In setup (ptl_access_pkg.has_app_access). is_active follows the status (trigger ptl_app_status_biu).
-   -- Planned names (D-171): schema ERP_<NAME> (at most 30 characters, _2, _3 ... when taken), APEX application id the
-   -- first free number of the parameter APP_ID_RANGE, reserved on save.
+   -- Planned names (D-171): schema <APP_SCHEMA_PREFIX><NAME> (at most 30 characters, _2, _3 ... when taken), APEX
+   -- application id the first free number of APP_ID_RANGE, reserved on save. Both are environment values of
+   -- ptl_env_config, read through ptl_env_pkg (D-176).
    -- Every status change writes the change log. No commit: the caller controls the transaction.
    -- =================================================================================================
 
@@ -41,7 +42,8 @@ create or replace package ptl_registry_pkg is
    co_page_users    constant varchar2(30 char) := 'USERS-OF-MY-APP';
    co_page_settings constant varchar2(30 char) := 'APP-SETTINGS';
 
-   co_param_app_id_range constant ptl_config_param.param_code%type := 'APP_ID_RANGE';
+   -- kept for the applications of the previous release; the key lives in ptl_env_config since D-176
+   co_param_app_id_range constant varchar2(60 char) := 'APP_ID_RANGE';
 
    co_err_not_allowed   constant pls_integer := -20701;
    co_err_invalid_value constant pls_integer := -20702;
@@ -62,7 +64,8 @@ create or replace package ptl_registry_pkg is
    -- The text of a status for the Admin Console (Registered, Provisioning, In setup, Live, ...)
    function status_label(p_status_code in varchar2) return varchar2 deterministic;
 
-   -- ERP_<NAME>: the name in capitals, every character that is not a letter or a digit as _, repeated _ as one,
+   -- <APP_SCHEMA_PREFIX><NAME>: the name in capitals, every character that is not a letter or a digit as _,
+   -- repeated _ as one,
    -- no _ at the ends, at most 30 characters; _2, _3 ... when a database user has it or another application plans it.
    -- Null when the name has no letter or digit.
    function plan_schema_name(
