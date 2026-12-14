@@ -1591,3 +1591,31 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
   0 invalid objects; imported 1102. No test, no Retry, no registration, no static check of any kind.
 - Files: core/database/packages/{ptl_app_install_pkg,ptl_registry_pkg}.pk[sb], core/tools/build_admin_console.py,
   core/apex/ptl-admin/{application.apx,pages/p00031-application.apx}, docs/{decision-log.md,work-log.md}.
+
+## 2026-12-14 - Phase 7 fix 2b-3: install job runs as the portal schema
+
+- Diagnosis (read only), reference 4B7E3KRK: ptl_error_log 120/121 (APEX error handling of the job's APEX session):
+  "An API call has been prohibited" (debug id 140002) from `WWV_FLOW_IMP.CHECK_API_USE_ALLOWED`, called by
+  `WWV_FLOW_IMP_SHARED.CREATE_PLUGIN_SETTING` / `CREATE_NATIVE_PLUGIN_SETTINGS` / `WWV_IMP_WORKSPACE.CREATE_FLOW`
+  while `apex_application_install.install` ran the starter export, inside the APEX session of 1102 that fix 2b-2 had
+  opened (1102 may not modify other applications). The "database session user ORDS_PLSQL_GATEWAY" of the message was
+  read inside the job (the context is computed in the job's exception handler); the jobs were created from the page
+  request, whose database user is ORDS_PLSQL_GATEWAY.
+- New code file `core/database/ddl/jobs/ptl_provision_jobs.sql` (manifest after the registry body): the jobs
+  PTL_PROV_PART_1, PTL_PROV_PART_2 and PTL_PROV_REMOVE, made by the portal schema (creator and owner WKSP_TIPLERP),
+  disabled, three arguments; made again when another user made them.
+- `ptl_app_install_pkg`: `set_workspace_context` (no APEX session, session user must be PORTAL_SCHEMA,
+  `apex_util.set_workspace`, checked against WORKSPACE_ID) replaces the APEX session of 2b-2; `workspace_context`
+  also names the current user and schema.
+- `ptl_registry_pkg`: `start_part` sets the arguments of the permanent job and runs it (`run_job`, fallback `enable`);
+  only one run per part at a time; `provision_running` from the running jobs and their first argument, or a step
+  less than a minute ago; part R removes the APEX application for `remove_app`, which waits for it; Archive refused
+  while PROVISIONING.
+- Admin Console: page 31 shows no Archive while PROVISIONING (the other actions were already hidden); Remove
+  application only for a run that stopped.
+- Applied with the upgrade runner (5 + 1 scripts; client data unchanged; refresh read the robot's `get_config`);
+  0 invalid objects; imported 1102; no job running, the three jobs disabled between runs. No test, no Retry, no
+  registration, no static check.
+- Files: core/database/{ddl/jobs/ptl_provision_jobs.sql,baseline/manifest.txt,admin_setup/README.md},
+  core/database/packages/{ptl_app_install_pkg,ptl_registry_pkg}.pk[sb], core/tools/build_admin_console.py,
+  core/apex/ptl-admin/{application.apx,pages/p00031-application.apx}, docs/{decision-log.md,work-log.md}.

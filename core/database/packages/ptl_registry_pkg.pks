@@ -121,31 +121,34 @@ create or replace package ptl_registry_pkg is
    -- The message shown after the registration: what happens next
    function next_step_message(p_app_code in ptl_app.app_code%type) return varchar2;
 
-   -- Phase 7 step 2b and fix 2b-1 (D-175): makes a REGISTERED application, every value from ptl_env_pkg (D-176).
-   -- In the page request: commits the caller's transaction, then 0: checks (robot reachable, schema name and prefix,
-   -- quota within the robot's largest quota, workspace and portal schema of the robot, App ID in APP_ID_RANGE and
-   -- free, starter installed); a problem gives FAILED "Not started: ..." and nothing is made. 1: PROVISIONING and the
-   -- background run starts (scheduler job PTL_PROV_<code>_1). Never raises for a failed step: the status shows it.
+   -- Phase 7 step 2b and fixes 2b-1 to 2b-3 (D-175): makes a REGISTERED application, every value from ptl_env_pkg
+   -- (D-176). In the page request: commits the caller's transaction, then 0: checks (robot reachable, schema name and
+   -- prefix, quota within the robot's largest quota, workspace and portal schema of the robot, App ID in APP_ID_RANGE
+   -- and free, starter installed); a problem gives FAILED "Not started: ..." and nothing is made. 1: PROVISIONING and
+   -- the background run starts (job PTL_PROV_PART_1). Never raises for a failed step: the status shows it.
    -- Module Admin only.
    procedure provision_app(p_app_code in ptl_app.app_code%type);
 
-   -- The background run, called only by its own scheduler job (refused elsewhere). Each part first opens an APEX
-   -- session of the Admin Console for p_requested_by, the Module Admin who started the run (fix 2b-2), and checks its
-   -- workspace; a FAILED message ends with the context the job had [workspace ...]. Part 1 (job PTL_PROV_<code>_1):
-   -- 2 the robot creates the schema with APP_SCHEMA_QUOTA_MB; 3 the portal grants the objects of
-   -- ptl_app_schema_object and the robot makes their synonyms; then it starts part 2 (job PTL_PROV_<code>_2, a new
-   -- session that APEX sees the new workspace schema in): 4 the copy of the starter is installed; 5 APP_USERS and
-   -- APP_SETTINGS are written; 6 SETUP "Ready for set-up". Each step is in status_message and the change log (column
-   -- provision_step) and committed. On an error the run undoes, each part on its own: the APEX application, the
-   -- schema made in this run (with its grants and synonyms), and the grants only while the schema is still there;
-   -- the status is FAILED "Failed at step N: <error> Undone: <each part and its result>". Never raises.
+   -- The background run, called only by its own scheduler job (refused elsewhere). The jobs PTL_PROV_PART_1,
+   -- PTL_PROV_PART_2 and PTL_PROV_REMOVE are made by the portal schema (ddl/jobs/ptl_provision_jobs.sql) and run as
+   -- it, without an APEX session; each part first sets the workspace (ptl_app_install_pkg.set_workspace_context). A
+   -- FAILED message ends with the context the job had [workspace ...]. p_requested_by is the Module Admin who
+   -- started the run. Part 1: 2 the robot creates the schema with APP_SCHEMA_QUOTA_MB; 3 the portal grants the
+   -- objects of ptl_app_schema_object and the robot makes their synonyms; then it starts part 2 (a new session that
+   -- APEX sees the new workspace schema in): 4 the copy of the starter is installed; 5 APP_USERS and APP_SETTINGS are
+   -- written; 6 SETUP "Ready for set-up". Each step is in status_message and the change log (column provision_step)
+   -- and committed. On an error the run undoes, each part on its own: the APEX application, the schema made in this
+   -- run (with its grants and synonyms), and the grants only while the schema is still there; the status is FAILED
+   -- "Failed at step N: <error> Undone: <each part and its result>". Part R (Remove application): removes the APEX
+   -- application of the application's schema; on an error the status is FAILED "Removal stopped at the APEX
+   -- application: ...". Never raises.
    procedure run_provision(
       p_app_code     in varchar2,
       p_part         in varchar2,
       p_requested_by in varchar2
    );
 
-   -- Y while a background run of the application has a scheduler job (waiting or running)
+   -- Y while a job of the application's run is running, or its last step was less than a minute ago
    function provision_running(p_app_code in ptl_app.app_code%type) return varchar2;
 
    -- Y when an application with this code exists; page 31 shows render_app_not_found otherwise (fix 2b-2)
@@ -157,7 +160,8 @@ create or replace package ptl_registry_pkg is
    function can_remove(p_app_code in ptl_app.app_code%type) return varchar2;
 
    -- Removes an application that never went live (can_remove), after the name was typed exactly (p_confirm_name):
-   -- when the robot made its schema, the APEX application of that schema, then the schema with its grants and
+   -- when the robot made its schema, the APEX application of that schema (by the job PTL_PROV_REMOVE, this request
+   -- waits for it: APEX refuses the removal API in a page), then the schema with its grants and
    -- synonyms (the robot refuses a schema with objects it did not make: its message is raised as is and the status
    -- becomes FAILED); a linked APEX application is kept. Then the portal rows (activity of the set-up, preferences,
    -- role and user access, theme, logos, menus, the application) and one change log line. Commits before the robot
@@ -183,7 +187,7 @@ create or replace package ptl_registry_pkg is
    --    GO_LIVE  SETUP -> LIVE, only when the APEX application exists
    --    DISABLE  LIVE, SETUP, REGISTERED, FAILED -> DISABLED
    --    ENABLE   DISABLED -> LIVE when it was live before, else SETUP or REGISTERED
-   --    ARCHIVE  every status but ARCHIVED -> ARCHIVED (the schema is never dropped)
+   --    ARCHIVE  every status but ARCHIVED and PROVISIONING -> ARCHIVED (the schema is never dropped)
    --    RETRY    FAILED or REGISTERED -> REGISTERED, then provision_app (it commits and starts the background run)
    -- Writes the change log. Module Admin only.
    procedure change_status(

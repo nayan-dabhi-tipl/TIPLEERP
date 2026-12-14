@@ -19,10 +19,15 @@ create or replace package body ptl_registry_pkg is
    co_table_app     constant varchar2(30 char) := 'ptl_app';
    co_no            constant varchar2(1 char) := 'N';
    -- background run (fix 2b-1): job names PTL_PROV_<code>_<part>, the job runs run_provision
-   co_job_prefix    constant varchar2(30 char) := 'PTL_PROV_';
-   co_job_action    constant varchar2(60 char) := 'ptl_registry_pkg.run_provision';
+   -- the jobs of ddl/jobs/ptl_provision_jobs.sql (fix 2b-3): made by the portal schema, they run as it
+   co_job_part_1    constant varchar2(30 char) := 'PTL_PROV_PART_1';
+   co_job_part_2    constant varchar2(30 char) := 'PTL_PROV_PART_2';
+   co_job_remove    constant varchar2(30 char) := 'PTL_PROV_REMOVE';
    co_part_schema   constant varchar2(1 char) := '1';
    co_part_app      constant varchar2(1 char) := '2';
+   co_part_remove   constant varchar2(1 char) := 'R';
+   co_start_grace_s constant pls_integer := 60;    -- a run counts as going on this long after its last step
+   co_remove_wait_s constant pls_integer := 120;   -- Remove application waits this long for the removal job
    co_error_max     constant pls_integer := 600;   -- the error part of a FAILED message
    co_cause_max     constant pls_integer := 280;   -- the database error inside it (the job context follows)
    co_undo_max      constant pls_integer := 340;   -- the Undone part of a FAILED message
@@ -595,68 +600,96 @@ create or replace package body ptl_registry_pkg is
       return null;
    end provision_problem;
 
-   -- ---------------------------------------------------------------- background run (fix 2b-1, D-175)
-   -- The run is two scheduler jobs of this schema: part 1 (steps 2-3: schema, grants, synonyms) and part 2 (steps
-   -- 4-6: install, users, settings). Part 2 is a new database session that starts after the robot added the schema
-   -- to the APEX workspace: inside the page request APEX refused the new schema as parsing schema.
-   function job_name(
-      p_app_code in varchar2,
-      p_part     in varchar2
-   ) return varchar2 is
+   -- ---------------------------------------------------------------- background run (fix 2b-1 to 2b-3, D-175)
+   -- The run is two scheduler jobs: part 1 (steps 2-3: schema, grants, synonyms) and part 2 (steps 4-6: install,
+   -- users, settings), a new database session that starts after the robot added the schema to the APEX workspace.
+   -- The jobs are made once by the portal schema itself (ddl/jobs/ptl_provision_jobs.sql) and run as it, without an
+   -- APEX session - the way SQLcl installs an export file. A third job removes an APEX application for Remove
+   -- application. The portal only sets their arguments and starts them (dbms_scheduler.run_job).
+   function job_name(p_part in varchar2) return varchar2 is
    begin
-      return co_job_prefix || p_app_code || '_' || p_part;
+      return case p_part
+                when co_part_schema then co_job_part_1
+                when co_part_app    then co_job_part_2
+                else co_job_remove
+             end;
    end job_name;
 
-   function provision_running(p_app_code in ptl_app.app_code%type) return varchar2 is
-      l_job_1 varchar2(128 char) := job_name(upper(p_app_code), co_part_schema);
-      l_job_2 varchar2(128 char) := job_name(upper(p_app_code), co_part_app);
+   -- Y when the job of a part runs now (for any application)
+   function job_running(p_part in varchar2) return boolean is
+      l_job   varchar2(30 char) := job_name(p_part);
       l_count pls_integer;
    begin
+      select count(*) into l_count from user_scheduler_running_jobs r where r.job_name = l_job;
+      return l_count > 0;
+   end job_running;
+
+   function provision_running(p_app_code in ptl_app.app_code%type) return varchar2 is
+      l_code  ptl_app.app_code%type := upper(p_app_code);
+      l_count pls_integer;
+   begin
+      -- a job of this application runs, or its last step is so recent that the next part is just starting
       select count(*)
         into l_count
-        from user_scheduler_jobs j
-       where j.job_name in (l_job_1, l_job_2);
+        from user_scheduler_running_jobs r
+        join user_scheduler_job_args g
+          on g.job_name = r.job_name
+         and g.argument_position = 1
+       where r.job_name in (co_job_part_1, co_job_part_2)
+         and g.value = l_code;
+      if l_count = 0 then
+         select count(*)
+           into l_count
+           from ptl_app a
+          where a.app_code = l_code
+            and a.status_code = co_status_provisioning
+            and a.updated_at > systimestamp - numtodsinterval(co_start_grace_s, 'SECOND');
+      end if;
       return case when l_count > 0 then co_yes else co_no end;
    end provision_running;
 
-   -- creates and starts the job of one part; CREATE_JOB commits
+   -- sets the arguments of the job of one part and starts it in the background (it runs as the portal schema)
    procedure start_part(
       p_app_code     in varchar2,
       p_part         in varchar2,
       p_requested_by in varchar2
    ) is
-      l_job varchar2(128 char) := job_name(p_app_code, p_part);
+      l_job   varchar2(30 char) := job_name(p_part);
+      l_count pls_integer;
    begin
-      dbms_scheduler.create_job(
-         job_name            => l_job,
-         job_type            => 'STORED_PROCEDURE',
-         job_action          => co_job_action,
-         number_of_arguments => 3,
-         enabled             => false,
-         auto_drop           => true,
-         comments            => 'Provisioning of ' || p_app_code || ', part ' || p_part || ' (D-175)'
-      );
+      select count(*) into l_count from user_scheduler_jobs j where j.job_name = l_job;
+      if l_count = 0 then
+         raise_application_error(co_err_wrong_status, 'The provisioning job ' || l_job || ' does not exist. Run the '
+            || 'core upgrade connected as the portal schema: it makes the jobs.');
+      end if;
+      if job_running(p_part) then
+         raise_application_error(co_err_wrong_status, 'Another application is being created or removed right now ('
+            || l_job || '). Try again in a minute.');
+      end if;
+      dbms_scheduler.set_job_argument_value(job_name => l_job, argument_position => 1, argument_value => p_app_code);
+      dbms_scheduler.set_job_argument_value(job_name => l_job, argument_position => 2, argument_value => p_part);
+      dbms_scheduler.set_job_argument_value(job_name => l_job, argument_position => 3,
+                                            argument_value => p_requested_by);
       begin
-         dbms_scheduler.set_job_argument_value(job_name => l_job, argument_position => 1, argument_value => p_app_code);
-         dbms_scheduler.set_job_argument_value(job_name => l_job, argument_position => 2, argument_value => p_part);
-         dbms_scheduler.set_job_argument_value(job_name => l_job, argument_position => 3,
-                                               argument_value => p_requested_by);
-         dbms_scheduler.enable(name => l_job);
+         dbms_scheduler.run_job(job_name => l_job, use_current_session => false);
       exception
          when others then
-            log_unexpected(p_routine => 'start_part', p_context => l_job);
-            -- a job that can not start must not stay behind (provision_running would show it as running)
-            dbms_scheduler.drop_job(job_name => l_job, force => true);
-            raise;
+            -- the job is kept disabled between runs; where run_job does not start a disabled job in the background,
+            -- enabling it does (it has no schedule, so it runs at once and is disabled again after the run)
+            log_unexpected(p_routine => 'start_part run_job', p_context => l_job || ' / ' || p_app_code);
+            dbms_scheduler.enable(name => l_job);
       end;
+   exception
+      when e_wrong_status then
+         raise;
+      when others then
+         log_unexpected(p_routine => 'start_part', p_context => l_job || ' / ' || p_app_code);
+         raise;
    end start_part;
 
    -- true only inside the scheduler job of this part (run_provision is in the specification for the job only)
-   function in_own_job(
-      p_app_code in varchar2,
-      p_part     in varchar2
-   ) return boolean is
-      l_job   varchar2(128 char) := job_name(p_app_code, p_part);
+   function in_own_job(p_part in varchar2) return boolean is
+      l_job   varchar2(30 char) := job_name(p_part);
       l_count pls_integer;
    begin
       select count(*)
@@ -814,12 +847,13 @@ create or replace package body ptl_registry_pkg is
       l_granted boolean := p_part = co_part_app;
       l_error   varchar2(1000 char);
    begin
-      if p_part not in (co_part_schema, co_part_app) or not in_own_job(l_code, p_part) then
+      if p_part not in (co_part_schema, co_part_app, co_part_remove) or not in_own_job(p_part) then
          raise_application_error(co_err_not_allowed, 'run_provision runs only in its own provisioning job.');
       end if;
-      -- before any apex_* call: an APEX session in the portal's workspace for the Module Admin who started the run
-      l_step := case p_part when co_part_schema then '2 Create schema' else '4 Install application' end;
-      ptl_app_install_pkg.open_apex_session(p_user_name => p_requested_by);
+      -- before any apex_* call: the portal's workspace, as in SQLcl (checks that the job runs as the portal schema)
+      l_step := case p_part when co_part_schema then '2 Create schema' when co_part_app then '4 Install application'
+                            else 'Remove APEX application' end;
+      ptl_app_install_pkg.set_workspace_context;
       begin
          select a.status_code, a.app_name, a.schema_name, a.apex_app_id, a.apex_app_alias
            into l_status, l_name, l_schema, l_app_id, l_alias
@@ -827,11 +861,14 @@ create or replace package body ptl_registry_pkg is
           where a.app_code = l_code;
       exception
          when no_data_found then
-            ptl_app_install_pkg.close_apex_session;
             return;   -- removed meanwhile: nothing to do
       end;
+      if p_part = co_part_remove then
+         -- Remove application (remove_app waits for this job): the APEX application of the application's schema
+         ptl_app_install_pkg.remove_app(p_app_id => l_app_id, p_schema => l_schema);
+         return;
+      end if;
       if l_status <> co_status_provisioning then
-         ptl_app_install_pkg.close_apex_session;
          return;      -- archived meanwhile: the run stops
       end if;
 
@@ -877,7 +914,6 @@ create or replace package body ptl_registry_pkg is
          l_step := '6 Ready';
          save_progress(l_code, co_status_setup, co_msg_ready, 'Step 6 of 6: ready for set-up');
       end if;
-      ptl_app_install_pkg.close_apex_session;
    exception
       when e_not_allowed then
          raise;
@@ -886,6 +922,13 @@ create or replace package body ptl_registry_pkg is
          log_unexpected(p_routine => 'run_provision', p_context => l_code || ' / step ' || l_step || ' / '
                                                              || ptl_app_install_pkg.workspace_context);
          rollback;
+         if p_part = co_part_remove then
+            -- remove_app (page) reads this message when the APEX application is still there
+            save_progress(l_code, co_status_failed, 'Removal stopped at the APEX application: ' || l_error || ' ['
+                          || ptl_app_install_pkg.workspace_context || ']', 'Removal stopped at the APEX application: '
+                          || l_error);
+            return;
+         end if;
          if l_step = '4 Install application' and p_part = co_part_app then
             -- names the most likely cause of a refused parsing schema
             begin
@@ -900,7 +943,6 @@ create or replace package body ptl_registry_pkg is
          l_error := substr(l_error || ' [' || ptl_app_install_pkg.workspace_context || ']', 1, co_error_max);
          -- the undo uses the job's APEX session (removing an application needs it); closed afterwards
          save_failure(l_code, l_step, l_error, undo_run(l_code, l_app_id, l_schema, l_made, l_granted));
-         ptl_app_install_pkg.close_apex_session;
    end run_provision;
 
    function app_exists(p_app_code in ptl_app.app_code%type) return varchar2 is
@@ -944,6 +986,30 @@ create or replace package body ptl_registry_pkg is
       l_json := json_object_t.parse(ptl_app_install_pkg.schema_info(p_schema => p_schema));
       return coalesce(l_json.get_boolean('createdByRobot'), false);
    end robot_schema;
+
+   -- starts the removal job for the APEX application and waits until it is gone; raises the job's message otherwise
+   procedure remove_apex_app(
+      p_app_code in varchar2,
+      p_app_id   in number,
+      p_schema   in varchar2
+   ) is
+      l_waited  pls_integer := 0;
+      l_message ptl_app.status_message%type;
+   begin
+      start_part(p_app_code, co_part_remove, ptl_session_pkg.get_user_name);
+      commit;   -- the job reads the saved row
+      loop
+         exit when ptl_app_install_pkg.app_installed(p_app_id, p_schema) = co_no;
+         if l_waited >= co_remove_wait_s or (l_waited > 5 and not job_running(co_part_remove)) then
+            select a.status_message into l_message from ptl_app a where a.app_code = p_app_code;
+            raise_application_error(co_err_wrong_status, 'The APEX application ' || p_app_id || ' was not removed'
+               || case when l_message like 'Removal stopped%' then ': ' || l_message
+                       else ' within ' || l_waited || ' seconds. Try again later.' end);
+         end if;
+         dbms_session.sleep(1);
+         l_waited := l_waited + 1;
+      end loop;
+   end remove_apex_app;
 
    procedure remove_app(
       p_app_code     in ptl_app.app_code%type,
@@ -990,9 +1056,10 @@ create or replace package body ptl_registry_pkg is
       -- the registration is saved before the steps that commit by themselves
       commit;
       if l_robot then
-         -- 1. the APEX application made for this schema (a linked application of another schema is kept)
+         -- 1. the APEX application made for this schema (a linked application of another schema is kept); APEX
+         -- refuses its removal API in a page request, so the removal job does it and this request waits (fix 2b-3)
          if ptl_app_install_pkg.app_installed(l_app_id, l_schema) = co_yes then
-            ptl_app_install_pkg.remove_app(p_app_id => l_app_id, p_schema => l_schema);
+            remove_apex_app(l_code, l_app_id, l_schema);
             l_done := 'APEX application ' || l_app_id || ' removed';
          end if;
          -- 2. the schema, by the robot (it refuses a schema that holds objects it did not make: shown as is); dropping
@@ -1216,6 +1283,9 @@ create or replace package body ptl_registry_pkg is
       elsif l_action = co_action_archive then
          if l_old = co_status_archived then
             raise_application_error(co_err_wrong_status, 'The application is archived already.');
+         end if;
+         if l_old = co_status_provisioning then
+            raise_application_error(co_err_wrong_status, 'Wait until the setup run ends (fix 2b-3).');
          end if;
          l_new := co_status_archived;
          l_message := 'Archived: hidden from every user. Its schema and data are kept.';

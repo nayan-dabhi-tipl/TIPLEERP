@@ -878,6 +878,8 @@ def status_is(*codes):
 # 31 Application (Phase 4: a normal page, the detail of one application): the status card with the status actions,
 # the details form (edit only: new applications come from Register application, 4.5) and the logo.
 P = 'P31_'
+# fix 2b-3: no status action while an application is in PROVISIONING (only the progress); Remove application shows
+# only for a run that stopped without a result (ptl_registry_pkg.can_remove)
 STATUS_ACTIONS = [  # button id, label, action constant, slot, hot, danger, confirm, statuses, success
     ('go_live', 'Go live', 'go_live', 'create', True, False, None, ('setup',),
      'The application is live: every user with access sees it now.'),
@@ -889,7 +891,7 @@ STATUS_ACTIONS = [  # button id, label, action constant, slot, hot, danger, conf
      ('live', 'setup', 'registered', 'failed'), 'Application disabled.'),
     ('archive', 'Archive', 'archive', 'close', False, True,
      'Archive this application? It is hidden from every user. Its schema and data are kept.',
-     ('live', 'setup', 'registered', 'failed', 'disabled', 'provisioning'), 'Application archived.'),
+     ('live', 'setup', 'registered', 'failed', 'disabled'), 'Application archived.'),
 ]
 APP_FOUND = cond_expr(f"ptl_registry_pkg.app_exists(p_app_code => :{P}APP_CODE) = 'Y'")
 pages['p00031-application.apx'] = page(31, 'Application', 'APPLICATION', 'Application', [

@@ -234,7 +234,7 @@ page 31 (
         }
         serverSideCondition {
             type: expression
-            plsqlExpression: :P31_STATUS_CODE in (ptl_registry_pkg.co_status_live, ptl_registry_pkg.co_status_setup, ptl_registry_pkg.co_status_registered, ptl_registry_pkg.co_status_failed, ptl_registry_pkg.co_status_disabled, ptl_registry_pkg.co_status_provisioning)
+            plsqlExpression: :P31_STATUS_CODE in (ptl_registry_pkg.co_status_live, ptl_registry_pkg.co_status_setup, ptl_registry_pkg.co_status_registered, ptl_registry_pkg.co_status_failed, ptl_registry_pkg.co_status_disabled)
         }
     )
 

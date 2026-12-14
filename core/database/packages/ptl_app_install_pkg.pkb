@@ -21,7 +21,6 @@ create or replace package body ptl_app_install_pkg is
    co_test_page_alias constant varchar2(30 char) := 'THEME-COVERAGE';   -- starter test page, not copied (new_app.py)
    co_value_window    constant pls_integer := 400;   -- a value follows its marker within this many characters
    co_salt_length     constant pls_integer := 64;
-   g_own_session      boolean := false;   -- open_apex_session made the APEX session of this job session
    e_not_granted      exception;   -- ORA-01927: cannot REVOKE privileges you did not grant
    e_no_user          exception;   -- ORA-01917: user or role does not exist
    e_no_grantee       exception;   -- ORA-01918: user does not exist
@@ -310,8 +309,9 @@ create or replace package body ptl_app_install_pkg is
              || coalesce(sys_context('APEX$SESSION', 'APP_SESSION'), 'none') || ', application '
              || coalesce(sys_context('APEX$SESSION', 'APP_ID'), '-') || ', workspace id '
              || coalesce(current_workspace_id, '-') || ', user '
-             || coalesce(sys_context('APEX$SESSION', 'APP_USER'), '-') || ', database session user '
-             || sys_context('USERENV', 'SESSION_USER');
+             || coalesce(sys_context('APEX$SESSION', 'APP_USER'), '-') || ', read in this session: session user '
+             || sys_context('USERENV', 'SESSION_USER') || ', current user ' || sys_context('USERENV', 'CURRENT_USER')
+             || ', current schema ' || sys_context('USERENV', 'CURRENT_SCHEMA');
    end workspace_context;
 
    procedure assert_workspace is
@@ -323,48 +323,30 @@ create or replace package body ptl_app_install_pkg is
       end if;
    end assert_workspace;
 
-   procedure open_apex_session(p_user_name in varchar2) is
-      l_app_id  number := ptl_env_pkg.get_number(p_key => ptl_env_pkg.co_admin_app_id);
-      l_page_id number;
+   procedure set_workspace_context is
+      l_portal varchar2(128 char) := ptl_env_pkg.get(p_key => ptl_env_pkg.co_portal_schema, p_required => co_no);
    begin
       if sys_context('APEX$SESSION', 'APP_SESSION') is not null then
-         assert_workspace;   -- a page request: its own session is used
-         return;
+         -- an APEX page: APEX refuses the install and removal APIs here ("An API call has been prohibited")
+         raise_application_error(co_err_install, 'The APEX application is installed and removed only by the '
+            || 'provisioning jobs, not in a page request [' || workspace_context || '].');
       end if;
-      begin
-         select p.page_id
-           into l_page_id
-           from apex_application_pages p
-          where p.application_id = l_app_id
-            and p.page_alias = ptl_shell_pkg.co_home_page_alias;
-      exception
-         when no_data_found then
-            raise_application_error(co_err_install, 'The Admin Console (ADMIN_APP_ID ' || l_app_id || ') has no page '
-               || ptl_shell_pkg.co_home_page_alias || ' to open an APEX session on.');
-      end;
-      apex_session.create_session(p_app_id => l_app_id, p_page_id => l_page_id, p_username => p_user_name);
-      g_own_session := true;
+      if sys_context('USERENV', 'SESSION_USER') <> coalesce(l_portal, '-') then
+         raise_application_error(co_err_install, 'The provisioning job runs as database user '
+            || sys_context('USERENV', 'SESSION_USER') || ', not as the portal schema ' || l_portal || '. Run the core '
+            || 'upgrade connected as the portal schema: it makes the jobs again.');
+      end if;
+      -- what an imported export file does in SQLcl: the workspace of the portal, then the install API
+      apex_util.set_workspace(p_workspace => ptl_env_pkg.get(p_key => ptl_env_pkg.co_workspace_name));
       assert_workspace;
    exception
       when e_install then
          raise;
       when others then
-         log_unexpected(p_routine => 'open_apex_session', p_context => p_user_name || ' / ' || l_app_id);
-         raise_application_error(co_err_install, 'The APEX session for the job could not be opened: '
-            || substr(sqlerrm, 1, 300) || ' [' || workspace_context || ']');
-   end open_apex_session;
-
-   procedure close_apex_session is
-   begin
-      if g_own_session then
-         g_own_session := false;
-         apex_session.delete_session;
-      end if;
-   exception
-      when others then
-         -- the job ends anyway; APEX purges an unused session later
-         log_unexpected(p_routine => 'close_apex_session');
-   end close_apex_session;
+         log_unexpected(p_routine => 'set_workspace_context');
+         raise_application_error(co_err_install, 'The APEX workspace could not be set: ' || substr(sqlerrm, 1, 300)
+            || ' [' || workspace_context || ']');
+   end set_workspace_context;
 
    -- ---------------------------------------------------------------- APEX application
    procedure install_app(
@@ -377,8 +359,7 @@ create or replace package body ptl_app_install_pkg is
       l_schema varchar2(128 char) := checked_schema(p_schema);
       l_files  apex_t_export_files;
    begin
-      -- runs in a scheduler job session (fix 2b-1, D-175) with the APEX session of open_apex_session (fix 2b-2): the
-      -- job's database session user is not a workspace schema, so APEX accepts the workspace only through that session
+      -- runs in a provisioning job of the portal schema, after set_workspace_context (fix 2b-3, D-175)
       assert_workspace;
       l_files := apex_export.get_application(
                     p_application_id          => ptl_env_pkg.get_number(p_key => ptl_env_pkg.co_starter_app_id),

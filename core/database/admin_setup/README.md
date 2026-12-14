@@ -177,8 +177,10 @@ A value set by the Module Admin (source `ADMIN_SET`) is never overwritten by a d
 The portal calls the robot only from `ptl_app_install_pkg` (dynamic calls to `<ROBOT_OWNER>.PTL_PROVISION`, the owner
 read from `PTL_ENV_CONFIG`), and only when the Module Admin registers an application with **Create automatically**,
 presses **Retry setup**, opens the **Schema** card of an application or removes an application. A registration runs
-in the background in two scheduler jobs of the portal schema (`PTL_PROV_<code>_1` for steps 2-3, `PTL_PROV_<code>_2`
-for steps 4-6), so the APEX install runs in a new session after the robot added the schema to the workspace.
+in the background in two scheduler jobs of the portal schema (`PTL_PROV_PART_1` for steps 2-3, `PTL_PROV_PART_2` for
+steps 4-6; `PTL_PROV_REMOVE` removes an APEX application). The portal team's installer or upgrade runner makes them,
+connected as the portal schema, so they run as it - like SQLcl when it installs an application. Nothing for the DB
+administrator to do.
 
 | Portal action | Robot call | What else the portal does |
 |---|---|---|

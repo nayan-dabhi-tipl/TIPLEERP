@@ -127,5 +127,7 @@ INSTALL	code	ddl/views/ptl_admin_env_v.sql
 INSTALL	code	ddl/triggers/ptl_app_schema_object_biu.sql
 INSTALL	code	packages/ptl_app_install_pkg.pkb
 INSTALL	code	packages/ptl_registry_pkg.pkb
+# Phase 7 fix 2b-3 (D-175): the jobs of the provisioning run, made by the portal schema itself (run as it)
+INSTALL	code	ddl/jobs/ptl_provision_jobs.sql
 INSTALL	code	packages/ptl_admin_pkg.pks
 INSTALL	code	packages/ptl_admin_pkg.pkb
