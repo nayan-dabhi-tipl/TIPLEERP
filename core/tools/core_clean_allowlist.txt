@@ -67,3 +67,7 @@ core/apex/*/shared-components/static-files/ptl-login.*.min.css	hex	^#000000(b8|8
 # module-v2b (D-163): the upload tests feed SVG text to the checks; the SVG and XLink namespace URIs are part of the SVG
 # format, and example.org (reserved for documentation, RFC 2606) is the refused external reference. No client host.
 core/database/tests/module_v2b_brand_tests.sql	host	^https?://(www\.w3\.org/(2000/svg|1999/xlink)|example\.org/)
+
+# Phase 7 step 1 (D-173): the one-time ADMIN setup scripts name the portal schema as an installation value at the top of
+# each script (the DB administrator runs them once, outside the upgrade runner; no substitution variables there).
+core/database/admin_setup/*	wksp	^WKSP_$

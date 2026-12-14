@@ -1407,3 +1407,18 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
   core/tools/build_admin_console.py, core/assets/{VERSION,ADMIN_VERSION}, core/assets/css/{portal,ptl-shell,ptl-admin}.css,
   core/assets/js/ptl-access.js, core/assets/dist/*, core/apex/ptl-{master,portal,starter,admin}/*, clients/dcm/apex/*/ (core-owned parts),
   samples/demo/apex/*/ (file names), docs/decision-log.md, docs/change-requests.md, docs/work-log.md.
+
+## 2026-12-14 - Phase 7 step 1: one-time ADMIN setup scripts (written, not run)
+
+- Files only, by the project lead's rule: nothing was run, no ADMIN connection, no database change, no tests, no imports.
+- New folder `core/database/admin_setup/` for the DB administrator: `README.md` (plain English: what the scripts do and never
+  do, order precheck -> setup -> send output, how to run in Database Actions > SQL with Run Script, undo), `precheck.sql`
+  (read only; ends with PRECHECK RESULT OK / MISSING with what to do), `setup.sql` (robot user PTL_PROVISIONER with no
+  password, direct grants, log tables, package PTL_PROVISION, EXECUTE for the portal schema only, self-test with
+  ERP_ZZ_SETUP_TEST, ends with SETUP OK; idempotent, stops at the first error), `uninstall.sql` (refuses while a schema
+  made by the robot exists; ends with UNINSTALL OK).
+- Decision D-173 (PROPOSED): robot design and the APEX add_schema way (one-off scheduler job owned by the robot, which runs
+  with its default role APEX_ADMINISTRATOR_ROLE).
+- `core/tools/core_clean_allowlist.txt`: the `WKSP_` installation value is allowed in `core/database/admin_setup/*`.
+- Files: core/database/admin_setup/{README.md,precheck.sql,setup.sql,uninstall.sql}, core/tools/core_clean_allowlist.txt,
+  docs/decision-log.md, docs/work-log.md.
