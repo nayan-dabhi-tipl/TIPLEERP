@@ -1439,3 +1439,25 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
   count, roles of the robot). `README.md`: "Running it again" and "Direct grants, dictionary and APEX". D-173 text updated.
 - The DB administrator runs `setup.sql` again; nothing has to be done before.
 - Files: core/database/admin_setup/{README.md,precheck.sql,setup.sql}, docs/decision-log.md, docs/work-log.md.
+
+## 2026-12-14 - Phase 7 step 1 fix 2: robot DDL on new schemas needs only direct grants; step-level log; no hard-coded app id
+
+- Second ADMIN run: setup steps 1-5 OK; self-test failed at `table APP_USERS` with ORA-01031; the robot dropped the
+  partly created schema again (no ERP_ZZ user left).
+- Cause: CREATE TABLE ... PRIMARY KEY in another schema also creates the primary key index there, which needs CREATE ANY
+  INDEX; the robot had only CREATE ANY TABLE. Reviewed every statement on a new schema (create user, developer grants,
+  proxy, both tables, object grants, APEX job, synonyms, drop): only that privilege was missing.
+- `core/database/admin_setup/setup.sql`: step 2 grants CREATE ANY INDEX; the tables stay plain (columns, primary key,
+  check constraints); new `run_step` logs every statement on its own in ptl_provision_log (step, OK or error, SQL text
+  up to 1000 characters) and the action's error names the failing SQL; workspace jobs are logged the same way;
+  create_synonyms checks an existing synonym first instead of catching ORA-00955; the self-test removes a leftover
+  ERP_ZZ_SETUP_TEST through the package and prints the robot's log lines of the test. `precheck.sql` checks CREATE ANY
+  INDEX; `README.md` has a statement/privilege table and the updated "Running it again". D-173 updated.
+- Point 6 (C-09): `ptl_registry_pkg.pkb` error text without a number; `install_core.sql` sets APP_ID_RANGE from
+  app_id_base while it holds the default-base range; DCM's range in `clients/dcm/data/ptl_config_param_dcm_data.sql`
+  (insert when missing, not run: DEV already holds it); 0016 (applied, immutable) allowlisted for that line. D-174.
+  `upgrade_core.sh` applied only packages/ptl_registry_pkg.pkb as WKSP_TIPLERP: 0 invalid objects, client data
+  unchanged. C-09 clean. No APEX import (no application changed). Nothing was run as ADMIN; no tests.
+- Files: core/database/admin_setup/{README.md,precheck.sql,setup.sql}, core/database/packages/ptl_registry_pkg.pkb,
+  core/database/install/install_core.sql, core/tools/core_clean_allowlist.txt,
+  clients/dcm/data/ptl_config_param_dcm_data.sql, docs/decision-log.md, docs/work-log.md.

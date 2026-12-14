@@ -21,8 +21,9 @@ declare
                               'CREATE TRIGGER', 'CREATE TYPE', 'CREATE SYNONYM', 'CREATE MATERIALIZED VIEW',
                               'CREATE JOB');
    -- privileges the robot uses itself (granted without ADMIN OPTION)
-   l_own     t_list := t_list('CREATE USER', 'ALTER USER', 'DROP USER', 'CREATE ANY TABLE', 'CREATE ANY SYNONYM',
-                              'GRANT ANY OBJECT PRIVILEGE', 'SELECT ANY DICTIONARY');
+   -- (CREATE ANY INDEX: the primary key index of a table the robot creates in a new schema, fix 2)
+   l_own     t_list := t_list('CREATE USER', 'ALTER USER', 'DROP USER', 'CREATE ANY TABLE', 'CREATE ANY INDEX',
+                              'CREATE ANY SYNONYM', 'GRANT ANY OBJECT PRIVILEGE', 'SELECT ANY DICTIONARY');
    -- privileges ADMIN uses while running setup.sql (in this session, directly or through a role)
    l_setup   t_list := t_list('CREATE USER', 'ALTER USER', 'CREATE ANY TABLE', 'CREATE ANY PROCEDURE',
                               'EXECUTE ANY PROCEDURE', 'SELECT ANY TABLE', 'GRANT ANY OBJECT PRIVILEGE');

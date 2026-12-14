@@ -52,3 +52,17 @@ using (
    values (s.param_code, s.param_value, s.data_type, s.description);
 
 commit;
+
+-- DCM's APEX application id range for new applications (D-171). Inserted only when missing: the core installer
+-- derives it from its app_id_base parameter, and an administrator's value is never overwritten.
+merge into ptl_config_param t
+using (
+   select 'APP_ID_RANGE' as param_code, '1110-1199' as param_value, 'VARCHAR2' as data_type,
+          'APEX application ids reserved for new applications at registration, as first-last (D-171).'
+             as description
+     from dual
+) s
+   on (t.param_code = s.param_code)
+ when not matched then
+   insert (param_code, param_value, data_type, description)
+   values (s.param_code, s.param_value, s.data_type, s.description);

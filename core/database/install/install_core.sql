@@ -106,6 +106,11 @@ prompt ##### first administrator and base address #####
 declare
    co_admin_user constant varchar2(255 char) := '&p_admin_user';
    co_base_url   constant varchar2(1000 char) := q'~&p_base_url~';
+   co_app_id_base constant varchar2(10 char) := '&p_app_id_base';
+   -- the id plan (D-078): business applications from base + 10 to base + 99; the default base is 1100
+   co_default_base constant pls_integer := 1100;
+   l_shipped_range varchar2(30 char) := to_char(co_default_base + 10) || '-' || to_char(co_default_base + 99);
+   l_base_range    varchar2(30 char);
    l_created     varchar2(1 char);
 begin
    if co_admin_user is not null then
@@ -122,6 +127,18 @@ begin
          dbms_output.put_line('PORTAL_BASE_URL stored');
       else
          dbms_output.put_line('PORTAL_BASE_URL already set, not changed');
+      end if;
+   end if;
+   -- APP_ID_RANGE follows the app_id_base parameter while it still holds the range of the default base (D-171)
+   if co_app_id_base is not null then
+      l_base_range := to_char(to_number(co_app_id_base) + 10) || '-' || to_char(to_number(co_app_id_base) + 99);
+      if ptl_config_pkg.get_text(p_param_code => 'APP_ID_RANGE') = l_shipped_range
+         and l_base_range <> l_shipped_range
+      then
+         ptl_config_pkg.set_value(p_param_code => 'APP_ID_RANGE', p_param_value => l_base_range);
+         dbms_output.put_line('APP_ID_RANGE stored: ' || l_base_range);
+      else
+         dbms_output.put_line('APP_ID_RANGE not changed');
       end if;
    end if;
    commit;

@@ -62,6 +62,30 @@ the package is compiled again with `create or replace`. If the package does not 
 compile error itself (type, line, position, text from `dba_errors`) and stops with `SETUP STOPPED`; send that output.
 `precheck.sql` also shows the state of an earlier run (package status, number of compile errors, roles of the robot).
 
+A test schema `ERP_ZZ_SETUP_TEST` left by an earlier run is removed first, through the package (so only when the robot
+made it). Every statement the robot runs on a new schema is written to `PTL_PROVISIONER.PTL_PROVISION_LOG` on its own
+line (step, `OK` or the error, and the SQL text, at most 1000 characters); the self-test prints these lines, so a failure
+shows the exact statement.
+
+## Which privilege each statement on a new schema uses
+
+Only direct grants count inside the package. Every statement it runs on a new schema `ERP_<NAME>`:
+
+| Statement | Privilege of `PTL_PROVISIONER` |
+|---|---|
+| `create user ... no authentication ... quota` | CREATE USER |
+| `grant create session, ... to ERP_<NAME>` | each of these privileges WITH ADMIN OPTION |
+| `alter user ERP_<NAME> grant connect through WKSP_TIPLERP` | ALTER USER |
+| `create table ERP_<NAME>.app_users / app_settings (... primary key ...)` | CREATE ANY TABLE, and CREATE ANY INDEX for the primary key index (plus the new schema's quota) |
+| `grant select, insert, update, delete on ERP_<NAME>.<table> to WKSP_TIPLERP` | GRANT ANY OBJECT PRIVILEGE |
+| `apex_instance_admin.add_schema` / `remove_schema` | APEX_ADMINISTRATOR_ROLE, in a scheduler job (CREATE JOB) |
+| `create synonym ERP_<NAME>.PTL_... for WKSP_TIPLERP.PTL_...` | CREATE ANY SYNONYM |
+| `drop user ERP_<NAME> cascade` | DROP USER |
+
+The tables have plain columns, a primary key and check constraints only: no comments, triggers, identity columns or
+sequences, which would need further ANY privileges. The second setup run stopped at `table APP_USERS` with ORA-01031
+because CREATE ANY INDEX was missing; setup.sql now grants it (step 2) and precheck.sql checks that ADMIN can grant it.
+
 ## Direct grants, dictionary and APEX
 
 Inside a definer-rights package **only direct privileges count; roles are switched off**, also at compile time. The

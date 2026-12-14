@@ -110,7 +110,10 @@ begin
    run('grant create session, create table, create view, create sequence, create procedure, create trigger, '
        || 'create type, create synonym, create materialized view, create job to ' || co_robot || ' with admin option');
    run('grant create user, alter user, drop user to ' || co_robot);
-   run('grant create any table, create any synonym, grant any object privilege, select any dictionary to ' || co_robot);
+   -- CREATE ANY INDEX: the primary key of a table that the robot creates in a new schema is an index in that schema
+   -- (fix 2: without it CREATE TABLE ... PRIMARY KEY in another schema fails with ORA-01031)
+   run('grant create any table, create any index, create any synonym, grant any object privilege, '
+       || 'select any dictionary to ' || co_robot);
    run('grant ' || co_apex_role || ' to ' || co_robot);
    -- SELECT_CATALOG_ROLE is a fallback only: the robot's jobs use it when a dictionary view cannot be read with the
    -- direct grant SELECT ANY DICTIONARY. Without it the robot still works where the direct grant is enough.
@@ -214,6 +217,7 @@ end ptl_provision;~');
    co_action_synonym constant varchar2(30) := 'CREATE_SYNONYMS';
    co_ok             constant varchar2(10) := 'OK';
    co_job_error      constant varchar2(10) := 'ERROR: ';
+   co_sql_log_len    constant pls_integer := 1000;
    co_err_invalid    constant pls_integer := -20801;
    co_err_exists     constant pls_integer := -20802;
    co_err_not_robot  constant pls_integer := -20803;
@@ -223,10 +227,9 @@ end ptl_provision;~');
    co_err_dictionary constant pls_integer := -20807;
    e_no_view         exception;
    e_no_privilege    exception;
-   e_name_used       exception;
    pragma exception_init(e_no_view, -942);
    pragma exception_init(e_no_privilege, -1031);
-   pragma exception_init(e_name_used, -955);
+   g_failed_sql      varchar2(1000);   -- SQL text of the statement that failed last (for the error message)
 
    -- ---------------------------------------------------------------- helpers
    procedure log_event(
@@ -280,6 +283,30 @@ end ptl_provision;~');
                             and d.log_id > c.log_id);
       return l_count > 0;
    end made_here;
+
+   -- the SQL text as it goes to the log: one line, at most co_sql_log_len characters
+   function sql_for_log(p_sql in varchar2) return varchar2 is
+   begin
+      return substr(regexp_replace(p_sql, '\s+', ' '), 1, co_sql_log_len);
+   end sql_for_log;
+
+   -- one statement of a robot action, logged on its own: INFO "<step> OK | SQL: ..." or ERROR "<step>: <error> |
+   -- SQL: ...". The failing statement is kept in g_failed_sql for the error that the action raises.
+   procedure run_step(
+      p_action in varchar2,
+      p_schema in varchar2,
+      p_step   in varchar2,
+      p_sql    in varchar2
+   ) is
+   begin
+      execute immediate p_sql;
+      log_event(p_action, p_schema, 'INFO', p_step || ' OK | SQL: ' || sql_for_log(p_sql));
+   exception
+      when others then
+         g_failed_sql := sql_for_log(p_sql);
+         log_event(p_action, p_schema, 'ERROR', p_step || ': ' || sqlerrm || ' | SQL: ' || g_failed_sql);
+         raise;
+   end run_step;
 
    -- a one-off scheduler job of #ROBOT# (runs with the owner's default roles). p_statements may set r (varchar2);
    -- the job stores r (default OK), or 'ERROR: <message>', in ptl_provision_job_result; we wait for it.
@@ -348,26 +375,34 @@ end ptl_provision;~');
 
    procedure add_to_workspace(p_schema in varchar2) is
       l_result varchar2(4000);
+      l_call   varchar2(400) := 'apex_instance_admin.add_schema(p_workspace => ''' || co_workspace
+                                || ''', p_schema => ''' || p_schema || ''');';
    begin
-      l_result := run_job('apex_instance_admin.add_schema(p_workspace => ''' || co_workspace
-                          || ''', p_schema => ''' || p_schema || ''');');
+      l_result := run_job(l_call);
       if l_result is null or l_result <> co_ok then
+         g_failed_sql := sql_for_log('scheduler job: ' || l_call);
+         log_event(co_action_create, p_schema, 'ERROR', 'APEX workspace: ' || l_result || ' | SQL: ' || g_failed_sql);
          raise_application_error(co_err_apex, 'Adding ' || p_schema || ' to workspace ' || co_workspace || ' failed: '
             || l_result);
       end if;
+      log_event(co_action_create, p_schema, 'INFO', 'APEX workspace OK | SQL: scheduler job: ' || sql_for_log(l_call));
    end add_to_workspace;
 
    procedure remove_from_workspace(p_schema in varchar2) is
       l_result varchar2(4000);
+      l_call   varchar2(1000) := 'declare n pls_integer; begin select count(*) into n from apex_workspace_schemas s'
+                                 || ' where s.workspace_name = ''' || co_workspace || ''' and s.schema = '''
+                                 || p_schema || '''; if n > 0 then apex_instance_admin.remove_schema(p_workspace => '''
+                                 || co_workspace || ''', p_schema => ''' || p_schema || '''); end if; end;';
    begin
-      l_result := run_job('declare n pls_integer; begin select count(*) into n from apex_workspace_schemas s'
-                          || ' where s.workspace_name = ''' || co_workspace || ''' and s.schema = ''' || p_schema
-                          || '''; if n > 0 then apex_instance_admin.remove_schema(p_workspace => '''
-                          || co_workspace || ''', p_schema => ''' || p_schema || '''); end if; end;');
+      l_result := run_job(l_call);
       if l_result is null or l_result <> co_ok then
+         log_event(co_action_drop, p_schema, 'ERROR', 'APEX workspace: ' || l_result || ' | SQL: scheduler job: '
+                   || sql_for_log(l_call));
          raise_application_error(co_err_apex,
             'Removing ' || p_schema || ' from workspace ' || co_workspace || ' failed: ' || l_result);
       end if;
+      log_event(co_action_drop, p_schema, 'INFO', 'APEX workspace OK | SQL: scheduler job: ' || sql_for_log(l_call));
    end remove_from_workspace;
 
    -- ---------------------------------------------------------------- create
@@ -377,8 +412,14 @@ end ptl_provision;~');
    ) is
       l_schema  varchar2(128);
       l_created boolean := false;
-      l_step    varchar2(100);
+      l_step    varchar2(400);
       l_error   varchar2(4000);
+
+      procedure step(p_step in varchar2, p_sql in varchar2) is
+      begin
+         l_step := p_step;
+         run_step(co_action_create, l_schema, p_step, p_sql);
+      end step;
    begin
       l_schema := checked_schema(p_schema);
       if p_quota_mb is null or p_quota_mb < 1 or p_quota_mb > co_max_quota_mb then
@@ -388,47 +429,54 @@ end ptl_provision;~');
          raise_application_error(co_err_exists, 'Schema ' || l_schema || ' exists already.');
       end if;
       log_event(co_action_create, l_schema, 'START', 'quota ' || p_quota_mb || ' MB');
+      g_failed_sql := null;
       begin
-         l_step := 'create user';
-         execute immediate 'create user ' || l_schema || ' no authentication default tablespace ' || co_tablespace
-                           || ' quota ' || p_quota_mb || 'M on ' || co_tablespace;
+         -- privilege of #ROBOT#: CREATE USER (CREATE USER also gives the quota)
+         step('create user', 'create user ' || l_schema || ' no authentication default tablespace ' || co_tablespace
+                             || ' quota ' || p_quota_mb || 'M on ' || co_tablespace);
          l_created := true;
-         l_step := 'developer privileges';
-         execute immediate 'grant create session, create table, create view, create sequence, create procedure, '
-                           || 'create trigger, create type, create synonym, create materialized view, create job to '
-                           || l_schema;
-         l_step := 'proxy connect through ' || co_caller;
-         execute immediate 'alter user ' || l_schema || ' grant connect through ' || co_caller;
-         l_step := 'table APP_USERS';
-         execute immediate 'create table ' || l_schema || '.app_users (
-               user_name    varchar2(255 char) not null,
-               full_name    varchar2(200 char),
-               email        varchar2(320 char),
-               access_level varchar2(20 char) not null,
-               is_active    varchar2(1 char) default ''Y'' not null,
-               synced_on    timestamp with local time zone default systimestamp not null,
-               constraint app_users_pk primary key (user_name),
-               constraint app_users_level_ck check (access_level in (''APP_ADMIN'', ''APP_USER'')),
-               constraint app_users_active_ck check (is_active in (''Y'', ''N''))
-            )';
-         -- keys: DEFAULT_THEME (setting_value), LOGO_LIGHT and LOGO_DARK (blob_value with mime_type), others later
-         l_step := 'table APP_SETTINGS';
-         execute immediate 'create table ' || l_schema || '.app_settings (
-               setting_key   varchar2(100 char) not null,
-               setting_value varchar2(4000 char),
-               blob_value    blob,
-               mime_type     varchar2(100 char),
-               updated_on    timestamp with local time zone default systimestamp not null,
-               constraint app_settings_pk primary key (setting_key)
-            )';
-         l_step := 'grants to ' || co_caller;
-         execute immediate 'grant select, insert, update, delete on ' || l_schema || '.app_users to ' || co_caller;
-         execute immediate 'grant select, insert, update, delete on ' || l_schema || '.app_settings to ' || co_caller;
+         -- each privilege held WITH ADMIN OPTION
+         step('developer privileges', 'grant create session, create table, create view, create sequence, '
+                                      || 'create procedure, create trigger, create type, create synonym, '
+                                      || 'create materialized view, create job to ' || l_schema);
+         -- ALTER USER
+         step('proxy connect through ' || co_caller,
+              'alter user ' || l_schema || ' grant connect through ' || co_caller);
+         -- CREATE ANY TABLE for the table; CREATE ANY INDEX for the index of the primary key (made in the new schema);
+         -- the new schema's quota. Plain columns, a primary key and check constraints only: no comment, trigger,
+         -- identity column or sequence (they would need COMMENT ANY TABLE, CREATE ANY TRIGGER or CREATE ANY SEQUENCE).
+         step('table APP_USERS', 'create table ' || l_schema || '.app_users ('
+                                 || ' user_name varchar2(255 char) not null,'
+                                 || ' full_name varchar2(200 char),'
+                                 || ' email varchar2(320 char),'
+                                 || ' access_level varchar2(20 char) not null,'
+                                 || ' is_active varchar2(1 char) default ''Y'' not null,'
+                                 || ' synced_on timestamp with local time zone default systimestamp not null,'
+                                 || ' constraint app_users_pk primary key (user_name),'
+                                 || ' constraint app_users_level_ck'
+                                 || ' check (access_level in (''APP_ADMIN'', ''APP_USER'')),'
+                                 || ' constraint app_users_active_ck check (is_active in (''Y'', ''N'')))');
+         -- keys: DEFAULT_THEME (setting_value), LOGO_LIGHT and LOGO_DARK (blob_value with mime_type), others later.
+         -- Same privileges; the LOB segment and its index are made with the table.
+         step('table APP_SETTINGS', 'create table ' || l_schema || '.app_settings ('
+                                    || ' setting_key varchar2(100 char) not null,'
+                                    || ' setting_value varchar2(4000 char),'
+                                    || ' blob_value blob,'
+                                    || ' mime_type varchar2(100 char),'
+                                    || ' updated_on timestamp with local time zone default systimestamp not null,'
+                                    || ' constraint app_settings_pk primary key (setting_key))');
+         -- GRANT ANY OBJECT PRIVILEGE
+         step('grant APP_USERS to ' || co_caller,
+              'grant select, insert, update, delete on ' || l_schema || '.app_users to ' || co_caller);
+         step('grant APP_SETTINGS to ' || co_caller,
+              'grant select, insert, update, delete on ' || l_schema || '.app_settings to ' || co_caller);
+         -- APEX_ADMINISTRATOR_ROLE, in a scheduler job (CREATE JOB)
          l_step := 'APEX workspace ' || co_workspace;
          add_to_workspace(l_schema);
       exception
          when others then
-            l_error := substr(l_step || ': ' || sqlerrm, 1, 4000);
+            l_error := substr(l_step || ': ' || sqlerrm
+                              || case when g_failed_sql is not null then ' | SQL: ' || g_failed_sql end, 1, 1800);
             log_event(co_action_create, l_schema, 'ERROR', l_error);
             if l_created then
                begin
@@ -475,20 +523,19 @@ end ptl_provision;~');
                        || ' ''PACKAGE'', ''PROCEDURE'', ''FUNCTION'', ''SEQUENCE'', ''TYPE'')') = '0' then
             raise_application_error(co_err_invalid, l_object || ' is not an object of ' || co_caller || '.');
          end if;
-         begin
-            execute immediate 'create synonym ' || l_schema || '.' || l_object
-                              || ' for ' || co_caller || '.' || l_object;
+         -- an existing synonym is kept when it points to the same object; any other object of that name refuses
+         l_target := dict_value('select max(s.table_owner || ''.'' || s.table_name) from dba_synonyms s'
+                                || ' where s.owner = ''' || l_schema
+                                || ''' and s.synonym_name = ''' || l_object || '''');
+         if l_target is null then
+            -- CREATE ANY SYNONYM; ORA-00955 here means another kind of object has that name
+            run_step(co_action_synonym, l_schema, 'synonym ' || l_object,
+                     'create synonym ' || l_schema || '.' || l_object || ' for ' || co_caller || '.' || l_object);
             l_done := substr(l_done || case when l_done is not null then ', ' end || l_object, 1, 3900);
-         exception
-            when e_name_used then
-               l_target := dict_value('select max(s.table_owner || ''.'' || s.table_name) from dba_synonyms s'
-                                      || ' where s.owner = ''' || l_schema
-                                      || ''' and s.synonym_name = ''' || l_object || '''');
-               if l_target is null or l_target <> co_caller || '.' || l_object then
-                  raise_application_error(co_err_foreign, l_schema || '.' || l_object || ' exists already and is not '
-                     || 'a synonym for ' || co_caller || '.' || l_object || '.');
-               end if;
-         end;
+         elsif l_target <> co_caller || '.' || l_object then
+            raise_application_error(co_err_foreign, l_schema || '.' || l_object || ' exists already and is not '
+               || 'a synonym for ' || co_caller || '.' || l_object || '.');
+         end if;
       end loop;
       log_event(co_action_synonym, l_schema, co_ok, coalesce(l_done, '(all existed)'));
    exception
@@ -525,7 +572,8 @@ end ptl_provision;~');
             raise_application_error(co_err_foreign, l_schema || ' holds objects the robot did not make: ' || l_foreign);
          end if;
          remove_from_workspace(l_schema);
-         execute immediate 'drop user ' || l_schema || ' cascade';
+         -- DROP USER
+         run_step(co_action_drop, l_schema, 'drop user', 'drop user ' || l_schema || ' cascade');
       end if;
       log_event(co_action_drop, l_schema, co_ok, 'removed from workspace ' || co_workspace || ' and dropped');
    exception
@@ -630,6 +678,25 @@ declare
    l_info    clob;
    l_caller  varchar2(128);
    l_ws      varchar2(128);
+   l_mark    number;   -- last log_id of ptl_provision_log before this test
+
+   -- the robot's log lines of this test (every statement with its SQL text); dynamic, the table is the robot's
+   procedure print_log is
+      type t_text is table of varchar2(4000);
+      l_lines t_text;
+   begin
+      execute immediate 'select to_char(l.log_id) || '' '' || rpad(l.action_code, 16) || rpad(l.status_code, 6)'
+                        || ' || l.detail from ptl_provisioner.ptl_provision_log l'
+                        || ' where l.schema_name = :s and l.log_id > :m order by l.log_id'
+         bulk collect into l_lines using co_test, coalesce(l_mark, 0);
+      p('   robot log of this test (ptl_provisioner.ptl_provision_log):');
+      for i in 1 .. l_lines.count loop
+         p('      ' || l_lines(i));
+      end loop;
+   exception
+      when others then
+         p('   (the robot log could not be read: ' || sqlerrm || ')');
+   end print_log;
 
    procedure p(p_text in varchar2 default null) is
    begin
@@ -663,11 +730,13 @@ begin
    execute immediate 'begin :c := ptl_provisioner.ptl_provision.co_caller;'
                      || ' :w := ptl_provisioner.ptl_provision.co_workspace; end;'
       using out l_caller, out l_ws;
+   execute immediate 'select max(l.log_id) from ptl_provisioner.ptl_provision_log l' into l_mark;
 
-   -- a test schema left by an earlier failed run is removed first (only when the robot made it)
+   -- a test schema left by an earlier failed run is removed first, through the package (so only when the robot made
+   -- it; otherwise the package refuses and the self-test stops here with that message)
    select count(*) into l_count from dba_users d where d.username = co_test;
    if l_count > 0 then
-      l_step := 'remove the test schema of an earlier run';
+      l_step := 'remove the test schema ' || co_test || ' of an earlier run through the package';
       call_robot('drop_app_schema(:s)', co_test);
       p('   removed the test schema of an earlier run');
    end if;
@@ -702,12 +771,14 @@ begin
    call_robot('drop_app_schema(:s)', co_test);
    select count(*) into l_count from dba_users d where d.username = co_test;
    check_true(l_count = 0, 'test schema dropped again');
+   print_log;
    p('SELF-TEST OK');
 exception
    when others then
       dbms_application_info.set_client_info('PTL_SETUP:FAILED');
       p('SELF-TEST FAILED at step "' || l_step || '":');
       p('   ' || sqlerrm);
+      print_log;
       -- remove the test schema when the robot made it (best effort; the next run removes it otherwise)
       begin
          select count(*) into l_count from dba_users d where d.username = co_test;

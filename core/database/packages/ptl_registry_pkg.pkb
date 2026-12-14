@@ -198,7 +198,7 @@ create or replace package body ptl_registry_pkg is
       l_low  := to_number(regexp_substr(l_range, '^\s*(\d+)\s*-\s*(\d+)\s*$', 1, 1, null, 1));
       l_high := to_number(regexp_substr(l_range, '^\s*(\d+)\s*-\s*(\d+)\s*$', 1, 1, null, 2));
       if l_low is null or l_high is null or l_high < l_low then
-         refuse('The parameter ' || co_param_app_id_range || ' must be first-last, for example 1110-1199.');
+         refuse('The parameter ' || co_param_app_id_range || ' must be two numbers first-last, the lower one first.');
       end if;
       select min(r.n)
         into l_id
