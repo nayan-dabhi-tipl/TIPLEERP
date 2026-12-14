@@ -1,0 +1,825 @@
+page 32 (
+    name: Register application
+    alias: REGISTER-APP
+    title: Register application
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+        cssClasses: ptl-page-narrow
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        authorizationScheme: @ptl-module-admin
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+    comments {
+        comments: Phase 4 (D-170 to D-172). Admin Console page, Module Admin only; the registration is one call of ptl_registry_pkg.register_app (status, App Admin, theme, change log) plus the logos (ptl_admin_pkg).
+    }
+    javaScript {
+        fileUrls: #APP_FILES#ptl-access.1.12.0.min.js
+    }
+
+    region page-title (
+        name: Register application
+        type: staticContent
+        layout {
+            sequence: 1
+            slot: body
+        }
+        appearance {
+            template: @/hero
+            icon: fa-plus-circle
+            templateOptions: #DEFAULT#
+        }
+        source {
+            htmlCode:
+                ```html
+                Add a new application to the portal and name its App Admin
+                ```
+        }
+    )
+
+    region app (
+        name: Application
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+            cssClasses: ptl-card t-Form--stretchInputs
+        }
+    )
+
+    pageItem P32_APP_NAME (
+        type: textField
+        label {
+            label: Name
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @app
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+            maxLength: 200
+        }
+        help {
+            inlineHelpText: Shown on the portal tile. The schema name is planned from it.
+        }
+    )
+
+    pageItem P32_APP_CODE (
+        type: textField
+        label {
+            label: Short code
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @app
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+            maxLength: 30
+        }
+        help {
+            inlineHelpText: Unique: capital letters, digits and _, starting with a letter. Cannot be changed later.
+        }
+    )
+
+    pageItem P32_APP_GROUP_NAME (
+        type: textField
+        label {
+            label: Group (category)
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @app
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 100
+        }
+    )
+
+    pageItem P32_DESCRIPTION (
+        type: textarea
+        label {
+            label: Description
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            region: @app
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 1000
+        }
+    )
+
+    pageItem P32_ICON_CLASS (
+        type: textField
+        label {
+            label: Icon (Font APEX class)
+            alignment: left
+        }
+        default {
+            type: static
+            staticValue: fa-cube
+        }
+        layout {
+            sequence: 50
+            region: @app
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+            maxLength: 100
+        }
+        help {
+            inlineHelpText: For example fa-folder or fa-truck.
+        }
+    )
+
+    pageItem P32_COLOR_HEX (
+        type: colorPicker
+        label {
+            label: Colour
+            alignment: left
+        }
+        settings {
+            useDefaults: false
+            displayAs: nativeColorPicker
+        }
+        layout {
+            sequence: 60
+            region: @app
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        help {
+            inlineHelpText: The accent colour of the tile.
+        }
+    )
+
+    region tech (
+        name: Technical
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+            cssClasses: ptl-card t-Form--stretchInputs
+        }
+    )
+
+    pageItem P32_APEX_MODE (
+        type: radioGroup
+        label {
+            label: APEX application
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:Create automatically (after the one-time ADMIN setup);CREATE,Link an existing APEX application;LINK
+            displayNullValue: false
+        }
+        default {
+            type: static
+            staticValue: CREATE
+        }
+        layout {
+            sequence: 10
+            region: @tech
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P32_LINK_ALIAS (
+        type: selectList
+        label {
+            label: Existing APEX application
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select x.application_name || ' (' || x.application_id || ', ' || x.apex_app_alias || ')' as d,
+                       x.apex_app_alias as r
+                  from ptl_admin_apex_app_v x
+                 where x.app_code is null
+                   and not exists (select null from ptl_app a where a.apex_app_id = x.application_id)
+                 order by upper(x.application_name)
+                ```
+            displayNullValue: true
+            nullDisplayValue: Choose an application
+        }
+        layout {
+            sequence: 20
+            region: @tech
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+        }
+        help {
+            inlineHelpText: Applications of the workspace that no application uses yet. Its App ID and schema are taken over.
+        }
+    )
+
+    pageItem P32_TECH_APP_ID (
+        type: displayOnly
+        label {
+            label: App ID
+            alignment: left
+        }
+        settings {
+            sendOnPageSubmit: false
+        }
+        layout {
+            sequence: 30
+            region: @tech
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P32_TECH_SCHEMA (
+        type: displayOnly
+        label {
+            label: Schema name
+            alignment: left
+        }
+        settings {
+            sendOnPageSubmit: false
+        }
+        layout {
+            sequence: 40
+            region: @tech
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P32_TECH_ALIAS (
+        type: displayOnly
+        label {
+            label: APEX alias
+            alignment: left
+        }
+        settings {
+            sendOnPageSubmit: false
+        }
+        layout {
+            sequence: 50
+            region: @tech
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P32_CODE_MESSAGE (
+        type: displayOnly
+        settings {
+            sendOnPageSubmit: false
+        }
+        advanced {
+            cssClasses: ptl-field-error
+        }
+        layout {
+            sequence: 60
+            region: @tech
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region tech-note (
+        name: About the technical values
+        type: staticContent
+        layout {
+            sequence: 70
+            parentRegion: @tech
+            slot: subRegions
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+            cssClasses: ptl-note
+        }
+        source {
+            htmlCode:
+                ```html
+                The App ID is reserved when you register. The schema is created by the one-time ADMIN setup; until then the application waits with the status Registered.
+                ```
+        }
+    )
+
+    region admin (
+        name: App Admin
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+            cssClasses: ptl-card t-Form--stretchInputs
+        }
+    )
+
+    pageItem P32_ADMIN_EMAIL (
+        type: textField
+        label {
+            label: E-mail
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @admin
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+            maxLength: 320
+        }
+        help {
+            inlineHelpText: A known e-mail links the existing user (password untouched); a new e-mail creates the user.
+        }
+    )
+
+    pageItem P32_ADMIN_FOUND (
+        type: displayOnly
+        settings {
+            sendOnPageSubmit: false
+        }
+        layout {
+            sequence: 20
+            region: @admin
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P32_ADMIN_FULL_NAME (
+        type: textField
+        label {
+            label: Full name
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @admin
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 200
+        }
+    )
+
+    pageItem P32_ADMIN_PASSWORD (
+        type: textField
+        label {
+            label: Temporary password
+            alignment: left
+        }
+        sessionState {
+            storage: request
+        }
+        layout {
+            sequence: 40
+            region: @admin
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 128
+        }
+        help {
+            inlineHelpText: At least 8 characters with letters and a number. The App Admin must change it at the first sign-in.
+        }
+    )
+
+    button generate (
+        buttonName: GENERATE
+        label: Generate password
+        layout {
+            sequence: 10
+            region: @admin
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            action: definedByDynamicAction
+        }
+        advanced {
+            htmlDomId: ptl-generate
+        }
+    )
+
+    region look (
+        name: Look (optional)
+        type: staticContent
+        layout {
+            sequence: 40
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+            cssClasses: ptl-card t-Form--stretchInputs
+        }
+    )
+
+    pageItem P32_LOGO (
+        type: fileUpload
+        label {
+            label: Logo (light mode)
+            alignment: left
+        }
+        display {
+            displayAs: blockDropzone
+            dropzoneDesc: PNG, SVG, JPG or WebP up to 500 KB
+        }
+        storage {
+            type: appTempFiles
+            maxFileSize: 500
+        }
+        layout {
+            sequence: 10
+            region: @look
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+        }
+        help {
+            inlineHelpText: PNG, SVG, JPG or WebP up to 500 KB. Without a logo the icon is shown.
+        }
+    )
+
+    pageItem P32_LOGO_DARK (
+        type: fileUpload
+        label {
+            label: Logo for dark mode
+            alignment: left
+        }
+        display {
+            displayAs: blockDropzone
+            dropzoneDesc: PNG, SVG, JPG or WebP up to 500 KB
+        }
+        storage {
+            type: appTempFiles
+            maxFileSize: 500
+        }
+        layout {
+            sequence: 20
+            region: @look
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+        }
+        help {
+            inlineHelpText: Needs a light logo.
+        }
+    )
+
+    pageItem P32_THEME (
+        type: selectList
+        label {
+            label: Default theme
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select v.choice_label as d, v.choice_value as r
+                  from ptl_admin_theme_choice_v v
+                 order by v.display_seq, upper(v.choice_label)
+                ```
+            displayNullValue: true
+            nullDisplayValue: Portal default
+        }
+        layout {
+            sequence: 30
+            region: @look
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+        }
+        help {
+            inlineHelpText: The App Admin can change it later in App settings.
+        }
+    )
+
+    region gets (
+        name: What the new app gets
+        type: staticContent
+        layout {
+            sequence: 50
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+            cssClasses: ptl-card t-Form--stretchInputs
+        }
+    )
+
+    region gets-list (
+        name: What the new app gets list
+        type: plSqlDynamicContent
+        layout {
+            sequence: 10
+            parentRegion: @gets
+            slot: subRegions
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_registry_pkg.render_checklist;
+                end;
+                ```
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @gets
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            action: redirectThisApp
+            target: {
+                page: 30
+                clearCache: 30
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button register (
+        buttonName: REGISTER
+        label: Register application
+        layout {
+            sequence: 20
+            region: @gets
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    pageItem P32_NEW_CODE (
+        type: hidden
+        layout {
+            sequence: 90
+            region: @gets
+            slot: regionBody
+        }
+    )
+
+    process preview (
+        name: PREVIEW
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   apex_util.prn(p_clob   => ptl_registry_pkg.preview_json(
+                                                p_app_name   => apex_application.g_x01,
+                                                p_app_code   => apex_application.g_x02,
+                                                p_apex_mode  => apex_application.g_x03,
+                                                p_link_alias => apex_application.g_x04),
+                                 p_escape => false);
+                end;
+                ```
+        }
+        execution {
+            sequence: 5
+            point: ajaxCallback
+        }
+    )
+
+    process find-user (
+        name: FIND_USER
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   apex_util.prn(p_clob   => ptl_access_pkg.find_user_json(p_email => apex_application.g_x01),
+                                 p_escape => false);
+                end;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: ajaxCallback
+        }
+    )
+
+    process register (
+        name: Register application
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                declare
+                   l_code ptl_app.app_code%type;
+                begin
+                   l_code := ptl_registry_pkg.register_app(
+                      p_app_name        => :P32_APP_NAME,
+                      p_app_code        => :P32_APP_CODE,
+                      p_app_group_name  => :P32_APP_GROUP_NAME,
+                      p_description     => :P32_DESCRIPTION,
+                      p_icon_class      => :P32_ICON_CLASS,
+                      p_color_hex       => :P32_COLOR_HEX,
+                      p_apex_mode       => :P32_APEX_MODE,
+                      p_link_alias      => :P32_LINK_ALIAS,
+                      p_admin_email     => :P32_ADMIN_EMAIL,
+                      p_admin_full_name => :P32_ADMIN_FULL_NAME,
+                      p_admin_password  => :P32_ADMIN_PASSWORD,
+                      p_theme_value     => :P32_THEME
+                   );
+                   if :P32_LOGO is not null then
+                      ptl_admin_pkg.save_app_logo_upload(
+                         p_app_code     => l_code,
+                         p_variant_code => ptl_brand_pkg.co_variant_light,
+                         p_upload_name  => :P32_LOGO
+                      );
+                   end if;
+                   if :P32_LOGO_DARK is not null then
+                      ptl_admin_pkg.save_app_logo_upload(
+                         p_app_code     => l_code,
+                         p_variant_code => ptl_brand_pkg.co_variant_dark,
+                         p_upload_name  => :P32_LOGO_DARK
+                      );
+                   end if;
+                   :P32_NEW_CODE := l_code;
+                   apex_application.g_print_success_message := ptl_registry_pkg.next_step_message(p_app_code => l_code);
+                end;
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        serverSideCondition {
+            whenButtonPressed: @register
+        }
+    )
+
+    branch (
+        name: Open the new application
+        execution {
+            sequence: 10
+        }
+        behavior {
+            target: {
+                page: 31
+                clearCache: 31
+                items: {
+                    P31_APP_CODE: &P32_NEW_CODE.
+                }
+            }
+        }
+        serverSideCondition {
+            whenButtonPressed: @register
+        }
+    )
+
+    dynamicAction generate-password (
+        name: Generate a temporary password
+        execution {
+            sequence: 20
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @generate
+        }
+
+        action native-generate (
+            action: executeServerSideCode
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+            settings {
+                language: plsql
+                plsqlCode:
+                    ```plsql
+                    :P32_ADMIN_PASSWORD := ptl_access_pkg.generate_password;
+                    ```
+                itemsToReturn: P32_ADMIN_PASSWORD
+            }
+        )
+
+    )
+
+)

@@ -15,7 +15,7 @@ page 30 (
         formAutoComplete: false
     }
     comments {
-        comments: module-v1 STEP 5 (D-148). Admin Console page; every change goes through ptl_admin_pkg (validation, change log).
+        comments: module-v1 STEP 5 (D-148). Admin Console page; every change goes through ptl_admin_pkg (validation, change log). Phase 4 (D-170): status, App ID and schema; actions on the application page.
     }
 
     region page-title (
@@ -32,6 +32,47 @@ page 30 (
         }
     )
 
+    region filter (
+        name: Show
+        type: staticContent
+        layout {
+            sequence: 5
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+            cssClasses: ptl-card t-Form--stretchInputs
+        }
+    )
+
+    pageItem P30_STATUS (
+        type: selectList
+        label {
+            label: Status
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:Registered;REGISTERED,Provisioning;PROVISIONING,In setup;SETUP,Live;LIVE,Disabled;DISABLED,Archived;ARCHIVED,Failed;FAILED
+            displayNullValue: true
+            nullDisplayValue: All statuses
+        }
+        settings {
+            pageActionOnSelection: submitPage
+            executeValidations: false
+        }
+        layout {
+            sequence: 10
+            region: @filter
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+        }
+    )
+
     region apps (
         name: Applications
         type: interactiveReport
@@ -42,16 +83,18 @@ page 30 (
         appearance {
             template: @/standard
             templateOptions: #DEFAULT#
+            cssClasses: ptl-card
         }
         source {
             location: localDatabase
             type: sqlQuery
             sqlQuery:
                 ```sql
-                select v.app_code, v.app_name, v.app_group_name, v.apex_app_alias, v.link_status, v.icon_class, v.color_hex,
-                       v.display_seq, case v.is_active when 'Y' then 'Active' else 'Inactive' end as status_text,
-                       v.active_menu_count, v.role_count, v.user_count, v.app_admin_names
+                select v.app_code, v.app_name, v.status_code, v.status_label, v.apex_app_id, v.schema_name, v.app_admin_names,
+                       v.user_count, v.registered_on, v.status_message, v.app_group_name, v.apex_app_alias, v.link_status,
+                       v.active_menu_count, v.display_seq
                   from ptl_admin_app_v v
+                 where (:P30_STATUS is null or v.status_code = :P30_STATUS)
                 ```
         }
         link {
@@ -73,19 +116,6 @@ page 30 (
         }
 
 
-        column APP_CODE (
-            type: plainText
-            source {
-                dataType: STRING
-            }
-            heading {
-                heading: Code
-            }
-            layout {
-                sequence: 1
-            }
-        )
-
         column APP_NAME (
             type: plainText
             source {
@@ -95,89 +125,37 @@ page 30 (
                 heading: Name
             }
             layout {
-                sequence: 2
+                sequence: 1
             }
         )
 
-        column APP_GROUP_NAME (
+        column APP_CODE (
             type: plainText
             source {
                 dataType: STRING
             }
             heading {
-                heading: Group
+                heading: Code
+            }
+            layout {
+                sequence: 2
+            }
+        )
+
+        column STATUS_CODE (
+            type: hidden
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Status code
             }
             layout {
                 sequence: 3
             }
         )
 
-        column APEX_APP_ALIAS (
-            type: plainText
-            source {
-                dataType: STRING
-            }
-            heading {
-                heading: APEX alias
-            }
-            layout {
-                sequence: 4
-            }
-        )
-
-        column LINK_STATUS (
-            type: plainText
-            source {
-                dataType: STRING
-            }
-            heading {
-                heading: APEX application
-            }
-            layout {
-                sequence: 5
-            }
-        )
-
-        column ICON_CLASS (
-            type: plainText
-            source {
-                dataType: STRING
-            }
-            heading {
-                heading: Icon
-            }
-            layout {
-                sequence: 6
-            }
-        )
-
-        column COLOR_HEX (
-            type: plainText
-            source {
-                dataType: STRING
-            }
-            heading {
-                heading: Colour
-            }
-            layout {
-                sequence: 7
-            }
-        )
-
-        column DISPLAY_SEQ (
-            type: plainText
-            source {
-                dataType: NUMBER
-            }
-            heading {
-                heading: Order
-            }
-            layout {
-                sequence: 8
-            }
-        )
-
-        column STATUS_TEXT (
+        column STATUS_LABEL (
             type: plainText
             source {
                 dataType: STRING
@@ -186,46 +164,36 @@ page 30 (
                 heading: Status
             }
             layout {
-                sequence: 9
+                sequence: 4
+            }
+            columnFormatting {
+                htmlExpression: <span class="ptl-badge ptl-badge--#STATUS_CODE#">#STATUS_LABEL#</span>
             }
         )
 
-        column ACTIVE_MENU_COUNT (
+        column APEX_APP_ID (
             type: plainText
             source {
-                dataType: NUMBER
+                dataType: STRING
             }
             heading {
-                heading: Active menus
+                heading: App ID
             }
             layout {
-                sequence: 10
+                sequence: 5
             }
         )
 
-        column ROLE_COUNT (
+        column SCHEMA_NAME (
             type: plainText
             source {
-                dataType: NUMBER
+                dataType: STRING
             }
             heading {
-                heading: Roles
+                heading: Schema
             }
             layout {
-                sequence: 11
-            }
-        )
-
-        column USER_COUNT (
-            type: plainText
-            source {
-                dataType: NUMBER
-            }
-            heading {
-                heading: Users
-            }
-            layout {
-                sequence: 12
+                sequence: 6
             }
         )
 
@@ -238,7 +206,111 @@ page 30 (
                 heading: App Admins
             }
             layout {
+                sequence: 7
+            }
+        )
+
+        column USER_COUNT (
+            type: plainText
+            source {
+                dataType: NUMBER
+            }
+            heading {
+                heading: Users
+            }
+            layout {
+                sequence: 8
+            }
+        )
+
+        column REGISTERED_ON (
+            type: plainText
+            source {
+                dataType: DATE
+            }
+            heading {
+                heading: Registered on
+            }
+            layout {
+                sequence: 9
+            }
+        )
+
+        column STATUS_MESSAGE (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Next step
+            }
+            layout {
+                sequence: 10
+            }
+        )
+
+        column APP_GROUP_NAME (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Group
+            }
+            layout {
+                sequence: 11
+            }
+        )
+
+        column APEX_APP_ALIAS (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: APEX alias
+            }
+            layout {
+                sequence: 12
+            }
+        )
+
+        column LINK_STATUS (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: APEX application
+            }
+            layout {
                 sequence: 13
+            }
+        )
+
+        column ACTIVE_MENU_COUNT (
+            type: plainText
+            source {
+                dataType: NUMBER
+            }
+            heading {
+                heading: Active menus
+            }
+            layout {
+                sequence: 14
+            }
+        )
+
+        column DISPLAY_SEQ (
+            type: plainText
+            source {
+                dataType: NUMBER
+            }
+            heading {
+                heading: Order
+            }
+            layout {
+                sequence: 15
             }
         )
 
@@ -246,7 +318,7 @@ page 30 (
 
     button create (
         buttonName: CREATE
-        label: Add application
+        label: Register application
         layout {
             sequence: 10
             region: @apps
@@ -261,36 +333,11 @@ page 30 (
             type: standard
             action: redirectThisApp
             target: {
-                page: 31
-                clearCache: 31
+                page: 32
+                clearCache: 32
             }
             warnOnUnsavedChanges: doNotCheck
         }
-    )
-
-    dynamicAction apps-dialog-closed (
-        name: Refresh after dialog
-        execution {
-            sequence: 20
-        }
-        when {
-            event: apexafterclosedialog
-            selectionType: region
-            region: @apps
-        }
-
-        action native-refresh (
-            action: refresh
-            affectedElements {
-                selectionType: region
-                region: @apps
-            }
-            execution {
-                sequence: 10
-                fireOnInit: false
-            }
-        )
-
     )
 
 )

@@ -1384,3 +1384,26 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
   core/assets/js/{ptl-theme-switcher,ptl-theme-boot,ptl-access}.js, core/assets/dist/*, core/tools/build_admin_console.py,
   core/apex/ptl-{master,portal,starter,admin}/*, clients/dcm/apex/*/ (core-owned parts), samples/demo/apex/*/ (file
   names), docs/decision-log.md, docs/change-requests.md, docs/ui-standard.md, docs/work-log.md.
+
+## 2026-12-14 - Phase 4 (B1): application registration, status model, planned schema names
+
+- Development only (project lead's rule: no tests, demo check, suite R, upgrade proof, Lighthouse or lint runs).
+- Upgrade 0016 (core 1.9.0) applied on DEV with `upgrade_core.sh`: 10 scripts OK, 0 invalid objects, client data unchanged except the
+  declared APP_ID_RANGE row. Status model D-170 (virtual `status_code` over `lifecycle_code` and `is_active`, so no existing row was
+  updated: 13 DCM applications LIVE, 30 inactive rows DISABLED), schema and App ID planning D-171, linking an existing APEX application D-172.
+- New package `ptl_registry_pkg`; changed `ptl_access_pkg` (status in `has_app_access`, set-up application first in
+  `admin_app_or_default`), `ptl_portal_pkg` (status in the applications JSON), `ptl_portal_ui_pkg` (In setup badge, set-up banner, only
+  live applications counted), `ptl_shell_ui_pkg` (switcher badge), views `ptl_user_app_v`, `ptl_admin_app_v`.
+- Admin Console: new page 32 Register application; pages 30 and 31 reworked (CR-08); the e-mail lookup of `ptl-access.js` shared by
+  pages 75 and 32; display items filled by the script are not sent on submit (fixes a session state protection error, also P75_FOUND).
+- Assets: core 1.10.0, console 1.12.0, old files removed. Imported 1100, 1103, 1101, 1102 and the 13 DCM applications after
+  `sync_apps.py --apply` (all OK at the first attempt); demo application sources brought to 1.10.0, not imported.
+- Visual self-review only: screenshots at 1440 px and 390 px in `~/ptl-screenshots/phase-4/` (fixed: the tile badge squeezed the name,
+  an empty button bar, the status buttons on the phone). Temporary users ZZP4_1 / ZZP4_2 and the registered ZZP4_FLEET application removed;
+  row counts compared: no difference.
+- Files: core/database/upgrade/0016_app_registration_status.sql, core/database/packages/ptl_registry_pkg.pks/.pkb,
+  ptl_access_pkg.pks/.pkb, ptl_portal_pkg.pkb, ptl_portal_ui_pkg.pkb, ptl_shell_ui_pkg.pkb, core/database/ddl/views/ptl_user_app_v.sql,
+  ptl_admin_app_v.sql, core/database/VERSION, core/database/baseline/manifest.txt, core/tools/c06_allowlist.txt,
+  core/tools/build_admin_console.py, core/assets/{VERSION,ADMIN_VERSION}, core/assets/css/{portal,ptl-shell,ptl-admin}.css,
+  core/assets/js/ptl-access.js, core/assets/dist/*, core/apex/ptl-{master,portal,starter,admin}/*, clients/dcm/apex/*/ (core-owned parts),
+  samples/demo/apex/*/ (file names), docs/decision-log.md, docs/change-requests.md, docs/work-log.md.

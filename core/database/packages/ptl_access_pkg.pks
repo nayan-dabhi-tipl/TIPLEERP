@@ -34,7 +34,9 @@ create or replace package ptl_access_pkg is
    pragma exception_init(e_last_admin, -20614);
 
    -- ---------------------------------------------------------------- checks (Y or N)
-   -- Y when the active user may use the active application: through an active role or a ptl_app_user row
+   -- Y when the active user may use the application. LIVE: through an active role or a ptl_app_user row.
+   -- REGISTERED, PROVISIONING, SETUP, FAILED (Phase 4, D-170): only the Module Admin and its App Admins.
+   -- DISABLED, ARCHIVED: nobody.
    function has_app_access(
       p_user_name in ptl_user.user_name%type,
       p_app_code  in ptl_app.app_code%type

@@ -16,3 +16,6 @@ upgrade/0014_app_user_access.sql	c01-foreign-object	^on$
 # ptl_user_theme_pref; the audit triggers "for insert or update on ptl_..." are read as "update on".
 upgrade/0015_theme_levels_custom.sql	c01-foreign-object	^ptl_(user_theme_pref|user_custom_theme|app_theme)\.[a-z_]+$
 upgrade/0015_theme_levels_custom.sql	c01-foreign-object	^on$
+# 0016 (Phase 4, D-170): "comment on column ptl_app.<column>" and the trigger "update on ptl_app".
+upgrade/0016_app_registration_status.sql	c01-foreign-object	^ptl_app\.[a-z_]+$
+upgrade/0016_app_registration_status.sql	c01-foreign-object	^on$

@@ -125,7 +125,8 @@ create or replace package body ptl_shell_ui_pkg is
                 ua.app_name,
                 ua.app_alias,
                 ua.home_page_alias,
-                ua.icon_class
+                ua.icon_class,
+                ua.in_setup
            from ptl_user_app_v ua
           order by ua.app_seq
       ) loop
@@ -134,7 +135,11 @@ create or replace package body ptl_shell_ui_pkg is
                || case when a.app_code = p_app_code then ' aria-current="true"' end || '>'
                || coalesce(ptl_brand_pkg.get_app_logo_html(p_app_code => a.app_code, p_alt => null,
                                                            p_class => 'ptl-amenu-icon'), icon(a.icon_class))
-               || '<span>' || esc(a.app_name) || '</span></a></li>');
+               || '<span>' || esc(a.app_name) || '</span>'
+               -- Phase 4 (D-170): an application in set-up, seen only by the Module Admin and its App Admins
+               || case when a.in_setup = co_yes
+                       then '<span class="ptl-setup-badge">' || esc(ptl_registry_pkg.co_label_in_setup) || '</span>'
+                  end || '</a></li>');
       end loop;
       htp.p('</ul></div>');
    end render_switcher;

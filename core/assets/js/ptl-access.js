@@ -1,12 +1,14 @@
 /* ptl-access.js - Admin Console pages of Phase C (D-166), Fix C-1. No inline code: loaded as a static file by the
-   pages User app access (P73) and Users of my app (P75) only.
+   pages User app access (P73), Users of my app (P75) and Register application (P32) only.
    1. User app access: picking a user loads the access of that user with the Ajax callback LOAD_USER_ACCESS (no page
       reload): summary row (initials, name, user name, e-mail, status badge, application count, a warning for an
       inactive or locked user), the two Comboboxes with count badges, and the read-only role applications. Changing to
       another user with unsaved changes asks first (in-page dialog); Cancel there puts the previous user back.
    2. Users of my app: the e-mail of the Add user form is looked up with the Ajax callback FIND_USER (no page reload):
       a known e-mail shows "Found: <name> - access will be linked", a new one shows Full name, Temporary password and
-      Generate. */
+      Generate.
+   3. Register application (Phase 4, D-170 to D-172): live preview of App ID, schema name and alias (PREVIEW), and
+      the same e-mail lookup for the App Admin. */
 (function () {
    'use strict';
 
@@ -250,57 +252,123 @@
       load(apex.item(P73.user).getValue());
    }
 
-   // ---------------------------------------------------------------- 2 Users of my app (P75)
-   var P75 = {
-      email: 'P75_EMAIL', found: 'P75_FOUND', name: 'P75_FULL_NAME', password: 'P75_TEMP_PASSWORD',
-      generate: 'ptl-generate'
-   };
-
-   function newUserFields(on) {
-      apex.item(P75.name)[on ? 'show' : 'hide']();
-      apex.item(P75.password)[on ? 'show' : 'hide']();
-      show(P75.generate, on);
-   }
-
-   function foundField(name) {
-      if (name) {
-         apex.item(P75.found).setValue('Found: ' + name + ' - access will be linked', null, true);
-         apex.item(P75.found).show();
-      } else {
-         apex.item(P75.found).setValue('', null, true);
-         apex.item(P75.found).hide();
+   // ---------------------------------------------------------------- 2 Users of my app (P75), App Admin of P32
+   // The e-mail lookup of a user form; Phase 4: the same lookup serves the App Admin card of Register application.
+   function emailLookup(cfg) {
+      function newUserFields(on) {
+         apex.item(cfg.name)[on ? 'show' : 'hide']();
+         apex.item(cfg.password)[on ? 'show' : 'hide']();
+         show(cfg.generate, on);
       }
-   }
 
-   function lookup() {
-      var email = (apex.item(P75.email).getValue() || '').trim();
-      if (!email) {
-         foundField(null);
-         newUserFields(false);
-         return;
+      function foundField(name) {
+         if (name) {
+            apex.item(cfg.found).setValue('Found: ' + name + ' - access will be linked', null, true);
+            apex.item(cfg.found).show();
+         } else {
+            apex.item(cfg.found).setValue('', null, true);
+            apex.item(cfg.found).hide();
+         }
       }
-      apex.server.process('FIND_USER', { x01: email }, { dataType: 'json' })
-         .done(function (data) {
-            var name = data && data.name;
-            foundField(name);
-            newUserFields(!name);
-         })
-         .fail(function () {
+
+      function lookup() {
+         var email = (apex.item(cfg.email).getValue() || '').trim();
+         if (!email) {
             foundField(null);
-            newUserFields(true);
-         });
+            newUserFields(false);
+            return;
+         }
+         apex.server.process('FIND_USER', { x01: email }, { dataType: 'json' })
+            .done(function (data) {
+               var name = data && data.name;
+               foundField(name);
+               newUserFields(!name);
+            })
+            .fail(function () {
+               foundField(null);
+               newUserFields(true);
+            });
+      }
+
+      if (!document.getElementById(cfg.email)) { return; }
+      apex.jQuery('#' + cfg.email).on('change', lookup);
+      lookup();
    }
 
    function initP75() {
-      if (!document.getElementById(P75.email)) { return; }
-      apex.jQuery('#' + P75.email).on('change', lookup);
-      lookup();
+      emailLookup({
+         email: 'P75_EMAIL', found: 'P75_FOUND', name: 'P75_FULL_NAME', password: 'P75_TEMP_PASSWORD',
+         generate: 'ptl-generate'
+      });
+   }
+
+   // ---------------------------------------------------------------- 3 Register application (P32, Phase 4)
+   // The Technical card is a live preview (Ajax callback PREVIEW, no page reload): App ID, schema name and APEX alias
+   // follow the name and the short code as they are typed, or come from the linked APEX application.
+   var P32 = {
+      name: 'P32_APP_NAME', code: 'P32_APP_CODE', mode: 'P32_APEX_MODE', link: 'P32_LINK_ALIAS',
+      appId: 'P32_TECH_APP_ID', schema: 'P32_TECH_SCHEMA', alias: 'P32_TECH_ALIAS', message: 'P32_CODE_MESSAGE'
+   };
+   var previewTimer = null;
+
+   function setDisplay(id, value) {
+      apex.item(id).setValue(value === null || value === undefined || value === '' ? '-' : String(value), null, true);
+   }
+
+   function preview() {
+      var mode = apex.item(P32.mode).getValue() || 'CREATE';
+      apex.item(P32.link)[mode === 'LINK' ? 'show' : 'hide']();
+      apex.server.process('PREVIEW', {
+         x01: apex.item(P32.name).getValue(), x02: apex.item(P32.code).getValue(),
+         x03: mode, x04: mode === 'LINK' ? apex.item(P32.link).getValue() : ''
+      }, { dataType: 'json' })
+         .done(function (data) {
+            setDisplay(P32.appId, data.appId);
+            setDisplay(P32.schema, data.schema);
+            setDisplay(P32.alias, data.alias);
+            apex.item(P32.message).setValue(data.codeMessage || '', null, true);
+            apex.item(P32.message)[data.codeMessage ? 'show' : 'hide']();
+         })
+         .fail(function () {
+            setDisplay(P32.appId, null);
+            setDisplay(P32.schema, null);
+            setDisplay(P32.alias, null);
+         });
+   }
+
+   function schedulePreview() {
+      window.clearTimeout(previewTimer);
+      previewTimer = window.setTimeout(preview, 300);
+   }
+
+   function upperCode() {
+      var input = document.getElementById(P32.code);
+      var start = input.selectionStart;
+      var value = input.value.toUpperCase();
+      if (value !== input.value) {
+         input.value = value;
+         input.setSelectionRange(start, start);
+      }
+      schedulePreview();
+   }
+
+   function initP32() {
+      if (!document.getElementById(P32.name)) { return; }
+      apex.jQuery('#' + P32.name).on('input', schedulePreview);
+      apex.jQuery('#' + P32.code).on('input', upperCode);
+      apex.jQuery('#' + P32.mode + ', #' + P32.link).on('change', preview);
+      emailLookup({
+         email: 'P32_ADMIN_EMAIL', found: 'P32_ADMIN_FOUND', name: 'P32_ADMIN_FULL_NAME',
+         password: 'P32_ADMIN_PASSWORD', generate: 'ptl-generate'
+      });
+      preview();
    }
 
    function init() {
       if (!window.apex || !apex.item) { return; }
       initP73();
       initP75();
+      initP32();
    }
 
    // apexreadyend: after APEX has initialised the page items (Combobox, Popup LOV)

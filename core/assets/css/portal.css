@@ -244,3 +244,9 @@ body.ptl-portal main.t-Body-contentInner{height:100%;min-height:0;overflow:hidde
 .ptl-portal img.i{object-fit:contain;padding:0;border-radius:3px}
 .ptl-portal img.i.ptl-plate-d{background:white}
 html[data-ptl-mode="dark"] .ptl-portal .aic.has-logo:has(img.ptl-plate-d){background:white}
+/* Phase 4 (D-170): an application in set-up (seen only by the Module Admin and its App Admins) */
+.ptl-portal .tile:has(.ptl-setup-badge){position:relative}
+.ptl-portal .tile .ptl-setup-badge{position:absolute;top:12px;right:10px;display:inline-block;padding:1px 8px;border-radius:9px;font-size:11px;font-weight:600;line-height:16px;white-space:nowrap;background:var(--ptl-accbg);color:var(--ptl-acc);border:1px solid var(--ptl-acc)}
+.ptl-portal .ptl-setup-banner{display:flex;gap:10px;align-items:flex-start;margin:0 0 12px;padding:10px 14px;border-radius:12px;border:1px solid var(--ptl-acc);background:var(--ptl-accbg);color:var(--ptl-ink);font-size:14px;line-height:1.45}
+.ptl-portal .ptl-setup-banner>.fa{color:var(--ptl-acc);margin-top:3px}
+.ptl-portal .ptl-setup-banner a{color:var(--ptl-acc);font-weight:600}

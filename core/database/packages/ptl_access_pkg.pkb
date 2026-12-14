@@ -190,6 +190,8 @@ create or replace package body ptl_access_pkg is
       p_app_code  in ptl_app.app_code%type
    ) return varchar2 is
       l_result varchar2(1 char);
+      -- Phase 4 (D-170): an application in set-up is open only to the Module Admin and its App Admins
+      l_module_admin varchar2(1 char) := is_module_admin(p_user_name => p_user_name);
    begin
       select case
                 when exists (
@@ -199,24 +201,36 @@ create or replace package body ptl_access_pkg is
                        on a.app_code = p_app_code
                     where u.user_name = upper(p_user_name)
                       and u.is_active = co_yes
-                      and a.is_active = co_yes
-                      and (exists (
-                              select null
-                                from ptl_user_role ur
-                                join ptl_role r
-                                  on r.id = ur.role_id
-                                join ptl_role_app ra
-                                  on ra.role_id = r.id
-                               where ur.user_id = u.id
-                                 and r.is_active = co_yes
-                                 and ra.app_id = a.id
-                           )
-                           or exists (
-                              select null
-                                from ptl_app_user au
-                               where au.user_id = u.id
-                                 and au.app_id = a.id
-                           ))
+                      and ((a.status_code = ptl_registry_pkg.co_status_live
+                            and (exists (
+                                    select null
+                                      from ptl_user_role ur
+                                      join ptl_role r
+                                        on r.id = ur.role_id
+                                      join ptl_role_app ra
+                                        on ra.role_id = r.id
+                                     where ur.user_id = u.id
+                                       and r.is_active = co_yes
+                                       and ra.app_id = a.id
+                                 )
+                                 or exists (
+                                    select null
+                                      from ptl_app_user au
+                                     where au.user_id = u.id
+                                       and au.app_id = a.id
+                                 )))
+                           or (a.status_code in (ptl_registry_pkg.co_status_registered,
+                                                 ptl_registry_pkg.co_status_provisioning,
+                                                 ptl_registry_pkg.co_status_setup,
+                                                 ptl_registry_pkg.co_status_failed)
+                               and (l_module_admin = co_yes
+                                    or exists (
+                                       select null
+                                         from ptl_app_user au
+                                        where au.user_id = u.id
+                                          and au.app_id = a.id
+                                          and au.access_level = co_level_admin
+                                    ))))
                 ) then co_yes
                 else co_no
              end
@@ -590,7 +604,10 @@ create or replace package body ptl_access_pkg is
       if p_app_code is not null and is_app_admin(p_user_name => p_user_name, p_app_code => p_app_code) = co_yes then
          return upper(p_app_code);
       end if;
-      select min(a.app_code) keep (dense_rank first order by upper(a.app_name), a.app_code)
+      -- Phase 4 (4.4): an application in set-up first, so the landing banner opens the application to finish
+      select min(a.app_code) keep (dense_rank first order by case when a.status_code = ptl_registry_pkg.co_status_live
+                                                                  then 1 else 0 end,
+                                                             upper(a.app_name), a.app_code)
         into l_app
         from ptl_app a
        where a.is_active = co_yes

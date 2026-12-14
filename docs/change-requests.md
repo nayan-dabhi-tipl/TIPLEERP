@@ -6,6 +6,7 @@ A change request does not change code until its status is **Confirmed**; the dec
 | Id | Date | From | Title | Status | Planned |
 |---|---|---|---|---|---|
 | CR-07 | 2026-12-12 | Project lead | Phase D: the theme picker previews and saves only on Apply; APEX Universal Theme styles and the user's own themes as choices; a default theme per application with an App Admin switch for the user's choice | **CONFIRMED and BUILT 2026-12-12 (D-167, D-168, D-169)** | Phase D (after Phase C) |
+| CR-08 | 2026-12-14 | Project lead | Phase 4: application registration with a status model; new applications only through Register application; the application form becomes the application page with its status actions | **CONFIRMED and BUILT 2026-12-14 (D-170, D-171, D-172)** | Phase 4 (after Phase D) |
 | CR-05 | 2026-12-12 | Project lead | Small fix 1: multi-select Combobox (chips) instead of the shuttles on the role and user forms of the Admin Console | **CONFIRMED and BUILT 2026-12-12**; tested by the project lead in the browser | Small fix after Phase A |
 | CR-06 | 2026-12-12 | Project lead | Phase C: application access in two levels (App Admin / App User) by direct grant besides the legacy roles; User app access screen; App Admin scope in the Admin Console (Users of my app); Admin Console tile also for App Admins. Changes the closed module-v1 Admin Console and the access rule of the portal (D-166) | **CONFIRMED and BUILT 2026-12-12**; to be tested by the project lead in the browser | Phase C |
 | CR-04 | 2026-12-12 | Project lead | Phase A: Admin Console menu in groups; one sign-in background picture per layout (also on phones) | **CONFIRMED and BUILT 2026-12-12 (D-164, D-165)**; tested by the project lead in the browser | Phase A (after module-v2b) |
@@ -225,3 +226,20 @@ Upgrade 0015 (core 1.8.0): `ptl_user_theme_pref` gets `apex_style_code` and `cus
 files are version 1.9.0 (theme drawer, boot script, `ptl-ut.css`), the console files 1.10.0. New application processes PTL_THEME_CUSTOM and
 PTL_THEME_STYLE in the master, subscribed by the portal, the starter (and so the console and every business application).
 
+## CR-08 - Application registration and status model
+
+### Request and decision
+The project lead's Phase 4 (B1) brief (2026-12-14, rules agreed 2026-12-12): only the Module Admin registers applications; no application reaches
+the portal without registration; an application in set-up is seen only by its admins; the schema ERP_<NAME> is planned now and created in phase 7.
+
+### What changed
+- Upgrade 0016 (core 1.9.0): `ptl_app` gets `lifecycle_code`, virtual `status_code`, `status_message`, `apex_app_id`, `schema_name`,
+  `registered_by/on`, `live_by/on`; trigger `ptl_app_status_biu`; parameter APP_ID_RANGE. No existing row changed (D-170).
+- New package `ptl_registry_pkg` (status constants, planning, registration, status actions, phase 7 stub). `ptl_access_pkg.has_app_access`
+  applies the status; tiles and switcher show In setup; the landing page shows a set-up banner to admins of applications in set-up.
+- Admin Console (assets 1.12.0): new page 32 Register application (group Applications); page 30 shows status, App ID, schema, App Admins,
+  users, registered on, next step and a status filter, and its button "Register application" replaces "Add application"; page 31 changes from
+  a modal dialog to a normal page with a Status card (badge, next step, App ID, schema) and the actions Go live, Enable, Retry setup, Disable,
+  Archive, Users of this app, App settings; Save is offered only for an existing application, Active only for a live or disabled one.
+  `ptl_admin_pkg.save_app` itself still creates rows (used by the existing admin tests and tools).
+- Core static files 1.10.0 (badge and banner in `portal.css` and `ptl-shell.css`); the 13 DCM applications synced and imported.

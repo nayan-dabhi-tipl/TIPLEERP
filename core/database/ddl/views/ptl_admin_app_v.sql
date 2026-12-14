@@ -2,6 +2,7 @@
 -- view : ptl_admin_app_v
 -- Applications with their APEX link state, menus, roles, users and App Admins.
 -- Phase C (D-166): users = role access UNION direct access (ptl_app_user).
+-- Phase 4 (D-170, D-171): status, planned schema, reserved or linked APEX application id, registration dates.
 -- Admin Console (module-v1 STEP 5, D-148). Read only; changes go through ptl_admin_pkg.
 -- ====================================================================================================
 create or replace view ptl_admin_app_v as
@@ -16,7 +17,15 @@ select a.app_code,
        a.display_seq,
        a.is_active,
        a.row_version,
-       x.application_id as apex_app_id,
+       a.status_code,
+       ptl_registry_pkg.status_label(a.status_code) as status_label,
+       a.status_message,
+       a.schema_name,
+       coalesce(a.registered_on, a.created_at) as registered_on,
+       coalesce(a.registered_by, a.created_by) as registered_by,
+       a.live_on,
+       coalesce(a.apex_app_id, x.application_id) as apex_app_id,
+       case when x.application_id is null then 'N' else 'Y' end as apex_exists,
        x.application_name as apex_app_name,
        case when x.application_id is null then 'Coming soon' else 'Linked' end as link_status,
        (select count(*) from ptl_menu m where m.app_id = a.id) as menu_count,
@@ -44,4 +53,5 @@ select a.app_code,
        a.updated_at
   from ptl_app a
   left join apex_applications x
-    on upper(x.alias) = a.apex_app_alias;
+    on x.application_id = a.apex_app_id
+    or (a.apex_app_id is null and upper(x.alias) = a.apex_app_alias);

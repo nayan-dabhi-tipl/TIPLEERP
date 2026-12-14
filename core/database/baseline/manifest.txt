@@ -84,6 +84,8 @@ INSTALL	code	packages/ptl_brand_pkg.pkb
 INSTALL	code	packages/ptl_shell_pkg.pkb
 # module-v2 PART C1: the core flows call the hook points (ptl_hook_pkg), so these bodies come after it
 # Phase C (D-166): the one access check (role access UNION ptl_app_user of 0014); the portal and admin bodies call it
+# Phase 4 (D-170): the status constants of ptl_registry_pkg are read by the access check, the tiles and the switcher
+INSTALL	code	packages/ptl_registry_pkg.pks
 INSTALL	code	packages/ptl_access_pkg.pks
 INSTALL	code	packages/ptl_access_pkg.pkb
 # Phase D (D-169): the theme body checks the App Admin of an application (ptl_access_pkg) for its default theme
@@ -113,5 +115,7 @@ INSTALL	code	ddl/views/ptl_admin_signin_layout_v.sql
 INSTALL	code	ddl/views/ptl_admin_app_user_v.sql
 # Phase D (D-169): the default theme choices of an application (TIPL themes and APEX styles)
 INSTALL	code	ddl/views/ptl_admin_theme_choice_v.sql
+# Phase 4 (D-170 to D-172): registration; calls ptl_access_pkg and ptl_theme_pkg, reads ptl_admin_app_v
+INSTALL	code	packages/ptl_registry_pkg.pkb
 INSTALL	code	packages/ptl_admin_pkg.pks
 INSTALL	code	packages/ptl_admin_pkg.pkb

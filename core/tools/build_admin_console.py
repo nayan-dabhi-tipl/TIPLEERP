@@ -335,9 +335,11 @@ PAGE_AUTH = {1: None, 75: 'ptl-app-admin', 76: 'ptl-app-admin', 77: 'ptl-app-adm
 # UI fix 1: icon and subtitle of the page heading (Hero region) of every normal page (docs/ui-standard.md)
 PAGE_ICON = {1: 'fa-dashboard', 10: 'fa-image', 11: 'fa-sign-in', 20: 'fa-paint-brush', 21: 'fa-palette',
              30: 'fa-cubes', 40: 'fa-bars', 42: 'fa-refresh', 50: 'fa-tags', 60: 'fa-key', 70: 'fa-user',
-             73: 'fa-user-plus', 75: 'fa-users', 77: 'fa-gear', 80: 'fa-sliders', 85: 'fa-toggle-on', 87: 'fa-plug', 90: 'fa-history'}
-NARROW_PAGES = {73, 75, 77}
-PAGE_SUBTITLE = {73: 'Give one user access to many applications',
+             31: 'fa-cube', 32: 'fa-plus-circle', 73: 'fa-user-plus', 75: 'fa-users', 77: 'fa-gear', 80: 'fa-sliders', 85: 'fa-toggle-on', 87: 'fa-plug', 90: 'fa-history'}
+NARROW_PAGES = {31, 32, 73, 75, 77}
+PAGE_SUBTITLE = {31: 'Status, details and logo of one application',
+                 32: 'Add a new application to the portal and name its App Admin',
+                 73: 'Give one user access to many applications',
                  75: 'Add the users of your application and set their level',
                  77: 'The default theme of your application and whether users may choose their own'}
 
@@ -410,6 +412,33 @@ def multi_combobox(name, label, reg, seq, sql, src):
 def switch(name, label, reg, seq, src=None, help_text=None):
     return item(name, 'switch', label, reg, seq, block('settings', 'useDefaults: false\nonValue: Y\nonLabel: Yes\noffValue: N\noffLabel: No'),
                 template='@/optional', source=src, help_text=help_text)
+
+
+def dom_id(comp, dom):
+    """adds advanced { htmlDomId } to a region (before its closing parenthesis)"""
+    return comp[:comp.rindex(')')] + ind(block('advanced', f'htmlDomId: {dom}'), 4) + '\n)'
+
+
+def with_css(comp, css):
+    """adds cssClasses to the first appearance block of a component (UI fix 1: ptl-card, t-Form--stretchInputs)"""
+    a = comp.index('    appearance {')
+    b = comp.index('\n    }', a)
+    return comp[:b] + f'\n        cssClasses: {css}' + comp[b:]
+
+
+def card(rid, name, seq, css='', dom=None, parent=None, opts=None, template='@/standard'):
+    """a Standard region used as a card: stretched form fields, centred to the console content width"""
+    tmpl = ('[\n    #DEFAULT#\n' + ''.join(f'    {o}\n' for o in opts) + ']') if opts else '#DEFAULT#'
+    comp = with_css(region(rid, name, 'staticContent', seq, template=template, parent=parent, tmpl_opts=tmpl),
+                    ('ptl-card t-Form--stretchInputs ' + css).strip())
+    return dom_id(comp, dom) if dom else comp
+
+
+def section(rid, name, seq, parent, dom):
+    """a section inside a card: Standard region without decoration, its buttons in the header (copy, edit slots)"""
+    comp = with_css(region(rid, name, 'staticContent', seq, parent=parent,
+                           tmpl_opts='[\n    #DEFAULT#\n    t-Region--noUI\n]'), 'ptl-section t-Form--stretchInputs')
+    return dom_id(comp, dom)
 
 
 # ------------------------------------------------------------------ pages
@@ -777,62 +806,125 @@ comps += [
 pages['p00021-theme-customizer.apx'] = page(21, 'Theme customizer', 'THEME-CUSTOMIZER', 'Theme customizer', comps,
                                             comment=CMT + ' 26 colour items P21_<TOKEN_CODE>; shipped themes read only.')
 
-# 30 Applications (5c)
+# 30 Applications (5c). Phase 4 (D-170): status badge, App ID, schema, a status filter; new applications only through
+# Register application (32); every row opens the application page (31) with its status actions.
+P = 'P30_'
+STATUS_PAIRS = [('Registered', 'REGISTERED'), ('Provisioning', 'PROVISIONING'), ('In setup', 'SETUP'), ('Live', 'LIVE'),
+                ('Disabled', 'DISABLED'), ('Archived', 'ARCHIVED'), ('Failed', 'FAILED')]
 pages['p00030-applications.apx'] = page(30, 'Applications', 'APPLICATIONS', 'Applications', [
-    ir('apps', 'Applications', 10,
-       'select v.app_code, v.app_name, v.app_group_name, v.apex_app_alias, v.link_status, v.icon_class, v.color_hex,\n'
-       '       v.display_seq, case v.is_active when \'Y\' then \'Active\' else \'Inactive\' end as status_text,\n'
-       '       v.active_menu_count, v.role_count, v.user_count, v.app_admin_names\n  from ptl_admin_app_v v',
-       [('APP_CODE', 'Code', 'text'), ('APP_NAME', 'Name', 'text'), ('APP_GROUP_NAME', 'Group', 'text'),
-        ('APEX_APP_ALIAS', 'APEX alias', 'text'), ('LINK_STATUS', 'APEX application', 'text'),
-        ('ICON_CLASS', 'Icon', 'text'), ('COLOR_HEX', 'Colour', 'text'), ('DISPLAY_SEQ', 'Order', 'text'),
-        ('STATUS_TEXT', 'Status', 'text'), ('ACTIVE_MENU_COUNT', 'Active menus', 'text'), ('ROLE_COUNT', 'Roles', 'text'),
-        ('USER_COUNT', 'Users', 'text'), ('APP_ADMIN_NAMES', 'App Admins', 'text')],
-       link=(31, {'P31_APP_CODE': 'APP_CODE'})),
-    button('create', 'Add application', 'apps', 10, slot='rightOfInteractiveReportSearchBar', hot=True,
-           action='redirect', target_page=31),
-    refresh_da('apps'),
-], comment=CMT)
+    card('filter', 'Show', 5),
+    item(P + 'STATUS', 'selectList', 'Status', 'filter', 10, lov_static(STATUS_PAIRS, 'All statuses'),
+         block('settings', 'pageActionOnSelection: submitPage\nexecuteValidations: false'), template='@/optional-above'),
+    with_css(ir('apps', 'Applications', 10,
+       'select v.app_code, v.app_name, v.status_code, v.status_label, v.apex_app_id, v.schema_name, v.app_admin_names,\n'
+       '       v.user_count, v.registered_on, v.status_message, v.app_group_name, v.apex_app_alias, v.link_status,\n'
+       '       v.active_menu_count, v.display_seq\n  from ptl_admin_app_v v\n'
+       ' where (:P30_STATUS is null or v.status_code = :P30_STATUS)',
+       [('APP_NAME', 'Name', 'text'), ('APP_CODE', 'Code', 'text'), ('STATUS_CODE', 'Status code', 'hidden'),
+        ('STATUS_LABEL', 'Status', ('badge', 'STATUS_CODE')), ('APEX_APP_ID', 'App ID', 'text'),
+        ('SCHEMA_NAME', 'Schema', 'text'), ('APP_ADMIN_NAMES', 'App Admins', 'text'), ('USER_COUNT', 'Users', 'text'),
+        ('REGISTERED_ON', 'Registered on', 'text'), ('STATUS_MESSAGE', 'Next step', 'text'),
+        ('APP_GROUP_NAME', 'Group', 'text'), ('APEX_APP_ALIAS', 'APEX alias', 'text'),
+        ('LINK_STATUS', 'APEX application', 'text'), ('ACTIVE_MENU_COUNT', 'Active menus', 'text'),
+        ('DISPLAY_SEQ', 'Order', 'text')],
+       link=(31, {'P31_APP_CODE': 'APP_CODE'})), 'ptl-card'),
+    button('create', 'Register application', 'apps', 10, slot='rightOfInteractiveReportSearchBar', hot=True,
+           action='redirect', target_page=32),
+], comment=CMT + ' Phase 4 (D-170): status, App ID and schema; actions on the application page.')
 
+
+def redirect_with_items(btn, page_no, items):
+    """a redirect button whose target sets page items (Phase 4)"""
+    it = '\n'.join(f'                {k}: {v}' for k, v in items.items())
+    old = f'target: {{\n            page: {page_no}\n            clearCache: {page_no}\n        }}'
+    assert old in btn
+    return btn.replace(old, f'target: {{\n            page: {page_no}\n            clearCache: {page_no}\n'
+                            f'            items: {{\n{it}\n            }}\n        }}')
+
+
+def status_is(*codes):
+    """server-side condition: the status of the application on page 31 is one of the codes (ptl_registry_pkg)"""
+    lst = ', '.join(f'ptl_registry_pkg.co_status_{c}' for c in codes)
+    return cond_expr(f':P31_STATUS_CODE in ({lst})')
+
+
+# 31 Application (Phase 4: a normal page, the detail of one application): the status card with the status actions,
+# the details form (edit only: new applications come from Register application, 4.5) and the logo.
 P = 'P31_'
+STATUS_ACTIONS = [  # button id, label, action constant, slot, hot, danger, confirm, statuses, success
+    ('go_live', 'Go live', 'go_live', 'create', True, False, None, ('setup',),
+     'The application is live: every user with access sees it now.'),
+    ('enable', 'Enable', 'enable', 'create', True, False, None, ('disabled',), 'Application enabled.'),
+    ('retry', 'Retry setup', 'retry', 'create', True, False, None, ('failed',), 'The setup will run again.'),
+    ('disable', 'Disable', 'disable', 'close', False, True,
+     'Disable this application? It is hidden from every user until it is enabled again.',
+     ('live', 'setup', 'registered', 'failed'), 'Application disabled.'),
+    ('archive', 'Archive', 'archive', 'close', False, True,
+     'Archive this application? It is hidden from every user. Its schema and data are kept.',
+     ('live', 'setup', 'registered', 'failed', 'disabled', 'provisioning'), 'Application archived.'),
+]
 pages['p00031-application.apx'] = page(31, 'Application', 'APPLICATION', 'Application', [
-    region('app', 'Application', 'form', 10, 'contentBody', '@/blank-with-attributes',
-           block('source', 'location: localDatabase\ntype: sqlQuery\nsqlQuery:' + code('sql', 'select v.app_code, v.app_name, v.description, v.app_group_name, v.apex_app_alias,\n       v.home_page_alias, v.icon_class, v.color_hex, v.display_seq, v.is_active, v.row_version,\n       v.link_status\n  from ptl_admin_app_v v')) + '\n' + block('edit', 'enabled: false')),
-    buttons_region(),
+    card('status', 'Status', 5),
+    plsql_region('status-body', 'Status details', 10,
+                 f"begin\n   ptl_registry_pkg.render_status_card(p_app_code => :{P}APP_CODE);\nend;",
+                 template='@/blank-with-attributes', parent='status'),
+    *[button(b, label, 'status', 10 + i * 10, slot=slot, hot=hot, danger=danger, confirm=conf, validate=False,
+             cond=status_is(*sts))
+      for i, (b, label, _, slot, hot, danger, conf, sts, _) in enumerate(STATUS_ACTIONS)],
+    redirect_with_items(button('users', 'Users of this app', 'status', 60, slot='create', action='redirect',
+                               target_page=75, cond=status_is('live', 'setup', 'registered', 'failed', 'provisioning')),
+                        75, {'P75_APP_CODE': f'&{P}APP_CODE.'}),
+    redirect_with_items(button('settings', 'App settings', 'status', 70, slot='create', action='redirect',
+                               target_page=77, cond=status_is('live', 'setup', 'registered', 'failed', 'provisioning')),
+                        77, {'P77_APP_CODE': f'&{P}APP_CODE.'}),
+    with_css(region('app', 'Details', 'form', 10, 'body', '@/standard',
+           block('source', 'location: localDatabase\ntype: sqlQuery\nsqlQuery:' + code('sql', 'select v.app_code, v.app_name, v.description, v.app_group_name, v.apex_app_alias,\n       v.home_page_alias, v.icon_class, v.color_hex, v.display_seq, v.is_active, v.row_version,\n       v.link_status, v.status_code\n  from ptl_admin_app_v v')) + '\n' + block('edit', 'enabled: false')),
+             'ptl-card t-Form--stretchInputs'),
     item(P + 'APP_CODE', 'textField', 'Code', 'app', 10, read_only_when_saved(), required=True, maxlen=30, source=form_src('app', 'APP_CODE', pk=True),
-         help_text='Capital letters, digits and _. Cannot be changed later.'),
-    item(P + 'APP_NAME', 'textField', 'Name', 'app', 20, required=True, maxlen=200, source=form_src('app', 'APP_NAME')),
-    item(P + 'DESCRIPTION', 'textarea', 'Description', 'app', 30, maxlen=1000, source=form_src('app', 'DESCRIPTION')),
-    item(P + 'APP_GROUP_NAME', 'textField', 'Group (category)', 'app', 40, maxlen=100, source=form_src('app', 'APP_GROUP_NAME')),
+         template='@/required-above', help_text='Capital letters, digits and _. Cannot be changed later.'),
+    item(P + 'APP_NAME', 'textField', 'Name', 'app', 20, required=True, maxlen=200, source=form_src('app', 'APP_NAME'),
+         template='@/required-above'),
+    item(P + 'DESCRIPTION', 'textarea', 'Description', 'app', 30, maxlen=1000, source=form_src('app', 'DESCRIPTION'),
+         template='@/optional-above'),
+    item(P + 'APP_GROUP_NAME', 'textField', 'Group (category)', 'app', 40, maxlen=100, source=form_src('app', 'APP_GROUP_NAME'),
+         template='@/optional-above'),
     item(P + 'APEX_APP_ALIAS', 'combobox', 'APEX application', 'app', 50,
          None,
          lov_sql('select x.apex_app_alias as r\n  from ptl_admin_apex_app_v x\n order by x.apex_app_alias'),
-         required=True, maxlen=255, source=form_src('app', 'APEX_APP_ALIAS'),
-         help_text='Choose an application of the workspace, or type the alias of one that is not built yet: its tile and menus then open the Coming soon page. Real applications are created with new_app.py (Developer Guide).'),
-    item(P + 'LINK_STATUS', 'displayOnly', 'APEX application state', 'app', 55, source=form_src('app', 'LINK_STATUS')),
-    item(P + 'HOME_PAGE_ALIAS', 'textField', 'Home page alias', 'app', 60, maxlen=255, source=form_src('app', 'HOME_PAGE_ALIAS')),
+         required=True, maxlen=255, source=form_src('app', 'APEX_APP_ALIAS'), template='@/required-above',
+         help_text='The alias of the APEX application. While the application is not built yet, its tile and menus open the Coming soon page.'),
+    item(P + 'LINK_STATUS', 'displayOnly', 'APEX application state', 'app', 55, source=form_src('app', 'LINK_STATUS'),
+         template='@/optional-above'),
+    item(P + 'HOME_PAGE_ALIAS', 'textField', 'Home page alias', 'app', 60, maxlen=255, source=form_src('app', 'HOME_PAGE_ALIAS'),
+         template='@/optional-above'),
     item(P + 'ICON_CLASS', 'textField', 'Icon (Font APEX class)', 'app', 70, required=True, maxlen=100,
-         source=form_src('app', 'ICON_CLASS'), help_text='For example fa-folder or fa-truck.'),
-    item(P + 'COLOR_HEX', 'colorPicker', 'Colour', 'app', 80, COLOR_SETTINGS, required=True, source=form_src('app', 'COLOR_HEX')),
-    item(P + 'DISPLAY_SEQ', 'numberField', 'Order', 'app', 90, required=True, source=form_src('app', 'DISPLAY_SEQ', 'number')),
-    switch(P + 'IS_ACTIVE', 'Active', 'app', 100, src=form_src('app', 'IS_ACTIVE')),
+         source=form_src('app', 'ICON_CLASS'), template='@/required-above', help_text='For example fa-folder or fa-truck.'),
+    item(P + 'COLOR_HEX', 'colorPicker', 'Colour', 'app', 80, COLOR_SETTINGS, required=True, source=form_src('app', 'COLOR_HEX'),
+         template='@/required-above'),
+    item(P + 'DISPLAY_SEQ', 'numberField', 'Order', 'app', 90, required=True, source=form_src('app', 'DISPLAY_SEQ', 'number'),
+         template='@/required-above'),
+    # Phase 4 (D-170): Active follows the status; it is offered only for a live or disabled application
+    item(P + 'IS_ACTIVE', 'switch', 'Active', 'app', 100,
+         block('settings', 'useDefaults: false\nonValue: Y\nonLabel: Yes\noffValue: N\noffLabel: No'),
+         status_is('live', 'disabled'), template='@/optional', source=form_src('app', 'IS_ACTIVE')),
     item(P + 'ROW_VERSION', 'hidden', None, 'app', 110, source=form_src('app', 'ROW_VERSION', 'number')),
-    button('cancel', 'Cancel', 'buttons', 10, slot='close', action='da', validate=False),
-    button('save', 'Save', 'buttons', 20, hot=True),
-    region('logo', 'Logo', 'staticContent', 20, 'contentBody'),
+    item(P + 'STATUS_CODE', 'hidden', None, 'app', 120, source=form_src('app', 'STATUS_CODE')),
+    button('cancel', 'Cancel', 'app', 10, slot='close', action='redirect', target_page=30),
+    button('save', 'Save', 'app', 20, slot='create', hot=True, cond=cond_item_null(P + 'ROW_VERSION', null=False)),
+    card('logo', 'Logo', 20),
     plsql_region('logo-preview', 'Logo preview', 10, f"begin\n   ptl_admin_pkg.render_app_logo_preview(p_app_code => :{P}APP_CODE);\nend;",
                  template='@/blank-with-attributes', parent='logo'),
     item(P + 'LOGO', 'fileUpload', 'Logo (light mode)', 'logo', 20,
          block('display', 'displayAs: blockDropzone\ndropzoneDesc: PNG, SVG, JPG or WebP up to 500 KB'),
-         block('storage', 'type: appTempFiles\nmaxFileSize: 500'), template='@/optional',
+         block('storage', 'type: appTempFiles\nmaxFileSize: 500'), template='@/optional-above',
          help_text='Optional. PNG, SVG, JPG or WebP up to 500 KB, saved with Save. Shown on the portal tile, in the application header, on its home page, in the switcher and in search results; without a logo the icon is shown.'),
     item(P + 'LOGO_DARK', 'fileUpload', 'Logo for dark mode (optional)', 'logo', 30,
          block('display', 'displayAs: blockDropzone\ndropzoneDesc: PNG, SVG, JPG or WebP up to 500 KB'),
-         block('storage', 'type: appTempFiles\nmaxFileSize: 500'), template='@/optional',
+         block('storage', 'type: appTempFiles\nmaxFileSize: 500'), template='@/optional-above',
          help_text='Needs a light logo. Without it, the light logo is shown on a white plate in dark mode.'),
-    button('remove_logo', 'Remove logo', 'logo', 10, slot='next', confirm='Remove the logo of this application (both modes)? The icon is shown instead.',
+    button('remove_logo', 'Remove logo', 'logo', 10, slot='close', confirm='Remove the logo of this application (both modes)? The icon is shown instead.',
            danger=True, validate=False, cond=cond_expr(f'ptl_brand_pkg.get_app_logo_url(p_app_code => :{P}APP_CODE) is not null')),
-    button('remove_dark_logo', 'Remove dark mode logo', 'logo', 20, slot='next', confirm='Remove the dark mode logo of this application?',
+    button('remove_dark_logo', 'Remove dark mode logo', 'logo', 20, slot='close', confirm='Remove the dark mode logo of this application?',
            danger=True, validate=False,
            cond=cond_expr(f'ptl_brand_pkg.get_app_logo_url(p_app_code => :{P}APP_CODE, p_variant_code => ptl_brand_pkg.co_variant_dark) is not null')),
     form_init('app'),
@@ -856,9 +948,14 @@ pages['p00031-application.apx'] = page(31, 'Application', 'APPLICATION', 'Applic
             f"begin\n   ptl_admin_pkg.remove_app_logo(\n      p_app_code     => :{P}APP_CODE,\n"
             f"      p_variant_code => ptl_brand_pkg.co_variant_dark\n   );\nend;",
             50, when_button='remove_dark_logo', success='Dark mode logo removed.'),
-    close_dialog(),
-    cancel_da(),
-], modal=True, comment=CMT)
+    *[process(f'status-{b.replace("_", "-")}', f'Status action {label}',
+              f"begin\n   ptl_registry_pkg.change_status(\n      p_app_code => :{P}APP_CODE,\n"
+              f"      p_action   => ptl_registry_pkg.co_action_{act}\n   );\nend;",
+              60 + i * 10, when_button=b, success=succ)
+      for i, (b, label, act, _, _, _, _, _, succ) in enumerate(STATUS_ACTIONS)],
+    branch(10, 'APPLICATIONS', name='Back to the list after Save', when_button='save'),
+    branch(20, 'APPLICATION', name='Stay on the application'),
+], comment=CMT + ' Phase 4 (D-170): the detail page of one application with its status actions (ptl_registry_pkg).')
 
 # 40 Menus (5d)
 P = 'P40_'
@@ -1131,31 +1228,6 @@ ACT_EXEC = block('execution', 'sequence: 10\nfireOnInit: false')
 ACCESS_JS = block('javaScript', f'fileUrls: #APP_FILES#ptl-access.{AVERSION}.min.js')
 
 
-def dom_id(comp, dom):
-    """adds advanced { htmlDomId } to a region (before its closing parenthesis)"""
-    return comp[:comp.rindex(')')] + ind(block('advanced', f'htmlDomId: {dom}'), 4) + '\n)'
-
-
-def with_css(comp, css):
-    """adds cssClasses to the first appearance block of a component (UI fix 1: ptl-card, t-Form--stretchInputs)"""
-    a = comp.index('    appearance {')
-    b = comp.index('\n    }', a)
-    return comp[:b] + f'\n        cssClasses: {css}' + comp[b:]
-
-
-def card(rid, name, seq, css='', dom=None, parent=None, opts=None, template='@/standard'):
-    """a Standard region used as a card: stretched form fields, centred to the console content width"""
-    tmpl = ('[\n    #DEFAULT#\n' + ''.join(f'    {o}\n' for o in opts) + ']') if opts else '#DEFAULT#'
-    comp = with_css(region(rid, name, 'staticContent', seq, template=template, parent=parent, tmpl_opts=tmpl),
-                    ('ptl-card t-Form--stretchInputs ' + css).strip())
-    return dom_id(comp, dom) if dom else comp
-
-
-def section(rid, name, seq, parent, dom):
-    """a section inside a card: Standard region without decoration, its buttons in the header (copy, edit slots)"""
-    comp = with_css(region(rid, name, 'staticContent', seq, parent=parent,
-                           tmpl_opts='[\n    #DEFAULT#\n    t-Region--noUI\n]'), 'ptl-section t-Form--stretchInputs')
-    return dom_id(comp, dom)
 
 
 SMALL_LINK = ['t-Button--small', 't-Button--link']
@@ -1232,7 +1304,8 @@ pages['p00075-users-of-my-app.apx'] = page(75, 'Users of my app', 'USERS-OF-MY-A
     card('add', 'Add user', 30),
     item(P + 'EMAIL', 'textField', 'E-mail', 'add', 10, template='@/optional-above', maxlen=320,
          help_text='A known e-mail links the existing user; a new e-mail creates the user.'),
-    item(P + 'FOUND', 'displayOnly', None, 'add', 20, template='@/optional-above'),
+    # filled by ptl-access.js: not sent on submit (else session state protection refuses the changed value)
+    item(P + 'FOUND', 'displayOnly', None, 'add', 20, block('settings', 'sendOnPageSubmit: false'), template='@/optional-above'),
     item(P + 'FULL_NAME', 'textField', 'Full name', 'add', 30, template='@/optional-above', maxlen=200),
     item(P + 'TEMP_PASSWORD', 'textField', 'Temporary password', 'add', 40,
          block('sessionState', 'storage: request'), template='@/optional-above', maxlen=128,
@@ -1492,11 +1565,119 @@ pages['p00090-change-log.apx'] = page(90, 'Change log', 'CHANGE-LOG', 'Change lo
 # side navigation in five groups (Phase A, D-165): a group is a label without a link (Universal Theme opens and marks
 # the group of the current page, class is-current--top); every page link uses the page alias, never the number.
 # (entry id, label, icon, page alias, page number for the current-page check)
+# 32 Register application (Phase 4, D-170 to D-172): Module Admin only. Cards Application, Technical (live preview of
+# App ID, schema and alias, ptl-access.js), App Admin (e-mail lookup like page 75), Look and What the new app gets; one
+# transaction in ptl_registry_pkg.register_app (with the logos of ptl_admin_pkg), then the new application's page.
+P = 'P32_'
+LOGO_BLOCKS = (block('display', 'displayAs: blockDropzone\ndropzoneDesc: PNG, SVG, JPG or WebP up to 500 KB'),
+               block('storage', 'type: appTempFiles\nmaxFileSize: 500'))
+REGISTER_BRANCH = '\n'.join([
+    'branch (', '    name: Open the new application', ind(block('execution', 'sequence: 10'), 4),
+    ind(block('behavior', 'target: {\n    page: 31\n    clearCache: 31\n    items: {\n        P31_APP_CODE: &P32_NEW_CODE.\n'
+                          '    }\n}'), 4),
+    ind(block('serverSideCondition', 'whenButtonPressed: @register'), 4), ')'])
+pages['p00032-register-application.apx'] = page(32, 'Register application', 'REGISTER-APP', 'Register application', [
+    card('app', 'Application', 10),
+    item(P + 'APP_NAME', 'textField', 'Name', 'app', 10, template='@/required-above', required=True, maxlen=200,
+         help_text='Shown on the portal tile. The schema name is planned from it.'),
+    item(P + 'APP_CODE', 'textField', 'Short code', 'app', 20, template='@/required-above', required=True, maxlen=30,
+         help_text='Unique: capital letters, digits and _, starting with a letter. Cannot be changed later.'),
+    item(P + 'APP_GROUP_NAME', 'textField', 'Group (category)', 'app', 30, template='@/optional-above', maxlen=100),
+    item(P + 'DESCRIPTION', 'textarea', 'Description', 'app', 40, template='@/optional-above', maxlen=1000),
+    item(P + 'ICON_CLASS', 'textField', 'Icon (Font APEX class)', 'app', 50, block('default', 'type: static\nstaticValue: fa-cube'),
+         template='@/required-above', required=True, maxlen=100, help_text='For example fa-folder or fa-truck.'),
+    item(P + 'COLOR_HEX', 'colorPicker', 'Colour', 'app', 60, COLOR_SETTINGS, template='@/required-above', required=True,
+         help_text='The accent colour of the tile.'),
+    card('tech', 'Technical', 20),
+    item(P + 'APEX_MODE', 'radioGroup', 'APEX application', 'tech', 10,
+         lov_static([('Create automatically (after the one-time ADMIN setup)', 'CREATE'),
+                     ('Link an existing APEX application', 'LINK')]),
+         block('default', 'type: static\nstaticValue: CREATE'), template='@/optional-above'),
+    item(P + 'LINK_ALIAS', 'selectList', 'Existing APEX application', 'tech', 20,
+         lov_sql('select x.application_name || \' (\' || x.application_id || \', \' || x.apex_app_alias || \')\' as d,\n'
+                 '       x.apex_app_alias as r\n  from ptl_admin_apex_app_v x\n where x.app_code is null\n'
+                 '   and not exists (select null from ptl_app a where a.apex_app_id = x.application_id)\n'
+                 ' order by upper(x.application_name)', 'Choose an application'),
+         template='@/optional-above',
+         help_text='Applications of the workspace that no application uses yet. Its App ID and schema are taken over.'),
+    item(P + 'TECH_APP_ID', 'displayOnly', 'App ID', 'tech', 30, block('settings', 'sendOnPageSubmit: false'), template='@/optional-above'),
+    item(P + 'TECH_SCHEMA', 'displayOnly', 'Schema name', 'tech', 40, block('settings', 'sendOnPageSubmit: false'), template='@/optional-above', start_new_row=False),
+    item(P + 'TECH_ALIAS', 'displayOnly', 'APEX alias', 'tech', 50, block('settings', 'sendOnPageSubmit: false'), template='@/optional-above', start_new_row=False),
+    item(P + 'CODE_MESSAGE', 'displayOnly', None, 'tech', 60, block('settings', 'sendOnPageSubmit: false'), block('advanced', 'cssClasses: ptl-field-error'),
+         template='@/optional-above'),
+    with_css(static_region('tech-note', 'About the technical values', 70,
+                           'The App ID is reserved when you register. The schema is created by the one-time ADMIN '
+                           'setup; until then the application waits with the status Registered.',
+                           slot='regionBody', template='@/blank-with-attributes', parent='tech'), 'ptl-note'),
+    card('admin', 'App Admin', 30),
+    item(P + 'ADMIN_EMAIL', 'textField', 'E-mail', 'admin', 10, template='@/required-above', required=True, maxlen=320,
+         help_text='A known e-mail links the existing user (password untouched); a new e-mail creates the user.'),
+    item(P + 'ADMIN_FOUND', 'displayOnly', None, 'admin', 20, block('settings', 'sendOnPageSubmit: false'), template='@/optional-above'),
+    item(P + 'ADMIN_FULL_NAME', 'textField', 'Full name', 'admin', 30, template='@/optional-above', maxlen=200),
+    item(P + 'ADMIN_PASSWORD', 'textField', 'Temporary password', 'admin', 40,
+         block('sessionState', 'storage: request'), template='@/optional-above', maxlen=128,
+         help_text='At least 8 characters with letters and a number. The App Admin must change it at the first sign-in.'),
+    button('generate', 'Generate password', 'admin', 10, slot='close', action='da', static_id='ptl-generate'),
+    card('look', 'Look (optional)', 40),
+    item(P + 'LOGO', 'fileUpload', 'Logo (light mode)', 'look', 10, *LOGO_BLOCKS, template='@/optional-above',
+         help_text='PNG, SVG, JPG or WebP up to 500 KB. Without a logo the icon is shown.'),
+    item(P + 'LOGO_DARK', 'fileUpload', 'Logo for dark mode', 'look', 20, *LOGO_BLOCKS, template='@/optional-above',
+         help_text='Needs a light logo.'),
+    item(P + 'THEME', 'selectList', 'Default theme', 'look', 30,
+         lov_sql('select v.choice_label as d, v.choice_value as r\n  from ptl_admin_theme_choice_v v\n'
+                 ' order by v.display_seq, upper(v.choice_label)', 'Portal default'),
+         template='@/optional-above', help_text='The App Admin can change it later in App settings.'),
+    card('gets', 'What the new app gets', 50),
+    plsql_region('gets-list', 'What the new app gets list', 10, "begin\n   ptl_registry_pkg.render_checklist;\nend;",
+                 template='@/blank-with-attributes', parent='gets'),
+    button('cancel', 'Cancel', 'gets', 10, slot='close', action='redirect', target_page=30),
+    button('register', 'Register application', 'gets', 20, slot='create', hot=True),
+    item(P + 'NEW_CODE', 'hidden', None, 'gets', 90),
+    process('preview', 'PREVIEW',
+            "begin\n   apex_util.prn(p_clob   => ptl_registry_pkg.preview_json(\n"
+            "                                p_app_name   => apex_application.g_x01,\n"
+            "                                p_app_code   => apex_application.g_x02,\n"
+            "                                p_apex_mode  => apex_application.g_x03,\n"
+            "                                p_link_alias => apex_application.g_x04),\n"
+            "                 p_escape => false);\nend;", 5, point='ajaxCallback'),
+    process('find-user', 'FIND_USER',
+            "begin\n   apex_util.prn(p_clob   => ptl_access_pkg.find_user_json(p_email => apex_application.g_x01),\n"
+            "                 p_escape => false);\nend;", 10, point='ajaxCallback'),
+    process('register', 'Register application',
+            "declare\n   l_code ptl_app.app_code%type;\nbegin\n   l_code := ptl_registry_pkg.register_app(\n"
+            + ",\n".join(f"      {k:<17} => {v}" for k, v in [
+                ('p_app_name', f':{P}APP_NAME'), ('p_app_code', f':{P}APP_CODE'),
+                ('p_app_group_name', f':{P}APP_GROUP_NAME'), ('p_description', f':{P}DESCRIPTION'),
+                ('p_icon_class', f':{P}ICON_CLASS'), ('p_color_hex', f':{P}COLOR_HEX'),
+                ('p_apex_mode', f':{P}APEX_MODE'), ('p_link_alias', f':{P}LINK_ALIAS'),
+                ('p_admin_email', f':{P}ADMIN_EMAIL'), ('p_admin_full_name', f':{P}ADMIN_FULL_NAME'),
+                ('p_admin_password', f':{P}ADMIN_PASSWORD'), ('p_theme_value', f':{P}THEME')])
+            + "\n   );\n"
+            f"   if :{P}LOGO is not null then\n      ptl_admin_pkg.save_app_logo_upload(\n         p_app_code     => l_code,\n"
+            f"         p_variant_code => ptl_brand_pkg.co_variant_light,\n         p_upload_name  => :{P}LOGO\n      );\n   end if;\n"
+            f"   if :{P}LOGO_DARK is not null then\n      ptl_admin_pkg.save_app_logo_upload(\n         p_app_code     => l_code,\n"
+            f"         p_variant_code => ptl_brand_pkg.co_variant_dark,\n         p_upload_name  => :{P}LOGO_DARK\n      );\n   end if;\n"
+            f"   :{P}NEW_CODE := l_code;\n"
+            "   apex_application.g_print_success_message := ptl_registry_pkg.next_step_message(p_app_code => l_code);\nend;",
+            20, when_button='register'),
+    REGISTER_BRANCH,
+    da_on('generate-password', 'Generate a temporary password', 20,
+          'event: click\nselectionType: button\nbutton: @generate',
+          [('native-generate', 'action: executeServerSideCode\n' + ACT_EXEC + '\n' + block(
+              'settings', 'language: plsql\nplsqlCode:' + code(
+                  'plsql', f':{P}ADMIN_PASSWORD := ptl_access_pkg.generate_password;')
+              + f'\nitemsToReturn: {P}ADMIN_PASSWORD'))]),
+], comment='Phase 4 (D-170 to D-172). Admin Console page, Module Admin only; the registration is one call of '
+           'ptl_registry_pkg.register_app (status, App Admin, theme, change log) plus the logos (ptl_admin_pkg).',
+   extra_props=ACCESS_JS)
+
+
 NAV_GROUPS = [
     ('grp-overview', 'Overview', 'fa-home', [
         ('home', 'Dashboard', 'fa-dashboard', 'HOME', 1)]),
     ('grp-applications', 'Applications', 'fa-th-large', [
         ('applications', 'Applications', 'fa-cubes', 'APPLICATIONS', 30),
+        ('register-app', 'Register application', 'fa-plus-circle', 'REGISTER-APP', 32),
         ('menus', 'Menus', 'fa-bars', 'MENUS', 40),
         ('categories', 'Menu categories', 'fa-tags', 'CATEGORIES', 50)]),
     ('grp-access', 'Users & access', 'fa-users', [

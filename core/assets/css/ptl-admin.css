@@ -186,7 +186,7 @@
 @media (min-width: 768px) { .ptl-card .apex-item-group--popup-lov { min-width: 480px; } }
 .ptl-card .t-Region-buttons--bottom { padding: 12px 20px; border-top: 1px solid var(--ptl-line); background: var(--ptl-surf2); align-items: center; }
 .ptl-card .t-Region-buttons-right { display: flex; align-items: center; gap: 12px; }
-.ptl-card .t-Region-buttons:not(:has(.t-Button)) { display: none; }
+.ptl-card .t-Region-buttons:not(:has(.t-Button:not(.u-hidden))) { display: none; }
 .ptl-card .t-Button[disabled] { opacity: .55; cursor: not-allowed; }
 /* sections inside a card: header row = name, count badge, small text buttons on the right */
 .ptl-section { margin: 0 0 18px; }
@@ -252,3 +252,20 @@
    .ptl-unsaved { text-align: center; }
    .ptl-usum-tags { width: 100%; }
 }
+
+/* Phase 4 (D-170): application status badges, the status card of the application page and the checklist of
+   Register application */
+.ptl-badge--LIVE { background: color-mix(in srgb, var(--ptl-ok) 18%, var(--ptl-surf)); color: var(--ptl-ink); border-color: var(--ptl-ok); }
+.ptl-badge--REGISTERED, .ptl-badge--PROVISIONING, .ptl-badge--SETUP { background: var(--ptl-accbg); color: var(--ptl-acc); border-color: var(--ptl-acc); }
+.ptl-badge--FAILED { background: color-mix(in srgb, var(--ptl-bad) 16%, var(--ptl-surf)); color: var(--ptl-ink); border-color: var(--ptl-bad); }
+.ptl-badge--DISABLED, .ptl-badge--ARCHIVED { background: var(--ptl-surf2); color: var(--ptl-mute); }
+.ptl-status-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.ptl-status-msg { margin: 0; font-size: .875rem; color: var(--ptl-mute); }
+.ptl-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px 20px; margin: 14px 0 0; }
+.ptl-fact { min-width: 0; }
+.ptl-fact dt { font-size: 12px; color: var(--ptl-mute); }
+.ptl-fact dd { margin: 2px 0 0; font-weight: 600; overflow-wrap: anywhere; }
+.ptl-checklist { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px 20px; }
+.ptl-checklist li { display: flex; gap: 8px; align-items: flex-start; font-size: .875rem; line-height: 1.45; }
+.ptl-checklist .fa { color: var(--ptl-ok); margin-top: 3px; }
+.ptl-field-error { color: var(--ptl-bad); font-size: .875rem; }

@@ -213,13 +213,36 @@ list admin-menu (
         }
     )
 
+    entry register-app (
+        label: Register application
+        icon {
+            imageIconCssClasses: fa-plus-circle
+        }
+        layout {
+            sequence: 220
+            parentEntry: @grp-applications
+        }
+        link {
+            target: {
+                page: REGISTER-APP
+            }
+        }
+        isCurrent {
+            type: pages
+            pages: 32
+        }
+        security {
+            authorizationScheme: @ptl-module-admin
+        }
+    )
+
     entry menus (
         label: Menus
         icon {
             imageIconCssClasses: fa-bars
         }
         layout {
-            sequence: 220
+            sequence: 230
             parentEntry: @grp-applications
         }
         link {
@@ -246,7 +269,7 @@ list admin-menu (
             imageIconCssClasses: fa-tags
         }
         layout {
-            sequence: 230
+            sequence: 240
             parentEntry: @grp-applications
         }
         link {

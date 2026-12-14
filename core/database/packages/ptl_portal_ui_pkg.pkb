@@ -307,6 +307,35 @@ create or replace package body ptl_portal_ui_pkg is
          raise;
    end get_greeting_html;
 
+   -- Phase 4 (D-170): the badge of an application in set-up (tiles; the switcher has its own in ptl_shell_ui_pkg)
+   function setup_badge return varchar2 is
+   begin
+      return '<span class="ptl-setup-badge">' || esc(ptl_registry_pkg.co_label_in_setup) || '</span>';
+   end setup_badge;
+
+   -- Phase 4 (4.4): a banner for the App Admin (and the Module Admin) of applications in set-up, with the two
+   -- Admin Console pages that finish the set-up. The pages open the first application in set-up of the user.
+   procedure put_setup_banner(p_html in out nocopy clob) is
+      l_names varchar2(4000 char);
+      l_count pls_integer;
+   begin
+      select count(*),
+             substr(listagg(a.app_name, ', ') within group (order by a.app_seq), 1, 3000)
+        into l_count, l_names
+        from ptl_user_app_v a
+       where a.in_setup = ptl_portal_pkg.co_yes;
+      if l_count = 0 then
+         return;
+      end if;
+      put(p_html, '<div class="ptl-setup-banner" role="status">' || icon('fa-wrench') || '<div><b>');
+      put(p_html, esc(l_names) || case when l_count = 1 then ' is' else ' are' end || ' in set-up.</b> ');
+      put(p_html, 'Continue set-up: <a href="' || attr(apex_page.get_url(
+                     p_application => ptl_shell_pkg.co_admin_alias, p_page => ptl_registry_pkg.co_page_users))
+                  || '">add users</a>, <a href="' || attr(apex_page.get_url(
+                     p_application => ptl_shell_pkg.co_admin_alias, p_page => ptl_registry_pkg.co_page_settings))
+                  || '">check app settings</a>.</div></div>');
+   end put_setup_banner;
+
    function get_strip_html return clob is
       l_html         clob;
       l_selected_app ptl_app.app_code%type := get_selected_app_code;
@@ -319,15 +348,17 @@ create or replace package body ptl_portal_ui_pkg is
          return null;
       end if;
       dbms_lob.createtemporary(l_html, true);
-      select count(*) into l_total from ptl_app a where a.is_active = ptl_portal_pkg.co_yes;
+      -- Phase 4 (D-170): only live applications count; one in set-up is shown to its admins with a badge
+      select count(*) into l_total from ptl_app a where a.status_code = ptl_registry_pkg.co_status_live;
       select count(*) into l_apps from ptl_user_app_v a;
+      put_setup_banner(l_html);
       put(l_html, '<div class="strip"><div class="strip-h"><h2>My applications</h2><span>' || l_apps || ' of ');
       put(l_html, l_total || ' applications assigned to you</span></div>');
       put(l_html, '<button class="arr l" type="button" id="ptl-al" aria-label="Previous applications"');
       put(l_html, ' aria-controls="ptl-track" disabled>' || icon('fa-angle-left') || '</button>');
       put(l_html, '<div class="track" id="ptl-track" tabindex="0" role="region" aria-label="Applications">');
       for r in (
-         select a.app_code, a.app_name, a.app_alias, a.home_page_alias, a.icon_class, a.menu_count
+         select a.app_code, a.app_name, a.app_alias, a.home_page_alias, a.icon_class, a.menu_count, a.in_setup
            from ptl_user_app_v a
           order by a.app_seq
       ) loop
@@ -335,7 +366,8 @@ create or replace package body ptl_portal_ui_pkg is
                         then ' on' end || '" href="' || app_url(r.app_alias, r.home_page_alias));
          put(l_html, '" data-app="' || attr(r.app_code) || '" aria-controls="ptl-panel"');
          put(l_html, case when r.app_code = l_selected_app then ' aria-current="true"' end || '>');
-         put(l_html, app_box(r.app_code, r.icon_class) || '<b>' || esc(r.app_name) || '</b><small>' || r.menu_count);
+         put(l_html, app_box(r.app_code, r.icon_class) || '<b>' || esc(r.app_name) || '</b>'
+                     || case when r.in_setup = ptl_portal_pkg.co_yes then setup_badge end || '<small>' || r.menu_count);
          put(l_html, ' menus</small></a>');
       end loop;
       -- Module Admin and App Admins: a tile to the Admin Console (a plain link, it has no menu panel)
@@ -527,7 +559,7 @@ create or replace package body ptl_portal_ui_pkg is
       for r in (
          select a.icon_class
            from ptl_app a
-          where a.is_active = ptl_portal_pkg.co_yes
+          where a.status_code = ptl_registry_pkg.co_status_live
           order by a.display_seq
           fetch first co_login_icon_count rows only
       ) loop

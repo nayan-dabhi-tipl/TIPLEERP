@@ -756,3 +756,16 @@ html:not(.ptl-amenu-js) .ptl-pos-top .ptl-amenu-cat:focus-within > .ptl-amenu-su
       transition: background-color 0.15s ease;
    }
 }
+
+/* Phase 4 (D-170): an application in set-up in the switcher (seen only by the Module Admin and its App Admins) */
+.ptl-sw-list .ptl-setup-badge {
+   margin-left: auto;
+   padding: 0 0.5rem;
+   border: 1px solid var(--ptl-acc);
+   border-radius: 0.5rem;
+   background: var(--ptl-accbg);
+   color: var(--ptl-acc);
+   font-size: 0.6875rem;
+   font-weight: 600;
+   line-height: 1rem;
+}

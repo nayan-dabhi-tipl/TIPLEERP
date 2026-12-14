@@ -275,6 +275,8 @@ create or replace package body ptl_portal_pkg is
                    'homePage'    value a.home_page_alias,
                    'icon'        value a.icon_class,
                    'color'       value a.color_hex,
+                   -- Phase 4 (D-170): LIVE, or a set-up status for the Module Admin and the App Admins
+                   'status'      value a.status_code,
                    'categories'  value (
                       select json_arrayagg(
                                 json_object(

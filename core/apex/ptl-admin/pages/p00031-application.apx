@@ -3,13 +3,9 @@ page 31 (
     alias: APPLICATION
     title: Application
     appearance {
-        pageMode: modalDialog
-        dialogTemplate: @/modal-dialog
+        pageTemplate: @/standard
         templateOptions: #DEFAULT#
-    }
-    dialog {
-        chained: false
-        resizable: false
+        cssClasses: ptl-page-narrow
     }
     navigation {
         cursorFocus: doNotFocusCursor
@@ -20,19 +16,270 @@ page 31 (
         formAutoComplete: false
     }
     comments {
-        comments: module-v1 STEP 5 (D-148). Admin Console page; every change goes through ptl_admin_pkg (validation, change log).
+        comments: module-v1 STEP 5 (D-148). Admin Console page; every change goes through ptl_admin_pkg (validation, change log). Phase 4 (D-170): the detail page of one application with its status actions (ptl_registry_pkg).
     }
 
-    region app (
+    region page-title (
         name: Application
-        type: form
+        type: staticContent
+        layout {
+            sequence: 1
+            slot: body
+        }
+        appearance {
+            template: @/hero
+            icon: fa-cube
+            templateOptions: #DEFAULT#
+        }
+        source {
+            htmlCode:
+                ```html
+                Status, details and logo of one application
+                ```
+        }
+    )
+
+    region status (
+        name: Status
+        type: staticContent
+        layout {
+            sequence: 5
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+            cssClasses: ptl-card t-Form--stretchInputs
+        }
+    )
+
+    region status-body (
+        name: Status details
+        type: plSqlDynamicContent
         layout {
             sequence: 10
-            slot: contentBody
+            parentRegion: @status
+            slot: subRegions
         }
         appearance {
             template: @/blank-with-attributes
             templateOptions: #DEFAULT#
+        }
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_registry_pkg.render_status_card(p_app_code => :P31_APP_CODE);
+                end;
+                ```
+        }
+    )
+
+    button go_live (
+        buttonName: GO_LIVE
+        label: Go live
+        layout {
+            sequence: 10
+            region: @status
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: :P31_STATUS_CODE in (ptl_registry_pkg.co_status_setup)
+        }
+    )
+
+    button enable (
+        buttonName: ENABLE
+        label: Enable
+        layout {
+            sequence: 20
+            region: @status
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: :P31_STATUS_CODE in (ptl_registry_pkg.co_status_disabled)
+        }
+    )
+
+    button retry (
+        buttonName: RETRY
+        label: Retry setup
+        layout {
+            sequence: 30
+            region: @status
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: :P31_STATUS_CODE in (ptl_registry_pkg.co_status_failed)
+        }
+    )
+
+    button disable (
+        buttonName: DISABLE
+        label: Disable
+        layout {
+            sequence: 40
+            region: @status
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--danger
+            ]
+        }
+        behavior {
+            type: standard
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: Disable this application? It is hidden from every user until it is enabled again.
+            style: danger
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: :P31_STATUS_CODE in (ptl_registry_pkg.co_status_live, ptl_registry_pkg.co_status_setup, ptl_registry_pkg.co_status_registered, ptl_registry_pkg.co_status_failed)
+        }
+    )
+
+    button archive (
+        buttonName: ARCHIVE
+        label: Archive
+        layout {
+            sequence: 50
+            region: @status
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--danger
+            ]
+        }
+        behavior {
+            type: standard
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: Archive this application? It is hidden from every user. Its schema and data are kept.
+            style: danger
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: :P31_STATUS_CODE in (ptl_registry_pkg.co_status_live, ptl_registry_pkg.co_status_setup, ptl_registry_pkg.co_status_registered, ptl_registry_pkg.co_status_failed, ptl_registry_pkg.co_status_disabled, ptl_registry_pkg.co_status_provisioning)
+        }
+    )
+
+    button users (
+        buttonName: USERS
+        label: Users of this app
+        layout {
+            sequence: 60
+            region: @status
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            action: redirectThisApp
+            target: {
+                page: 75
+                clearCache: 75
+                items: {
+                    P75_APP_CODE: &P31_APP_CODE.
+                }
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: :P31_STATUS_CODE in (ptl_registry_pkg.co_status_live, ptl_registry_pkg.co_status_setup, ptl_registry_pkg.co_status_registered, ptl_registry_pkg.co_status_failed, ptl_registry_pkg.co_status_provisioning)
+        }
+    )
+
+    button settings (
+        buttonName: SETTINGS
+        label: App settings
+        layout {
+            sequence: 70
+            region: @status
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            action: redirectThisApp
+            target: {
+                page: 77
+                clearCache: 77
+                items: {
+                    P77_APP_CODE: &P31_APP_CODE.
+                }
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: :P31_STATUS_CODE in (ptl_registry_pkg.co_status_live, ptl_registry_pkg.co_status_setup, ptl_registry_pkg.co_status_registered, ptl_registry_pkg.co_status_failed, ptl_registry_pkg.co_status_provisioning)
+        }
+    )
+
+    region app (
+        name: Details
+        type: form
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+            cssClasses: ptl-card t-Form--stretchInputs
         }
         source {
             location: localDatabase
@@ -41,25 +288,12 @@ page 31 (
                 ```sql
                 select v.app_code, v.app_name, v.description, v.app_group_name, v.apex_app_alias,
                        v.home_page_alias, v.icon_class, v.color_hex, v.display_seq, v.is_active, v.row_version,
-                       v.link_status
+                       v.link_status, v.status_code
                   from ptl_admin_app_v v
                 ```
         }
         edit {
             enabled: false
-        }
-    )
-
-    region buttons (
-        name: Buttons
-        type: staticContent
-        layout {
-            sequence: 90
-            slot: dialogFooter
-        }
-        appearance {
-            template: @/buttons-container
-            templateOptions: #DEFAULT#
         }
     )
 
@@ -79,7 +313,7 @@ page 31 (
             slot: regionBody
         }
         appearance {
-            template: @/required-floating
+            template: @/required-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -109,7 +343,7 @@ page 31 (
             slot: regionBody
         }
         appearance {
-            template: @/required-floating
+            template: @/required-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -135,7 +369,7 @@ page 31 (
             slot: regionBody
         }
         appearance {
-            template: @/optional-floating
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -160,7 +394,7 @@ page 31 (
             slot: regionBody
         }
         appearance {
-            template: @/optional-floating
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -194,7 +428,7 @@ page 31 (
             slot: regionBody
         }
         appearance {
-            template: @/required-floating
+            template: @/required-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -207,7 +441,7 @@ page 31 (
             dataType: varchar2
         }
         help {
-            inlineHelpText: Choose an application of the workspace, or type the alias of one that is not built yet: its tile and menus then open the Coming soon page. Real applications are created with new_app.py (Developer Guide).
+            inlineHelpText: The alias of the APEX application. While the application is not built yet, its tile and menus open the Coming soon page.
         }
     )
 
@@ -223,7 +457,7 @@ page 31 (
             slot: regionBody
         }
         appearance {
-            template: @/optional-floating
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         source {
@@ -245,7 +479,7 @@ page 31 (
             slot: regionBody
         }
         appearance {
-            template: @/optional-floating
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -270,7 +504,7 @@ page 31 (
             slot: regionBody
         }
         appearance {
-            template: @/required-floating
+            template: @/required-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -303,7 +537,7 @@ page 31 (
             slot: regionBody
         }
         appearance {
-            template: @/required-floating
+            template: @/required-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -328,7 +562,7 @@ page 31 (
             slot: regionBody
         }
         appearance {
-            template: @/required-floating
+            template: @/required-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -353,6 +587,10 @@ page 31 (
             onLabel: Yes
             offValue: N
             offLabel: No
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: :P31_STATUS_CODE in (ptl_registry_pkg.co_status_live, ptl_registry_pkg.co_status_disabled)
         }
         layout {
             sequence: 100
@@ -384,12 +622,26 @@ page 31 (
         }
     )
 
+    pageItem P31_STATUS_CODE (
+        type: hidden
+        layout {
+            sequence: 120
+            region: @app
+            slot: regionBody
+        }
+        source {
+            formRegion: @app
+            column: STATUS_CODE
+            dataType: varchar2
+        }
+    )
+
     button cancel (
         buttonName: CANCEL
         label: Cancel
         layout {
             sequence: 10
-            region: @buttons
+            region: @app
             slot: close
         }
         appearance {
@@ -398,8 +650,12 @@ page 31 (
         }
         behavior {
             type: standard
-            action: definedByDynamicAction
-            executeValidations: false
+            action: redirectThisApp
+            target: {
+                page: 30
+                clearCache: 30
+            }
+            warnOnUnsavedChanges: doNotCheck
         }
     )
 
@@ -408,8 +664,8 @@ page 31 (
         label: Save
         layout {
             sequence: 20
-            region: @buttons
-            slot: next
+            region: @app
+            slot: create
         }
         appearance {
             buttonTemplate: @/text
@@ -420,6 +676,10 @@ page 31 (
             type: standard
             warnOnUnsavedChanges: doNotCheck
         }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P31_ROW_VERSION
+        }
     )
 
     region logo (
@@ -427,11 +687,12 @@ page 31 (
         type: staticContent
         layout {
             sequence: 20
-            slot: contentBody
+            slot: body
         }
         appearance {
             template: @/standard
             templateOptions: #DEFAULT#
+            cssClasses: ptl-card t-Form--stretchInputs
         }
     )
 
@@ -477,7 +738,7 @@ page 31 (
             slot: regionBody
         }
         appearance {
-            template: @/optional
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         help {
@@ -505,7 +766,7 @@ page 31 (
             slot: regionBody
         }
         appearance {
-            template: @/optional
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         help {
@@ -519,7 +780,7 @@ page 31 (
         layout {
             sequence: 10
             region: @logo
-            slot: next
+            slot: close
         }
         appearance {
             buttonTemplate: @/text
@@ -550,7 +811,7 @@ page 31 (
         layout {
             sequence: 20
             region: @logo
-            slot: next
+            slot: close
         }
         appearance {
             buttonTemplate: @/text
@@ -701,37 +962,156 @@ page 31 (
         }
     )
 
-    process close-dialog (
-        name: Close Dialog
-        type: closeDialog
+    process status-go-live (
+        name: Status action Go live
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_registry_pkg.change_status(
+                      p_app_code => :P31_APP_CODE,
+                      p_action   => ptl_registry_pkg.co_action_go_live
+                   );
+                end;
+                ```
+        }
         execution {
-            sequence: 90
+            sequence: 60
+        }
+        successMessage {
+            successMessage: The application is live: every user with access sees it now.
         }
         serverSideCondition {
-            type: requestIsContainedInValue
-            value: SAVE,CREATE,DELETE
+            whenButtonPressed: @go_live
         }
     )
 
-    dynamicAction cancel-dialog (
-        name: Cancel Dialog
+    process status-enable (
+        name: Status action Enable
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_registry_pkg.change_status(
+                      p_app_code => :P31_APP_CODE,
+                      p_action   => ptl_registry_pkg.co_action_enable
+                   );
+                end;
+                ```
+        }
+        execution {
+            sequence: 70
+        }
+        successMessage {
+            successMessage: Application enabled.
+        }
+        serverSideCondition {
+            whenButtonPressed: @enable
+        }
+    )
+
+    process status-retry (
+        name: Status action Retry setup
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_registry_pkg.change_status(
+                      p_app_code => :P31_APP_CODE,
+                      p_action   => ptl_registry_pkg.co_action_retry
+                   );
+                end;
+                ```
+        }
+        execution {
+            sequence: 80
+        }
+        successMessage {
+            successMessage: The setup will run again.
+        }
+        serverSideCondition {
+            whenButtonPressed: @retry
+        }
+    )
+
+    process status-disable (
+        name: Status action Disable
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_registry_pkg.change_status(
+                      p_app_code => :P31_APP_CODE,
+                      p_action   => ptl_registry_pkg.co_action_disable
+                   );
+                end;
+                ```
+        }
+        execution {
+            sequence: 90
+        }
+        successMessage {
+            successMessage: Application disabled.
+        }
+        serverSideCondition {
+            whenButtonPressed: @disable
+        }
+    )
+
+    process status-archive (
+        name: Status action Archive
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_registry_pkg.change_status(
+                      p_app_code => :P31_APP_CODE,
+                      p_action   => ptl_registry_pkg.co_action_archive
+                   );
+                end;
+                ```
+        }
+        execution {
+            sequence: 100
+        }
+        successMessage {
+            successMessage: Application archived.
+        }
+        serverSideCondition {
+            whenButtonPressed: @archive
+        }
+    )
+
+    branch (
+        name: Back to the list after Save
         execution {
             sequence: 10
         }
-        when {
-            event: click
-            selectionType: button
-            button: @cancel
-        }
-
-        action native-dialog-cancel (
-            action: cancelDialog
-            execution {
-                sequence: 10
-                fireOnInit: false
+        behavior {
+            target: {
+                page: APPLICATIONS
             }
-        )
+        }
+        serverSideCondition {
+            whenButtonPressed: @save
+        }
+    )
 
+    branch (
+        name: Stay on the application
+        execution {
+            sequence: 20
+        }
+        behavior {
+            target: {
+                page: APPLICATION
+            }
+        }
     )
 
 )
