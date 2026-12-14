@@ -1422,3 +1422,20 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 - `core/tools/core_clean_allowlist.txt`: the `WKSP_` installation value is allowed in `core/database/admin_setup/*`.
 - Files: core/database/admin_setup/{README.md,precheck.sql,setup.sql,uninstall.sql}, core/tools/core_clean_allowlist.txt,
   docs/decision-log.md, docs/work-log.md.
+
+## 2026-12-14 - Phase 7 step 1 fix: robot package compiles with direct grants only
+
+- Files only: nothing was run, no ADMIN connection, no database change, no tests, no imports.
+- Cause (first ADMIN run on DEV: steps 1-3 done, package body PTL_PROVISION invalid, ORA-24344): the body read DBA_ views
+  statically (ORA-00942: user_exists DBA_USERS; create_synonyms DBA_OBJECTS and DBA_SYNONYMS; drop_app_schema DBA_OBJECTS,
+  DBA_INDEXES, DBA_LOBS, DBA_SYNONYMS; schema_info DBA_PROXIES, DBA_OBJECTS, DBA_TS_QUOTAS) - roles and, on this database,
+  SELECT ANY DICTIONARY do not make them visible to definer-rights code at compile time - and used SQL `json_object` with
+  PL/SQL values and FORMAT JSON (ORA-40654).
+- `setup.sql`: body without static DBA_/APEX references (ALL_USERS; `dict_value` = dynamic SQL in the session, fallback
+  in a one-off scheduler job; APEX calls only in jobs; `json_object_t` in schema_info); step 2 also grants the optional
+  SELECT_CATALOG_ROLE (warning only when refused); step 4 compiles through `compile_unit`, which prints the dba_errors
+  lines (type, line, position, text) on ORA-24344 before stopping; re-runnable on the half-finished state.
+- `precheck.sql`: read-only checks for SELECT_CATALOG_ROLE and the state of an earlier run (package status, compile error
+  count, roles of the robot). `README.md`: "Running it again" and "Direct grants, dictionary and APEX". D-173 text updated.
+- The DB administrator runs `setup.sql` again; nothing has to be done before.
+- Files: core/database/admin_setup/{README.md,precheck.sql,setup.sql}, docs/decision-log.md, docs/work-log.md.

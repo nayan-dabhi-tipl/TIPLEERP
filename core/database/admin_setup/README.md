@@ -14,10 +14,11 @@ locked "robot" that can do exactly that and nothing more. The portal calls the r
   the APEX workspace `TIPLERP` and its schemas, the tablespace `DATA` and existing `ERP_` users. It ends with
   `PRECHECK RESULT: OK` or `PRECHECK RESULT: MISSING -> ...` with what to do for each missing item.
 - `setup.sql`: creates the user `PTL_PROVISIONER` **with no password** (`NO AUTHENTICATION`). It gives the user only the
-  privileges it needs, as direct grants, plus `APEX_ADMINISTRATOR_ROLE` (see "APEX" below). It creates two log tables
+  privileges it needs, as direct grants, plus `APEX_ADMINISTRATOR_ROLE` and (optional) `SELECT_CATALOG_ROLE` for its
+  scheduler jobs only (see "Direct grants, dictionary and APEX" below). It creates two log tables
   and the package `PTL_PROVISIONER.PTL_PROVISION`, and grants EXECUTE on that package to `WKSP_TIPLERP` only. Then it
   runs a self-test: it creates the schema `ERP_ZZ_SETUP_TEST` through the package, checks it and drops it again. It ends
-  with `SETUP OK`. It is safe to run twice.
+  with `SETUP OK`. It is safe to run again, also after a run that stopped half way (see "Running it again").
 - `uninstall.sql`: removes `PTL_PROVISIONER` and everything it owns. It refuses while an `ERP_` schema made by the robot
   still exists (it lists them).
 
@@ -53,13 +54,30 @@ done. Fix the cause or send the output, then run it again.
 Run `uninstall.sql` the same way. It ends with `UNINSTALL OK`, or with a list of the application schemas that must be
 removed first (through the portal's Admin Console).
 
-## APEX: how a schema is added to the workspace
+## Running it again
 
-`apex_instance_admin.add_schema` needs `APEX_ADMINISTRATOR_ROLE`. Roles are switched off inside a definer-rights
-package, so the package cannot call it directly. The package therefore starts a **one-off scheduler job owned by
-`PTL_PROVISIONER`**. A job runs with the default roles of its owner, and the role is a default role of
-`PTL_PROVISIONER`. The job does only that one APEX call (`add_schema`, `remove_schema`, or reading
-`apex_workspace_schemas`), writes its result to a table, and is dropped automatically. The package waits up to
+Just run `setup.sql` again; nothing needs to be removed first. An existing `PTL_PROVISIONER` is kept (it is made sure
+it has no password and its quota), the grants are given again (no harm), the two tables are kept with their rows, and
+the package is compiled again with `create or replace`. If the package does not compile, the script prints every
+compile error itself (type, line, position, text from `dba_errors`) and stops with `SETUP STOPPED`; send that output.
+`precheck.sql` also shows the state of an earlier run (package status, number of compile errors, roles of the robot).
+
+## Direct grants, dictionary and APEX
+
+Inside a definer-rights package **only direct privileges count; roles are switched off**, also at compile time. The
+package therefore names no `DBA_` view and no APEX object in its code, so it always compiles:
+
+- whether a user exists is read from `ALL_USERS`, which needs no privilege;
+- the other dictionary views (`DBA_OBJECTS`, `DBA_SYNONYMS`, `DBA_PROXIES`, `DBA_TS_QUOTAS`, ...) are read with
+  dynamic SQL, first in the calling session with the direct grant `SELECT ANY DICTIONARY`; if the database refuses
+  that, the same query runs in a one-off scheduler job (below), which also has `SELECT_CATALOG_ROLE`. If both fail,
+  the call stops with a clear error (ORA-20807) instead of a wrong answer;
+- every APEX call runs only in such a job.
+
+`apex_instance_admin.add_schema` needs `APEX_ADMINISTRATOR_ROLE`. The package therefore starts a **one-off scheduler
+job owned by `PTL_PROVISIONER`**. A job runs with the default roles of its owner, and the role is a default role of
+`PTL_PROVISIONER`. The job does only that one call (`add_schema`, `remove_schema`, reading `apex_workspace_schemas`, or one
+dictionary query), writes its result to the table `PTL_PROVISION_JOB_RESULT`, and is dropped automatically. The package waits up to
 120 seconds for the result.
 
 Nobody can use the role in any other way: the robot has no password and no session of its own. The self-test proves

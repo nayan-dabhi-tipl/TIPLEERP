@@ -13,11 +13,13 @@ declare
    co_robot       constant varchar2(128) := 'PTL_PROVISIONER';   -- the robot schema that setup.sql creates
    co_tablespace  constant varchar2(128) := 'DATA';              -- tablespace of the application schemas
    co_apex_role   constant varchar2(128) := 'APEX_ADMINISTRATOR_ROLE';
+   co_catalog_role constant varchar2(128) := 'SELECT_CATALOG_ROLE';     -- optional: dictionary fallback of the robot
 
    type t_list is table of varchar2(128);
    -- privileges the robot passes on to every new application schema: setup.sql grants them WITH ADMIN OPTION
    l_pass_on t_list := t_list('CREATE SESSION', 'CREATE TABLE', 'CREATE VIEW', 'CREATE SEQUENCE', 'CREATE PROCEDURE',
-                              'CREATE TRIGGER', 'CREATE TYPE', 'CREATE SYNONYM', 'CREATE MATERIALIZED VIEW', 'CREATE JOB');
+                              'CREATE TRIGGER', 'CREATE TYPE', 'CREATE SYNONYM', 'CREATE MATERIALIZED VIEW',
+                              'CREATE JOB');
    -- privileges the robot uses itself (granted without ADMIN OPTION)
    l_own     t_list := t_list('CREATE USER', 'ALTER USER', 'DROP USER', 'CREATE ANY TABLE', 'CREATE ANY SYNONYM',
                               'GRANT ANY OBJECT PRIVILEGE', 'SELECT ANY DICTIONARY');
@@ -94,16 +96,19 @@ begin
    p('APEX version ............ ' || one('select version_no from apex_release'));
    p('job_queue_processes ..... ' || one('select value from v$parameter where name = ''job_queue_processes'''));
    if user <> 'ADMIN' then
-      miss('This check did not run as ADMIN (it ran as ' || user || ').', 'Sign in as ADMIN and run precheck.sql again.');
+      miss('This check did not run as ADMIN (it ran as ' || user || ').',
+           'Sign in as ADMIN and run precheck.sql again.');
    end if;
 
    -- ------------------------------------------------------------------ 2
    head('2. Privileges of ' || user || ' (Y = held, ADMIN OPTION = may pass it on)');
    l_grant_any_priv := in_session('GRANT ANY PRIVILEGE');
    l_grant_any_role := in_session('GRANT ANY ROLE');
-   p('GRANT ANY PRIVILEGE in this session: ' || l_grant_any_priv || '   GRANT ANY ROLE in this session: ' || l_grant_any_role);
+   p('GRANT ANY PRIVILEGE in this session: ' || l_grant_any_priv
+     || '   GRANT ANY ROLE in this session: ' || l_grant_any_role);
    p;
-   p(rpad('Privilege the robot passes on', 32) || rpad('held', 6) || rpad('ADMIN OPTION', 14) || 'can be granted WITH ADMIN OPTION');
+   p(rpad('Privilege the robot passes on', 32) || rpad('held', 6) || rpad('ADMIN OPTION', 14)
+     || 'can be granted WITH ADMIN OPTION');
    for i in 1 .. l_pass_on.count loop
       p(rpad(l_pass_on(i), 32) || rpad(in_session(l_pass_on(i)), 6) || rpad(admin_option(l_pass_on(i)), 14)
         || case when admin_option(l_pass_on(i)) = 'Y' or l_grant_any_priv = 'Y' then 'yes' else 'NO' end);
@@ -167,11 +172,21 @@ begin
       miss(co_apex_role || ' can not be granted to ' || co_robot,
            'The robot adds schemas to the workspace with apex_instance_admin.add_schema, which needs this role.');
    end if;
+   -- optional: only a fallback for dictionary reads (the robot reads with the direct grant SELECT ANY DICTIONARY)
+   select count(*)
+     into l_count
+     from dba_role_privs d
+    where d.grantee = user
+      and d.granted_role = co_catalog_role
+      and d.admin_option = 'YES';
+   p('Role ' || co_catalog_role || ' can be granted ... '
+     || case when l_count > 0 or l_grant_any_role = 'Y' then 'yes' else 'no (optional: setup.sql only warns)' end);
    p('apex_instance_admin visible ........ '
      || one('select ''yes ('' || owner || ''.'' || object_name || '' '' || object_type || '')'' from all_objects '
             || 'where object_name = ''APEX_INSTANCE_ADMIN'' and object_type = ''SYNONYM'' and owner = ''PUBLIC'''));
    l_text := one('select count(*) from apex_workspaces where workspace = ''' || co_workspace || '''');
-   p('Workspace ' || co_workspace || ' exists ............ ' || case l_text when '1' then 'yes' else 'NO (' || l_text || ')' end);
+   p('Workspace ' || co_workspace || ' exists ............ '
+     || case l_text when '1' then 'yes' else 'NO (' || l_text || ')' end);
    if l_text <> '1' then
       miss('APEX workspace ' || co_workspace || ' not found', 'Check the workspace name with the portal team.');
    end if;
@@ -203,8 +218,31 @@ begin
       miss('User ' || co_caller || ' not found', 'Check the workspace schema name with the portal team.');
    end if;
    select count(*) into l_count from dba_users d where d.username = co_robot;
-   p('User ' || co_robot || ' exists ..... ' || case when l_count > 0 then 'yes (setup.sql was run before; it may run again)'
-                                                      else 'no (expected before the first setup)' end);
+   p('User ' || co_robot || ' exists ..... '
+     || case when l_count > 0 then 'yes (setup.sql was run before; it may run again)'
+             else 'no (expected before the first setup)' end);
+   if l_count > 0 then
+      -- state of an earlier (maybe half finished) setup: read only, setup.sql replaces what is not valid
+      for r in (
+         select o.object_type, o.status
+           from dba_objects o
+          where o.owner = co_robot
+            and o.object_name = 'PTL_PROVISION'
+          order by o.object_type
+      ) loop
+         p('   ' || rpad(r.object_type, 13) || ' PTL_PROVISION ... ' || r.status);
+      end loop;
+      select count(*) into l_count from dba_errors d where d.owner = co_robot and d.name = 'PTL_PROVISION';
+      p('   compile error lines of PTL_PROVISION: ' || l_count || ' (setup.sql compiles it again)');
+      for r in (
+         select d.granted_role, d.default_role
+           from dba_role_privs d
+          where d.grantee = co_robot
+          order by d.granted_role
+      ) loop
+         p('   role ' || rpad(r.granted_role, 30) || ' default ' || r.default_role);
+      end loop;
+   end if;
    p('Existing users named ERP_%:');
    l_count := 0;
    for r in (

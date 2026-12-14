@@ -1,7 +1,9 @@
 -- =====================================================================================================================
 -- setup.sql - the one-time ADMIN setup of the ERP portal: the provisioning "robot" (Phase 7, D-173).
 -- Run as ADMIN in OCI Database Actions > SQL with "Run Script" (F5), after precheck.sql reported OK.
--- Safe to run twice. It stops at the first error and says where. No password is created or stored anywhere.
+-- Safe to run again, also after a run that stopped half way: what exists is kept or replaced, nothing is dropped.
+-- It stops at the first error and says where; a compile error is listed line by line from dba_errors.
+-- No password is created or stored anywhere.
 -- What it makes:
 --    user PTL_PROVISIONER (NO AUTHENTICATION: nobody can sign in as it) with direct grants only,
 --    tables PTL_PROVISION_LOG and PTL_PROVISION_JOB_RESULT and the package PTL_PROVISION in that schema,
@@ -18,6 +20,7 @@ declare
    co_robot         constant varchar2(128) := 'PTL_PROVISIONER';   -- the robot schema
    co_tablespace    constant varchar2(128) := 'DATA';              -- tablespace of the application schemas
    co_apex_role     constant varchar2(128) := 'APEX_ADMINISTRATOR_ROLE';
+   co_catalog_role  constant varchar2(128) := 'SELECT_CATALOG_ROLE';
    co_robot_quota   constant varchar2(20)  := '100M';              -- for the robot's own log tables
    co_default_quota constant pls_integer   := 1024;                -- MB per new application schema when none is given
 
@@ -42,6 +45,34 @@ declare
       execute immediate p_sql;
       p('   done: ' || substr(p_sql, 1, 150));
    end run;
+
+   -- compiles one unit; on a compile error (ORA-24344) prints the lines of dba_errors, then stops the setup
+   procedure compile_unit(p_src in clob, p_type in varchar2) is
+      e_compiled_with_errors exception;
+      pragma exception_init(e_compiled_with_errors, -24344);
+      l_lines pls_integer := 0;
+   begin
+      execute immediate p_src;
+      p('   done: ' || lower(p_type));
+   exception
+      when e_compiled_with_errors then
+         p('   COMPILE ERRORS in ' || co_robot || '.PTL_PROVISION (' || p_type || '):');
+         for e in (select d.type, d.line, d.position, d.attribute, d.text
+                     from dba_errors d
+                    where d.owner = co_robot
+                      and d.name = 'PTL_PROVISION'
+                      and d.type = p_type
+                    order by d.sequence) loop
+            l_lines := l_lines + 1;
+            p('   ' || rpad(e.type, 13) || ' line ' || lpad(e.line, 4) || ' pos ' || lpad(e.position, 3) || ' '
+              || e.attribute || ': ' || replace(e.text, chr(10), ' '));
+         end loop;
+         if l_lines = 0 then
+            p('   (dba_errors has no lines for it)');
+         end if;
+         raise_application_error(-20800,
+            'The ' || lower(p_type) || ' PTL_PROVISION has compile errors (listed above).');
+   end compile_unit;
 
    function placeholders(p_text in clob) return clob is
    begin
@@ -76,11 +107,19 @@ begin
    -- Direct grants only: roles are not active inside a definer-rights package. The role for APEX is the one exception:
    -- it is used only by the robot's own one-off scheduler jobs, which run with the owner's default roles (D-173).
    head('2. Privileges of ' || co_robot || ' (direct grants)');
-   run('grant create session, create table, create view, create sequence, create procedure, create trigger, create type, '
-       || 'create synonym, create materialized view, create job to ' || co_robot || ' with admin option');
+   run('grant create session, create table, create view, create sequence, create procedure, create trigger, '
+       || 'create type, create synonym, create materialized view, create job to ' || co_robot || ' with admin option');
    run('grant create user, alter user, drop user to ' || co_robot);
    run('grant create any table, create any synonym, grant any object privilege, select any dictionary to ' || co_robot);
    run('grant ' || co_apex_role || ' to ' || co_robot);
+   -- SELECT_CATALOG_ROLE is a fallback only: the robot's jobs use it when a dictionary view cannot be read with the
+   -- direct grant SELECT ANY DICTIONARY. Without it the robot still works where the direct grant is enough.
+   begin
+      run('grant ' || co_catalog_role || ' to ' || co_robot);
+   exception
+      when others then
+         p('   WARNING: ' || co_catalog_role || ' could not be granted (' || sqlerrm || '); continuing without it');
+   end;
    run('alter user ' || co_robot || ' default role all');
 
    -- ------------------------------------------------------------------ 3
@@ -103,7 +142,11 @@ begin
    else
       p('   PTL_PROVISION_LOG exists already (kept with its rows)');
    end if;
-   select count(*) into l_count from dba_tables d where d.owner = co_robot and d.table_name = 'PTL_PROVISION_JOB_RESULT';
+   select count(*)
+     into l_count
+     from dba_tables d
+    where d.owner = co_robot
+      and d.table_name = 'PTL_PROVISION_JOB_RESULT';
    if l_count = 0 then
       run('create table ' || co_robot || '.ptl_provision_job_result (
               job_name    varchar2(128 char) not null,
@@ -154,24 +197,36 @@ begin
    -- quotaMb, usedMb. Reads only (the workspace check runs as a short scheduler job, see the body).
    function schema_info(p_schema in varchar2) return clob;
 end ptl_provision;~');
-   execute immediate l_src;
-   p('   done: package specification');
+   compile_unit(l_src, 'PACKAGE');
 
    l_src := placeholders(q'~create or replace package body #ROBOT#.ptl_provision is
+   -- Only DIRECT privileges count inside this definer-rights package; roles are off. Therefore the body names no
+   -- DBA_ view and no APEX object statically (it always compiles): ALL_USERS is read directly; the other dictionary
+   -- views are read with dynamic SQL in this session and, when that is refused, inside a one-off scheduler job of
+   -- #ROBOT#, which runs with the owner's default roles (SELECT_CATALOG_ROLE, APEX_ADMINISTRATOR_ROLE). APEX calls
+   -- always run in such a job (D-173).
    co_schema_pattern constant varchar2(40) := '^ERP_[A-Z0-9_]{1,26}$';
    co_object_pattern constant varchar2(40) := '^PTL_[A-Z0-9_$#]{1,124}$';
    co_job_timeout_s  constant pls_integer := 120;
-   co_max_objects    constant pls_integer := 500;
+   co_max_objects    constant pls_integer := 100;
    co_action_create  constant varchar2(30) := 'CREATE_SCHEMA';
    co_action_drop    constant varchar2(30) := 'DROP_SCHEMA';
    co_action_synonym constant varchar2(30) := 'CREATE_SYNONYMS';
    co_ok             constant varchar2(10) := 'OK';
+   co_job_error      constant varchar2(10) := 'ERROR: ';
    co_err_invalid    constant pls_integer := -20801;
    co_err_exists     constant pls_integer := -20802;
    co_err_not_robot  constant pls_integer := -20803;
    co_err_foreign    constant pls_integer := -20804;
    co_err_apex       constant pls_integer := -20805;
    co_err_failed     constant pls_integer := -20806;
+   co_err_dictionary constant pls_integer := -20807;
+   e_no_view         exception;
+   e_no_privilege    exception;
+   e_name_used       exception;
+   pragma exception_init(e_no_view, -942);
+   pragma exception_init(e_no_privilege, -1031);
+   pragma exception_init(e_name_used, -955);
 
    -- ---------------------------------------------------------------- helpers
    procedure log_event(
@@ -193,15 +248,17 @@ end ptl_provision;~');
    begin
       if l_schema is null or not regexp_like(l_schema, co_schema_pattern) then
          raise_application_error(co_err_invalid,
-            'Schema name must be ERP_ followed by 1 to 26 capital letters, digits or _ (got: ' || substr(p_schema, 1, 60) || ').');
+            'Schema name must be ERP_ followed by 1 to 26 capital letters, digits or _ (got: '
+            || substr(p_schema, 1, 60) || ').');
       end if;
       return dbms_assert.simple_sql_name(l_schema);
    end checked_schema;
 
+   -- ALL_USERS lists every user to everybody: no privilege needed
    function user_exists(p_schema in varchar2) return boolean is
       l_count pls_integer;
    begin
-      select count(*) into l_count from dba_users d where d.username = p_schema;
+      select count(*) into l_count from all_users u where u.username = p_schema;
       return l_count > 0;
    end user_exists;
 
@@ -224,22 +281,22 @@ end ptl_provision;~');
       return l_count > 0;
    end made_here;
 
-   -- APEX instance administration needs APEX_ADMINISTRATOR_ROLE, and roles are off inside this definer-rights
-   -- package. The statement therefore runs as a one-off scheduler job of #ROBOT#: a job runs with the default
-   -- roles of its owner (D-173). The job writes its result into ptl_provision_job_result; we wait for it.
-   function run_apex_job(p_statements in varchar2) return varchar2 is
-      l_job    varchar2(128) := dbms_scheduler.generate_job_name('PTL_APEX_');
+   -- a one-off scheduler job of #ROBOT# (runs with the owner's default roles). p_statements may set r (varchar2);
+   -- the job stores r (default OK), or 'ERROR: <message>', in ptl_provision_job_result; we wait for it.
+   function run_job(p_statements in varchar2) return varchar2 is
+      l_job    varchar2(128) := dbms_scheduler.generate_job_name('PTL_JOB_');
       l_result varchar2(4000);
       l_waited pls_integer := 0;
    begin
       dbms_scheduler.create_job(
          job_name   => l_job,
          job_type   => 'PLSQL_BLOCK',
-         job_action => 'declare r varchar2(4000) := ''OK''; begin ' || p_statements
+         job_action => 'declare r varchar2(4000) := ''' || co_ok || '''; begin ' || p_statements
                        || ' insert into ptl_provision_job_result (job_name, result_text) values (''' || l_job
-                       || ''', r); commit; exception when others then rollback; r := substr(''ERROR: '' || sqlerrm, 1, 4000);'
-                       || ' insert into ptl_provision_job_result (job_name, result_text) values (''' || l_job
-                       || ''', r); commit; end;',
+                       || ''', r); commit; exception when others then rollback; r := substr(''' || co_job_error
+                       || ''' || sqlerrm, 1, 4000);'
+                       || ' insert into ptl_provision_job_result (job_name, result_text) values ('''
+                       || l_job || ''', r); commit; end;',
          enabled    => false,
          auto_drop  => true
       );
@@ -251,8 +308,8 @@ end ptl_provision;~');
          exception
             when no_data_found then
                if l_waited >= co_job_timeout_s then
-                  raise_application_error(co_err_apex, 'The APEX step did not finish within ' || co_job_timeout_s
-                     || ' seconds (scheduler job ' || l_job || ').');
+                  raise_application_error(co_err_apex, 'The scheduler job ' || l_job || ' did not finish within '
+                     || co_job_timeout_s || ' seconds.');
                end if;
          end;
          dbms_session.sleep(1);
@@ -261,34 +318,55 @@ end ptl_provision;~');
       delete from ptl_provision_job_result r where r.job_name = l_job;
       commit;
       return l_result;
-   end run_apex_job;
+   end run_job;
+
+   -- one value (as text) of a dictionary query: in this session first (direct privileges), else in a job (default
+   -- roles). The query holds only validated names, never input text.
+   function dict_value(p_query in varchar2) return varchar2 is
+      l_value varchar2(4000);
+   begin
+      begin
+         execute immediate p_query into l_value;
+         return l_value;
+      exception
+         when e_no_view or e_no_privilege then
+            null;   -- not readable with the direct privileges: read it in a job below
+      end;
+      l_value := run_job('execute immediate ''' || replace(p_query, '''', '''''') || ''' into r;');
+      if l_value like co_job_error || '%' then
+         raise_application_error(co_err_dictionary, 'The dictionary can not be read by #ROBOT# (' || l_value
+            || '). Run setup.sql again and send its output to the portal team.');
+      end if;
+      return l_value;
+   end dict_value;
 
    function in_workspace(p_schema in varchar2) return varchar2 is
    begin
-      return run_apex_job('select case when count(*) > 0 then ''Y'' else ''N'' end into r from apex_workspace_schemas s'
-                          || ' where s.workspace_name = ''' || co_workspace || ''' and s.schema = ''' || p_schema || ''';');
+      return run_job('select case when count(*) > 0 then ''Y'' else ''N'' end into r from apex_workspace_schemas s'
+                     || ' where s.workspace_name = ''' || co_workspace || ''' and s.schema = ''' || p_schema || ''';');
    end in_workspace;
 
    procedure add_to_workspace(p_schema in varchar2) is
       l_result varchar2(4000);
    begin
-      l_result := run_apex_job('apex_instance_admin.add_schema(p_workspace => ''' || co_workspace
-                               || ''', p_schema => ''' || p_schema || ''');');
-      if l_result <> co_ok then
-         raise_application_error(co_err_apex, 'Adding ' || p_schema || ' to workspace ' || co_workspace || ' failed: ' || l_result);
+      l_result := run_job('apex_instance_admin.add_schema(p_workspace => ''' || co_workspace
+                          || ''', p_schema => ''' || p_schema || ''');');
+      if l_result is null or l_result <> co_ok then
+         raise_application_error(co_err_apex, 'Adding ' || p_schema || ' to workspace ' || co_workspace || ' failed: '
+            || l_result);
       end if;
    end add_to_workspace;
 
    procedure remove_from_workspace(p_schema in varchar2) is
       l_result varchar2(4000);
    begin
-      l_result := run_apex_job('declare n pls_integer; begin select count(*) into n from apex_workspace_schemas s'
-                               || ' where s.workspace_name = ''' || co_workspace || ''' and s.schema = ''' || p_schema
-                               || '''; if n > 0 then apex_instance_admin.remove_schema(p_workspace => '''
-                               || co_workspace || ''', p_schema => ''' || p_schema || '''); end if; end;');
-      if l_result <> co_ok then
-         raise_application_error(co_err_apex, 'Removing ' || p_schema || ' from workspace ' || co_workspace || ' failed: '
-            || l_result);
+      l_result := run_job('declare n pls_integer; begin select count(*) into n from apex_workspace_schemas s'
+                          || ' where s.workspace_name = ''' || co_workspace || ''' and s.schema = ''' || p_schema
+                          || '''; if n > 0 then apex_instance_admin.remove_schema(p_workspace => '''
+                          || co_workspace || ''', p_schema => ''' || p_schema || '''); end if; end;');
+      if l_result is null or l_result <> co_ok then
+         raise_application_error(co_err_apex,
+            'Removing ' || p_schema || ' from workspace ' || co_workspace || ' failed: ' || l_result);
       end if;
    end remove_from_workspace;
 
@@ -358,7 +436,8 @@ end ptl_provision;~');
                   log_event(co_action_create, l_schema, 'INFO', 'The partly created schema was dropped again.');
                exception
                   when others then
-                     log_event(co_action_create, l_schema, 'ERROR', 'Could not drop the partly created schema: ' || sqlerrm);
+                     log_event(co_action_create, l_schema, 'ERROR',
+                               'Could not drop the partly created schema: ' || sqlerrm);
                end;
             end if;
             raise_application_error(co_err_failed, 'create_app_schema ' || l_schema || ' failed at ' || l_error);
@@ -375,8 +454,7 @@ end ptl_provision;~');
       l_schema varchar2(128) := checked_schema(p_schema);
       l_object varchar2(4000);
       l_total  pls_integer := coalesce(regexp_count(p_object_list, '[^,]+'), 0);
-      l_count  pls_integer;
-      l_target varchar2(300);
+      l_target varchar2(400);
       l_done   varchar2(4000);
    begin
       if not made_here(l_schema) or not user_exists(l_schema) then
@@ -388,31 +466,28 @@ end ptl_provision;~');
       for i in 1 .. l_total loop
          l_object := upper(trim(regexp_substr(p_object_list, '[^,]+', 1, i)));
          if not regexp_like(l_object, co_object_pattern) then
-            raise_application_error(co_err_invalid, 'Only PTL_ objects of ' || co_caller || ' (got: ' || substr(l_object, 1, 60) || ').');
+            raise_application_error(co_err_invalid, 'Only PTL_ objects of ' || co_caller || ' (got: '
+               || substr(l_object, 1, 60) || ').');
          end if;
-         select count(*)
-           into l_count
-           from dba_objects o
-          where o.owner = co_caller
-            and o.object_name = l_object
-            and o.object_type in ('TABLE', 'VIEW', 'PACKAGE', 'PROCEDURE', 'FUNCTION', 'SEQUENCE', 'TYPE');
-         if l_count = 0 then
+         l_object := dbms_assert.simple_sql_name(l_object);
+         if dict_value('select to_char(count(*)) from dba_objects o where o.owner = ''' || co_caller
+                       || ''' and o.object_name = ''' || l_object || ''' and o.object_type in (''TABLE'', ''VIEW'','
+                       || ' ''PACKAGE'', ''PROCEDURE'', ''FUNCTION'', ''SEQUENCE'', ''TYPE'')') = '0' then
             raise_application_error(co_err_invalid, l_object || ' is not an object of ' || co_caller || '.');
          end if;
          begin
-            select s.table_owner || '.' || s.table_name
-              into l_target
-              from dba_synonyms s
-             where s.owner = l_schema
-               and s.synonym_name = l_object;
-            if l_target <> co_caller || '.' || l_object then
-               raise_application_error(co_err_foreign, l_schema || '.' || l_object || ' exists and points to ' || l_target || '.');
-            end if;
+            execute immediate 'create synonym ' || l_schema || '.' || l_object
+                              || ' for ' || co_caller || '.' || l_object;
+            l_done := substr(l_done || case when l_done is not null then ', ' end || l_object, 1, 3900);
          exception
-            when no_data_found then
-               execute immediate 'create synonym ' || l_schema || '.' || dbms_assert.simple_sql_name(l_object)
-                                 || ' for ' || co_caller || '.' || l_object;
-               l_done := substr(l_done || case when l_done is not null then ', ' end || l_object, 1, 3900);
+            when e_name_used then
+               l_target := dict_value('select max(s.table_owner || ''.'' || s.table_name) from dba_synonyms s'
+                                      || ' where s.owner = ''' || l_schema
+                                      || ''' and s.synonym_name = ''' || l_object || '''');
+               if l_target is null or l_target <> co_caller || '.' || l_object then
+                  raise_application_error(co_err_foreign, l_schema || '.' || l_object || ' exists already and is not '
+                     || 'a synonym for ' || co_caller || '.' || l_object || '.');
+               end if;
          end;
       end loop;
       log_event(co_action_synonym, l_schema, co_ok, coalesce(l_done, '(all existed)'));
@@ -428,33 +503,24 @@ end ptl_provision;~');
       l_foreign varchar2(4000);
    begin
       if not made_here(l_schema) then
-         raise_application_error(co_err_not_robot, l_schema || ' was not made by this package: it is never dropped here.');
+         raise_application_error(co_err_not_robot,
+            l_schema || ' was not made by this package: it is never dropped here.');
       end if;
       log_event(co_action_drop, l_schema, 'START', null);
       if user_exists(l_schema) then
-         select substr(listagg(o.object_type || ' ' || o.object_name, ', ') within group (order by o.object_type, o.object_name),
-                       1, 3000)
-           into l_foreign
-           from dba_objects o
-          where o.owner = l_schema
-            and o.object_name not like 'BIN$%'
-            and not (o.object_type = 'TABLE' and o.object_name in ('APP_USERS', 'APP_SETTINGS'))
-            and not (o.object_type = 'INDEX'
-                     and o.object_name in (select i.index_name
-                                             from dba_indexes i
-                                            where i.owner = l_schema
-                                              and i.table_name in ('APP_USERS', 'APP_SETTINGS')))
-            and not (o.object_type = 'LOB'
-                     and o.object_name in (select l.segment_name
-                                             from dba_lobs l
-                                            where l.owner = l_schema
-                                              and l.table_name in ('APP_USERS', 'APP_SETTINGS')))
-            and not (o.object_type = 'SYNONYM'
-                     and o.object_name in (select s.synonym_name
-                                             from dba_synonyms s
-                                            where s.owner = l_schema
-                                              and s.table_owner = co_caller
-                                              and s.table_name like 'PTL\_%' escape '\'));
+         -- anything but the robot's tables, their indexes and LOBs and synonyms to the caller's PTL_ objects
+         l_foreign := dict_value(
+            'select substr(listagg(o.object_type || '' '' || o.object_name, '', '')'
+            || ' within group (order by o.object_type, o.object_name), 1, 3000)'
+            || ' from dba_objects o where o.owner = ''' || l_schema || ''' and o.object_name not like ''BIN$%'''
+            || ' and not (o.object_type = ''TABLE'' and o.object_name in (''APP_USERS'', ''APP_SETTINGS''))'
+            || ' and not (o.object_type = ''INDEX'' and o.object_name in (select i.index_name from dba_indexes i'
+            || ' where i.owner = ''' || l_schema || ''' and i.table_name in (''APP_USERS'', ''APP_SETTINGS'')))'
+            || ' and not (o.object_type = ''LOB'' and o.object_name in (select l.segment_name from dba_lobs l'
+            || ' where l.owner = ''' || l_schema || ''' and l.table_name in (''APP_USERS'', ''APP_SETTINGS'')))'
+            || ' and not (o.object_type = ''SYNONYM'' and o.object_name in (select s.synonym_name from dba_synonyms s'
+            || ' where s.owner = ''' || l_schema || ''' and s.table_owner = ''' || co_caller || ''''
+            || ' and s.table_name like ''PTL\_%'' escape ''\''))');
          if l_foreign is not null then
             raise_application_error(co_err_foreign, l_schema || ' holds objects the robot did not make: ' || l_foreign);
          end if;
@@ -469,51 +535,67 @@ end ptl_provision;~');
    end drop_app_schema;
 
    -- ---------------------------------------------------------------- info
-   function schema_info(p_schema in varchar2) return clob is
-      l_schema  varchar2(128) := checked_schema(p_schema);
-      l_exists  varchar2(5) := case when user_exists(l_schema) then 'true' else 'false' end;
-      l_robot   varchar2(5) := case when made_here(l_schema) then 'true' else 'false' end;
-      l_ws      varchar2(4000);
-      l_proxy   pls_integer := 0;
-      l_objects pls_integer := 0;
-      l_quota   number;
-      l_used    number;
-      l_json    clob;
+   -- part p_n (1, 2, ...) of a text a|b|c; an empty part gives null
+   function part(p_text in varchar2, p_n in pls_integer) return varchar2 is
+      l_start pls_integer := case when p_n = 1 then 1 else instr(p_text, '|', 1, p_n - 1) + 1 end;
+      l_end   pls_integer := instr(p_text, '|', 1, p_n);
    begin
-      if l_exists = 'true' then
-         l_ws := in_workspace(l_schema);
-         select count(*) into l_proxy from dba_proxies x where x.proxy = co_caller and x.client = l_schema;
-         select count(*) into l_objects from dba_objects o where o.owner = l_schema and o.object_name not like 'BIN$%';
-         select max(case when q.max_bytes < 0 then -1 else round(q.max_bytes / 1048576) end), max(round(q.bytes / 1048576, 1))
-           into l_quota, l_used
-           from dba_ts_quotas q
-          where q.username = l_schema
-            and q.tablespace_name = co_tablespace;
+      if p_n > 1 and l_start = 1 then
+         return null;
       end if;
-      select json_object(
-                'schema'         value l_schema,
-                'exists'         value l_exists format json,
-                'createdByRobot' value l_robot format json,
-                'inWorkspace'    value case l_ws when 'Y' then 'true' when 'N' then 'false' else 'null' end format json,
-                'workspaceCheck' value l_ws,
-                'proxyOk'        value case when l_proxy > 0 then 'true' else 'false' end format json,
-                'objectCount'    value l_objects,
-                'quotaMb'        value l_quota,
-                'usedMb'         value l_used
-                returning clob)
-        into l_json
-        from dual;
-      return l_json;
+      return substr(p_text, l_start, case when l_end = 0 then length(p_text) + 1 else l_end end - l_start);
+   end part;
+
+   function schema_info(p_schema in varchar2) return clob is
+      l_schema varchar2(128) := checked_schema(p_schema);
+      l_exists boolean := user_exists(l_schema);
+      l_ws     varchar2(4000);
+      l_facts  varchar2(4000);
+      l_json   json_object_t := json_object_t();
+   begin
+      l_json.put('schema', l_schema);
+      l_json.put('exists', l_exists);
+      l_json.put('createdByRobot', made_here(l_schema));
+      if l_exists then
+         l_ws := in_workspace(l_schema);
+         -- proxy count | object count | quota MB (-1 unlimited) | used MB (whole MB), in one dictionary read
+         l_facts := dict_value(
+            'select (select to_char(count(*)) from dba_proxies x where x.proxy = ''' || co_caller
+            || ''' and x.client = ''' || l_schema || ''') || ''|'''
+            || ' || (select to_char(count(*)) from dba_objects o where o.owner = ''' || l_schema
+            || ''' and o.object_name not like ''BIN$%'') || ''|'''
+            || ' || (select to_char(max(case when q.max_bytes < 0 then -1 else round(q.max_bytes / 1048576) end))'
+            || ' || ''|'' || to_char(max(round(q.bytes / 1048576)))'
+            || ' from dba_ts_quotas q where q.username = ''' || l_schema || ''' and q.tablespace_name = '''
+            || co_tablespace || ''') from dual');
+         if l_ws in ('Y', 'N') then
+            l_json.put('inWorkspace', l_ws = 'Y');
+         else
+            l_json.put_null('inWorkspace');
+         end if;
+         l_json.put('workspaceCheck', l_ws);
+         l_json.put('proxyOk', part(l_facts, 1) <> '0');
+         l_json.put('objectCount', to_number(part(l_facts, 2)));
+         if part(l_facts, 3) is null then
+            l_json.put_null('quotaMb');
+            l_json.put_null('usedMb');
+         else
+            l_json.put('quotaMb', to_number(part(l_facts, 3)));
+            l_json.put('usedMb', to_number(part(l_facts, 4)));
+         end if;
+      end if;
+      return l_json.to_clob;
    end schema_info;
 end ptl_provision;~');
-   execute immediate l_src;
-   p('   done: package body');
-   select count(*) into l_count from dba_objects o where o.owner = co_robot and o.object_name = 'PTL_PROVISION' and o.status <> 'VALID';
+   compile_unit(l_src, 'PACKAGE BODY');
+   select count(*)
+     into l_count
+     from dba_objects o
+    where o.owner = co_robot
+      and o.object_name = 'PTL_PROVISION'
+      and o.status <> 'VALID';
    if l_count > 0 then
-      for e in (select d.line, d.text from dba_errors d where d.owner = co_robot and d.name = 'PTL_PROVISION' order by d.sequence) loop
-         p('   compile error line ' || e.line || ': ' || e.text);
-      end loop;
-      raise_application_error(-20800, 'The package PTL_PROVISION is not valid.');
+      raise_application_error(-20800, 'The package PTL_PROVISION is not valid after compiling.');
    end if;
 
    -- ------------------------------------------------------------------ 5
@@ -573,11 +655,13 @@ begin
    p;
    p('== 6. SELF-TEST ' || rpad('=', 85, '='));
    if l_state is null or l_state <> 'PTL_SETUP:RUNNING' then
-      p('   skipped: setup did not finish (' || coalesce(l_state, 'run setup.sql as one script with Run Script') || ')');
+      p('   skipped: setup did not finish ('
+        || coalesce(l_state, 'run setup.sql as one script with Run Script') || ')');
       return;
    end if;
    l_step := 'read the installation values from the package';
-   execute immediate 'begin :c := ptl_provisioner.ptl_provision.co_caller; :w := ptl_provisioner.ptl_provision.co_workspace; end;'
+   execute immediate 'begin :c := ptl_provisioner.ptl_provision.co_caller;'
+                     || ' :w := ptl_provisioner.ptl_provision.co_workspace; end;'
       using out l_caller, out l_ws;
 
    -- a test schema left by an earlier failed run is removed first (only when the robot made it)
@@ -594,7 +678,11 @@ begin
 
    select count(*) into l_count from dba_users d where d.username = co_test and d.authentication_type = 'NONE';
    check_true(l_count = 1, 'schema exists with NO AUTHENTICATION');
-   select count(*) into l_count from dba_tables d where d.owner = co_test and d.table_name in ('APP_USERS', 'APP_SETTINGS');
+   select count(*)
+     into l_count
+     from dba_tables d
+    where d.owner = co_test
+      and d.table_name in ('APP_USERS', 'APP_SETTINGS');
    check_true(l_count = 2, 'tables APP_USERS and APP_SETTINGS exist');
    select count(*)
      into l_count
