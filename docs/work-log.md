@@ -1811,3 +1811,17 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
   core/database/packages/ptl_{auth,env,admin,access,portal,shell,theme}_pkg.pk[sb], core/apex/ptl-admin/,
   core/tools/{build_admin_console.py,c06_allowlist.txt}, core/docs/{admin,install}-guide.md, samples/demo/, tools/test/,
   clients/dcm/database/scripts/set_demo_passwords.sql, CLAUDE.md, docs/{01-phase-plan.md,decision-log.md,work-log.md}.
+
+## 2026-12-16 - Phase 11: professional UI for the client demo (D-183)
+
+- Audit of all pages (`docs/status/ui-audit-2026-12-16.md`), design system (`docs/ui-design-system.md`), new core files
+  `ptl-ui.css` and `ptl-ui.js`; label above the field as theme default; page header, footer, report cards on a phone, drawers,
+  dialogs, empty states, badges, sign-in layouts, change password, theme drawer and the local pages of the desktop app restyled.
+- Console: the Menus page opens with the first live application and follows the selection; change log columns readable; names in the
+  user menu instead of the login name. "PTL Admin Console" is now "Admin Console".
+- Assets 1.11.1, console assets 1.17.1, starter 1.5.0. No numbered upgrade script; replaced packages: ptl_shell_pkg,
+  ptl_portal_ui_pkg, ptl_portal_pkg (markup only). Imported 1100 to 1103; the repo applications were updated with
+  `sync_apps.py --apply --import --repo-only`.
+- **No test, demo check, suite R, Lighthouse or lint was run** (rule of the brief); the pages were looked at in pictures
+  (`tools/dev/shoot_ui.js`, `~/ptl-screenshots/phase-11/`). Tests that compare markup may need an update.
+- Temporary picture user ZZUI_ADMIN created and removed with all its rows.

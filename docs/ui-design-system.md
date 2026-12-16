@@ -14,7 +14,8 @@ Introduced by Phase 11 (2026-12-16, D-183). It extends `docs/ui-standard.md` (ru
 | Profile | `css/ptl-design.css` | glass, capsules and floating bars of Advance and Liquid Glass; always last |
 | Behaviour | `js/ptl-ui.js` | drawer, phone cards of reports, names for icon buttons, busy buttons |
 
-Rules: no colour literal in a component, only tokens. No inline style. A new component gets a class `ptl-<name>` in `ptl-ui.css`,
+Load order: theme colours, `ptl-ut`, the area file, `ptl-ui`, `ptl-design`. Rules: no colour literal in a component, only tokens
+(the only exception is the black scrim behind a drawer or on a picture). No inline style. A new component gets a class `ptl-<name>` in `ptl-ui.css`,
 not a rule for one page. Both files are core-owned and reach every application with `core/tools/sync_apps.py`.
 
 ## 2. Tokens
@@ -83,7 +84,7 @@ Fields use 16 px on a phone (a smaller size makes iOS zoom into the page).
 - The label is **always above** the field (`@/optional-above`, `@/required-above`; both are the defaults of the theme, so new
   pages get them). A required field has a red asterisk after its label. Help text and error text stand below the field.
 - Two columns from 768 px where the fields are short and belong together, one column on a phone.
-- One form has at most 960 px width; password fields at most 480 px.
+- One form page has at most 1100 px width; password fields at most 480 px.
 
 ### 3.2 Buttons
 

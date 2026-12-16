@@ -52,4 +52,29 @@ page 0 (
         }
     )
 
+    region ptl-footer (
+        name: Footer
+        type: plSqlDynamicContent
+        layout {
+            sequence: 10
+            slot: footer
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_shell_pkg.render_footer;
+                end;
+                ```
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: :APP_PAGE_ID <> 9999
+        }
+    )
+
 )
