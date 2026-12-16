@@ -6,7 +6,7 @@
       data-ptl-header="FLOATING"     header as a floating panel with an inset from the edges
       data-ptl-nav="FLOATING"        navigation as a detached floating panel
       data-ptl-shape="CAPSULE"       fully round buttons, fields, chips, tabs and segmented controls
-      data-ptl-dialog="WINDOW|SHEET" dialogs as desktop windows (decorative window dots) or as rounded sheets
+      data-ptl-dialog="WINDOW|SHEET" dialogs with a plain title bar or as rounded sheets
       data-ptl-toast="TOP_RIGHT|TOP_CENTER"  position of page messages
       data-ptl-profile="<CODE>"      only for the few details that belong to one profile (the active menu item)
    Values come from the design tokens --ptl-d-* (ptl_theme_design_token, changeable in the Admin Console customizer).
@@ -33,8 +33,6 @@ html[data-ptl-surface="GLASS"] {
    --ptl-g-motion: var(--ptl-d-t1) var(--ptl-d-ease);
    --ptl-g-lift: var(--ptl-d-lift);
    --ptl-g-press: var(--ptl-d-press);
-   /* the specular edge (a gradient border, Liquid Glass): background-clip trick on a transparent border */
-   --ptl-g-spec: linear-gradient(180deg, var(--ptl-d-spec1), var(--ptl-d-spec2));
 }
 
 /* solid fallback: no backdrop-filter in this browser, or the user asked for less transparency */
@@ -236,8 +234,8 @@ html[data-ptl-surface="GLASS"][data-ptl-shape="CAPSULE"] .t-Header,
 html[data-ptl-surface="GLASS"][data-ptl-shape="CAPSULE"] .t-Body-nav,
 html[data-ptl-surface="GLASS"][data-ptl-shape="CAPSULE"] .ui-dialog,
 html[data-ptl-surface="GLASS"][data-ptl-shape="CAPSULE"] .ptl-theme-dialog {
-   border-color: transparent;
-   background: linear-gradient(var(--ptl-g-panel), var(--ptl-g-panel)) padding-box, var(--ptl-g-spec) border-box;
+   /* border colours, not a background layer: a gradient behind a translucent panel would shine through it and take contrast */
+   border-color: var(--ptl-d-spec1) var(--ptl-g-edge) var(--ptl-d-spec2);
 }
 
 /* ---------------------------------------------------------------- landing page (PTL-PORTAL) */
@@ -676,6 +674,7 @@ html[data-ptl-surface="GLASS"] .shuttle_right {
    color: var(--ptl-ink);
    transition: box-shadow var(--ptl-g-motion), border-color var(--ptl-g-motion);
 }
+html[data-ptl-surface="GLASS"] .t-Form-inputContainer textarea,
 html[data-ptl-surface="GLASS"] textarea,
 html[data-ptl-surface="GLASS"] .apex-item-textarea,
 html[data-ptl-surface="GLASS"] select[multiple],
@@ -898,30 +897,7 @@ html[data-ptl-surface="GLASS"] .ui-dialog .ui-dialog-titlebar {
    position: relative;
    font-weight: var(--ptl-d-hw);
 }
-/* WINDOW: decorative window dots in the title bar (aria-hidden by nature: generated content without text) */
-html[data-ptl-dialog="WINDOW"] .ui-dialog .ui-dialog-titlebar {
-   padding-left: 76px;
-}
-html[data-ptl-dialog="WINDOW"] .ui-dialog .ui-dialog-titlebar::before,
-html[data-ptl-dialog="WINDOW"] .ptl-theme-dialog .ptl-theme-head::before {
-   content: "" / "";
-   position: absolute;
-   left: 18px;
-   top: 50%;
-   width: 12px;
-   height: 12px;
-   margin-top: -6px;
-   border-radius: 50%;
-   background: #ff5f57;
-   box-shadow: 20px 0 0 #febc2e, 40px 0 0 #28c840;
-}
-html[data-ptl-dialog="WINDOW"] .ptl-theme-dialog .ptl-theme-head {
-   position: relative;
-   padding-left: 64px;
-}
-html[data-ptl-dialog="WINDOW"] .ptl-theme-dialog .ptl-theme-head::before {
-   left: 4px;
-}
+/* WINDOW: a plain title bar with the title at the start (D-183: the decorative window dots are gone, they looked like buttons) */
 /* SHEET: a rounded glass sheet, larger radius, a grabber line */
 html[data-ptl-dialog="SHEET"] .ui-dialog .ui-dialog-titlebar::before {
    content: "" / "";
@@ -1155,4 +1131,13 @@ html[data-ptl-surface="GLASS"] body.t-PageBody .t-Body-title:has(.ptl-amenu.ptl-
    html[data-ptl-nav="FLOATING"] body.t-PageBody:has(.ptl-amenu.ptl-pos-right) .t-Body-main {
       margin-right: calc(var(--ptl-am-w) + var(--ptl-d-inset) * 2);
    }
+}
+/* pop-up layers inside the blurred header: a nested backdrop-filter has no effect, so they are solid to stay readable */
+html[data-ptl-surface="GLASS"] .ptl-portal .ump,
+html[data-ptl-surface="GLASS"] .ptl-portal .sres,
+html[data-ptl-surface="GLASS"] .ptl-portal .npop,
+html[data-ptl-surface="GLASS"] .a-Menu {
+   background: var(--ptl-surf);
+   border-color: var(--ptl-line);
+   box-shadow: var(--ptl-d-sh1);
 }

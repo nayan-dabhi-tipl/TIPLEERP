@@ -243,6 +243,7 @@ async function shoot() {
             await pg.screenshot({ path: path.join(out, file), fullPage: opt('full', '0') === '1' && !act.dlg });
             if (opt('html', '0') === '1') { fs.writeFileSync(path.join(out, file + '.html'), await target.evaluate(() => document.documentElement.outerHTML)); }
             const f = opt('report', '0') === '1' ? await target.evaluate(FINDINGS) : [];
+            if (opt('eval', '')) { console.log(JSON.stringify(await target.evaluate(opt('eval', '')), null, 1)); }
             console.log('shot ' + file + (f.length ? '\n   ! ' + f.join('\n   ! ') : ''));
           } catch (e) { console.log('FAILED ' + file + ' ' + String(e.message).slice(0, 160)); }
         }
