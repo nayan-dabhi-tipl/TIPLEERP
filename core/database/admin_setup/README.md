@@ -248,6 +248,10 @@ robot's `get_config`), `DEFAULT` (shipped default), `ADMIN_SET` (changed on the 
 | `LOGO_THEME_MIN_ALPHA_PCT` | PROVISIONING, shown as Theme from the logo | DEFAULT `50` | yes | theme from the logo: more transparent pixels are ignored (1 to 100) |
 | `LOGO_THEME_MIN_SHARE_PCT` | PROVISIONING, shown as Theme from the logo | DEFAULT `2` | yes | theme from the logo: smallest part of the visible logo a colour must cover (0 to 50) |
 | `LOGO_THEME_SATURATION_WEIGHT_PCT` | PROVISIONING, shown as Theme from the logo | DEFAULT `40` | yes | theme from the logo: weight of saturation against area in the ranking (0 to 100) |
+| `LOGO_THEME_HUE_GAP_DEG` | PROVISIONING, shown as Theme from the logo | DEFAULT `25` | yes | theme from the logo: hues further apart than this are never grouped together, degrees (10 to 90) |
+| `LOGO_THEME_ACCENT_SATURATION_PCT` | PROVISIONING, shown as Theme from the logo | DEFAULT `60` | yes | theme from the logo: how vivid an accent colour must be (20 to 100) |
+| `LOGO_THEME_ACCENT_SHARE_PCT` | PROVISIONING, shown as Theme from the logo | DEFAULT `0.5` | yes | theme from the logo: smallest part of the visible logo an accent must cover (0.1 to 20) |
+| `LOGO_THEME_MIN_DIFFERENCE_DEG` | PROVISIONING, shown as Theme from the logo | DEFAULT `25` | yes | theme from the logo: least hue difference between two suggestions, and between base and accent, degrees (10 to 90) |
 | `ROBOT_OWNER` | ROBOT | DETECTED | no | owner of the robot package the portal may execute |
 | `ROBOT_STATUS` | ROBOT | ROBOT | no | REACHABLE, NOT_INSTALLED or ERROR (with the error text) |
 | `ROBOT_ALLOWED_SCHEMA_PREFIX`, `ROBOT_MAX_QUOTA_MB`, `ROBOT_...` | ROBOT | ROBOT | no | the robot's limits from `get_config` |

@@ -1,8 +1,9 @@
 /* ptl-logo-theme.js - theme suggestion from a logo (Phase 5, D-181). No inline code: a static file, loaded only by the
    Admin Console pages Branding (P10), Register application (P32) and App settings (P77).
    1. The colours are read here, in the browser: the chosen file (or the current logo, a file of the portal itself) is
-      drawn small on a canvas; transparent, near-white, near-black and grey pixels are ignored; the others are grouped
-      with k-means in CIE Lab; groups that look the same are joined; the colours are ranked by area and saturation.
+      drawn small on a canvas; transparent, near-white, near-black and grey pixels are ignored; the others are divided
+      by hue and grouped with k-means in CIE Lab within each hue. Two lists come out: the base colours by area, and the
+      accent colours, vivid ones that may cover a small part only (fix 5-1).
       Nothing is uploaded for this and no other web address is read.
    2. The Ajax callback LOGO_THEMES (ptl_logo_theme_pkg) turns the colours into complete themes with Light and Dark and
       the proven contrast; they are shown as cards with a small preview of both.
@@ -14,8 +15,8 @@
    'use strict';
    var VAR = /^--ptl-[a-z0-9-]+$/;
    var VALUE = /^(#[0-9a-f]{6}|transparent)$/;
-   var SWATCHES = [['--ptl-hd', 'Header'], ['--ptl-btn', 'Buttons'], ['--ptl-acc', 'Links'], ['--ptl-bg', 'Page'],
-      ['--ptl-surf', 'Cards']];
+   var SWATCHES = [['--ptl-hd', 'Header'], ['--ptl-mark', 'Accent'], ['--ptl-btn', 'Buttons'], ['--ptl-acc', 'Links'],
+      ['--ptl-bg', 'Page'], ['--ptl-surf', 'Cards']];
    var panel, status, cards, buttons, choices = [], run = 0;
 
    // ---------------------------------------------------------------- small helpers
@@ -106,7 +107,10 @@
    function hsl(r, g, b) {
       var max = Math.max(r, g, b) / 255, min = Math.min(r, g, b) / 255;
       var l = (max + min) / 2, d = max - min;
-      return { s: d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1)), l: l };
+      var h = d === 0 ? 0 : (max === r / 255 ? (g - b) / 255 / d + 6 : max === g / 255 ? (b - r) / 255 / d + 2
+         : (r - g) / 255 / d + 4);
+      // vivid: the plain distance of the strongest and the weakest channel; unlike s it is low for pale and dark tones
+      return { h: h * 60 % 360, s: d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1)), l: l, vivid: d };
    }
 
    function lab(r, g, b) {
@@ -138,11 +142,48 @@
          bin.n += 1; bin.r += r; bin.g += g; bin.b += b;
       }
       var list = Object.keys(bins).map(function (k) {
-         var bin = bins[k], r = bin.r / bin.n, g = bin.g / bin.n, b = bin.b / bin.n;
-         return { n: bin.n, rgb: [Math.round(r), Math.round(g), Math.round(b)], lab: lab(r, g, b) };
+         var bin = bins[k], rgb = [Math.round(bin.r / bin.n), Math.round(bin.g / bin.n), Math.round(bin.b / bin.n)];
+         var c = hsl(rgb[0], rgb[1], rgb[2]);
+         return { n: bin.n, rgb: rgb, lab: lab(rgb[0], rgb[1], rgb[2]), hue: c.h, vivid: c.vivid };
       });
       list.sort(function (a, b) { return b.n - a.n; });
       return { list: list, visible: visible };
+   }
+
+   function hueGap(a, b) {
+      var d = Math.abs(a - b) % 360;
+      return d > 180 ? 360 - d : d;
+   }
+
+   // the colours divided by hue (fix 5-1): the strongest hue first, then always the strongest one that is clearly
+   // different from all before. Every colour belongs to its nearest hue and is grouped only within it, so blue, cyan
+   // and orange are never mixed, however smooth the gradient or small the part of the logo.
+   function families(list) {
+      var gap = num('hue-gap'), seeds = [], i;
+      var weight = [];
+      for (i = 0; i < 360; i += 1) { weight.push(0); }
+      list.forEach(function (p) { weight[Math.floor(p.hue) % 360] += p.n * p.vivid; });
+      var smooth = weight.map(function (_, hue) {
+         var sum = 0;
+         weight.forEach(function (w, other) { if (w && hueGap(hue, other) <= gap / 2) { sum += w; } });
+         return sum;
+      });
+      while (seeds.length < num('colours')) {
+         var best = -1;
+         for (i = 0; i < 360; i += 1) {
+            if (smooth[i] > 0 && (best < 0 || smooth[i] > smooth[best])
+               && seeds.every(function (s) { return hueGap(s, i) >= gap; })) { best = i; }
+         }
+         if (best < 0) { break; }
+         seeds.push(best);
+      }
+      var parts = seeds.map(function () { return []; });
+      list.forEach(function (p) {
+         var at = 0;
+         seeds.forEach(function (s, j) { if (hueGap(s, p.hue) < hueGap(seeds[at], p.hue)) { at = j; } });
+         parts[at].push(p);
+      });
+      return parts.filter(function (part) { return part.length > 0; });
    }
 
    // k-means; the first centres are the most frequent colour and then always the colour farthest from the others
@@ -186,21 +227,38 @@
       return '#' + rgb.map(function (v) { return ('0' + v.toString(16)).slice(-2); }).join('');
    }
 
-   // the usable colours, best first; an empty list when the logo is only black, white or grey
-   function rank(data) {
-      var h = histogram(data);
-      if (!h.list.length) { return []; }
-      var minShare = num('min-share') / 100, weight = num('saturation-weight') / 100, limit = num('distance');
-      var joined = [];
-      clusters(h.list).sort(function (a, b) { return b.n - a.n; }).forEach(function (group) {
+   // the typical shade of one hue: the groups of its shades ranked by area and by how vivid they are
+   function family(part) {
+      var weight = num('saturation-weight') / 100, limit = num('distance'), joined = [];
+      clusters(part).sort(function (a, b) { return b.n - a.n; }).forEach(function (group) {
          var same = joined.filter(function (j) { return distance(j.top.lab, group.top.lab) < limit; })[0];
          if (same) { same.n += group.n; } else { joined.push(group); }
       });
       var total = joined.reduce(function (sum, group) { return sum + group.n; }, 0);
-      return joined.filter(function (group) { return group.n / h.visible >= minShare; }).map(function (group) {
-         var c = hsl(group.top.rgb[0], group.top.rgb[1], group.top.rgb[2]);
-         return { hex: hex(group.top.rgb), score: (1 - weight) * group.n / total + weight * c.s };
-      }).sort(function (a, b) { return b.score - a.score; }).map(function (c) { return c.hex; });
+      joined.forEach(function (group) { group.score = (1 - weight) * group.n / total + weight * group.top.vivid; });
+      joined.sort(function (a, b) { return b.score - a.score; });
+      return { n: total, top: joined[0].top };
+   }
+
+   // { base: the colours that cover the logo, largest first; accent: the vivid ones, a small part of it is enough }.
+   // Both lists are empty when the logo is only black, white or grey.
+   function rank(data) {
+      var h = histogram(data), gap = num('hue-gap'), found = [];
+      if (!h.list.length) { return { base: [], accent: [] }; }
+      families(h.list).map(family).sort(function (a, b) { return b.n - a.n; }).forEach(function (f) {
+         // the typical shades of two neighbouring hues can be nearer than the hues themselves: one colour
+         var same = found.filter(function (o) { return hueGap(o.top.hue, f.top.hue) < gap; })[0];
+         if (same) { same.n += f.n; } else { found.push(f); }
+      });
+      function pickOut(test) {
+         return found.filter(test).map(function (f) { return hex(f.top.rgb); });
+      }
+      return {
+         base: pickOut(function (f) { return f.n / h.visible >= num('min-share') / 100; }),
+         accent: pickOut(function (f) {
+            return f.n / h.visible >= num('accent-share') / 100 && f.top.vivid >= num('accent-saturation') / 100;
+         })
+      };
    }
 
    // ---------------------------------------------------------------- 2 the cards
@@ -319,7 +377,7 @@
       (file ? readFile(file) : Promise.resolve(url)).then(loadImage).then(function (img) {
          var colours = rank(pixels(img));
          return new Promise(function (resolve, reject) {
-            apex.server.process('LOGO_THEMES', { x01: colours.join(',') }, { dataType: 'json' })
+            apex.server.process('LOGO_THEMES', { x01: colours.base.join(','), x02: colours.accent.join(',') }, { dataType: 'json' })
                .done(resolve).fail(function () { reject(new Error('LOGO_THEMES')); });
          });
       }).then(function (data) {

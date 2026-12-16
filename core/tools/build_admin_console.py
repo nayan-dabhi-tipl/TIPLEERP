@@ -516,7 +516,8 @@ def logo_theme(p, reg, seq, note, logo_url='null', request=None, theme_item=None
            button('lt_suggest', 'Suggest a theme from the logo', reg, 81, slot='create', action='da',
                   static_id='ptl-lt-suggest'),
            process('logo-themes', 'LOGO_THEMES',
-                   "begin\n   ptl_logo_theme_pkg.serve_suggestions(p_colours => apex_application.g_x01);\nend;", 15,
+                   "begin\n   ptl_logo_theme_pkg.serve_suggestions(\n      p_colours => apex_application.g_x01,\n"
+                   "      p_accents => apex_application.g_x02\n   );\nend;", 15,
                    point='ajaxCallback')]
     if request:
         out.insert(-1, with_css(button('lt_apply', 'Apply theme', reg, 82, slot='create', hot=True, action='da',

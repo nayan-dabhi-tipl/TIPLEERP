@@ -47,14 +47,14 @@ app PTL-ADMIN (
             #APP_FILES#ptl-theme.css
             #APP_FILES#ptl-theme-switcher.1.10.0.min.css
             #APP_FILES#ptl-login.1.10.0.min.css
-            #APP_FILES#ptl-admin.1.15.0.min.css
+            #APP_FILES#ptl-admin.1.15.1.min.css
             #APP_FILES#ptl-design.1.10.0.min.css
         ]
     }
     javaScript {
         fileUrls: [
             #APP_FILES#ptl-theme-switcher.1.10.0.min.js
-            #APP_FILES#ptl-admin.1.15.0.min.js
+            #APP_FILES#ptl-admin.1.15.1.min.js
         ]
     }
     security {
@@ -67,7 +67,7 @@ app PTL-ADMIN (
             ```
     }
     sessionStateProtection {
-        checksumSalt: 7672F1A66FE81DD7B736C778413CD04A57D264F1F2D7BA08E33C5CA5F8659607
+        checksumSalt: 35602C97A4C4C0FD0B8F901062A60877C218BA925193ED09EF2A722880C3F4C9
     }
     runtime {
         allowFeedback: false

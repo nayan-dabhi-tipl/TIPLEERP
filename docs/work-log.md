@@ -1747,3 +1747,20 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
   core/database/packages/{ptl_logo_theme_pkg,ptl_theme_pkg,ptl_env_pkg}.pk[sb], ptl_{admin,registry}_pkg.pkb, core/assets/,
   core/apex/ptl-admin/, core/tools/{build_admin_console.py,build-assets.sh,c06_allowlist.txt}, core/docs/admin-guide.md,
   core/database/admin_setup/README.md, core/database/ptl_table_owner.csv, docs/{decision-log.md,work-log.md}.
+
+## 2026-12-16 - Phase 5 fix 5-1: suggestions follow the logo colours
+
+- Seen by the user with the ERP TIPL icon: three nearly equal blue themes, the orange and cyan of the logo missing, lavender
+  in the dark variants.
+- `ptl-logo-theme.js`: colours are divided by hue before k-means; base colours (area) and accent colours (vivid, at least
+  0.5 % of the logo) are sent separately; the swatch strip shows the accent.
+- `ptl_logo_theme_pkg`: suggestions are pairs of base and accent with a minimum hue difference; the accent is used for
+  buttons, links and highlights; tones keep their hue (OKLab); names of both colours, no numbers. The third suggestion of a
+  one-colour logo is now Charcoal instead of Bold, which looked like Deep.
+- Upgrade `0023_logo_theme_accent.sql` (core 1.14.1): 4 keys. Admin Console files 1.15.1; pages 10, 32 and 77.
+- Applied with the upgrade runner (client data unchanged; 0 invalid objects); imported 1102 only; no other application uses
+  the changed files. No test. Local mock page with the real script and the real suggestions, read only
+  (~/ptl-screenshots/phase-5/mock-fix-5-1-*.png); the real pages were not opened.
+- Files: core/database/{upgrade/0023_logo_theme_accent.sql,VERSION,admin_setup/README.md},
+  core/database/packages/{ptl_logo_theme_pkg,ptl_env_pkg}.pk[sb], core/assets/, core/apex/ptl-admin/,
+  core/tools/build_admin_console.py, core/docs/admin-guide.md, docs/{decision-log.md,work-log.md}.

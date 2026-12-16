@@ -53,6 +53,10 @@ create or replace package ptl_env_pkg is
    co_logo_max_lightness     constant varchar2(60 char) := 'LOGO_THEME_MAX_LIGHTNESS_PCT';
    co_logo_min_alpha         constant varchar2(60 char) := 'LOGO_THEME_MIN_ALPHA_PCT';
    co_logo_min_share         constant varchar2(60 char) := 'LOGO_THEME_MIN_SHARE_PCT';
+   co_logo_hue_gap           constant varchar2(60 char) := 'LOGO_THEME_HUE_GAP_DEG';
+   co_logo_accent_saturation constant varchar2(60 char) := 'LOGO_THEME_ACCENT_SATURATION_PCT';
+   co_logo_accent_share      constant varchar2(60 char) := 'LOGO_THEME_ACCENT_SHARE_PCT';
+   co_logo_difference        constant varchar2(60 char) := 'LOGO_THEME_MIN_DIFFERENCE_DEG';
    co_logo_saturation_weight constant varchar2(60 char) := 'LOGO_THEME_SATURATION_WEIGHT_PCT';
    co_robot_owner         constant varchar2(60 char) := 'ROBOT_OWNER';
    co_robot_status        constant varchar2(60 char) := 'ROBOT_STATUS';

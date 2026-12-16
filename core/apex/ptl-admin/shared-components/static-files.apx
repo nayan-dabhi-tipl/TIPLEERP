@@ -67,22 +67,22 @@ file "ptl-theme-boot.1.10.0.min.js" (
 )
 
 
-file "ptl-admin.1.15.0.min.css" (
+file "ptl-admin.1.15.1.min.css" (
     mimeType: text/css
     charSet: utf-8
 )
 
-file "ptl-admin.1.15.0.min.js" (
+file "ptl-admin.1.15.1.min.js" (
     mimeType: application/javascript
     charSet: utf-8
 )
 
-file "ptl-access.1.15.0.min.js" (
+file "ptl-access.1.15.1.min.js" (
     mimeType: application/javascript
     charSet: utf-8
 )
 
-file "ptl-logo-theme.1.15.0.min.js" (
+file "ptl-logo-theme.1.15.1.min.js" (
     mimeType: application/javascript
     charSet: utf-8
 )

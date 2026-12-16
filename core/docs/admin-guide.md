@@ -121,6 +121,9 @@ The portal can suggest themes from the colours of a logo. Only a logo file is us
 3. Choose one and press **Apply theme**, or **Cancel**: nothing is changed. A newly chosen logo is saved together with the
    theme.
 
+- A logo with several colours gives pairs: a main colour for the header and an accent for buttons, links and highlights, for
+  example "Deep blue & orange". A small but vivid part of the logo is enough for an accent. Light and dark use the same
+  colours in lighter or darker tones. A logo with one colour gives different styles of it.
 - A logo that is only black, white or grey has no usable colours; neutral themes are suggested instead.
 - The theme of an application is offered to the users of that application only, in the theme picker with the other themes.
   Applying another suggestion replaces it. A user who already chose a theme keeps it.
