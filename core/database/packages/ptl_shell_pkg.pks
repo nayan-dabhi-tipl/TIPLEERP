@@ -63,7 +63,7 @@ create or replace package ptl_shell_pkg is
 
    -- writes the body of the Coming soon page: the menu entry p_menu_code of the current application, checked against the
    -- menus the signed-in user may see (an unknown code shows a neutral text and nothing from the URL), its category, the
-   -- application name, "This screen is under development" and links to the application home and All apps. One h1.
+   -- application name, the badge "Coming soon" and links to the application home and All apps. One h1.
    procedure render_coming_soon(p_menu_code in varchar2);
 
    -- the portal's Coming soon page for an application that is registered but has no APEX application yet
@@ -74,6 +74,10 @@ create or replace package ptl_shell_pkg is
    -- writes the home page of a business application (demo-ready T04): h1 = application name, then per category (h2) one
    -- Universal Theme card per menu entry the user may see (icon, name, link by get_menu_url); escaped markup
    procedure render_app_home;
+
+   -- prints the footer of every page (Phase 11, D-183): the company and the year at the left, the application and the
+   -- release of the module at the right
+   procedure render_footer;
 
    -- records the visit of the current page in ptl_activity_log through ptl_portal_pkg.record_page_visit (never raises,
    -- D-026); a visit of the Coming soon page is recorded as the visit of its menu entry (alias and name)

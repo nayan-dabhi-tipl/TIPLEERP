@@ -1,5 +1,5 @@
 app PTL-ADMIN (
-    name: PTL Admin Console
+    name: Admin Console
     logo {
         type: custom
         customHtml: &PTL_APP_HEADER_HTML!RAW.
@@ -43,18 +43,20 @@ app PTL-ADMIN (
     css {
         fileUrls: [
             f?p=&APP_ID.:&APP_PAGE_ID.:&APP_SESSION.:APPLICATION_PROCESS=PTL_THEME_CSS
-            #APP_FILES#ptl-ut.1.10.0.min.css
+            #APP_FILES#ptl-ut.1.11.0.min.css
             #APP_FILES#ptl-theme.css
-            #APP_FILES#ptl-theme-switcher.1.10.0.min.css
-            #APP_FILES#ptl-login.1.10.0.min.css
-            #APP_FILES#ptl-admin.1.16.0.min.css
-            #APP_FILES#ptl-design.1.10.0.min.css
+            #APP_FILES#ptl-theme-switcher.1.11.0.min.css
+            #APP_FILES#ptl-login.1.11.0.min.css
+            #APP_FILES#ptl-admin.1.17.0.min.css
+            #APP_FILES#ptl-ui.1.11.0.min.css
+            #APP_FILES#ptl-design.1.11.0.min.css
         ]
     }
     javaScript {
         fileUrls: [
-            #APP_FILES#ptl-theme-switcher.1.10.0.min.js
-            #APP_FILES#ptl-admin.1.16.0.min.js
+            #APP_FILES#ptl-theme-switcher.1.11.0.min.js
+            #APP_FILES#ptl-admin.1.17.0.min.js
+            #APP_FILES#ptl-ui.1.11.0.min.js
         ]
     }
     security {
@@ -67,7 +69,7 @@ app PTL-ADMIN (
             ```
     }
     sessionStateProtection {
-        checksumSalt: DAB2E2302490D1D65F77FE6DB1A7E00FE385AA58B06875F8C0EF0E63338E3F0C
+        checksumSalt: 640F49492BC2A9F776D04AD0FBC45EB41B773CC561739D32E1407921404DE727
     }
     runtime {
         allowFeedback: false
@@ -84,7 +86,7 @@ app PTL-ADMIN (
             ```
             <link rel="apple-touch-icon" href="#APP_FILES#icons/app-icon-192.png">
             <link rel="icon" href="#APP_FILES#icons/app-icon-32.png">
-            <script src="#APP_FILES#ptl-theme-boot.1.10.0.min.js"></script>
+            <script src="#APP_FILES#ptl-theme-boot.1.11.0.min.js"></script>
             ```
     }
 

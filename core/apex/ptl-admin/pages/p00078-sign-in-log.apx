@@ -48,7 +48,7 @@ page 78 (
         appearance {
             template: @/standard
             templateOptions: #DEFAULT#
-            cssClasses: ptl-card t-Form--stretchInputs
+            cssClasses: ptl-card t-Form--stretchInputs ptl-filter ptl-notitle
         }
     )
 
@@ -172,7 +172,7 @@ page 78 (
         appearance {
             template: @/standard
             templateOptions: #DEFAULT#
-            cssClasses: ptl-card
+            cssClasses: ptl-card ptl-notitle
         }
         source {
             location: localDatabase
@@ -192,7 +192,7 @@ page 78 (
             type: rowRangesXToY
         }
         messages {
-            whenNoDataFound: No rows found.
+            whenNoDataFound: Nothing to show here. Change the search or the filter to see more.
         }
 
 
@@ -329,6 +329,37 @@ page 78 (
             columnFormatting {
                 htmlExpression: <span class="ptl-break">#FORWARDED_FOR#</span>
             }
+        )
+
+        savedReport primary-report (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn ATTEMPTED_TEXT (
+                sequence: 1
+            )
+
+            displayColumn USER_NAME_TYPED (
+                sequence: 2
+            )
+
+            displayColumn RESULT_LABEL (
+                sequence: 3
+            )
+
+            displayColumn CLIENT_IP (
+                sequence: 4
+            )
+
+            displayColumn APP_ALIAS (
+                sequence: 5
+            )
+
+            displayColumn USER_AGENT (
+                sequence: 6
+            )
         )
 
     )

@@ -498,20 +498,19 @@ html[data-ptl-surface="GLASS"] .t-Header .t-Button--header.is-active {
 html[data-ptl-header="FLOATING"] .t-Header .ptl-app-name {
    border-left-color: var(--ptl-g-edge);
 }
-html[data-ptl-nav="FLOATING"] .t-Body-nav {
-   top: calc(var(--ut-header-height, 3rem) + var(--ptl-d-inset) * 2);
-   left: var(--ptl-d-inset);
-   bottom: var(--ptl-d-inset);
-   height: auto;
-   border-radius: var(--ptl-d-r1);
-   overflow: hidden;
+/* Phase 11: the navigation of Universal Theme 26.1 is a sticky grid column, not a fixed panel, so the page needs no margin;
+   up to 960 px it is the drawer of ptl-ui.css */
+@media (min-width: 961px) {
+   html[data-ptl-nav="FLOATING"] .t-Body-nav {
+      top: calc(var(--ut-header-height, 3rem) + var(--ptl-d-inset) * 2);
+      height: calc(100dvh - var(--ut-header-height, 3rem) - var(--ptl-d-inset) * 3);
+      margin: var(--ptl-d-inset) 0 var(--ptl-d-inset) var(--ptl-d-inset);
+      border-radius: var(--ptl-d-r1);
+   }
 }
 html[data-ptl-nav="FLOATING"] .t-Body-nav .t-TreeNav {
    padding: var(--ptl-d-space);
    background: transparent;
-}
-html[data-ptl-nav="FLOATING"] .t-PageBody--leftNav .t-Body-main {
-   margin-left: calc(var(--ut-nav-width, 15rem) + var(--ptl-d-inset) * 2);
 }
 html[data-ptl-surface="GLASS"] .t-TreeNav .a-TreeView-content {
    border-radius: var(--ptl-d-r3);
@@ -1117,33 +1116,24 @@ html[data-ptl-surface="GLASS"] body.t-PageBody .t-Body-title:has(.ptl-amenu.ptl-
 html[data-ptl-surface="GLASS"] body.t-PageBody .t-Body-title:has(.ptl-amenu.ptl-pos-right) {
    background-color: var(--ptl-g-panel);
 }
-/* floating column: inset from the edges like the floating navigation */
-html[data-ptl-nav="FLOATING"] .ptl-pos-left .ptl-amenu-nav,
-html[data-ptl-nav="FLOATING"] .ptl-pos-right .ptl-amenu-nav {
-   top: calc(var(--ptl-am-top) + var(--ptl-d-inset) * 2);
-   bottom: var(--ptl-d-inset);
-   border-radius: var(--ptl-d-r1);
-}
-html[data-ptl-nav="FLOATING"] .ptl-pos-left .ptl-amenu-nav {
-   left: var(--ptl-d-inset);
-}
-html[data-ptl-nav="FLOATING"] .ptl-pos-right .ptl-amenu-nav {
-   right: var(--ptl-d-inset);
-}
-html[data-ptl-nav="FLOATING"] body.t-PageBody:has(.ptl-amenu.ptl-pos-left) .t-Body-main {
-   margin-left: calc(var(--ptl-am-w) + var(--ptl-d-inset) * 2);
-}
-html[data-ptl-nav="FLOATING"] body.t-PageBody:has(.ptl-amenu.ptl-pos-right) .t-Body-main {
-   margin-right: calc(var(--ptl-am-w) + var(--ptl-d-inset) * 2);
-}
-@media (max-width: 640px) {
-   html[data-ptl-surface="GLASS"] .ptl-amenu .ptl-amenu-nav {
-      position: static;
-      margin: var(--ptl-d-inset) var(--ptl-d-inset) 0;
-      border-radius: var(--ptl-d-r2);
+/* floating column: inset from the edges like the floating navigation */ (a drawer up to 960 px)
+@media (min-width: 961px) {
+   html[data-ptl-nav="FLOATING"] .ptl-pos-left .ptl-amenu-nav,
+   html[data-ptl-nav="FLOATING"] .ptl-pos-right .ptl-amenu-nav {
+      top: calc(var(--ptl-am-top) + var(--ptl-d-inset) * 2);
+      bottom: var(--ptl-d-inset);
+      border-radius: var(--ptl-d-r1);
    }
-   html[data-ptl-nav="FLOATING"] body.t-PageBody:has(.ptl-amenu) .t-Body-main {
-      margin-left: 0;
-      margin-right: 0;
+   html[data-ptl-nav="FLOATING"] .ptl-pos-left .ptl-amenu-nav {
+      left: var(--ptl-d-inset);
+   }
+   html[data-ptl-nav="FLOATING"] .ptl-pos-right .ptl-amenu-nav {
+      right: var(--ptl-d-inset);
+   }
+   html[data-ptl-nav="FLOATING"] body.t-PageBody:has(.ptl-amenu.ptl-pos-left) .t-Body-main {
+      margin-left: calc(var(--ptl-am-w) + var(--ptl-d-inset) * 2);
+   }
+   html[data-ptl-nav="FLOATING"] body.t-PageBody:has(.ptl-amenu.ptl-pos-right) .t-Body-main {
+      margin-right: calc(var(--ptl-am-w) + var(--ptl-d-inset) * 2);
    }
 }

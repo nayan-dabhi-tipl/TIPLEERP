@@ -77,6 +77,7 @@ page 76 (
             sequence: 20
             region: @app-user
             slot: regionBody
+            startNewRow: false
         }
         appearance {
             template: @/optional-above

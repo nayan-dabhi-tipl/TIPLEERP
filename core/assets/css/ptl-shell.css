@@ -458,69 +458,7 @@ html:not(.ptl-amenu-js) .ptl-pos-top .ptl-amenu-cat:focus-within > .ptl-amenu-su
    margin-left: calc(-16rem + 100%);
 }
 
-/* ---------------------------------------------------------------- phone: one scrolling strip */
-@media (max-width: 640px) {
-   html body.t-PageBody:has(.ptl-amenu) .t-Body-main {
-      margin-left: 0;
-      margin-right: 0;
-   }
-   .ptl-amenu .ptl-amenu-nav,
-   .ptl-pos-left .ptl-amenu-nav,
-   .ptl-pos-right .ptl-amenu-nav {
-      position: static;
-      width: auto;
-      flex-direction: row;
-      flex-wrap: wrap;
-      align-items: center;
-      padding: 0.25rem 0.5rem;
-      overflow: visible;
-      border: 0;
-      border-bottom: 1px solid var(--ptl-line);
-      background: var(--ptl-surf);
-      color: var(--ptl-ink);
-   }
-   .ptl-amenu .ptl-amenu-tools {
-      display: flex;
-      flex-direction: row;
-      flex: 1 1 100%;
-      gap: 0.5rem;
-      margin: 0;
-      padding: 0;
-      border: 0;
-   }
-   .ptl-amenu .ptl-asearch {
-      flex: 1;
-      min-width: 0;
-   }
-   .ptl-amenu .ptl-amenu-list {
-      display: flex;
-      flex: 1 1 auto;
-      flex-wrap: nowrap;
-      align-items: center;
-      gap: 0.125rem;
-      max-width: calc(100% - 3rem);
-      overflow-x: auto;
-      scrollbar-width: none;
-   }
-   .ptl-amenu:not(.ptl-pos-top) .ptl-amenu-cat,
-   .ptl-amenu:not(.ptl-pos-top) .ptl-amenu-sub {
-      display: flex;
-      align-items: center;
-   }
-   .ptl-amenu:not(.ptl-pos-top) .ptl-amenu-cathead {
-      margin: 0 0 0 0.5rem;
-   }
-   .ptl-amenu .ptl-amenu-customize {
-      margin: 0;
-   }
-   .ptl-amenu .ptl-sw-list,
-   .ptl-amenu .ptl-pos-top .ptl-amenu-sub {
-      position: fixed;
-      top: auto;
-      left: 0.5rem;
-      right: 0.5rem;
-   }
-}
+/* up to 960 px the menu is the drawer of ptl-ui.css (Phase 11) */
 
 /* ---------------------------------------------------------------- the dialog */
 .ptl-mdlg {

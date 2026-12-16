@@ -29,6 +29,12 @@ page 90 (
             icon: fa-history
             templateOptions: #DEFAULT#
         }
+        source {
+            htmlCode:
+                ```html
+                Who changed what, and when
+                ```
+        }
     )
 
     region changes (
@@ -41,6 +47,7 @@ page 90 (
         appearance {
             template: @/standard
             templateOptions: #DEFAULT#
+            cssClasses: ptl-notitle
         }
         source {
             location: localDatabase
@@ -60,7 +67,7 @@ page 90 (
             type: rowRangesXToY
         }
         messages {
-            whenNoDataFound: No rows found.
+            whenNoDataFound: Nothing to show here. Change the search or the filter to see more.
         }
 
 
@@ -192,6 +199,53 @@ page 90 (
             layout {
                 sequence: 10
             }
+        )
+
+        savedReport primary-report (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn CHANGED_AT (
+                sequence: 1
+            )
+
+            displayColumn CHANGED_BY (
+                sequence: 2
+            )
+
+            displayColumn TABLE_NAME (
+                sequence: 3
+            )
+
+            displayColumn BUSINESS_KEY (
+                sequence: 4
+            )
+
+            displayColumn ACTION_CODE (
+                sequence: 5
+            )
+
+            displayColumn COLUMN_NAME (
+                sequence: 6
+            )
+
+            displayColumn OLD_VALUE (
+                sequence: 7
+            )
+
+            displayColumn NEW_VALUE (
+                sequence: 8
+            )
+
+            sort (
+                column: CHANGE_ID
+                sort {
+                    direction: desc
+                    sequence: 1
+                }
+            )
         )
 
     )

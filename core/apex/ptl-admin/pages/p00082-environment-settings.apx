@@ -30,6 +30,12 @@ page 82 (
             icon: fa-server
             templateOptions: #DEFAULT#
         }
+        source {
+            htmlCode:
+                ```html
+                What the module found out about this database and workspace
+                ```
+        }
     )
 
     region robot (
@@ -149,7 +155,7 @@ page 82 (
             type: rowRangesXToY
         }
         messages {
-            whenNoDataFound: No rows found.
+            whenNoDataFound: Nothing to show here. Change the search or the filter to see more.
         }
 
 
@@ -316,6 +322,48 @@ page 82 (
             layout {
                 sequence: 12
             }
+        )
+
+        savedReport primary-report (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn CATEGORY_LABEL (
+                sequence: 1
+            )
+
+            displayColumn CONFIG_KEY (
+                sequence: 2
+            )
+
+            displayColumn CONFIG_VALUE (
+                sequence: 3
+            )
+
+            displayColumn SOURCE_LABEL (
+                sequence: 4
+            )
+
+            displayColumn DESCRIPTION (
+                sequence: 5
+            )
+
+            sort (
+                column: CONFIG_KEY
+                sort {
+                    direction: asc
+                    sequence: 1
+                }
+            )
+
+            controlBreak (
+                column: CATEGORY_LABEL
+                layout {
+                    sequence: 1
+                }
+            )
         )
 
     )

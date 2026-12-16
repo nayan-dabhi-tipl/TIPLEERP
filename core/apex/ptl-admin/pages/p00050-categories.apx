@@ -30,6 +30,12 @@ page 50 (
             icon: fa-tags
             templateOptions: #DEFAULT#
         }
+        source {
+            htmlCode:
+                ```html
+                The groups in which the menus of every application are shown
+                ```
+        }
     )
 
     region categories (
@@ -42,6 +48,7 @@ page 50 (
         appearance {
             template: @/standard
             templateOptions: #DEFAULT#
+            cssClasses: ptl-notitle
         }
         source {
             location: localDatabase
@@ -67,7 +74,7 @@ page 50 (
             type: rowRangesXToY
         }
         messages {
-            whenNoDataFound: No rows found.
+            whenNoDataFound: Nothing to show here. Change the search or the filter to see more.
         }
 
 

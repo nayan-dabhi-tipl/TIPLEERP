@@ -489,7 +489,7 @@ list admin-menu (
     entry customizer (
         label: Theme customizer
         icon {
-            imageIconCssClasses: fa-palette
+            imageIconCssClasses: fa-magic
         }
         layout {
             sequence: 440
@@ -678,7 +678,7 @@ list admin-menu (
     entry grp-my-apps (
         label: My applications
         icon {
-            imageIconCssClasses: fa-user-shield
+            imageIconCssClasses: fa-briefcase
         }
         layout {
             sequence: 600

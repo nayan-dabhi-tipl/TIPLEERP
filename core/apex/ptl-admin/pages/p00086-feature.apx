@@ -73,7 +73,7 @@ page 86 (
             slot: regionBody
         }
         appearance {
-            template: @/optional-floating
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         source {
@@ -96,7 +96,7 @@ page 86 (
             slot: regionBody
         }
         appearance {
-            template: @/optional-floating
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         source {
@@ -118,7 +118,7 @@ page 86 (
             slot: regionBody
         }
         appearance {
-            template: @/optional-floating
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         source {
@@ -147,7 +147,7 @@ page 86 (
             slot: regionBody
         }
         appearance {
-            template: @/optional
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         source {

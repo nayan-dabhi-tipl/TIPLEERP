@@ -30,6 +30,12 @@ page 70 (
             icon: fa-user
             templateOptions: #DEFAULT#
         }
+        source {
+            htmlCode:
+                ```html
+                Who may sign in, with state and access
+                ```
+        }
     )
 
     region user-security (
@@ -63,6 +69,7 @@ page 70 (
         appearance {
             template: @/standard
             templateOptions: #DEFAULT#
+            cssClasses: ptl-notitle
         }
         source {
             location: localDatabase
@@ -90,7 +97,7 @@ page 70 (
             type: rowRangesXToY
         }
         messages {
-            whenNoDataFound: No rows found.
+            whenNoDataFound: Nothing to show here. Change the search or the filter to see more.
         }
 
 
@@ -287,6 +294,53 @@ page 70 (
                 }
                 linkText: App access
             }
+        )
+
+        savedReport primary-report (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn FULL_NAME (
+                sequence: 1
+            )
+
+            displayColumn USER_NAME (
+                sequence: 2
+            )
+
+            displayColumn DESIGNATION (
+                sequence: 3
+            )
+
+            displayColumn UNIT_NAME (
+                sequence: 4
+            )
+
+            displayColumn STATUS_TEXT (
+                sequence: 5
+            )
+
+            displayColumn ROLE_NAMES (
+                sequence: 6
+            )
+
+            displayColumn APP_COUNT (
+                sequence: 7
+            )
+
+            displayColumn APP_ACCESS (
+                sequence: 8
+            )
+
+            sort (
+                column: FULL_NAME
+                sort {
+                    direction: asc
+                    sequence: 1
+                }
+            )
         )
 
     )

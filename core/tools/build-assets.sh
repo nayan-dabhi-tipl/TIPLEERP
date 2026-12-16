@@ -28,6 +28,9 @@ npx --yes esbuild@0.28.2 core/assets/js/ptl-theme-boot.js --minify --target=es20
 # module-v2 PART D (Phase 04 full): the application menu of the business applications (starter, kept by sync_apps.py)
 npx --yes esbuild@0.28.2 core/assets/css/ptl-shell.css --minify --outfile="core/assets/dist/ptl-shell.${version}.min.css"
 npx --yes esbuild@0.28.2 core/assets/js/ptl-shell.js --minify --target=es2018 --outfile="core/assets/dist/ptl-shell.${version}.min.js"
+# Phase 11 (D-183): the design system of every application
+npx --yes esbuild@0.28.2 core/assets/css/ptl-ui.css --minify --outfile="core/assets/dist/ptl-ui.${version}.min.css"
+npx --yes esbuild@0.28.2 core/assets/js/ptl-ui.js --minify --target=es2018 --outfile="core/assets/dist/ptl-ui.${version}.min.js"
 # module-v1 STEP 5: the Admin Console PTL-ADMIN
 # UI fix 1: the Admin Console files carry their own version (core/assets/ADMIN_VERSION): a new file name for every console
 # change, so no browser keeps an old copy, without renaming the files of every other application
@@ -63,7 +66,8 @@ for app in core/apex/ptl-portal core/apex/ptl-master core/apex/ptl-starter core/
    if [[ "${app}" == core/apex/* ]]; then
       cp "core/assets/dist/ptl-theme-switcher.${version}.min.css" \
          "core/assets/dist/ptl-theme-switcher.${version}.min.js" "core/assets/dist/ptl-ut.${version}.min.css" \
-         "core/assets/dist/ptl-design.${version}.min.css" "core/assets/dist/ptl-theme-boot.${version}.min.js" "${dir}/"
+         "core/assets/dist/ptl-design.${version}.min.css" "core/assets/dist/ptl-theme-boot.${version}.min.js" \
+         "core/assets/dist/ptl-ui.${version}.min.css" "core/assets/dist/ptl-ui.${version}.min.js" "${dir}/"
    fi
    if [[ "${app}" == core/apex/ptl-starter ]]; then
       cp "core/assets/dist/ptl-shell.${version}.min.css" "core/assets/dist/ptl-shell.${version}.min.js" "${dir}/"

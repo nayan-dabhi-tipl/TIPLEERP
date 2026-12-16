@@ -30,6 +30,12 @@ page 40 (
             icon: fa-bars
             templateOptions: #DEFAULT#
         }
+        source {
+            htmlCode:
+                ```html
+                The menu entries of one application
+                ```
+        }
     )
 
     region filter (
@@ -42,6 +48,7 @@ page 40 (
         appearance {
             template: @/standard
             templateOptions: #DEFAULT#
+            cssClasses: ptl-card t-Form--stretchInputs ptl-filter ptl-notitle
         }
     )
 
@@ -70,7 +77,7 @@ page 40 (
             slot: regionBody
         }
         appearance {
-            template: @/optional-floating
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
     )
@@ -81,7 +88,7 @@ page 40 (
         layout {
             sequence: 10
             region: @filter
-            slot: next
+            slot: create
         }
         appearance {
             buttonTemplate: @/text
@@ -103,6 +110,7 @@ page 40 (
         appearance {
             template: @/standard
             templateOptions: #DEFAULT#
+            cssClasses: ptl-notitle
         }
         source {
             location: localDatabase
@@ -131,7 +139,7 @@ page 40 (
             type: rowRangesXToY
         }
         messages {
-            whenNoDataFound: No rows found.
+            whenNoDataFound: Nothing to show here. Change the search or the filter to see more.
         }
 
 
@@ -250,6 +258,56 @@ page 40 (
             layout {
                 sequence: 9
             }
+            columnFormatting {
+                htmlExpression: <span class="ptl-badge ptl-badge--#STATUS_TEXT#">#STATUS_TEXT#</span>
+            }
+        )
+
+        savedReport primary-report (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn MENU_NAME (
+                sequence: 1
+            )
+
+            displayColumn CATEGORY_NAME (
+                sequence: 2
+            )
+
+            displayColumn APEX_PAGE_ALIAS (
+                sequence: 3
+            )
+
+            displayColumn PAGE_STATUS (
+                sequence: 4
+            )
+
+            displayColumn DISPLAY_SEQ (
+                sequence: 5
+            )
+
+            displayColumn STATUS_TEXT (
+                sequence: 6
+            )
+
+            sort (
+                column: CATEGORY_NAME
+                sort {
+                    direction: asc
+                    sequence: 1
+                }
+            )
+
+            sort (
+                column: DISPLAY_SEQ
+                sort {
+                    direction: asc
+                    sequence: 2
+                }
+            )
         )
 
     )

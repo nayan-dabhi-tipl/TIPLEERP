@@ -7,7 +7,7 @@
 // Options: --out DIR  --pages a,b (names of PAGES, or "all", "core")  --widths 390,768,1366,1920
 //          --themes DCM:light,ADVANCE:dark,APEX:<static id> (an APEX style is saved as the user's choice, a TIPL theme is only
 //          set in the browser)  --local 1 (the css and js of core/assets are used instead of the deployed files: preview of a
-//          change before the import)  --full 1 (whole page instead of the window)  --report 1 (prints overflow findings)
+//          change before the import; --ui 1 also adds ptl-ui.css and ptl-ui.js to pages that do not link them yet)  --full 1 (whole page instead of the window)  --report 1 (prints overflow findings)
 //          --html 1 (saves the markup next to the picture)
 // The random password of the user lives only in ~/.cache/ptl-test/pw_ui (mode 600) and is never printed.
 const fs = require('fs');
@@ -33,7 +33,9 @@ const editLink = '.a-IRR-table td a';
 const PAGES = {
   'portal-home': [P, 'home'],
   'portal-profile': [P, 'home', { click: '#usrbtn, .ptl-usr button, .usr button, header button[aria-haspopup]' }],
-  'portal-theme': [P, 'home', { click: '[data-ptl-theme-open], .ptl-ts-open, .js-ptl-theme' }],
+  'portal-theme': [P, 'home', { click: '#ptl-hav', then: '[data-ptl-theme-open]' }],
+  'app-drawer': [D, 'home', { click: '.ptl-drawer-btn' }],
+  'adm-drawer': [A, 'users', { click: '#t_Button_navControl' }],
   'portal-password': [P, 'change_password'],
   'portal-soon': [P, 'coming-soon'],
   'app-home': [D, 'home'],
@@ -126,13 +128,21 @@ function localFile(url) {
 }
 async function localMode(page) {
   if (opt('local', '0') !== '1') { return; }
+
+  await page.setBypassServiceWorker(true);
   await page.setRequestInterception(true);
   page.on('request', (r) => {
     const l = localFile(r.url());
     if (!l) { return r.continue(); }
     let body = fs.readFileSync(l.file, 'utf8');
+    // a page that does not link ptl-ui yet (before the import) gets it with the file it has to stand next to
+    if (opt('ui', '0') === '1') {
+      const ui = (t) => fs.readFileSync(path.join(ROOT, 'core', 'assets', t, 'ptl-ui.' + t), 'utf8');
+      if (l.file.endsWith('ptl-design.css')) { body = ui('css') + body; }
+      if (l.file.endsWith('ptl-theme-switcher.js')) { body += '\n;' + ui('js'); }
+    }
     // fonts are relative to the deployed file, so they keep working
-    return r.respond({ status: 200, contentType: l.type + '; charset=utf-8', body });
+    return r.respond({ status: 200, contentType: l.type + '; charset=utf-8', headers: { 'Cache-Control': 'no-store' }, body });
   });
 }
 
@@ -223,6 +233,10 @@ async function shoot() {
             }
             if (act.click) {
               await pg.evaluate((s) => { const b = Array.from(document.querySelectorAll(s)).filter((e) => e.offsetParent); if (b.length) { b[b.length - 1].click(); } }, act.click);
+            }
+            if (act.then) {
+              await sleep(500);
+              await pg.evaluate((s) => { const b = document.querySelector(s); if (b) { b.click(); } }, act.then);
             }
             await sleep(700);
             await pg.screenshot({ path: path.join(out, file), fullPage: opt('full', '0') === '1' && !act.dlg });

@@ -30,6 +30,12 @@ page 85 (
             icon: fa-toggle-on
             templateOptions: #DEFAULT#
         }
+        source {
+            htmlCode:
+                ```html
+                Parts of the portal that can be switched on and off
+                ```
+        }
     )
 
     region features (
@@ -42,6 +48,7 @@ page 85 (
         appearance {
             template: @/standard
             templateOptions: #DEFAULT#
+            cssClasses: ptl-notitle
         }
         source {
             location: localDatabase
@@ -68,7 +75,7 @@ page 85 (
             type: rowRangesXToY
         }
         messages {
-            whenNoDataFound: No rows found.
+            whenNoDataFound: Nothing to show here. Change the search or the filter to see more.
         }
 
 
@@ -108,6 +115,9 @@ page 85 (
             }
             layout {
                 sequence: 3
+            }
+            columnFormatting {
+                htmlExpression: <span class="ptl-badge ptl-badge--#IS_ENABLED#">#IS_ENABLED#</span>
             }
         )
 

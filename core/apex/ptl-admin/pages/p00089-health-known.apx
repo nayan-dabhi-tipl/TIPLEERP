@@ -141,7 +141,7 @@ page 89 (
         layout {
             sequence: 20
             region: @finding
-            slot: next
+            slot: create
         }
         appearance {
             buttonTemplate: @/text
@@ -160,7 +160,7 @@ page 89 (
         layout {
             sequence: 30
             region: @finding
-            slot: previous
+            slot: close
         }
         appearance {
             buttonTemplate: @/text

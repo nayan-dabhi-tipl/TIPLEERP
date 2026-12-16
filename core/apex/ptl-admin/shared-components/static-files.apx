@@ -28,22 +28,22 @@ file "ptl-theme.css" (
     charSet: utf-8
 )
 
-file "ptl-ut.1.10.0.min.css" (
+file "ptl-ut.1.11.0.min.css" (
     mimeType: text/css
     charSet: utf-8
 )
 
-file "ptl-theme-switcher.1.10.0.min.css" (
+file "ptl-theme-switcher.1.11.0.min.css" (
     mimeType: text/css
     charSet: utf-8
 )
 
-file "ptl-theme-switcher.1.10.0.min.js" (
+file "ptl-theme-switcher.1.11.0.min.js" (
     mimeType: text/javascript
     charSet: utf-8
 )
 
-file "ptl-login.1.10.0.min.css" (
+file "ptl-login.1.11.0.min.css" (
     mimeType: text/css
     charSet: utf-8
 )
@@ -56,33 +56,42 @@ file "Montserrat-latin-wght.woff2" (
     mimeType: font/woff2
 )
 
-file "ptl-design.1.10.0.min.css" (
+file "ptl-design.1.11.0.min.css" (
     mimeType: text/css
     charSet: utf-8
 )
 
-file "ptl-theme-boot.1.10.0.min.js" (
+file "ptl-theme-boot.1.11.0.min.js" (
     mimeType: text/javascript
     charSet: utf-8
 )
 
-
-file "ptl-admin.1.16.0.min.css" (
+file "ptl-ui.1.11.0.min.css" (
     mimeType: text/css
     charSet: utf-8
 )
 
-file "ptl-admin.1.16.0.min.js" (
+file "ptl-ui.1.11.0.min.js" (
     mimeType: application/javascript
     charSet: utf-8
 )
 
-file "ptl-access.1.16.0.min.js" (
+file "ptl-admin.1.17.0.min.css" (
+    mimeType: text/css
+    charSet: utf-8
+)
+
+file "ptl-admin.1.17.0.min.js" (
     mimeType: application/javascript
     charSet: utf-8
 )
 
-file "ptl-material-color.1.16.0.min.js" (
+file "ptl-access.1.17.0.min.js" (
+    mimeType: application/javascript
+    charSet: utf-8
+)
+
+file "ptl-material-color.1.17.0.min.js" (
     mimeType: application/javascript
     charSet: utf-8
 )
@@ -92,7 +101,7 @@ file "ptl-material-color-LICENSE.txt" (
     charSet: utf-8
 )
 
-file "ptl-logo-theme.1.16.0.min.js" (
+file "ptl-logo-theme.1.17.0.min.js" (
     mimeType: application/javascript
     charSet: utf-8
 )

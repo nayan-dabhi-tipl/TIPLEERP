@@ -20,8 +20,8 @@ page 77 (
     }
     javaScript {
         fileUrls: [
-            #APP_FILES#ptl-material-color.1.16.0.min.js
-            #APP_FILES#ptl-logo-theme.1.16.0.min.js
+            #APP_FILES#ptl-material-color.1.17.0.min.js
+            #APP_FILES#ptl-logo-theme.1.17.0.min.js
         ]
     }
 
@@ -55,7 +55,7 @@ page 77 (
         appearance {
             template: @/standard
             templateOptions: #DEFAULT#
-            cssClasses: ptl-card t-Form--stretchInputs
+            cssClasses: ptl-card t-Form--stretchInputs ptl-filter ptl-notitle
         }
     )
 
@@ -174,6 +174,7 @@ page 77 (
             sequence: 30
             region: @logo
             slot: regionBody
+            startNewRow: false
         }
         appearance {
             template: @/optional-above
@@ -483,6 +484,7 @@ page 77 (
             sequence: 20
             region: @theme
             slot: regionBody
+            startNewRow: false
         }
         appearance {
             template: @/optional-above

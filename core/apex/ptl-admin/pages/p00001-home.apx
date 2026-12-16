@@ -29,6 +29,12 @@ page 1 (
             icon: fa-dashboard
             templateOptions: #DEFAULT#
         }
+        source {
+            htmlCode:
+                ```html
+                The state of the portal at a glance
+                ```
+        }
     )
 
     region health (
@@ -56,7 +62,7 @@ page 1 (
     )
 
     region summary (
-        name: Overview
+        name: Key figures
         type: classicReport
         layout {
             sequence: 10
@@ -65,6 +71,7 @@ page 1 (
         appearance {
             template: @/standard
             templateOptions: #DEFAULT#
+            cssClasses: ptl-kpis
         }
         source {
             location: localDatabase
@@ -82,7 +89,10 @@ page 1 (
         componentAppearance {
             templateType: theme
             template: @/standard
-            templateOptions: #DEFAULT#
+            templateOptions: [
+                #DEFAULT#
+                t-Report--stretch
+            ]
         }
 
 
@@ -140,7 +150,10 @@ page 1 (
         componentAppearance {
             templateType: theme
             template: @/standard
-            templateOptions: #DEFAULT#
+            templateOptions: [
+                #DEFAULT#
+                t-Report--stretch
+            ]
         }
 
 
@@ -208,7 +221,10 @@ page 1 (
         componentAppearance {
             templateType: theme
             template: @/standard
-            templateOptions: #DEFAULT#
+            templateOptions: [
+                #DEFAULT#
+                t-Report--stretch
+            ]
         }
 
 
@@ -309,7 +325,10 @@ page 1 (
         componentAppearance {
             templateType: theme
             template: @/standard
-            templateOptions: #DEFAULT#
+            templateOptions: [
+                #DEFAULT#
+                t-Report--stretch
+            ]
         }
 
 

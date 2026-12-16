@@ -30,6 +30,12 @@ page 87 (
             icon: fa-plug
             templateOptions: #DEFAULT#
         }
+        source {
+            htmlCode:
+                ```html
+                Client procedures that run at fixed points of the portal
+                ```
+        }
     )
 
     region hooks-help (
@@ -66,6 +72,7 @@ page 87 (
         appearance {
             template: @/standard
             templateOptions: #DEFAULT#
+            cssClasses: ptl-notitle
         }
         source {
             location: localDatabase
@@ -94,7 +101,7 @@ page 87 (
             type: rowRangesXToY
         }
         messages {
-            whenNoDataFound: No rows found.
+            whenNoDataFound: Nothing to show here. Change the search or the filter to see more.
         }
 
 
@@ -160,6 +167,9 @@ page 87 (
             }
             layout {
                 sequence: 5
+            }
+            columnFormatting {
+                htmlExpression: <span class="ptl-badge ptl-badge--#IS_ENABLED#">#IS_ENABLED#</span>
             }
         )
 

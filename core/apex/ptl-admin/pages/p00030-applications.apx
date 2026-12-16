@@ -30,6 +30,12 @@ page 30 (
             icon: fa-cubes
             templateOptions: #DEFAULT#
         }
+        source {
+            htmlCode:
+                ```html
+                Every application of the portal, its status and its App Admins
+                ```
+        }
     )
 
     region filter (
@@ -42,7 +48,7 @@ page 30 (
         appearance {
             template: @/standard
             templateOptions: #DEFAULT#
-            cssClasses: ptl-card t-Form--stretchInputs
+            cssClasses: ptl-card t-Form--stretchInputs ptl-filter ptl-notitle
         }
     )
 
@@ -105,7 +111,7 @@ page 30 (
         appearance {
             template: @/standard
             templateOptions: #DEFAULT#
-            cssClasses: ptl-card
+            cssClasses: ptl-card ptl-notitle
         }
         source {
             location: localDatabase
@@ -134,7 +140,7 @@ page 30 (
             type: rowRangesXToY
         }
         messages {
-            whenNoDataFound: No rows found.
+            whenNoDataFound: Nothing to show here. Change the search or the filter to see more.
         }
 
 
@@ -334,6 +340,49 @@ page 30 (
             layout {
                 sequence: 15
             }
+        )
+
+        savedReport primary-report (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn APP_NAME (
+                sequence: 1
+            )
+
+            displayColumn APP_CODE (
+                sequence: 2
+            )
+
+            displayColumn STATUS_LABEL (
+                sequence: 3
+            )
+
+            displayColumn APEX_APP_ID (
+                sequence: 4
+            )
+
+            displayColumn APP_ADMIN_NAMES (
+                sequence: 5
+            )
+
+            displayColumn USER_COUNT (
+                sequence: 6
+            )
+
+            displayColumn ACTIVE_MENU_COUNT (
+                sequence: 7
+            )
+
+            sort (
+                column: APP_NAME
+                sort {
+                    direction: asc
+                    sequence: 1
+                }
+            )
         )
 
     )

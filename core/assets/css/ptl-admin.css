@@ -179,12 +179,10 @@
 /* page width: the access pages use a comfortable content width, centred */
 .ptl-page-narrow .t-Body-contentInner { max-width: 1100px; margin-inline: auto; }
 /* cards: stretched fields, even spacing */
-.ptl-card .t-Region-body { padding: 16px 20px; }
 .ptl-card.t-Form--stretchInputs .t-Form-fieldContainer, .ptl-card .t-Form-inputContainer,
 .ptl-card .t-Form-itemWrapper { width: 100%; max-width: none; }
 .ptl-card .apex-item-group--popup-lov, .ptl-card .apex-item-text, .ptl-card .apex-item-select { width: 100%; max-width: none; }
 @media (min-width: 768px) { .ptl-card .apex-item-group--popup-lov { min-width: 480px; } }
-.ptl-card .t-Region-buttons--bottom { padding: 12px 20px; border-top: 1px solid var(--ptl-line); background: var(--ptl-surf2); align-items: center; }
 .ptl-card .t-Region-buttons-right { display: flex; align-items: center; gap: 12px; }
 .ptl-card .t-Region-buttons:not(:has(.t-Button:not(.u-hidden))) { display: none; }
 .ptl-card .t-Button[disabled] { opacity: .55; cursor: not-allowed; }
@@ -199,13 +197,7 @@
 .ptl-count { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; line-height: 18px; background: var(--ptl-accbg); color: var(--ptl-acc); border: 1px solid color-mix(in srgb, var(--ptl-acc) 35%, transparent); }
 .ptl-muted { margin: 8px 0 0; font-size: 13px; color: var(--ptl-mute); }
 .ptl-unsaved { font-size: 13px; color: var(--ptl-ink); background: color-mix(in srgb, var(--ptl-warn) 16%, var(--ptl-surf)); border: 1px solid var(--ptl-warn); padding: 2px 10px; border-radius: 10px; }
-/* status and level badges (also in reports: class ptl-badge--<code>) */
-.ptl-badge { display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: 12px; font-weight: 600; line-height: 18px; white-space: nowrap; background: var(--ptl-surf2); color: var(--ptl-ink); border: 1px solid var(--ptl-line); }
-.ptl-badge--ACTIVE { background: color-mix(in srgb, var(--ptl-ok) 18%, var(--ptl-surf)); color: var(--ptl-ink); border-color: var(--ptl-ok); }
-.ptl-badge--LOCKED { background: color-mix(in srgb, var(--ptl-bad) 16%, var(--ptl-surf)); color: var(--ptl-ink); border-color: var(--ptl-bad); }
-.ptl-badge--INACTIVE, .ptl-badge--NO_PASSWORD { background: var(--ptl-surf2); color: var(--ptl-mute); }
-.ptl-badge--APP_ADMIN { background: var(--ptl-accbg); color: var(--ptl-acc); border-color: var(--ptl-acc); }
-.ptl-badge--APP_USER { background: var(--ptl-surf2); color: var(--ptl-ink); }
+/* status and level badges (class ptl-badge--<code>): ptl-ui.css */
 /* summary row of the chosen user */
 .ptl-uaa-summary { margin-top: 12px; }
 .ptl-usum { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 12px 14px; border: 1px solid var(--ptl-line); border-radius: 8px; background: var(--ptl-surf2); }
@@ -245,7 +237,6 @@
 .ui-dialog-popuplov .a-IconList-item, .ui-dialog-popuplov .a-IconList-item * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* phone: everything stacks, buttons full width */
 @media (max-width: 640px) {
-   .ptl-card .t-Region-body { padding: 12px; }
    .ptl-card .t-Region-buttons--bottom { flex-direction: column-reverse; align-items: stretch; gap: 8px; }
    .ptl-card .t-Region-buttons-left, .ptl-card .t-Region-buttons-right { display: flex; flex-direction: column; align-items: stretch; width: 100%; gap: 8px; }
    .ptl-card .t-Region-buttons--bottom .t-Button { width: 100%; margin: 0; }
@@ -255,10 +246,6 @@
 
 /* Phase 4 (D-170): application status badges, the status card of the application page and the checklist of
    Register application */
-.ptl-badge--LIVE { background: color-mix(in srgb, var(--ptl-ok) 18%, var(--ptl-surf)); color: var(--ptl-ink); border-color: var(--ptl-ok); }
-.ptl-badge--REGISTERED, .ptl-badge--PROVISIONING, .ptl-badge--SETUP { background: var(--ptl-accbg); color: var(--ptl-acc); border-color: var(--ptl-acc); }
-.ptl-badge--FAILED { background: color-mix(in srgb, var(--ptl-bad) 16%, var(--ptl-surf)); color: var(--ptl-ink); border-color: var(--ptl-bad); }
-.ptl-badge--DISABLED, .ptl-badge--ARCHIVED { background: var(--ptl-surf2); color: var(--ptl-mute); }
 .ptl-status-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .ptl-status-msg { margin: 0; font-size: .875rem; color: var(--ptl-mute); }
 .ptl-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px 20px; margin: 14px 0 0; }
@@ -285,10 +272,6 @@
 @media (max-width: 640px) { .ptl-note:has(> .ptl-badge) { flex-direction: column; gap: 6px; } }
 
 /* Phase 6 (D-177): health check - severity badges, the summary of the last run, the Dashboard tile, the action links */
-.ptl-badge--ERROR { background: color-mix(in srgb, var(--ptl-bad) 16%, var(--ptl-surf)); color: var(--ptl-ink); border-color: var(--ptl-bad); }
-.ptl-badge--WARNING { background: color-mix(in srgb, var(--ptl-warn) 16%, var(--ptl-surf)); color: var(--ptl-ink); border-color: var(--ptl-warn); }
-.ptl-badge--INFO { background: var(--ptl-accbg); color: var(--ptl-acc); border-color: var(--ptl-acc); }
-.ptl-badge--KNOWN { background: var(--ptl-surf2); color: var(--ptl-mute); }
 .ptl-health-summary { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 8px; padding: 0; list-style: none; }
 .ptl-health-count { display: flex; align-items: center; gap: 8px; min-width: 132px; padding: 10px 14px;
    border: 1px solid var(--ptl-line); border-radius: 8px; background: var(--ptl-surf); }

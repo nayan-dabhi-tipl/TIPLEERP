@@ -27,8 +27,14 @@ page 21 (
         }
         appearance {
             template: @/hero
-            icon: fa-palette
+            icon: fa-magic
             templateOptions: #DEFAULT#
+        }
+        source {
+            htmlCode:
+                ```html
+                Colours of one theme, with a live preview and a contrast check
+                ```
         }
     )
 
@@ -42,6 +48,7 @@ page 21 (
         appearance {
             template: @/standard
             templateOptions: #DEFAULT#
+            cssClasses: ptl-card t-Form--stretchInputs
         }
     )
 
@@ -67,7 +74,7 @@ page 21 (
             slot: regionBody
         }
         appearance {
-            template: @/required-floating
+            template: @/required-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -96,7 +103,7 @@ page 21 (
             startNewRow: false
         }
         appearance {
-            template: @/optional
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
     )
@@ -133,7 +140,7 @@ page 21 (
             slot: regionBody
         }
         appearance {
-            template: @/optional-floating
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         help {
@@ -147,7 +154,7 @@ page 21 (
         layout {
             sequence: 10
             region: @choose
-            slot: next
+            slot: create
         }
         appearance {
             buttonTemplate: @/text
@@ -166,7 +173,7 @@ page 21 (
         layout {
             sequence: 20
             region: @choose
-            slot: next
+            slot: create
         }
         appearance {
             buttonTemplate: @/text
@@ -272,6 +279,7 @@ page 21 (
         appearance {
             template: @/standard
             templateOptions: #DEFAULT#
+            cssClasses: ptl-card t-Form--stretchInputs
         }
     )
 
@@ -285,7 +293,11 @@ page 21 (
         }
         appearance {
             template: @/standard
-            templateOptions: #DEFAULT#
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noUI
+            ]
+            cssClasses: ptl-section t-Form--stretchInputs
         }
     )
 
@@ -305,7 +317,7 @@ page 21 (
             slot: regionBody
         }
         appearance {
-            template: @/required-floating
+            template: @/required-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -327,9 +339,10 @@ page 21 (
             sequence: 20
             region: @grp-header-logo
             slot: regionBody
+            startNewRow: false
         }
         appearance {
-            template: @/required-floating
+            template: @/required-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -351,9 +364,10 @@ page 21 (
             sequence: 30
             region: @grp-header-logo
             slot: regionBody
+            startNewRow: false
         }
         appearance {
-            template: @/required-floating
+            template: @/required-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -375,9 +389,10 @@ page 21 (
             sequence: 40
             region: @grp-header-logo
             slot: regionBody
+            startNewRow: false
         }
         appearance {
-            template: @/required-floating
+            template: @/required-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -395,7 +410,11 @@ page 21 (
         }
         appearance {
             template: @/standard
-            templateOptions: #DEFAULT#
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noUI
+            ]
+            cssClasses: ptl-section t-Form--stretchInputs
         }
     )
 
@@ -415,7 +434,7 @@ page 21 (
             slot: regionBody
         }
         appearance {
-            template: @/required-floating
+            template: @/required-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -437,9 +456,10 @@ page 21 (
             sequence: 20
             region: @grp-buttons
             slot: regionBody
+            startNewRow: false
         }
         appearance {
-            template: @/required-floating
+            template: @/required-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -461,9 +481,10 @@ page 21 (
             sequence: 30
             region: @grp-buttons
             slot: regionBody
+            startNewRow: false
         }
         appearance {
-            template: @/required-floating
+            template: @/required-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -485,9 +506,10 @@ page 21 (
             sequence: 40
             region: @grp-buttons
             slot: regionBody
+            startNewRow: false
         }
         appearance {
-            template: @/required-floating
+            template: @/required-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -505,7 +527,11 @@ page 21 (
         }
         appearance {
             template: @/standard
-            templateOptions: #DEFAULT#
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noUI
+            ]
+            cssClasses: ptl-section t-Form--stretchInputs
         }
     )
 
@@ -525,7 +551,7 @@ page 21 (
             slot: regionBody
         }
         appearance {
-            template: @/required-floating
+            template: @/required-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -547,9 +573,10 @@ page 21 (
             sequence: 20
             region: @grp-text-links
             slot: regionBody
+            startNewRow: false
         }
         appearance {
-            template: @/required-floating
+            template: @/required-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -571,9 +598,10 @@ page 21 (
             sequence: 30
             region: @grp-text-links
             slot: regionBody
+            startNewRow: false
         }
         appearance {
-            template: @/required-floating
+            template: @/required-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -595,9 +623,10 @@ page 21 (
             sequence: 40
             region: @grp-text-links
             slot: regionBody
+            startNewRow: false
         }
         appearance {
-            template: @/required-floating
+            template: @/required-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -615,7 +644,11 @@ page 21 (
         }
         appearance {
             template: @/standard
-            templateOptions: #DEFAULT#
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noUI
+            ]
+            cssClasses: ptl-section t-Form--stretchInputs
         }
     )
 
@@ -635,7 +668,7 @@ page 21 (
             slot: regionBody
         }
         appearance {
-            template: @/required-floating
+            template: @/required-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -657,9 +690,10 @@ page 21 (
             sequence: 20
             region: @grp-backgrounds
             slot: regionBody
+            startNewRow: false
         }
         appearance {
-            template: @/required-floating
+            template: @/required-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -681,9 +715,10 @@ page 21 (
             sequence: 30
             region: @grp-backgrounds
             slot: regionBody
+            startNewRow: false
         }
         appearance {
-            template: @/required-floating
+            template: @/required-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -705,9 +740,10 @@ page 21 (
             sequence: 40
             region: @grp-backgrounds
             slot: regionBody
+            startNewRow: false
         }
         appearance {
-            template: @/required-floating
+            template: @/required-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -731,7 +767,7 @@ page 21 (
             slot: regionBody
         }
         appearance {
-            template: @/required-floating
+            template: @/required-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -749,7 +785,11 @@ page 21 (
         }
         appearance {
             template: @/standard
-            templateOptions: #DEFAULT#
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noUI
+            ]
+            cssClasses: ptl-section t-Form--stretchInputs
         }
     )
 
@@ -769,7 +809,7 @@ page 21 (
             slot: regionBody
         }
         appearance {
-            template: @/required-floating
+            template: @/required-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -791,9 +831,10 @@ page 21 (
             sequence: 20
             region: @grp-menu-icons
             slot: regionBody
+            startNewRow: false
         }
         appearance {
-            template: @/required-floating
+            template: @/required-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -815,9 +856,10 @@ page 21 (
             sequence: 30
             region: @grp-menu-icons
             slot: regionBody
+            startNewRow: false
         }
         appearance {
-            template: @/required-floating
+            template: @/required-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -839,9 +881,10 @@ page 21 (
             sequence: 40
             region: @grp-menu-icons
             slot: regionBody
+            startNewRow: false
         }
         appearance {
-            template: @/required-floating
+            template: @/required-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -859,7 +902,11 @@ page 21 (
         }
         appearance {
             template: @/standard
-            templateOptions: #DEFAULT#
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noUI
+            ]
+            cssClasses: ptl-section t-Form--stretchInputs
         }
     )
 
@@ -879,7 +926,7 @@ page 21 (
             slot: regionBody
         }
         appearance {
-            template: @/required-floating
+            template: @/required-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -901,9 +948,10 @@ page 21 (
             sequence: 20
             region: @grp-continue-card
             slot: regionBody
+            startNewRow: false
         }
         appearance {
-            template: @/required-floating
+            template: @/required-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -921,7 +969,11 @@ page 21 (
         }
         appearance {
             template: @/standard
-            templateOptions: #DEFAULT#
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noUI
+            ]
+            cssClasses: ptl-section t-Form--stretchInputs
         }
     )
 
@@ -941,7 +993,7 @@ page 21 (
             slot: regionBody
         }
         appearance {
-            template: @/required-floating
+            template: @/required-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -963,9 +1015,10 @@ page 21 (
             sequence: 20
             region: @grp-status-colours
             slot: regionBody
+            startNewRow: false
         }
         appearance {
-            template: @/required-floating
+            template: @/required-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -987,9 +1040,10 @@ page 21 (
             sequence: 30
             region: @grp-status-colours
             slot: regionBody
+            startNewRow: false
         }
         appearance {
-            template: @/required-floating
+            template: @/required-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -1007,7 +1061,11 @@ page 21 (
         }
         appearance {
             template: @/standard
-            templateOptions: #DEFAULT#
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noUI
+            ]
+            cssClasses: ptl-section t-Form--stretchInputs
         }
     )
 
@@ -1023,7 +1081,7 @@ page 21 (
             slot: regionBody
         }
         appearance {
-            template: @/optional-floating
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -1046,7 +1104,7 @@ page 21 (
             slot: regionBody
         }
         appearance {
-            template: @/optional-floating
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -1069,7 +1127,7 @@ page 21 (
             slot: regionBody
         }
         appearance {
-            template: @/optional-floating
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -1092,7 +1150,7 @@ page 21 (
             slot: regionBody
         }
         appearance {
-            template: @/optional-floating
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -1115,7 +1173,7 @@ page 21 (
             slot: regionBody
         }
         appearance {
-            template: @/optional-floating
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -1138,7 +1196,7 @@ page 21 (
             slot: regionBody
         }
         appearance {
-            template: @/optional-floating
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -1161,7 +1219,7 @@ page 21 (
             slot: regionBody
         }
         appearance {
-            template: @/optional-floating
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -1184,7 +1242,7 @@ page 21 (
             slot: regionBody
         }
         appearance {
-            template: @/optional-floating
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -1207,7 +1265,7 @@ page 21 (
             slot: regionBody
         }
         appearance {
-            template: @/optional-floating
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -1230,7 +1288,7 @@ page 21 (
             slot: regionBody
         }
         appearance {
-            template: @/optional-floating
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -1251,7 +1309,11 @@ page 21 (
         }
         appearance {
             template: @/standard
-            templateOptions: #DEFAULT#
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noUI
+            ]
+            cssClasses: ptl-section t-Form--stretchInputs
         }
     )
 
@@ -1267,7 +1329,7 @@ page 21 (
             slot: regionBody
         }
         appearance {
-            template: @/optional-floating
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -1290,7 +1352,7 @@ page 21 (
             slot: regionBody
         }
         appearance {
-            template: @/optional-floating
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -1313,7 +1375,7 @@ page 21 (
             slot: regionBody
         }
         appearance {
-            template: @/optional-floating
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -1334,7 +1396,11 @@ page 21 (
         }
         appearance {
             template: @/standard
-            templateOptions: #DEFAULT#
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noUI
+            ]
+            cssClasses: ptl-section t-Form--stretchInputs
         }
     )
 
@@ -1350,7 +1416,7 @@ page 21 (
             slot: regionBody
         }
         appearance {
-            template: @/optional-floating
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -1373,7 +1439,7 @@ page 21 (
             slot: regionBody
         }
         appearance {
-            template: @/optional-floating
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -1396,7 +1462,7 @@ page 21 (
             slot: regionBody
         }
         appearance {
-            template: @/optional-floating
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -1419,7 +1485,7 @@ page 21 (
             slot: regionBody
         }
         appearance {
-            template: @/optional-floating
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -1442,7 +1508,7 @@ page 21 (
             slot: regionBody
         }
         appearance {
-            template: @/optional-floating
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -1463,7 +1529,11 @@ page 21 (
         }
         appearance {
             template: @/standard
-            templateOptions: #DEFAULT#
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noUI
+            ]
+            cssClasses: ptl-section t-Form--stretchInputs
         }
     )
 
@@ -1479,7 +1549,7 @@ page 21 (
             slot: regionBody
         }
         appearance {
-            template: @/optional-floating
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -1502,7 +1572,7 @@ page 21 (
             slot: regionBody
         }
         appearance {
-            template: @/optional-floating
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -1525,7 +1595,7 @@ page 21 (
             slot: regionBody
         }
         appearance {
-            template: @/optional-floating
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -1548,7 +1618,7 @@ page 21 (
             slot: regionBody
         }
         appearance {
-            template: @/optional-floating
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -1571,7 +1641,7 @@ page 21 (
             slot: regionBody
         }
         appearance {
-            template: @/optional-floating
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -1594,7 +1664,7 @@ page 21 (
             slot: regionBody
         }
         appearance {
-            template: @/optional-floating
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -1617,7 +1687,7 @@ page 21 (
             slot: regionBody
         }
         appearance {
-            template: @/optional-floating
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -1640,7 +1710,7 @@ page 21 (
             slot: regionBody
         }
         appearance {
-            template: @/optional-floating
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -1661,7 +1731,11 @@ page 21 (
         }
         appearance {
             template: @/standard
-            templateOptions: #DEFAULT#
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noUI
+            ]
+            cssClasses: ptl-section t-Form--stretchInputs
         }
     )
 
@@ -1677,7 +1751,7 @@ page 21 (
             slot: regionBody
         }
         appearance {
-            template: @/optional-floating
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -1700,7 +1774,7 @@ page 21 (
             slot: regionBody
         }
         appearance {
-            template: @/optional-floating
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -1723,7 +1797,7 @@ page 21 (
             slot: regionBody
         }
         appearance {
-            template: @/optional-floating
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -1746,7 +1820,7 @@ page 21 (
             slot: regionBody
         }
         appearance {
-            template: @/optional-floating
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -1769,7 +1843,7 @@ page 21 (
             slot: regionBody
         }
         appearance {
-            template: @/optional-floating
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -1790,7 +1864,11 @@ page 21 (
         }
         appearance {
             template: @/standard
-            templateOptions: #DEFAULT#
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noUI
+            ]
+            cssClasses: ptl-section t-Form--stretchInputs
         }
     )
 
@@ -1806,7 +1884,7 @@ page 21 (
             slot: regionBody
         }
         appearance {
-            template: @/optional-floating
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -1829,7 +1907,7 @@ page 21 (
             slot: regionBody
         }
         appearance {
-            template: @/optional-floating
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -1852,7 +1930,7 @@ page 21 (
             slot: regionBody
         }
         appearance {
-            template: @/optional-floating
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -1882,7 +1960,7 @@ page 21 (
             slot: regionBody
         }
         appearance {
-            template: @/optional
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         source {
@@ -1918,7 +1996,10 @@ page 21 (
         componentAppearance {
             templateType: theme
             template: @/standard
-            templateOptions: #DEFAULT#
+            templateOptions: [
+                #DEFAULT#
+                t-Report--stretch
+            ]
         }
 
 
@@ -2023,6 +2104,7 @@ page 21 (
         appearance {
             template: @/standard
             templateOptions: #DEFAULT#
+            cssClasses: ptl-card t-Form--stretchInputs
         }
     )
 
@@ -2041,7 +2123,7 @@ page 21 (
             slot: regionBody
         }
         appearance {
-            template: @/optional
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         source {

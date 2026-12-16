@@ -74,7 +74,7 @@ page 41 (
             slot: regionBody
         }
         appearance {
-            template: @/optional-floating
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         source {
@@ -101,7 +101,7 @@ page 41 (
             slot: regionBody
         }
         appearance {
-            template: @/required-floating
+            template: @/required-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -129,9 +129,10 @@ page 41 (
             sequence: 20
             region: @menu
             slot: regionBody
+            startNewRow: false
         }
         appearance {
-            template: @/required-floating
+            template: @/required-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -168,7 +169,7 @@ page 41 (
             slot: regionBody
         }
         appearance {
-            template: @/required-floating
+            template: @/required-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -202,9 +203,10 @@ page 41 (
             sequence: 40
             region: @menu
             slot: regionBody
+            startNewRow: false
         }
         appearance {
-            template: @/required-floating
+            template: @/required-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -233,7 +235,7 @@ page 41 (
             slot: regionBody
         }
         appearance {
-            template: @/optional-floating
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         source {
@@ -255,7 +257,7 @@ page 41 (
             slot: regionBody
         }
         appearance {
-            template: @/required-floating
+            template: @/required-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -279,9 +281,10 @@ page 41 (
             sequence: 60
             region: @menu
             slot: regionBody
+            startNewRow: false
         }
         appearance {
-            template: @/required-floating
+            template: @/required-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -313,7 +316,7 @@ page 41 (
             slot: regionBody
         }
         appearance {
-            template: @/optional
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         source {

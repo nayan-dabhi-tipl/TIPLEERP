@@ -20,8 +20,8 @@ page 10 (
     }
     javaScript {
         fileUrls: [
-            #APP_FILES#ptl-material-color.1.16.0.min.js
-            #APP_FILES#ptl-logo-theme.1.16.0.min.js
+            #APP_FILES#ptl-material-color.1.17.0.min.js
+            #APP_FILES#ptl-logo-theme.1.17.0.min.js
         ]
     }
 
@@ -130,6 +130,7 @@ page 10 (
             sequence: 20
             region: @company
             slot: regionBody
+            startNewRow: false
         }
         appearance {
             template: @/required-above
@@ -167,7 +168,7 @@ page 10 (
             slot: regionBody
         }
         appearance {
-            template: @/optional
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         source {
@@ -225,6 +226,7 @@ page 10 (
             sequence: 20
             region: @logo
             slot: regionBody
+            startNewRow: false
         }
         appearance {
             template: @/optional-above

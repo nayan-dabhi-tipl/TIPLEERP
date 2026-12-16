@@ -77,7 +77,7 @@ page 61 (
             slot: regionBody
         }
         appearance {
-            template: @/required-floating
+            template: @/required-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -102,9 +102,10 @@ page 61 (
             sequence: 20
             region: @role
             slot: regionBody
+            startNewRow: false
         }
         appearance {
-            template: @/required-floating
+            template: @/required-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -130,7 +131,7 @@ page 61 (
             slot: regionBody
         }
         appearance {
-            template: @/optional-floating
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -162,7 +163,7 @@ page 61 (
             slot: regionBody
         }
         appearance {
-            template: @/optional
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         source {

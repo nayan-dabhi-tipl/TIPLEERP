@@ -30,6 +30,12 @@ page 80 (
             icon: fa-sliders
             templateOptions: #DEFAULT#
         }
+        source {
+            htmlCode:
+                ```html
+                Values that control the portal, grouped by subject
+                ```
+        }
     )
 
     region params (
@@ -42,6 +48,7 @@ page 80 (
         appearance {
             template: @/standard
             templateOptions: #DEFAULT#
+            cssClasses: ptl-notitle
         }
         source {
             location: localDatabase
@@ -69,7 +76,7 @@ page 80 (
             type: rowRangesXToY
         }
         messages {
-            whenNoDataFound: No rows found.
+            whenNoDataFound: Nothing to show here. Change the search or the filter to see more.
         }
 
 
@@ -188,6 +195,48 @@ page 80 (
             layout {
                 sequence: 9
             }
+        )
+
+        savedReport primary-report (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn PARAM_GROUP (
+                sequence: 1
+            )
+
+            displayColumn PARAM_CODE (
+                sequence: 2
+            )
+
+            displayColumn PARAM_VALUE (
+                sequence: 3
+            )
+
+            displayColumn DESCRIPTION (
+                sequence: 4
+            )
+
+            displayColumn UPDATED_AT (
+                sequence: 5
+            )
+
+            sort (
+                column: PARAM_CODE
+                sort {
+                    direction: asc
+                    sequence: 1
+                }
+            )
+
+            controlBreak (
+                column: PARAM_GROUP
+                layout {
+                    sequence: 1
+                }
+            )
         )
 
     )

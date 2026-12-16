@@ -10,10 +10,13 @@ create or replace package body ptl_shell_pkg is
    co_key_sep         constant varchar2(1 char)   := '|';
    co_label_soon      constant varchar2(30 char)  := 'Coming soon';
    co_text_soon       constant varchar2(60 char)  := 'This screen is under development.';
-   co_text_unknown    constant varchar2(100 char) := 'This screen is not available.';
+   co_text_unknown    constant varchar2(100 char) := 'This page does not exist, or you do not have access to it.';
    co_label_all_apps  constant varchar2(30 char)  := 'All apps';
    co_request_sep     constant varchar2(1 char)   := '.';
    co_menu_code_max   constant pls_integer        := 60;
+   co_label_no_page   constant varchar2(30 char)  := 'Page not available';
+   co_param_company   constant ptl_config_param.param_code%type := 'COMPANY_NAME';
+   co_home_sub        constant varchar2(60 char)  := 'Choose a page to start';
    co_text_no_menus   constant varchar2(100 char) := 'No menu entries are available to you in this application.';
 
    type t_page_set is table of boolean index by varchar2(200 char);
@@ -305,11 +308,12 @@ create or replace package body ptl_shell_pkg is
       htp.p('<section class="ptl-soon" aria-labelledby="ptl-soon-title">');
       htp.p(soon_mark(get_app_code));
       htp.p('<h1 class="ptl-soon-title" id="ptl-soon-title">'
-            || apex_escape.html(coalesce(l_menu.menu_name, co_label_soon)) || '</h1>');
+            || apex_escape.html(coalesce(l_menu.menu_name, co_label_no_page)) || '</h1>');
       if l_menu.menu_name is not null then
          htp.p('<p class="ptl-soon-meta">' || apex_escape.html(l_app)
                || case when l_menu.category_name is not null
                        then ' &middot; ' || apex_escape.html(l_menu.category_name) end || '</p>');
+         htp.p('<p class="ptl-soon-badge"><span class="ptl-badge ptl-badge--INFO">' || co_label_soon || '</span></p>');
          htp.p('<p class="ptl-soon-text">' || co_text_soon || '</p>');
       else
          htp.p('<p class="ptl-soon-text">' || co_text_unknown || '</p>');
@@ -350,10 +354,11 @@ create or replace package body ptl_shell_pkg is
       htp.p('<section class="ptl-soon" aria-labelledby="ptl-soon-title">');
       htp.p(soon_mark(l_app_code));
       htp.p('<h1 class="ptl-soon-title" id="ptl-soon-title">'
-            || apex_escape.html(coalesce(l_title, l_app_name, co_label_soon)) || '</h1>');
+            || apex_escape.html(coalesce(l_title, l_app_name, co_label_no_page)) || '</h1>');
       if l_app_name is not null then
          htp.p('<p class="ptl-soon-meta">' || apex_escape.html(l_app_name)
                || case when l_category is not null then ' &middot; ' || apex_escape.html(l_category) end || '</p>');
+         htp.p('<p class="ptl-soon-badge"><span class="ptl-badge ptl-badge--INFO">' || co_label_soon || '</span></p>');
          htp.p('<p class="ptl-soon-text">' || co_text_soon || '</p>');
       else
          htp.p('<p class="ptl-soon-text">' || co_text_unknown || '</p>');
@@ -369,14 +374,26 @@ create or replace package body ptl_shell_pkg is
 
    procedure render_app_home is
       l_category varchar2(100 char);
+      l_icon     ptl_app.icon_class%type;
+      l_text     varchar2(500 char);
       l_any      boolean := false;
    begin
+      select max(a.icon_class), max(a.description)
+        into l_icon, l_text
+        from ptl_app a
+       where a.app_code = get_app_code;
       htp.p('<div class="ptl-home">');
       htp.p('<h1 class="ptl-home-title">'
-            || ptl_brand_pkg.get_app_logo_html(p_app_code => get_app_code, p_alt => null, p_class => 'ptl-home-logo')
-            || apex_escape.html(get_app_name) || '</h1>');
+            || coalesce(
+                  ptl_brand_pkg.get_app_logo_html(p_app_code => get_app_code, p_alt => null, p_class => 'ptl-home-logo'),
+                  '<span class="ptl-home-ico fa ' || apex_escape.html_attribute(coalesce(l_icon, 'fa-cube'))
+                  || '" aria-hidden="true"></span>'
+               )
+            || '<span class="ptl-home-text">' || apex_escape.html(get_app_name) || '<span class="ptl-home-sub">'
+            || apex_escape.html(coalesce(l_text, co_home_sub)) || '</span></span></h1>');
       for r in (
          select um.category_name,
+                um.category_icon,
                 um.menu_code,
                 um.menu_name,
                 um.page_alias,
@@ -392,7 +409,9 @@ create or replace package body ptl_shell_pkg is
                htp.p('</ul></section>');
             end if;
             l_category := r.category_name;
-            htp.p('<section class="ptl-home-cat"><h2 class="ptl-home-cat-title">' || apex_escape.html(r.category_name)
+            htp.p('<section class="ptl-home-cat"><h2 class="ptl-home-cat-title"><span class="fa '
+                  || apex_escape.html_attribute(r.category_icon) || '" aria-hidden="true"></span>'
+                  || apex_escape.html(r.category_name)
                   || '</h2><ul class="t-Cards t-Cards--compact t-Cards--displayIcons t-Cards--cols t-Cards--animRaiseCard'
                   || ' ptl-home-cards">');
          end if;
@@ -406,7 +425,9 @@ create or replace package body ptl_shell_pkg is
       if l_any then
          htp.p('</ul></section>');
       else
-         htp.p('<p class="ptl-home-empty">' || co_text_no_menus || '</p>');
+         htp.p('<div class="ptl-empty"><span class="ptl-page-ico fa fa-folder-open-o" aria-hidden="true"></span><p>'
+               || co_text_no_menus || '</p><p><a class="t-Button" href="'
+               || apex_escape.html_attribute(get_portal_url) || '">' || co_label_all_apps || '</a></p></div>');
       end if;
       htp.p('</div>');
    exception
@@ -414,6 +435,23 @@ create or replace package body ptl_shell_pkg is
          log_unexpected(p_routine => 'render_app_home');
          raise;
    end render_app_home;
+
+   procedure render_footer is
+      l_release ptl_install_version.module_version%type;
+   begin
+      select max(i.module_version) keep (dense_rank last order by i.id)
+        into l_release
+        from ptl_install_version i;
+      htp.p('<div class="ptl-foot ptl-foot-inline"><span>&copy; ' || to_char(sysdate, 'YYYY') || ' '
+            || apex_escape.html(ptl_config_pkg.get_text(p_param_code => co_param_company)) || '</span><span>'
+            || apex_escape.html(get_app_name)
+            || case when l_release is not null then ' &middot; Version ' || apex_escape.html(l_release) end
+            || '</span></div>');
+   exception
+      when others then
+         -- the footer is only information: the page must open without it
+         log_unexpected(p_routine => 'render_footer');
+   end render_footer;
 
    procedure record_page_visit is
       l_alias varchar2(255 char);

@@ -30,6 +30,12 @@ page 60 (
             icon: fa-key
             templateOptions: #DEFAULT#
         }
+        source {
+            htmlCode:
+                ```html
+                Access through roles, kept for existing users
+                ```
+        }
     )
 
     region legacy-note (
@@ -40,8 +46,9 @@ page 60 (
             slot: body
         }
         appearance {
-            template: @/standard
+            template: @/blank-with-attributes
             templateOptions: #DEFAULT#
+            cssClasses: ptl-note
         }
         source {
             htmlCode:
@@ -61,6 +68,7 @@ page 60 (
         appearance {
             template: @/standard
             templateOptions: #DEFAULT#
+            cssClasses: ptl-notitle
         }
         source {
             location: localDatabase
@@ -87,7 +95,7 @@ page 60 (
             type: rowRangesXToY
         }
         messages {
-            whenNoDataFound: No rows found.
+            whenNoDataFound: Nothing to show here. Change the search or the filter to see more.
         }
 
 
@@ -140,6 +148,9 @@ page 60 (
             }
             layout {
                 sequence: 4
+            }
+            columnFormatting {
+                htmlExpression: <span class="ptl-badge ptl-badge--#STATUS_TEXT#">#STATUS_TEXT#</span>
             }
         )
 

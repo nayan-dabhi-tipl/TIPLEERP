@@ -80,7 +80,7 @@ page 84 (
         layout {
             sequence: 10
             region: @summary
-            slot: next
+            slot: create
         }
         appearance {
             buttonTemplate: @/text
@@ -120,7 +120,7 @@ page 84 (
             type: rowRangesXToY
         }
         messages {
-            whenNoDataFound: No rows found.
+            whenNoDataFound: Nothing to show here. Change the search or the filter to see more.
         }
 
 

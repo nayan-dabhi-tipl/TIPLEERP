@@ -64,7 +64,15 @@ def read_only_when_saved():
     return block('readOnly', f'type: itemIsNotNull\nitem: {P}ROW_VERSION')
 
 
-def item(name, itype, label, reg, seq, *blocks, template='@/optional-floating', width=None, maxlen=None,
+# Phase 11 (D-183): the second field of a pair stands next to the first one from 768 px (stacked on a phone)
+SAME_ROW = {'P10_SHORT_NAME', 'P10_LOGO_DARK', 'P20_DEFAULT_MODE', 'P20_COPY_NAME', 'P31_APP_NAME', 'P31_APEX_APP_ALIAS',
+            'P31_HOME_PAGE_ALIAS', 'P31_COLOR_HEX', 'P31_IS_ACTIVE', 'P31_LOGO_DARK', 'P32_APP_CODE', 'P32_COLOR_HEX',
+            'P32_LOGO_DARK', 'P41_MENU_NAME', 'P41_APEX_PAGE_ALIAS', 'P41_DISPLAY_SEQ', 'P51_CATEGORY_NAME',
+            'P51_DISPLAY_SEQ', 'P61_ROLE_NAME', 'P71_FULL_NAME', 'P71_DESIGNATION', 'P71_IS_DEMO', 'P76_USER_NAME',
+            'P77_LOGO_DARK', 'P77_MODE', 'P88_IS_ENABLED'}
+
+
+def item(name, itype, label, reg, seq, *blocks, template='@/optional-above', width=None, maxlen=None,
          required=False, source=None, start_new_row=True, help_text=None):
     out = [f'pageItem {name} (', f'    type: {itype}']
     if label is not None:
@@ -75,11 +83,11 @@ def item(name, itype, label, reg, seq, *blocks, template='@/optional-floating', 
                 b = '\n'.join(x for x in b.split('\n') if not x.strip().startswith(('displayNullValue', 'nullDisplayValue')))
             out.append(ind(b.strip('\n'), 4))
     lay = f'sequence: {seq}\nregion: @{reg}\nslot: regionBody'
-    if not start_new_row:
+    if not start_new_row or name in SAME_ROW:
         lay += '\nstartNewRow: false'
     out.append(ind(block('layout', lay), 4))
     if itype != 'hidden':
-        app = f'template: {"@/required-floating" if required and template == "@/optional-floating" else template}\n' \
+        app = f'template: {"@/required-above" if required and template == "@/optional-above" else template}\n' \
               f'templateOptions: #DEFAULT#'
         if width:
             app += f'\nwidth: {width}'
@@ -131,6 +139,9 @@ def lov_static(pairs, null_display=None):
 
 def button(bid, label, reg, seq, slot='next', hot=False, action=None, cond=None, confirm=None, danger=False,
            static_id=None, validate=True, target_page=None, opts=None):
+    # Phase 11 (D-183): in a card the buttons stand at the bottom, the primary one at the right
+    if reg not in ('buttons', 'actions'):
+        slot = {'next': 'create', 'previous': 'close'}.get(slot, slot)
     beh = ['type: standard']
     if action == 'redirect':
         beh.append('action: redirectThisApp')
@@ -270,15 +281,18 @@ def branch(seq, page, name='Branch back', when_button=None, items=None, cond_req
     return '\n'.join(out)
 
 
-def ir_default_report(display, break_column, sorts):
+def ir_default_report(display, break_column=None, sorts=()):
     """the primary report of an interactive report (fix 6-1): the shown columns in order, one control break (group
-    header) and the sort columns inside a group"""
+    header, optional since Phase 11) and the sort columns inside a group (COLUMN or (COLUMN, 'desc')). The columns that
+    are not listed stay available under Actions > Columns."""
     out = ['savedReport primary-report (', '    visibility: primaryDefault', ind(block('view', 'rowsPerPage: 50'), 4)]
     for i, col in enumerate(display, 1):
         out.append(f'\n    displayColumn {col} (\n        sequence: {i}\n    )')
     for i, col in enumerate(sorts, 1):
-        out.append(f'\n    sort (\n        column: {col}\n' + ind(block('sort', f'direction: asc\nsequence: {i}'), 8) + '\n    )')
-    out.append(f'\n    controlBreak (\n        column: {break_column}\n' + ind(block('layout', 'sequence: 1'), 8) + '\n    )')
+        col, direction = col if isinstance(col, tuple) else (col, 'asc')
+        out.append(f'\n    sort (\n        column: {col}\n' + ind(block('sort', f'direction: {direction}\nsequence: {i}'), 8) + '\n    )')
+    if break_column:
+        out.append(f'\n    controlBreak (\n        column: {break_column}\n' + ind(block('layout', 'sequence: 1'), 8) + '\n    )')
     out.append(')')
     return '\n'.join(out)
 
@@ -295,7 +309,7 @@ def ir(rid, name, seq, sql, cols, link=None, slot='body', link_icon=None, defaul
                 f'<span role="img" aria-label="#{link_icon[1]}#" class="fa #{link_icon[0]}#" title="#{link_icon[1]}#"></span>')
         extra += '\n' + block('link', 'linkColumn: customTarget\ntarget: {\n    page: %s\n    clearCache: %s\n    items: {\n%s\n    }\n}\nlinkIcon: %s' % (page, page, ind(it, 8), icon))
     extra += '\n' + block('pagination', 'type: rowRangesXToY')
-    extra += '\n' + block('messages', 'whenNoDataFound: No rows found.')
+    extra += '\n' + block('messages', 'whenNoDataFound: Nothing to show here. Change the search or the filter to see more.')
     out = [region(rid, name, 'interactiveReport', seq, slot, '@/standard', extra)[:-1]]
     for i, (col, head, kind) in enumerate(cols, 1):
         if isinstance(kind, tuple) and kind[0] == 'link':
@@ -347,7 +361,7 @@ def classic(rid, name, seq, sql, cols, slot='body', parent=None, cond=None, item
                   + (f'\npageItemsToSubmit: {items_submit}' if items_submit else ''))
     if cond:
         extra += '\n' + cond
-    extra += '\n' + block('componentAppearance', 'templateType: theme\ntemplate: @/standard\ntemplateOptions: #DEFAULT#')
+    extra += '\n' + block('componentAppearance', 'templateType: theme\ntemplate: @/standard\ntemplateOptions: [\n    #DEFAULT#\n    t-Report--stretch\n]')
     out = [region(rid, name, 'classicReport', seq, slot, '@/standard', extra, parent)[:-1]]
     for i, (col, head, kind) in enumerate(cols, 1):
         c = [f'    column {col} (', f'        reportColumnQueryId: {i}', '        derivedColumn: N',
@@ -371,12 +385,27 @@ NO_UNSAVED_WARNING = {42, 73}
 # the selected application. Pages not listed here use ptl-module-admin.
 PAGE_AUTH = {1: None, 75: 'ptl-app-admin', 76: 'ptl-app-admin', 77: 'ptl-app-admin', 90: None}
 # UI fix 1: icon and subtitle of the page heading (Hero region) of every normal page (docs/ui-standard.md)
-PAGE_ICON = {1: 'fa-dashboard', 10: 'fa-image', 11: 'fa-sign-in', 20: 'fa-paint-brush', 21: 'fa-palette',
+PAGE_ICON = {1: 'fa-dashboard', 10: 'fa-image', 11: 'fa-sign-in', 20: 'fa-paint-brush', 21: 'fa-magic',
              30: 'fa-cubes', 40: 'fa-bars', 42: 'fa-refresh', 50: 'fa-tags', 60: 'fa-key', 70: 'fa-user',
              78: 'fa-list-alt', 31: 'fa-cube', 32: 'fa-plus-circle', 73: 'fa-user-plus', 75: 'fa-users', 77: 'fa-gear', 80: 'fa-sliders', 82: 'fa-server', 84: 'fa-heartbeat', 89: 'fa-flag-o', 85: 'fa-toggle-on', 87: 'fa-plug', 90: 'fa-history'}
 NARROW_PAGES = {10, 31, 32, 73, 75, 77, 89}
 PAGE_SUBTITLE = {78: 'Every attempt to sign in, with its result, address and browser',
+                 1: 'The state of the portal at a glance',
                  10: 'Company name, logo and a portal theme made from the logo',
+                 11: 'The layout and the pictures of the sign-in page of every application',
+                 20: 'The company default, the themes users may choose, and copies of your own',
+                 21: 'Colours of one theme, with a live preview and a contrast check',
+                 30: 'Every application of the portal, its status and its App Admins',
+                 40: 'The menu entries of one application',
+                 42: 'Compare the menus of an application with its APEX pages',
+                 50: 'The groups in which the menus of every application are shown',
+                 60: 'Access through roles, kept for existing users',
+                 70: 'Who may sign in, with state and access',
+                 80: 'Values that control the portal, grouped by subject',
+                 82: 'What the module found out about this database and workspace',
+                 85: 'Parts of the portal that can be switched on and off',
+                 87: 'Client procedures that run at fixed points of the portal',
+                 90: 'Who changed what, and when',
                  31: 'Status, details and logo of one application',
                  32: 'Add a new application to the portal and name its App Admin',
                  73: 'Give one user access to many applications',
@@ -415,7 +444,9 @@ def page(pid, name, alias, title, comps, modal=False, comment=None, extra_props=
         hero = (static_region('page-title', title, 1, PAGE_SUBTITLE[pid], template='@/hero') if pid in PAGE_SUBTITLE
                 else region('page-title', title, 'staticContent', 1, 'body', '@/hero'))
         hero = hero.replace('        template: @/hero\n', f'        template: @/hero\n        icon: {PAGE_ICON.get(pid, "fa-cog")}\n', 1)
-        comps = [hero] + list(comps)
+        # Phase 11 (D-183): the card of a list page does not repeat the page title (kept for screen readers)
+        comps = [hero] + [with_css(c, 'ptl-notitle') if re.match(r'region (?!findings|env |app-users)[a-z-]+ \(\n    name: [^\n]*\n'
+                                                                 r'    type: interactiveReport', c) else c for c in comps]
     body = '\n\n'.join(ind(c, 4) for c in comps)
     return '\n'.join(head) + '\n\n' + body + '\n\n)\n'
 
@@ -454,7 +485,7 @@ def multi_combobox(name, label, reg, seq, sql, src):
 
 def switch(name, label, reg, seq, src=None, help_text=None):
     return item(name, 'switch', label, reg, seq, block('settings', 'useDefaults: false\nonValue: Y\nonLabel: Yes\noffValue: N\noffLabel: No'),
-                template='@/optional', source=src, help_text=help_text)
+                template='@/optional-above', source=src, help_text=help_text)
 
 
 def dom_id(comp, dom):
@@ -466,6 +497,10 @@ def with_css(comp, css):
     """adds cssClasses to the first appearance block of a component (UI fix 1: ptl-card, t-Form--stretchInputs)"""
     a = comp.index('    appearance {')
     b = comp.index('\n    }', a)
+    old = comp[a:b].find('\n        cssClasses: ')
+    if old >= 0:
+        return comp[:b] + ' ' + css + comp[b:] if '\n' not in comp[a + old + 1:b] else comp[:a + old] + comp[a + old:b].replace(
+            'cssClasses: ', f'cssClasses: {css} ', 1) + comp[b:]
     return comp[:b] + f'\n        cssClasses: {css}' + comp[b:]
 
 
@@ -488,6 +523,12 @@ def section(rid, name, seq, parent, dom):
     comp = with_css(region(rid, name, 'staticContent', seq, parent=parent,
                            tmpl_opts='[\n    #DEFAULT#\n    t-Region--noUI\n]'), 'ptl-section t-Form--stretchInputs')
     return dom_id(comp, dom)
+
+
+def group_section(rid, name, seq, parent):
+    """a named group of fields inside a card (Phase 11): a line and a title, no card in a card"""
+    return with_css(region(rid, name, 'staticContent', seq, parent=parent,
+                           tmpl_opts='[\n    #DEFAULT#\n    t-Region--noUI\n]'), 'ptl-section t-Form--stretchInputs')
 
 
 # ---------------------------------------------------------------- theme suggestion from the logo (Phase 5, D-181)
@@ -536,9 +577,9 @@ pages['p00001-home.apx'] = page(1, 'Dashboard', 'HOME', 'Admin Console', [
     # Phase 6 (D-177): the health tile, from the stored last run of the check (nothing is checked on a page view)
     plsql_region('health', 'Health', 3, "begin\n   ptl_health_pkg.render_overview_tile;\nend;",
                  template='@/blank-with-attributes', cond=MODULE_ADMIN_ONLY),
-    classic('summary', 'Overview', 10,
+    with_css(classic('summary', 'Key figures', 10,
             'select s.summary_label, s.summary_value\n  from ptl_admin_summary_v s\n order by s.display_seq',
-            [('SUMMARY_LABEL', 'Figure', 'text'), ('SUMMARY_VALUE', 'Value', 'text')], cond=MODULE_ADMIN_ONLY),
+            [('SUMMARY_LABEL', 'Figure', 'text'), ('SUMMARY_VALUE', 'Value', 'text')], cond=MODULE_ADMIN_ONLY), 'ptl-kpis'),
     # Phase C (D-166): an App Admin who is not the Module Admin sees the applications they manage
     classic('my-apps', 'My applications', 5,
             'select v.app_name, v.app_code, v.user_count\n  from ptl_admin_app_v v\n where v.is_active = \'Y\'\n'
@@ -705,12 +746,12 @@ SIGNIN_CARDS = textwrap.dedent('''\
         )
     )''')
 pages['p00011-sign-in.apx'] = page(11, 'Sign-in page', 'SIGN-IN', 'Sign-in page', [
-    region('layout', 'Layout in use', 'staticContent', 10),
+    card('layout', 'Layout in use', 10),
     item(P + 'LAYOUT', 'radioGroup', 'Layout of the sign-in page', 'layout', 10,
          block('settings', 'noOfCols: 1'),
          lov_sql('select sl.layout_name as d, sl.signin_layout_code as r\n  from ptl_signin_layout sl\n'
                  " where sl.is_active = 'Y'\n order by sl.display_seq"),
-         template='@/optional', required=True, source=fn_src('ptl_brand_pkg.get_signin_layout'),
+         template='@/optional-above', required=True, source=fn_src('ptl_brand_pkg.get_signin_layout'),
          help_text='The same sign-in page is used by every application. It follows the company default theme and mode. Each layout shows its own picture (see the cards below); on a phone the picture is a banner above the form.'),
     plsql_region('preview', 'Preview', 20, f"begin\n   ptl_admin_pkg.render_signin_preview(p_layout_code => :{P}LAYOUT);\nend;"),
     button('save', 'Save layout', 'layout', 10, slot='next', hot=True),
@@ -732,7 +773,7 @@ pages['p00012-sign-in-picture.apx'] = page(12, 'Sign-in picture', 'SIGN-IN-PICTU
                  template='@/blank-with-attributes', parent='picture'),
     item(P + 'PICTURE', 'fileUpload', 'New picture', 'picture', 20,
          block('display', 'displayAs: blockDropzone\ndropzoneDesc: JPG, PNG or WebP up to 2 MB, recommended 1920 x 1080'),
-         block('storage', 'type: appTempFiles\nmaxFileSize: 2048'), template='@/optional',
+         block('storage', 'type: appTempFiles\nmaxFileSize: 2048'), template='@/optional-above',
          help_text='JPG, PNG or WebP (not SVG), at most 2 MB (parameter SIGNIN_BG_MAX_SIZE_KB); recommended 1920 x 1080 pixels. The file content is checked, not only its name. Text on the picture lies under a dark overlay; without a picture the layout uses a gradient of the theme colours.'),
     button('cancel', 'Cancel', 'buttons', 10, slot='close', action='da', validate=False),
     button('remove', 'Remove picture', 'buttons', 20, slot='previous',
@@ -765,18 +806,18 @@ pages['p00020-themes.apx'] = page(20, 'Themes', 'THEMES', 'Themes', [
         ('IS_ALLOWED', 'Users may choose it', 'text'), ('IS_DEFAULT', 'Company default', 'text'),
         ('USER_COUNT', 'Users who chose it', 'text')],
        link=(21, {'P21_THEME': 'THEME_CODE'})),
-    region('company-default', 'Company default and themes for users', 'staticContent', 20),
+    card('company-default', 'Company default and themes for users', 20),
     item(P + 'DEFAULT_THEME', 'selectList', 'Company default theme', 'company-default', 10,
          lov_sql('select v.theme_name as d, v.theme_code as r\n  from ptl_admin_theme_v v\n where v.is_allowed = \'Y\'\n order by v.display_seq'),
          required=True, source=fn_src("ptl_config_pkg.get_text(p_param_code => 'DEFAULT_THEME_CODE')")),
     item(P + 'DEFAULT_MODE', 'radioGroup', 'Company default mode', 'company-default', 20,
          block('settings', 'noOfCols: 3'), lov_static([('Light', 'LIGHT'), ('Dark', 'DARK'), ('System', 'SYSTEM')]),
-         template='@/optional', required=True,
+         template='@/optional-above', required=True,
          source=fn_src("ptl_config_pkg.get_text(p_param_code => 'DEFAULT_THEME_MODE')")),
     item(P + 'ALLOWED', 'checkboxGroup', 'Themes users may choose', 'company-default', 30,
          block('settings', 'noOfCols: 2'),
          lov_sql('select v.theme_name || \' (\' || v.origin_text || \')\' as d, v.theme_code as r\n  from ptl_admin_theme_v v\n order by v.display_seq'),
-         template='@/optional',
+         template='@/optional-above',
          source=block('source', "type: functionBody\nplsqlFunctionBody:" + code('plsql', "declare\n   l_list varchar2(4000 char);\nbegin\n   select listagg(v.theme_code, ':') within group (order by v.display_seq)\n     into l_list\n     from ptl_admin_theme_v v\n    where v.is_allowed = 'Y';\n   return l_list;\nend;")),
          help_text='The feature switch THEME_SWITCHER (Feature switches) decides whether users can choose at all.'),
     button('save', 'Save', 'company-default', 10, hot=True),
@@ -821,12 +862,12 @@ core_cond = block('serverSideCondition', 'type: noRowsReturned\nsqlQuery:' + cod
 feat_on = "ptl_feature_pkg.is_enabled(p_feature_code => ptl_feature_pkg.co_theme_customizer) = 'Y'"
 feat_off = "ptl_feature_pkg.is_enabled(p_feature_code => ptl_feature_pkg.co_theme_customizer) = 'N'"
 comps = [
-    region('choose', 'Theme and mode', 'staticContent', 10),
+    card('choose', 'Theme and mode', 10),
     item(P + 'THEME', 'selectList', 'Theme', 'choose', 10,
          lov_sql('select v.theme_name || \' (\' || v.origin_text || \')\' as d, v.theme_code as r\n  from ptl_admin_theme_v v\n order by v.display_seq'),
          required=True),
     item(P + 'MODE', 'radioGroup', 'Mode', 'choose', 20, block('settings', 'noOfCols: 2'),
-         lov_static([('Light', 'LIGHT'), ('Dark', 'DARK')]), template='@/optional', start_new_row=False),
+         lov_static([('Light', 'LIGHT'), ('Dark', 'DARK')]), template='@/optional-above', start_new_row=False),
     item(P + 'LOADED', 'hidden', None, 'choose', 30),
     item(P + 'PRESET', 'selectList', 'Start from a preset', 'choose', 40, lov_sql(THEME_LOV, '- Choose a theme -'),
          help_text='Loads the colours of another theme in the chosen mode. Nothing is saved until Save.'),
@@ -841,15 +882,15 @@ comps = [
                   cond=cond_expr(feat_off), template='@/alert',
                   opts='[\n    #DEFAULT#\n    t-Alert--horizontal\n    t-Alert--defaultIcons\n    t-Alert--warning\n]'),
     plsql_region('preview', 'Live preview', 20, f"begin\n   ptl_admin_pkg.render_theme_preview(p_item_prefix => '{P}');\nend;"),
-    region('colours', 'Colours', 'staticContent', 30),
+    card('colours', 'Colours', 30),
 ]
 seq = 10
 for gi, (group, toks) in enumerate(TOKENS, 1):
     rid = 'grp-' + re.sub(r'[^a-z]+', '-', group.lower()).strip('-')
-    comps.append(region(rid, group, 'staticContent', gi * 10, parent='colours'))
+    comps.append(group_section(rid, group, gi * 10, 'colours'))
     for ti, (tok, label) in enumerate(toks, 1):
-        comps.append(item(P + tok, 'colorPicker', label, rid, ti * 10, COLOR_SETTINGS, template='@/optional-floating',
-                          required=True))
+        comps.append(item(P + tok, 'colorPicker', label, rid, ti * 10, COLOR_SETTINGS, required=True,
+                          start_new_row=ti % 4 == 1))
 # module-v2: one text item per design token (P21_D_<TOKEN>), grouped as in the registry (core/tools/premium_themes.json)
 DESIGN = json.loads((ROOT / 'core/tools/premium_themes.json').read_text())['design_tokens']
 DESIGN_GROUPS = []
@@ -858,7 +899,7 @@ for tok in DESIGN:
         DESIGN_GROUPS.append(tok[2])
 for gi, group in enumerate(DESIGN_GROUPS, 1):
     rid = 'dgrp-' + re.sub(r'[^a-z]+', '-', group.lower()).strip('-')
-    comps.append(region(rid, group, 'staticContent', gi * 10, parent='design'))
+    comps.append(group_section(rid, group, gi * 10, 'design'))
     for ti, tok in enumerate([t for t in DESIGN if t[2] == group], 1):
         comps.append(item(P + 'D_' + tok[0], 'textField', tok[1], rid, ti * 10, maxlen=1000,
                           help_text=tok[5] + ' Kind of value: ' + tok[4].lower() + ' (checked when saved).'))
@@ -877,9 +918,9 @@ comps += [
            extra=block('serverSideCondition', 'type: rowsReturned\nsqlQuery:' + code(
                'sql', f"select 1\n  from ptl_theme_design_token tdt\n where tdt.theme_code = :{P}THEME\n"
                       f"   and tdt.mode_code = :{P}MODE"))),
-    region('css', 'Theme CSS', 'staticContent', 50),
+    card('css', 'Theme CSS', 50),
     item(P + 'CSS', 'textarea', 'CSS of these colours', 'css', 10, block('advanced', 'cssClasses: ptl-css-text'),
-         template='@/optional', source=fn_src(f"ptl_admin_pkg.get_tokens_css(ptl_admin_pkg.tokens_json_from_items('{P}'))"),
+         template='@/optional-above', source=fn_src(f"ptl_admin_pkg.get_tokens_css(ptl_admin_pkg.tokens_json_from_items('{P}'))"),
          help_text='Read only. Copy CSS copies this text.'),
     buttons_region('actions', 5, 'body'),
     button('save', 'Save', 'actions', 40, hot=True, cond=block('serverSideCondition', 'type: rowsReturned\nsqlQuery:' + code('sql', f"select 1\n  from ptl_admin_theme_v v\n where v.theme_code = :{P}THEME\n   and v.theme_origin_code = 'CLIENT'\n   and ptl_feature_pkg.is_enabled(p_feature_code => 'THEME_CUSTOMIZER') = 'Y'"))),
@@ -916,7 +957,7 @@ P = 'P30_'
 STATUS_PAIRS = [('Registered', 'REGISTERED'), ('Provisioning', 'PROVISIONING'), ('In setup', 'SETUP'), ('Live', 'LIVE'),
                 ('Disabled', 'DISABLED'), ('Archived', 'ARCHIVED'), ('Failed', 'FAILED')]
 pages['p00030-applications.apx'] = page(30, 'Applications', 'APPLICATIONS', 'Applications', [
-    card('filter', 'Show', 5),
+    card('filter', 'Show', 5, css='ptl-filter ptl-notitle'),
     # fix 2b-1 (D-175): while a provisioning run is going on, a marker makes ptl-admin.js reload the list
     plsql_region('poll', 'Provisioning progress', 20, "begin\n   ptl_registry_pkg.render_poll_marker;\nend;",
                  template='@/blank-with-attributes', parent='filter'),
@@ -934,7 +975,9 @@ pages['p00030-applications.apx'] = page(30, 'Applications', 'APPLICATIONS', 'App
         ('APP_GROUP_NAME', 'Group', 'text'), ('APEX_APP_ALIAS', 'APEX alias', 'text'),
         ('LINK_STATUS', 'APEX application', 'text'), ('ACTIVE_MENU_COUNT', 'Active menus', 'text'),
         ('DISPLAY_SEQ', 'Order', 'text')],
-       link=(31, {'P31_APP_CODE': 'APP_CODE'})), 'ptl-card'),
+       link=(31, {'P31_APP_CODE': 'APP_CODE'}),
+       default_report=ir_default_report(['APP_NAME', 'APP_CODE', 'STATUS_LABEL', 'APEX_APP_ID', 'APP_ADMIN_NAMES',
+                                         'USER_COUNT', 'ACTIVE_MENU_COUNT'], sorts=['APP_NAME'])), 'ptl-card'),
     button('create', 'Register application', 'apps', 10, slot='rightOfInteractiveReportSearchBar', hot=True,
            action='redirect', target_page=32),
 ], comment=CMT + ' Phase 4 (D-170): status, App ID and schema; actions on the application page.')
@@ -1030,7 +1073,7 @@ pages['p00031-application.apx'] = page(31, 'Application', 'APPLICATION', 'Applic
     # Phase 4 (D-170): Active follows the status; it is offered only for a live or disabled application
     item(P + 'IS_ACTIVE', 'switch', 'Active', 'app', 100,
          block('settings', 'useDefaults: false\nonValue: Y\nonLabel: Yes\noffValue: N\noffLabel: No'),
-         status_is('live', 'disabled'), template='@/optional', source=form_src('app', 'IS_ACTIVE')),
+         status_is('live', 'disabled'), template='@/optional-above', source=form_src('app', 'IS_ACTIVE')),
     item(P + 'ROW_VERSION', 'hidden', None, 'app', 110, source=form_src('app', 'ROW_VERSION', 'number')),
     item(P + 'STATUS_CODE', 'hidden', None, 'app', 120, source=form_src('app', 'STATUS_CODE')),
     button('cancel', 'Cancel', 'app', 10, slot='close', action='redirect', target_page=30),
@@ -1084,7 +1127,7 @@ pages['p00031-application.apx'] = page(31, 'Application', 'APPLICATION', 'Applic
 # 40 Menus (5d)
 P = 'P40_'
 pages['p00040-menus.apx'] = page(40, 'Menus', 'MENUS', 'Menus', [
-    region('filter', 'Application', 'staticContent', 5),
+    card('filter', 'Application', 5, css='ptl-filter ptl-notitle'),
     item(P + 'APP', 'selectList', 'Application', 'filter', 10,
          lov_sql('select v.app_name || \' (\' || v.app_code || \')\' as d, v.app_code as r\n  from ptl_admin_app_v v\n order by v.display_seq'),
          block('advanced', 'warnOnUnsavedChanges: ignore')),
@@ -1096,8 +1139,10 @@ pages['p00040-menus.apx'] = page(40, 'Menus', 'MENUS', 'Menus', [
        [('APP_CODE', 'Application', 'hidden'), ('MENU_CODE', 'Code', 'text'), ('MENU_NAME', 'Name', 'text'),
         ('CATEGORY_NAME', 'Category', 'text'), ('APEX_PAGE_ALIAS', 'Page alias', 'text'),
         ('PAGE_STATUS', 'Opens', 'text'), ('ICON_CLASS', 'Icon', 'text'), ('DISPLAY_SEQ', 'Order', 'text'),
-        ('STATUS_TEXT', 'Status', 'text')],
-       link=(41, {'P41_APP_CODE': 'APP_CODE', 'P41_MENU_CODE': 'MENU_CODE'})),
+        ('STATUS_TEXT', 'Status', ('badge', 'STATUS_TEXT'))],
+       link=(41, {'P41_APP_CODE': 'APP_CODE', 'P41_MENU_CODE': 'MENU_CODE'}),
+       default_report=ir_default_report(['MENU_NAME', 'CATEGORY_NAME', 'APEX_PAGE_ALIAS', 'PAGE_STATUS', 'DISPLAY_SEQ',
+                                         'STATUS_TEXT'], sorts=['CATEGORY_NAME', 'DISPLAY_SEQ'])),
     button('create', 'Add menu', 'menus', 10, slot='rightOfInteractiveReportSearchBar', hot=True,
            cond=cond_item_null('P40_APP', null=False), action='redirect', target_page=41),
     button('sync', 'Sync from APEX', 'menus', 20, slot='rightOfInteractiveReportSearchBar',
@@ -1144,7 +1189,7 @@ pages['p00041-menu.apx'] = page(41, 'Menu', 'MENU', 'Menu', [
 
 P = 'P42_'
 pages['p00042-menu-sync.apx'] = page(42, 'Menu sync', 'MENU-SYNC', 'Menu sync', [
-    region('choose', 'Application', 'staticContent', 10),
+    card('choose', 'Application', 10, css='ptl-filter ptl-notitle'),
     item(P + 'APP', 'selectList', 'Application', 'choose', 10,
          lov_sql('select v.app_name || \' (\' || v.app_code || \')\' as d, v.app_code as r\n  from ptl_admin_app_v v\n where v.apex_app_id is not null\n order by v.display_seq', '- Choose -'),
          source=block('source', 'type: item\nitem: P40_APP\nused: onlyWhenSessionStateIsNull')),
@@ -1155,11 +1200,11 @@ pages['p00042-menu-sync.apx'] = page(42, 'Menu sync', 'MENU-SYNC', 'Menu sync', 
             [('CHANGE_CODE', 'Change', 'text'), ('APEX_PAGE_ALIAS', 'Page alias', 'text'), ('PAGE_NAME', 'Page name', 'text'),
              ('MENU_CODE', 'Menu code', 'text'), ('MENU_NAME', 'Menu name', 'text'), ('IS_ACTIVE', 'Menu active', 'text')],
             cond=cond_item_null(P + 'APP', null=False)),
-    region('apply', 'Apply', 'staticContent', 30, extra=cond_item_null(P + 'APP', null=False)),
+    with_cond(card('apply', 'Apply', 30), cond_item_null(P + 'APP', null=False)),
     item(P + 'SELECTED', 'checkboxGroup', 'Rows to apply', 'apply', 10, block('settings', 'noOfCols: 1'),
          lov_sql(f"select s.change_code || ': ' || coalesce(s.page_name, s.menu_name) || ' (' || s.apex_page_alias || ')' as d,\n"
                  f"       s.apex_page_alias as r\n  from table(ptl_admin_pkg.sync_preview(:{P}APP)) s\n where s.change_code <> 'SAME'"),
-         template='@/optional',
+         template='@/optional-above',
          help_text='NEW adds a menu, CHANGED takes the page name, REMOVED deactivates the menu (it is never deleted).'),
     item(P + 'CATEGORY', 'selectList', 'Category of new menus', 'apply', 20,
          lov_sql('select c.category_name as d, c.category_code as r\n  from ptl_admin_category_v c\n order by c.display_seq')),
@@ -1213,13 +1258,14 @@ pages['p00051-category.apx'] = page(51, 'Category', 'CATEGORY', 'Menu category',
 
 # 60 Roles (5e)
 pages['p00060-roles.apx'] = page(60, 'Roles', 'ROLES', 'Roles (legacy)', [
-    static_region('legacy-note', 'About roles', 5,
-                  'New access is given with User app access. Roles keep the existing role-based access working.'),
+    with_css(static_region('legacy-note', 'About roles', 5,
+                           'New access is given with User app access. Roles keep the existing role-based access working.',
+                           template='@/blank-with-attributes'), 'ptl-note'),
     ir('roles', 'Roles', 10,
        'select r.role_code, r.role_name, r.description, case r.is_active when \'Y\' then \'Active\' else \'Inactive\' end as status_text,\n'
        '       r.app_count, r.user_count\n  from ptl_admin_role_v r',
        [('ROLE_CODE', 'Code', 'text'), ('ROLE_NAME', 'Name', 'text'), ('DESCRIPTION', 'Description', 'text'),
-        ('STATUS_TEXT', 'Status', 'text'), ('APP_COUNT', 'Applications', 'text'), ('USER_COUNT', 'Users', 'text')],
+        ('STATUS_TEXT', 'Status', ('badge', 'STATUS_TEXT')), ('APP_COUNT', 'Applications', 'text'), ('USER_COUNT', 'Users', 'text')],
        link=(61, {'P61_ROLE_CODE': 'ROLE_CODE'})),
     button('create', 'Add role', 'roles', 10, slot='rightOfInteractiveReportSearchBar', hot=True,
            action='redirect', target_page=61),
@@ -1274,7 +1320,9 @@ pages['p00070-users.apx'] = page(70, 'Users', 'USERS', 'Users', [
         ('HASH_FORMAT_LABEL', 'Password format', 'text'), ('DEMO_LABEL', 'Demo user', 'text'),
         ('APP_COUNT', 'Applications', 'text'),
         ('APP_ACCESS', 'App access', ('link', 73, {'P73_USER_NAME': 'USER_NAME'}, 'App access'))],
-       link=(71, {'P71_USER_NAME': 'USER_NAME'})),
+       link=(71, {'P71_USER_NAME': 'USER_NAME'}),
+       default_report=ir_default_report(['FULL_NAME', 'USER_NAME', 'DESIGNATION', 'UNIT_NAME', 'STATUS_TEXT',
+                                         'ROLE_NAMES', 'APP_COUNT', 'APP_ACCESS'], sorts=['FULL_NAME'])),
     button('create', 'Add user', 'users', 10, slot='rightOfInteractiveReportSearchBar', hot=True,
            action='redirect', target_page=71),
     refresh_da('users'),
@@ -1336,7 +1384,7 @@ pages['p00072-reset-password.apx'] = page(72, 'Reset password', 'RESET-PASSWORD'
     item(P + 'CONFIRM', 'password', 'New password again', 'reset', 30, block('sessionState', 'storage: request'),
          required=True, maxlen=128),
     button('cancel', 'Cancel', 'buttons', 10, slot='close', action='da', validate=False),
-    password_rules(P, 'reset', 25, template='@/optional-floating'),
+    password_rules(P, 'reset', 25, template='@/optional-above'),
     button('save', 'Set password', 'buttons', 20, hot=True),
     process('reset-password', 'Reset password',
             f"begin\n   ptl_admin_pkg.reset_password(\n      p_user_name    => :P71_USER_NAME,\n      p_new_password => :{P}NEW_PASSWORD,\n"
@@ -1431,7 +1479,7 @@ MY_APPS = ('select v.app_name || \' (\' || v.app_code || \')\' as d, v.app_code 
            f' where v.is_active = \'Y\'\n   and ptl_access_pkg.is_app_admin(p_user_name => {ME}, p_app_code => v.app_code) = \'Y\'\n'
            ' order by upper(v.app_name), v.app_code')
 pages['p00075-users-of-my-app.apx'] = page(75, 'Users of my app', 'USERS-OF-MY-APP', 'Users of my app', [
-    card('pick', 'Application', 10),
+    card('pick', 'Application', 10, css='ptl-filter ptl-notitle'),
     item(P + 'APP_CODE', 'selectList', 'Application', 'pick', 10,
          block('settings', 'pageActionOnSelection: submitPage\nexecuteValidations: false'), lov_sql(MY_APPS),
          template='@/optional-above'),
@@ -1498,7 +1546,7 @@ SAVE_APP_LOGO = (
     f"         p_variant_code => ptl_brand_pkg.co_variant_dark,\n         p_upload_name  => :{P}LOGO_DARK\n      );\n   end if;\n"
     "   if :REQUEST = 'SAVE_LOGO' then\n      apex_application.g_print_success_message := 'Logo saved.';\n   end if;\nend;")
 pages['p00077-app-settings.apx'] = page(77, 'App settings', 'APP-SETTINGS', 'App settings', [
-    card('pick', 'Application', 10),
+    card('pick', 'Application', 10, css='ptl-filter ptl-notitle'),
     item(P + 'APP_CODE', 'selectList', 'Application', 'pick', 10,
          block('settings', 'pageActionOnSelection: submitPage\nexecuteValidations: false'), lov_sql(MY_APPS),
          template='@/optional-above'),
@@ -1609,7 +1657,9 @@ pages['p00080-parameters.apx'] = page(80, 'Parameters', 'PARAMETERS', 'Configura
        [('PARAM_GROUP', 'Group', 'text'), ('PARAM_CODE', 'Parameter', 'text'), ('PARAM_VALUE', 'Value', 'text'),
         ('DATA_TYPE', 'Type', 'text'), ('DESCRIPTION', 'Description', 'text'), ('IS_EDITABLE', 'Editable here', 'text'),
         ('DEFAULT_VALUE', 'Core default', 'text'), ('UPDATED_BY', 'Changed by', 'text'), ('UPDATED_AT', 'Changed', 'text')],
-       link=(81, {'P81_PARAM_CODE': 'PARAM_CODE'})),
+       link=(81, {'P81_PARAM_CODE': 'PARAM_CODE'}),
+       default_report=ir_default_report(['PARAM_GROUP', 'PARAM_CODE', 'PARAM_VALUE', 'DESCRIPTION', 'UPDATED_AT'],
+                                        'PARAM_GROUP', ['PARAM_CODE'])),
     refresh_da('params'),
 ], comment=CMT)
 P = 'P81_'
@@ -1668,7 +1718,9 @@ pages['p00082-environment-settings.apx'] = page(82, 'Environment settings', 'ENV
         ('SOURCE_LABEL', 'Source', ('badge', 'SOURCE_BADGE')), ('EDITABLE_LABEL', 'Editable', 'hidden'),
         ('DESCRIPTION', 'What it is', 'text'), ('DETECTED_TEXT', 'Detected', 'nowrap'),
         ('LINK_ICON', 'Link icon', 'hidden'), ('LINK_LABEL', 'Link label', 'hidden')],
-       link=(83, {'P83_CONFIG_KEY': 'CONFIG_KEY'}), link_icon=('LINK_ICON', 'LINK_LABEL')),
+       link=(83, {'P83_CONFIG_KEY': 'CONFIG_KEY'}), link_icon=('LINK_ICON', 'LINK_LABEL'),
+       default_report=ir_default_report(['CATEGORY_LABEL', 'CONFIG_KEY', 'CONFIG_VALUE', 'SOURCE_LABEL', 'DESCRIPTION'],
+                                        'CATEGORY_LABEL', ['CONFIG_KEY'])),
     refresh_da('env'),
 ], comment=CMT_ENV)
 P = 'P83_'
@@ -1702,7 +1754,7 @@ pages['p00085-features.apx'] = page(85, 'Feature switches', 'FEATURES', 'Feature
     ir('features', 'Feature switches', 10,
        'select f.feature_code, f.feature_name, case f.is_enabled when \'Y\' then \'On\' else \'Off\' end as is_enabled,\n'
        '       f.description, f.updated_by, to_char(f.updated_at, \'YYYY-MM-DD HH24:MI\') as updated_at\n  from ptl_feature f',
-       [('FEATURE_CODE', 'Code', 'text'), ('FEATURE_NAME', 'Feature', 'text'), ('IS_ENABLED', 'State', 'text'),
+       [('FEATURE_CODE', 'Code', 'text'), ('FEATURE_NAME', 'Feature', 'text'), ('IS_ENABLED', 'State', ('badge', 'IS_ENABLED')),
         ('DESCRIPTION', 'What disappears when off', 'text'), ('UPDATED_BY', 'Changed by', 'text'),
         ('UPDATED_AT', 'Changed', 'text')],
        link=(86, {'P86_FEATURE_CODE': 'FEATURE_CODE'})),
@@ -1740,7 +1792,7 @@ pages['p00087-hooks.apx'] = page(87, 'Hooks', 'HOOKS', 'Client hooks', [
        '       case h.is_enabled when \'Y\' then \'On\' else \'Off\' end as is_enabled, h.on_error_code, h.failure_count,\n'
        '       substr(h.last_error, 1, 200) as last_error\n  from ptl_admin_hook_v h',
        [('HOOK_POINT_CODE', 'Point', 'hidden'), ('HOOK_POINT_NAME', 'Point', 'text'), ('PROCEDURE_NAME', 'Procedure', 'text'),
-        ('RUN_SEQ', 'Order', 'text'), ('IS_ENABLED', 'State', 'text'), ('ON_ERROR_CODE', 'On error', 'text'),
+        ('RUN_SEQ', 'Order', 'text'), ('IS_ENABLED', 'State', ('badge', 'IS_ENABLED')), ('ON_ERROR_CODE', 'On error', 'text'),
         ('FAILURE_COUNT', 'Failures in a row', 'text'), ('LAST_ERROR', 'Last error', 'text')],
        link=(88, {'P88_HOOK_POINT_CODE': 'HOOK_POINT_CODE', 'P88_PROCEDURE_NAME': 'PROCEDURE_NAME'})),
     button('create', 'Register hook', 'hooks', 10, slot='rightOfInteractiveReportSearchBar', hot=True,
@@ -1788,7 +1840,7 @@ pages['p00088-hook.apx'] = page(88, 'Hook', 'HOOK', 'Client hook', [
 # 78 Sign-in log (Phase 10A, D-182): Module Admin only, read only; written and purged by ptl_auth_pkg
 P = 'P78_'
 pages['p00078-sign-in-log.apx'] = page(78, 'Sign-in log', 'SIGNIN-LOG', 'Sign-in log', [
-    card('filter', 'Filter', 10),
+    card('filter', 'Filter', 10, css='ptl-filter ptl-notitle'),
     item(P + 'USER', 'textField', 'User name contains', 'filter', 10, template='@/optional-above', maxlen=255),
     item(P + 'RESULT', 'selectList', 'Result', 'filter', 20,
          lov_static([('OK', 'OK'), ('OK, password expired', 'EXPIRED'), ('Wrong password', 'WRONG_PASSWORD'),
@@ -1813,7 +1865,9 @@ pages['p00078-sign-in-log.apx'] = page(78, 'Sign-in log', 'SIGNIN-LOG', 'Sign-in
         ('USER_NAME_TYPED', 'User name as typed', 'break'), ('RESULT_LABEL', 'Result', ('badge', 'BADGE_CODE')),
         ('BADGE_CODE', 'Badge code', 'hidden'), ('CLIENT_IP', 'IP address', 'nowrap'),
         ('APP_ALIAS', 'Application', 'text'), ('USER_AGENT', 'Browser', 'break'),
-        ('FORWARDED_FOR', 'Forwarded for', 'break')]), 'ptl-card'),
+        ('FORWARDED_FOR', 'Forwarded for', 'break')],
+       default_report=ir_default_report(['ATTEMPTED_TEXT', 'USER_NAME_TYPED', 'RESULT_LABEL', 'CLIENT_IP', 'APP_ALIAS',
+                                         'USER_AGENT'])), 'ptl-card'),
     branch(90, 'SIGNIN-LOG', name='Stay on the sign-in log'),
 ], comment='Phase 10A (D-182). Admin Console page, Module Admin only; read only. ptl_auth_pkg writes the rows and purges '
            'those older than SECURITY_SIGNIN_LOG_DAYS.')
@@ -1830,7 +1884,9 @@ pages['p00090-change-log.apx'] = page(90, 'Change log', 'CHANGE-LOG', 'Change lo
        [('CHANGE_ID', 'No.', 'text'), ('CHANGED_AT', 'When', 'text'), ('CHANGED_BY', 'Who', 'text'),
         ('SOURCE_CODE', 'Source', 'text'), ('TABLE_NAME', 'Table', 'text'), ('BUSINESS_KEY', 'Record', 'text'),
         ('ACTION_CODE', 'Action', 'text'), ('COLUMN_NAME', 'Column', 'text'), ('OLD_VALUE', 'Old value', 'text'),
-        ('NEW_VALUE', 'New value', 'text')]),
+        ('NEW_VALUE', 'New value', 'text')],
+       default_report=ir_default_report(['CHANGED_AT', 'CHANGED_BY', 'TABLE_NAME', 'BUSINESS_KEY', 'ACTION_CODE',
+                                         'COLUMN_NAME', 'OLD_VALUE', 'NEW_VALUE'], sorts=[('CHANGE_ID', 'desc')])),
 ], comment=CMT + ' Read only.')
 
 # ------------------------------------------------------------------ write the application
@@ -2060,7 +2116,7 @@ NAV_GROUPS = [
         ('branding', 'Branding', 'fa-image', 'BRANDING', 10),
         ('sign-in', 'Sign-in page', 'fa-sign-in', 'SIGN-IN', 11),
         ('themes', 'Themes', 'fa-paint-brush', 'THEMES', 20),
-        ('customizer', 'Theme customizer', 'fa-palette', 'THEME-CUSTOMIZER', 21)]),
+        ('customizer', 'Theme customizer', 'fa-magic', 'THEME-CUSTOMIZER', 21)]),
     ('grp-system', 'System', 'fa-cog', [
         ('parameters', 'Parameters', 'fa-sliders', 'PARAMETERS', 80),
         ('environment', 'Environment settings', 'fa-server', 'ENVIRONMENT', 82),
@@ -2069,7 +2125,7 @@ NAV_GROUPS = [
         ('health', 'Health check', 'fa-heartbeat', 'HEALTH-CHECK', 84),
         ('change-log', 'Change log', 'fa-history', 'CHANGE-LOG', 90)]),
     # Phase C (D-166): the group of the App Admin (the Module Admin sees it too)
-    ('grp-my-apps', 'My applications', 'fa-user-shield', [
+    ('grp-my-apps', 'My applications', 'fa-briefcase', [
         ('users-of-my-app', 'Users of my app', 'fa-users', 'USERS-OF-MY-APP', 75),
         ('app-settings', 'App settings', 'fa-gear', 'APP-SETTINGS', 77),
         ('my-change-log', 'Change log', 'fa-history', 'CHANGE-LOG', 90)]),
@@ -2110,7 +2166,7 @@ def main():
         (DST / 'pages' / name).write_text(text, encoding='utf-8')
     # application
     app = (DST / 'application.apx').read_text()
-    app = app.replace('app PTL-STARTER (\n    name: PTL Starter', 'app PTL-ADMIN (\n    name: PTL Admin Console')
+    app = app.replace('app PTL-STARTER (\n    name: PTL Starter', 'app PTL-ADMIN (\n    name: Admin Console')
     app = app.replace('        list: @ptl-app-menu', '        list: @admin-menu')
     app = app.replace('            t-TreeNav--styleA\n            js-navCollapsed--hidden\n', '            t-TreeNav--styleA\n')
     app = app.replace('        scheme: @ptl-has-app-access', '        scheme: @ptl-admin-console')

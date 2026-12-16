@@ -77,7 +77,7 @@ page 51 (
             slot: regionBody
         }
         appearance {
-            template: @/required-floating
+            template: @/required-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -102,9 +102,10 @@ page 51 (
             sequence: 20
             region: @category
             slot: regionBody
+            startNewRow: false
         }
         appearance {
-            template: @/required-floating
+            template: @/required-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -130,7 +131,7 @@ page 51 (
             slot: regionBody
         }
         appearance {
-            template: @/required-floating
+            template: @/required-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -154,9 +155,10 @@ page 51 (
             sequence: 40
             region: @category
             slot: regionBody
+            startNewRow: false
         }
         appearance {
-            template: @/required-floating
+            template: @/required-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -181,7 +183,7 @@ page 51 (
             slot: regionBody
         }
         appearance {
-            template: @/optional-floating
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         source {

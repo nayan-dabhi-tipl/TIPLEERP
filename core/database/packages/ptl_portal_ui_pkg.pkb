@@ -288,7 +288,8 @@ create or replace package body ptl_portal_ui_pkg is
       select count(*) into l_recent from ptl_recent_page_v r;
       dbms_lob.createtemporary(l_html, true);
       put(l_html, '<div class="greet"><div><h1>' || esc(get_greeting_text(p_user_name)) || '</h1><p>');
-      put(l_html, esc(l_designation) || co_dot || esc(l_unit) || '</p></div><div class="stat">');
+      put(l_html, esc(l_designation) || case when l_designation is not null and l_unit is not null then co_dot end
+                  || esc(l_unit) || '</p></div><div class="stat">');
       put(l_html, '<div><b>' || l_apps || '</b>applications</div><div><b>' || l_menus || '</b>menus available</div>');
       put(l_html, '<div><b>' || l_recent || '</b>recent pages</div>');
       -- client hook GREETING_DATA (module-v2 PART C1): at most 3 figures, checked by ptl_hook_pkg, escaped here
@@ -459,7 +460,7 @@ create or replace package body ptl_portal_ui_pkg is
                         || attr(r.app_code));
             put(l_html, '" data-prev="');
             put(l_html, attr(r.app_code) || '"><span>' || esc(r.app_name) || '</span><em>' || r.visit_count);
-            put(l_html, ' visits</em><span class="bar"><i class="ptl-w-' || l_width || '"></i></span></a>');
+            put(l_html, case when r.visit_count = 1 then ' visit' else ' visits' end || '</em><span class="bar"><i class="ptl-w-' || l_width || '"></i></span></a>');
          end loop;
          put(l_html, '</div>');
       end if;
@@ -491,7 +492,7 @@ create or replace package body ptl_portal_ui_pkg is
          put(l_html, '<div class="mpb ptl-app-' || attr(a.app_code) || '" data-app="' || attr(a.app_code) || '"');
          put(l_html, case when a.app_code <> l_selected_app then ' hidden' end || '><div class="mp-h">');
          put(l_html, app_box(a.app_code, a.icon_class) || '<div class="t"><h2>' || esc(a.app_name));
-         put(l_html, '</h2><p>' || esc(a.description) || co_dot || a.menu_count || ' menus in ' || a.category_count);
+         put(l_html, '</h2><p>' || esc(a.description) || case when a.description is not null then co_dot end || a.menu_count || ' menus in ' || a.category_count);
          put(l_html, ' categories</p></div><div class="mp-tools"><input class="inp" type="search" data-filter="');
          put(l_html, attr(a.app_code) || '" placeholder="Filter menus in this app" aria-label="Filter menus"');
          put(l_html, ' autocomplete="off"><a class="btn p sm" href="' || app_url(a.app_alias, a.home_page_alias));
