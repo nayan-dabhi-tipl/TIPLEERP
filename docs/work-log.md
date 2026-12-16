@@ -1717,3 +1717,14 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
   blank lines; a file that differs only in that is left as it is. A changed, missing or extra core component is still drift.
 - Read-only check run on ZZ-PULL (allowed for this diagnosis). No database or APEX change, nothing imported.
 - Files: core/tools/portal_apps.py, docs/guides/developer-guide.md, docs/work-log.md.
+
+## 2026-12-16 - Phase 7B fix 7B-2: ORA-12838 in the schema refresh
+
+- `sync_apps.py --apply --import --portal-only` failed in `ptl_app_install_pkg.sync_users`: the merge into APP_USERS ran in
+  parallel, so the delete on the same table in the same transaction was refused. The SQLcl connection uses the HIGH
+  service, where parallel DML is on; the provisioning jobs have the default job class, which names no such service.
+- `ptl_app_install_pkg`: the four statements on APP_USERS and APP_SETTINGS run serially (hint `co_serial`); write_settings
+  had the same pattern. `portal_apps.py`: parallel DML off for the sessions of the tools, before any transaction.
+- ZZ-PULL checked read only: APP_USERS as provisioning wrote it, 13 of 13 grants and synonyms; the failed run left nothing.
+- Applied with the upgrade runner; 0 invalid objects. 1102 not changed. No test; the sync was not run.
+- Files: core/database/packages/ptl_app_install_pkg.pkb, core/tools/portal_apps.py, docs/work-log.md.

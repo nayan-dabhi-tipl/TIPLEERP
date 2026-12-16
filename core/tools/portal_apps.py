@@ -58,6 +58,7 @@ def run_sql(text, repeat=True):
     conn = os.environ.get('PTL_SQLCL_CONNECTION', 'TIPLERP')
     script = ('set heading off\nset feedback off\nset pagesize 0\nset linesize 32767\nset trimspool on\nset define off\n'
               'set serveroutput on size unlimited format word_wrapped\nwhenever sqlerror exit failure rollback\n'
+              'alter session disable parallel dml;\n'   # the HIGH service allows it: ORA-12838 (fix 7B-2)
               + text + '\nexit\n')
     for attempt in range(1, TRIES + 1):
         r = subprocess.run([sqlcl_path(), '-S', '-name', conn], input=script, capture_output=True, text=True, timeout=900)

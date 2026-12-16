@@ -22,6 +22,12 @@ create or replace package body ptl_app_install_pkg is
    co_test_page_alias constant varchar2(30 char) := 'THEME-COVERAGE';   -- starter test page, not copied (new_app.py)
    co_value_window    constant pls_integer := 400;   -- a value follows its marker within this many characters
    co_salt_length     constant pls_integer := 64;
+   -- fix 7B-2: on the HIGH and MEDIUM services of an Autonomous Database every session may run DML in parallel; a
+   -- table changed that way can not be read or changed again before the commit (ORA-12838). sync_users and
+   -- write_settings change APP_USERS and APP_SETTINGS more than once in one transaction, so each of these statements
+   -- runs serially. A hint, because alter session is refused inside a transaction (ORA-12841) and the Admin Console
+   -- calls sync_users in the middle of one.
+   co_serial          constant varchar2(60 char) := ' /*+ disable_parallel_dml no_parallel */ ';
    e_not_granted      exception;   -- ORA-01927: cannot REVOKE privileges you did not grant
    e_no_user          exception;   -- ORA-01917: user or role does not exist
    e_no_grantee       exception;   -- ORA-01918: user does not exist
@@ -574,7 +580,7 @@ create or replace package body ptl_app_install_pkg is
       end if;
       l_table := checked_schema(l_schema) || '.' || lower(co_table_users);
       execute immediate
-         'merge into ' || l_table || ' t
+         'merge' || co_serial || 'into ' || l_table || ' t
           using (select u.user_name, u.full_name, u.email, au.access_level, u.is_active
                    from ptl_app_user au
                    join ptl_app a on a.id = au.app_id
@@ -592,7 +598,7 @@ create or replace package body ptl_app_install_pkg is
                 values (s.user_name, s.full_name, s.email, s.access_level, s.is_active, systimestamp)'
          using upper(p_app_code);
       execute immediate
-         'delete from ' || l_table || ' t
+         'delete' || co_serial || 'from ' || l_table || ' t
            where not exists (select null
                                from ptl_app_user au
                                join ptl_app a on a.id = au.app_id
@@ -617,11 +623,11 @@ create or replace package body ptl_app_install_pkg is
    ) is
    begin
       if p_value is null and p_blob is null then
-         execute immediate 'delete from ' || p_table || ' t where t.setting_key = :k' using p_key;
+         execute immediate 'delete' || co_serial || 'from ' || p_table || ' t where t.setting_key = :k' using p_key;
          return;
       end if;
       execute immediate
-         'merge into ' || p_table || ' t
+         'merge' || co_serial || 'into ' || p_table || ' t
           using (select :k as setting_key from dual) s
              on (t.setting_key = s.setting_key)
            when matched then
