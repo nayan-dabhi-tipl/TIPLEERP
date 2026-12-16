@@ -43,6 +43,7 @@ const PAGES = {
   'app-password': [D, 'change_password'],
   'adm-home': [A, 'home'],
   'adm-usermenu': [A, 'home', { click: '.t-NavigationBar-item.has-username button, .t-NavigationBar .js-menuButton' }],
+  'app-usermenu': [D, 'home', { click: '.t-NavigationBar-item.has-username button, .t-NavigationBar .js-menuButton' }],
   'adm-branding': [A, 'branding'],
   'adm-signin': [A, 'sign-in'],
   'adm-signin-dlg': [A, 'sign-in', { dlg: '.a-CardView-button' }],

@@ -27,7 +27,8 @@ create or replace package ptl_portal_ui_pkg is
       p_brand_html  in varchar2,
       p_search_url  in varchar2,
       p_reset_url   in varchar2,
-      p_logout_url  in varchar2
+      p_logout_url  in varchar2,
+      p_password_url in varchar2 default null   -- fix 11-1: without it the user menu has no entry Change password
    ) return clob;
 
    -- Region "Greeting": greeting with the first name, designation and unit, and the three counts.

@@ -1827,3 +1827,15 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 - Temporary picture user ZZUI_ADMIN created and removed with all its rows.- **Deviation:** the first sync used `--repo-only`, which also covers `samples/demo/apex`. It installed DEMO-FIN as application 1138,
   which was not installed before (against the brief: no installs). It was not removed, because the brief also forbids removing
   applications; its portal entry stays DISABLED. The project lead decides. DEMO-INV (1139) was not installed.
+
+## 2026-12-16 - Phase 11 fix 11-1: 1138 removed, safe sync, Change password in the user menu (D-184)
+
+- Application 1138 (DEMO-FIN), installed by mistake in Phase 11, removed with `apex_application_install.remove_application`
+  (approved by the project lead for this fix only). The `ptl_app` row FIN is unchanged (DISABLED); 1139 is not installed.
+- `sync_apps.py`: never installs an application unless `--install-missing` is given; samples are skipped unless `--include-samples`
+  or `--app`; `--import` with `--no-db` is refused. Suite R checks the samples with `--include-samples`.
+- User menu: entry Change password (fa-key, page CHANGE_PASSWORD of the current application) before Sign out, in the list
+  `navigation-bar` of master, portal and starter, and in `ptl_portal_ui_pkg.get_header_html` for the portal home. Starter 1.5.1.
+- Imported 1100 to 1103 and 1110 to 1122 (each application named with `--app`); sample sources updated, not imported; 0 invalid objects.
+- No test was run. The new sync options were used only for installed applications; the NOT INSTALLED branch was not exercised.
+  Pictures: `~/ptl-screenshots/phase-11/fix-11-1/`; temporary picture user created and removed again.

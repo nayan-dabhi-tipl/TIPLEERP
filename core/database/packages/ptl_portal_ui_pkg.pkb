@@ -190,7 +190,8 @@ create or replace package body ptl_portal_ui_pkg is
       p_brand_html  in varchar2,
       p_search_url  in varchar2,
       p_reset_url   in varchar2,
-      p_logout_url  in varchar2
+      p_logout_url  in varchar2,
+      p_password_url in varchar2 default null
    ) return clob is
       l_html        clob;
       l_full_name   varchar2(200 char);
@@ -237,6 +238,10 @@ create or replace package body ptl_portal_ui_pkg is
       if feature_on(ptl_feature_pkg.co_menu_customize_dialog) then
          put(l_html, '<a class="umi" href="' || attr(p_reset_url) || '">' || icon('fa-refresh', ' s'));
          put(l_html, 'Reset menu preferences</a>');
+      end if;
+      if p_password_url is not null then
+         put(l_html, '<a class="umi" href="' || attr(p_password_url) || '">' || icon('fa-key', ' s'));
+         put(l_html, 'Change password</a>');
       end if;
       put(l_html, '<a class="umi" href="' || attr(p_logout_url) || '">');
       put(l_html, icon('fa-sign-out', ' s') || 'Sign out</a></div></div></header>');

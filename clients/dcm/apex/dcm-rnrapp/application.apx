@@ -110,7 +110,7 @@ app DCM-RNRAPP (
 
     appSetting PTL_STARTER_VERSION (
         value {
-            staticValue: 1.5.0
+            staticValue: 1.5.1
         }
     )
 

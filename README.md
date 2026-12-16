@@ -24,6 +24,13 @@ A single landing page for a client's Oracle APEX business applications. After lo
 ## Repository layout
 `core/` (the product), `samples/demo/` (demo data and applications), `clients/<code>/` (a client's data, brand and applications), `tools/` (project tools), `docs/`.
 
+## Updating the business applications
+After a core change: `python3 core/tools/sync_apps.py --apply --import`. The tool **updates, it never installs**: an application
+that is not installed yet is not imported (`NOT INSTALLED`, only its folder is updated) unless `--install-missing` is given, also
+with `--repo-only`. Sample applications (alias prefix `SAMPLE_APP_ALIAS_PREFIX`, default `DEMO-`) are skipped unless
+`--include-samples` is given. Details: `python3 core/tools/sync_apps.py --help` and the
+[developer guide](docs/guides/developer-guide.md), section 12.
+
 ## Open-source parts
 Theme suggestions from a logo use Google's Material Color Utilities (Apache-2.0), bundled in one static file; the fonts are Inter and Montserrat (OFL). Versions and licences: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 

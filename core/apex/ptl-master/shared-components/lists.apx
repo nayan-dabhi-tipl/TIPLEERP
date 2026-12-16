@@ -96,6 +96,25 @@ list navigation-bar (
         }
     )
 
+    entry change-password (
+        label: Change password
+        icon {
+            imageIconCssClasses: fa-key
+        }
+        layout {
+            sequence: 27
+            parentEntry: @app-user
+        }
+        link {
+            target: {
+                page: CHANGE_PASSWORD
+            }
+        }
+        serverSideCondition {
+            type: userIsAuthenticated
+        }
+    )
+
 )
 
 list navigation-menu (

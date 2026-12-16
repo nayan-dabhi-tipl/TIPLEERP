@@ -89,6 +89,11 @@ On windows of at least 961 px wide and 600 px high the landing page of `PTL-PORT
   a subscribed component of the imported application needs a refresh), then `python3 core/tools/sync_apps.py --apply [--import]`.
 - Applications: every folder under `samples/*/apex` and `clients/*/apex` with a `ptl-app.json`, then the applications that exist
   only in the database (section 12a), or `--app <folder>`.
+- **A sync updates, it never installs** (D-184), in every mode, also `--repo-only` and `--app`: `--import` imports only an
+  application that the workspace already has with the same id and alias. Otherwise the folder is updated and the line
+  `NOT INSTALLED` says that nothing was imported; `--install-missing` installs it on purpose. Sample applications (alias prefix in
+  the environment key `SAMPLE_APP_ALIAS_PREFIX`, default `DEMO-`) are skipped unless `--include-samples` is given or their folder
+  is named with `--app`; installing one still needs `--install-missing`. `--import` can not be combined with `--no-db`.
 - `--apply` never changes a client page, a client component (for example the list `navigation-menu`) or a client value (alias,
   name, `APP_CODE` value, salt): it compares the client fingerprint before and after and puts the folder back if anything would
   change. It validates every application and imports with `--import` (through `tools/apex_import.sh`).
@@ -121,7 +126,8 @@ export PTL_SQLCL=$(ls -d ~/.vscode/extensions/oracle.sql-developer-*/dbtools/sql
 5. **Core updates** reach every application with one command, pulled or not:
    `python3 core/tools/sync_apps.py --check`, then `--apply --import`. Order: database (`upgrade_core.sh`), core applications
    (`install_apex.sh`), applications (`sync_apps.py`).
-   - `--portal-only`: only the applications that are not in the repository. `--repo-only`: only the folders.
+   - `--portal-only`: only the applications that are not in the repository. `--repo-only`: only the folders (installed applications only,
+     without the samples; see section 12).
    - The check compares the contents of the components, not their order in a file (an export sorts them by name).
    - Not in the repository: exported, core parts rewritten, imported again; its version before is in `build/portal-backup/`.
    - With its own schema (pulled or not): missing grants and synonyms of the portal objects, `APP_USERS` and

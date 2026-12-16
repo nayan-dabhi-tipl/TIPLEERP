@@ -3,8 +3,9 @@
 D-129).
 
 Usage:
-  python3 core/tools/sync_apps.py --check [--app FOLDER]... [--no-db] [--repo-only]
-  python3 core/tools/sync_apps.py --apply [--app FOLDER]... [--no-validate] [--import] [--no-db] [--repo-only]
+  python3 core/tools/sync_apps.py --check [--app FOLDER]... [--no-db] [--repo-only] [--include-samples]
+  python3 core/tools/sync_apps.py --apply [--app FOLDER]... [--no-validate] [--import [--install-missing]] [--no-db]
+                                  [--repo-only] [--include-samples]
   (--portal-only instead of --app: only the applications that are not in the repository)
   python3 core/tools/sync_apps.py --c04-globs [--app FOLDER]...
 
@@ -12,6 +13,13 @@ Applications: the folders given with --app, otherwise every folder under samples
 ptl-app.json (written by new_app.py or pull_app.py), and then every application of the registry that was made with Register
 application and is not in the repository (ptl_app.source_code PORTAL, Phase 7B, D-180; not with --no-db or --repo-only).
 The id of an application comes from its ptl-app.json, otherwise from the dictionary (by alias).
+
+A sync updates, it does not install (fix 11-1, D-184), in every mode:
+* --import imports only an application that the workspace already has with the same id and alias. One that is not installed
+  gets its folder updated and the line NOT INSTALLED, nothing is imported. Only --install-missing installs it.
+  When the dictionary can not be read, nothing is imported.
+* Sample applications (alias prefix in the environment key SAMPLE_APP_ALIAS_PREFIX, default DEMO-) are skipped unless
+  --include-samples is given or the folder is named with --app. Neither installs them: that still needs --install-missing.
 
 PORTAL applications (portal_apps.py): exported from the database into build/apex/portal/, compared with an export of the
 installed starter, rewritten in the core-owned parts only and, with --apply --import, imported again with the same id and
@@ -48,6 +56,7 @@ import starter_lib as L  # noqa: E402
 
 ROOT = L.ROOT
 IMPORT = ROOT / 'tools' / 'apex_import.sh'
+SAMPLE_PREFIX = 'DEMO-'   # used with --no-db only; otherwise ptl_env_config SAMPLE_APP_ALIAS_PREFIX (default value there)
 
 
 class SyncError(Exception):
@@ -59,6 +68,24 @@ def default_apps():
     for pattern in ('samples/*/apex/*/ptl-app.json', 'clients/*/apex/*/ptl-app.json'):
         found += [p.parent for p in sorted(ROOT.glob(pattern))]
     return found
+
+
+def without_samples(folders, no_db):
+    """Leaves the sample applications out and says so."""
+    prefix = SAMPLE_PREFIX
+    if not no_db and folders:
+        found = P.rows("select 'ROW|' || ptl_env_pkg.get('SAMPLE_APP_ALIAS_PREFIX') from dual;", ('prefix',))
+        if not found or not found[0]['prefix'].strip():
+            raise SyncError('the environment key SAMPLE_APP_ALIAS_PREFIX could not be read')
+        prefix = found[0]['prefix'].strip()
+    kept = []
+    for f in folders:
+        if alias_of(f).upper().startswith(prefix.upper()):
+            # stderr: the output of --c04-globs is used as arguments
+            print('SKIP  %s: sample application (add --include-samples or --app)' % alias_of(f), file=sys.stderr)
+        else:
+            kept.append(f)
+    return kept
 
 
 def alias_of(folder):
@@ -199,7 +226,10 @@ def apply(folders, manifest, args):
                     raise SyncError('no application id for %s (ptl-app.json or dictionary)' % alias)
                 run_import(app, folder, validate_only=True)
                 print('      validated')
-            if args.do_import:
+            if args.do_import and not args.install_missing and not P.installed(app, alias):
+                print('      NOT INSTALLED: %s is not application %s of this workspace; only the folder was updated, nothing '
+                      'imported (--install-missing installs it)' % (alias, app))
+            elif args.do_import:
                 run_import(app, folder, validate_only=False)
                 print('      imported as %d' % app)
                 if as_pulled:
@@ -224,15 +254,33 @@ def main(argv=None):
     mode.add_argument('--apply', action='store_true')
     mode.add_argument('--c04-globs', action='store_true')
     ap.add_argument('--app', action='append', default=[])
-    ap.add_argument('--import', dest='do_import', action='store_true')
+    ap.add_argument('--import', dest='do_import', action='store_true',
+                    help='import the updated applications; only those that are already installed')
+    ap.add_argument('--install-missing', action='store_true',
+                    help='with --import: also install applications of the repository that are not installed yet')
+    ap.add_argument('--include-samples', action='store_true',
+                    help='also the sample applications (alias prefix SAMPLE_APP_ALIAS_PREFIX), skipped by default')
     ap.add_argument('--no-validate', action='store_true')
     ap.add_argument('--no-db', action='store_true')
-    ap.add_argument('--repo-only', action='store_true', help='leave out the applications that are only in the database')
+    ap.add_argument('--repo-only', action='store_true', help='only the folders of the repository, not the applications that are only in the '
+                    'database; never installs a missing application')
     ap.add_argument('--portal-only', action='store_true', help='only the applications that are only in the database')
     a = ap.parse_args(argv)
     if a.portal_only and (a.app or a.no_db or a.repo_only):
         ap.error('--portal-only can not be combined with --app, --no-db or --repo-only')
-    folders = [] if a.portal_only else [pathlib.Path(p).resolve() for p in a.app] or default_apps()
+    if a.do_import and not a.apply:
+        ap.error('--import needs --apply')
+    if a.do_import and a.no_db:
+        ap.error('--import can not be combined with --no-db: the database says whether an application is installed')
+    if a.install_missing and (not a.do_import or a.portal_only):
+        ap.error('--install-missing needs --import and can not be combined with --portal-only')
+    try:
+        folders = [] if a.portal_only else [pathlib.Path(p).resolve() for p in a.app]
+        if not a.app and not a.portal_only:
+            folders = default_apps() if a.include_samples else without_samples(default_apps(), a.no_db)
+    except (SyncError, P.PortalError) as e:
+        print('FAIL ' + str(e))
+        return 1
     with_portal = not (a.app or a.no_db or a.repo_only)
     if not folders and not with_portal:
         print('no application to sync (no ptl-app.json under samples/*/apex or clients/*/apex)')

@@ -114,7 +114,7 @@ run_step admin_console node tools/test/check_admin_console.js --crud
 run_step theme_coverage node tools/test/check_theme_coverage.js
 run_step new_app      python3 core/tools/test/test_new_app.py
 run_step sync_apps    python3 core/tools/test/test_sync_apps.py
-run_step sync_check   python3 core/tools/sync_apps.py --check
+run_step sync_check   python3 core/tools/sync_apps.py --check --include-samples
 run_step docs_links   python3 tools/check_docs_links.py
 run_step rename       python3 tools/rename_module.py --dry-run
 finish

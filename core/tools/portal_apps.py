@@ -285,6 +285,16 @@ class Starter:
         return changed
 
 
+def installed(app_id, alias):
+    """True when the workspace has this application with this alias. Raises when the dictionary can not be read, so an unknown
+    state never leads to an import (fix 11-1: an update tool must not install an application)."""
+    found = rows("select 'ROW|' || count(*) from apex_applications where application_id = %d and upper(alias) = '%s';"
+                 % (int(app_id), alias.upper().replace("'", "''")), ('n',))
+    if not found:
+        raise PortalError('the dictionary gave no answer for application %s; nothing imported' % app_id)
+    return int(found[0]['n']) == 1
+
+
 def run_import(app_id, folder, validate_only):
     env = dict(os.environ, PTL_SQLCL=sqlcl_path())
     cmd = ['bash', str(IMPORT), str(app_id), str(folder)] + (['--validate-only'] if validate_only else [])
@@ -324,6 +334,8 @@ def sync_one(row, starter, stale, do_apply, do_import, validate):
             now = by_code(row['code'])
             if not_ready(now) or now['source'] != 'PORTAL' or now['changed'] != row['changed']:
                 raise PortalError('it was changed in App Builder or in the portal during this run; nothing imported, run again')
+            if not installed(row['id'], row['alias']):
+                raise PortalError('it is not installed any more; nothing imported (a sync never installs an application)')
             run_import(row['id'], folder, validate_only=False)
             print('      imported as %s; the version before is in %s' % (row['id'], original.relative_to(ROOT)))
     if do_import:
