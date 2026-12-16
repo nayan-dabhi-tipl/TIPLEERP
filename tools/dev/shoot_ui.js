@@ -239,6 +239,7 @@ async function shoot() {
               await sleep(500);
               await pg.evaluate((s) => { const b = document.querySelector(s); if (b) { b.click(); } }, act.then);
             }
+            if (opt('pre', '')) { await pg.evaluate(opt('pre', '')); }
             await sleep(700);
             await pg.screenshot({ path: path.join(out, file), fullPage: opt('full', '0') === '1' && !act.dlg });
             if (opt('html', '0') === '1') { fs.writeFileSync(path.join(out, file + '.html'), await target.evaluate(() => document.documentElement.outerHTML)); }

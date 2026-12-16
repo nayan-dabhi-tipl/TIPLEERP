@@ -24,7 +24,8 @@
    display: none;
 }
 .ptl-tsw::backdrop {
-   background: color-mix(in srgb, var(--ptl-ink) 35%, transparent);
+   /* a scrim is dark in both modes */
+   background: rgb(0 0 0 / .5);
 }
 .ptl-tsw *,
 .ptl-tsw *::before,

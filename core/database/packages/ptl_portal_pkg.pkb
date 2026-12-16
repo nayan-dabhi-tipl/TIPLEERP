@@ -728,6 +728,7 @@ create or replace package body ptl_portal_pkg is
       l_url      varchar2(4000 char) := trim(p_logo_url);
       l_html     varchar2(32000 char);
       l_logo     varchar2(16000 char);
+      l_name     ptl_user.full_name%type;
    begin
       l_company := ptl_config_pkg.get_text(p_param_code => co_param_company_name);
       l_short   := ptl_config_pkg.get_text(p_param_code => co_param_company_short);
@@ -763,6 +764,17 @@ create or replace package body ptl_portal_pkg is
       l_html := l_html || co_html_name_open || apex_escape.html(l_company) || co_html_brand_close
                 || case when p_env_badge = co_yes then ptl_env_pkg.get_env_badge_html end
                 || co_html_brand_close;
+      -- Phase 11 (D-183): ptl-ui.js shows this name and its initials in the user menu of the portal's own pages;
+      -- the business applications get the same span from ptl_shell_pkg.get_app_header_html
+      if p_env_badge = co_yes then
+         select max(u.full_name)
+           into l_name
+           from ptl_user u
+          where u.user_name = ptl_session_pkg.find_user_name;
+         if l_name is not null then
+            l_html := l_html || '<span hidden data-ptl-user-name="' || apex_escape.html_attribute(l_name) || '"></span>';
+         end if;
+      end if;
       return l_html;
    exception
       when others then

@@ -177,7 +177,7 @@
 /* ---------------------------------------------------------------- UI fix 1: access pages standard (docs/ui-standard.md)
    Colours only from the theme variables, so every theme in light and dark mode stays readable. */
 /* page width: the access pages use a comfortable content width, centred */
-.ptl-page-narrow .t-Body-contentInner { max-width: 1100px; margin-inline: auto; }
+.ptl-page-narrow .t-Body-contentInner > .container { max-width: 1100px; margin-inline: 0; }
 /* cards: stretched fields, even spacing */
 .ptl-card.t-Form--stretchInputs .t-Form-fieldContainer, .ptl-card .t-Form-inputContainer,
 .ptl-card .t-Form-itemWrapper { width: 100%; max-width: none; }
