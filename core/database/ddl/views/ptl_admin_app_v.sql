@@ -3,6 +3,7 @@
 -- Applications with their APEX link state, menus, roles, users and App Admins.
 -- Phase C (D-166): users = role access UNION direct access (ptl_app_user).
 -- Phase 4 (D-170, D-171): status, planned schema, reserved or linked APEX application id, registration dates.
+-- Phase 7B (D-180): where the source is kept (source_code, source_text).
 -- Admin Console (module-v1 STEP 5, D-148). Read only; changes go through ptl_admin_pkg.
 -- ====================================================================================================
 create or replace view ptl_admin_app_v as
@@ -24,6 +25,10 @@ select a.app_code,
        coalesce(a.registered_on, a.created_at) as registered_on,
        coalesce(a.registered_by, a.created_by) as registered_by,
        a.live_on,
+       a.source_code,
+       a.last_pulled_on,
+       a.repo_path,
+       ptl_registry_pkg.source_text(a.source_code, a.last_pulled_on, a.repo_path) as source_text,
        coalesce(a.apex_app_id, x.application_id) as apex_app_id,
        case when x.application_id is null then 'N' else 'Y' end as apex_exists,
        x.application_name as apex_app_name,

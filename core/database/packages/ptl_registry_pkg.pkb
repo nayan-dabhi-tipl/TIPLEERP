@@ -362,10 +362,10 @@ create or replace package body ptl_registry_pkg is
       begin
          insert into ptl_app (app_code, app_name, description, app_group_name, apex_app_alias, icon_class, color_hex,
                               display_seq, is_active, lifecycle_code, status_message, apex_app_id, schema_name,
-                              registered_by, registered_on)
+                              registered_by, registered_on, source_code)
          values (l_code, l_name, trim(p_description), trim(p_app_group_name), l_alias, l_icon, lower(p_color_hex),
                  l_seq, co_yes, l_status, l_message, l_app_id, l_schema,
-                 ptl_session_pkg.get_user_name, systimestamp);
+                 ptl_session_pkg.get_user_name, systimestamp, co_source_portal);
          g_insert_allowed := false;
       exception
          when others then
@@ -521,12 +521,75 @@ create or replace package body ptl_registry_pkg is
       htp.p('<div class="ptl-fact"><dt>' || esc(p_label) || '</dt><dd>' || esc(coalesce(p_value, '-')) || '</dd></div>');
    end fact;
 
+   -- ---------------------------------------------------------------- source of an application (Phase 7B, D-180)
+   function source_text(
+      p_source_code    in ptl_app.source_code%type,
+      p_last_pulled_on in ptl_app.last_pulled_on%type,
+      p_repo_path      in ptl_app.repo_path%type
+   ) return varchar2 is
+   begin
+      return case
+                when p_source_code = co_source_portal then 'Portal-created (not in repo)'
+                when p_last_pulled_on is null then 'In repo'
+                else 'In repo - last pulled ' || to_char(p_last_pulled_on, 'DD Mon YYYY HH24:MI') || ' ('
+                     || p_repo_path || ')'
+             end;
+   end source_text;
+
+   procedure mark_pulled(
+      p_app_code  in ptl_app.app_code%type,
+      p_repo_path in ptl_app.repo_path%type,
+      p_pulled_on in ptl_app.last_pulled_on%type
+   ) is
+      l_code   ptl_app.app_code%type := upper(trim(p_app_code));
+      l_source ptl_app.source_code%type;
+      l_pulled ptl_app.last_pulled_on%type;
+      l_path   ptl_app.repo_path%type;
+   begin
+      if sys_context('APEX$SESSION', 'APP_SESSION') is not null then
+         raise_application_error(co_err_not_allowed, 'An application is pulled into the repository with '
+            || 'core/tools/pull_app.py, not from a page.');
+      end if;
+      if trim(p_repo_path) is null or p_pulled_on is null then
+         refuse('Give the folder of the repository and the time of the export.');
+      end if;
+      begin
+         select a.source_code, a.last_pulled_on, a.repo_path
+           into l_source, l_pulled, l_path
+           from ptl_app a
+          where a.app_code = l_code
+            for update;
+      exception
+         when no_data_found then
+            raise_application_error(co_err_not_found, 'Application ' || l_code || ' does not exist.');
+      end;
+      update ptl_app a
+         set a.source_code    = co_source_repo,
+             a.last_pulled_on = p_pulled_on,
+             a.repo_path      = trim(p_repo_path)
+       where a.app_code = l_code;
+      ptl_change_pkg.log_change(
+         p_table_name   => co_table_app,
+         p_business_key => l_code,
+         p_action_code  => ptl_change_pkg.co_action_update,
+         p_column_name  => 'source_code',
+         p_old_value    => source_text(l_source, l_pulled, l_path),
+         p_new_value    => source_text(co_source_repo, p_pulled_on, trim(p_repo_path))
+      );
+   exception
+      when e_not_allowed or e_invalid_value or e_not_found then
+         raise;
+      when others then
+         log_unexpected(p_routine => 'mark_pulled', p_context => p_app_code);
+         raise;
+   end mark_pulled;
+
    procedure render_status_card(p_app_code in ptl_app.app_code%type) is
       l_poll pls_integer;   -- PROVISION_POLL_SECONDS
    begin
       for r in (
          select v.status_code, v.status_label, v.status_message, v.apex_app_id, v.schema_name, v.registered_on,
-                v.registered_by, v.live_on, v.link_status
+                v.registered_by, v.live_on, v.link_status, v.source_text
            from ptl_admin_app_v v
           where v.app_code = upper(p_app_code)
       ) loop
@@ -552,6 +615,7 @@ create or replace package body ptl_registry_pkg is
          fact('App ID', to_char(r.apex_app_id));
          fact('Schema', r.schema_name);
          fact('APEX application', r.link_status);
+         fact('Source', r.source_text);
          fact('Registered', to_char(r.registered_on, 'DD Mon YYYY') || ' - ' || r.registered_by);
          fact('Live since', to_char(r.live_on, 'DD Mon YYYY'));
          htp.p('</dl>');

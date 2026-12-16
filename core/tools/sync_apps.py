@@ -3,13 +3,23 @@
 D-129).
 
 Usage:
-  python3 core/tools/sync_apps.py --check [--app FOLDER]... [--no-db]
-  python3 core/tools/sync_apps.py --apply [--app FOLDER]... [--no-validate] [--import] [--no-db]
+  python3 core/tools/sync_apps.py --check [--app FOLDER]... [--no-db] [--repo-only]
+  python3 core/tools/sync_apps.py --apply [--app FOLDER]... [--no-validate] [--import] [--no-db] [--repo-only]
+  (--portal-only instead of --app: only the applications that are not in the repository)
   python3 core/tools/sync_apps.py --c04-globs [--app FOLDER]...
 
 Applications: the folders given with --app, otherwise every folder under samples/*/apex and clients/*/apex that has a
-ptl-app.json (written by new_app.py). The id of an application comes from its ptl-app.json, otherwise from the dictionary
-(by alias).
+ptl-app.json (written by new_app.py or pull_app.py), and then every application of the registry that was made with Register
+application and is not in the repository (ptl_app.source_code PORTAL, Phase 7B, D-180; not with --no-db or --repo-only).
+The id of an application comes from its ptl-app.json, otherwise from the dictionary (by alias).
+
+PORTAL applications (portal_apps.py): exported from the database into build/apex/portal/, compared with an export of the
+installed starter, rewritten in the core-owned parts only and, with --apply --import, imported again with the same id and
+parsing schema; then grants, synonyms, APP_USERS and APP_SETTINGS of their own schema are brought up to date
+(ptl_app_install_pkg.refresh_app). The version before the import is kept in build/portal-backup/. One line per application
+says what was done; REGISTERED, PROVISIONING, FAILED and ARCHIVED ones are skipped. A pulled application is a folder like
+any other, but it is skipped for the same statuses and when App Builder has a change that was not pulled, and its schema is
+refreshed after the import.
 
 --check   For every application: the core-owned parts of core/apex/ptl-starter/starter-manifest.json are rewritten in a
           temporary copy; every path that would change is drift (old css or js version, changed security header, changed
@@ -33,6 +43,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import portal_apps as P  # noqa: E402
 import starter_lib as L  # noqa: E402
 
 ROOT = L.ROOT
@@ -96,6 +107,26 @@ def refresh_needed(app):
     return rows
 
 
+def pulled(folder):
+    """ptl-app.json of an application that pull_app.py copied from the database, else None."""
+    meta = folder / 'ptl-app.json'
+    data = json.loads(meta.read_text(encoding='utf-8')) if meta.exists() else {}
+    return data if data.get('source') == 'PORTAL' else None
+
+
+def skip_reason(folder, no_db, will_import=False):
+    """A pulled application follows its status in the portal: one that was removed there must not come back by an import. And
+    an import must not overwrite what a developer changed in App Builder after the last pull."""
+    meta = pulled(folder)
+    if meta is None or no_db:
+        return None
+    row = P.by_code(meta['code'])
+    reason = P.not_ready(row)
+    if reason is None and will_import and row['changed'] > row['pulled']:
+        reason = ('changed in App Builder after the last pull; first run python3 core/tools/pull_app.py ' + meta['code'])
+    return reason
+
+
 def run_import(app, folder, validate_only):
     cmd = ['bash', str(IMPORT), str(app), str(folder)] + (['--validate-only'] if validate_only else [])
     r = subprocess.run(cmd, capture_output=True, text=True, timeout=1200)
@@ -106,7 +137,10 @@ def run_import(app, folder, validate_only):
 
 def c04_globs(folder, manifest):
     """Globs (lower case, "<alias>/<path>") of everything sync_apps may change in an export of the application."""
-    alias = alias_of(folder).lower()
+    return globs_of(alias_of(folder).lower(), manifest)
+
+
+def globs_of(alias, manifest):
     paths = [manifest['application']['file']] + manifest['core_files'] + list(manifest['core_components'])
     paths += [L.STATIC_DIR + '/' + p for p in manifest['core_static_files']]
     return ['%s/%s' % (alias, p.lower()) for p in paths]
@@ -116,6 +150,10 @@ def check(folders, manifest, no_db):
     bad = 0
     for folder in folders:
         alias = alias_of(folder)
+        reason = skip_reason(folder, no_db)
+        if reason:
+            print('SKIP  %s: %s' % (alias, reason))
+            continue
         changed = drift(folder, manifest)
         for path in changed:
             print('DRIFT %s %s' % (alias, path))
@@ -139,9 +177,15 @@ def check(folders, manifest, no_db):
 def apply(folders, manifest, args):
     for folder in folders:
         alias = alias_of(folder)
+        reason = skip_reason(folder, args.no_db, args.do_import)
+        if reason:
+            print('SKIP  %s: %s' % (alias, reason))
+            continue
+        as_pulled = P.is_as_pulled(folder)
         backup = pathlib.Path(tempfile.mkdtemp(prefix='ptl-sync-backup-')) / 'app'
         shutil.copytree(folder, backup)
         try:
+            done = False
             before = L.client_fingerprint(folder, manifest)
             changed = L.rewrite_core(folder, L.STARTER, manifest)
             after = L.client_fingerprint(folder, manifest)
@@ -158,12 +202,19 @@ def apply(folders, manifest, args):
             if args.do_import:
                 run_import(app, folder, validate_only=False)
                 print('      imported as %d' % app)
+                if as_pulled:
+                    P.write_pulled_hash(folder)   # folder and application are equal again: a later pull is safe
+                done = True
         except Exception:
             shutil.rmtree(folder)
             shutil.copytree(backup, folder)
             raise
         finally:
             shutil.rmtree(backup.parent, ignore_errors=True)
+        meta = pulled(folder)
+        if done and meta and not args.no_db:
+            # outside the try: the import is done, so a failure here must not put the folder back
+            print('      schema: ' + P.refresh_schema(meta['code']))
 
 
 def main(argv=None):
@@ -176,9 +227,14 @@ def main(argv=None):
     ap.add_argument('--import', dest='do_import', action='store_true')
     ap.add_argument('--no-validate', action='store_true')
     ap.add_argument('--no-db', action='store_true')
+    ap.add_argument('--repo-only', action='store_true', help='leave out the applications that are only in the database')
+    ap.add_argument('--portal-only', action='store_true', help='only the applications that are only in the database')
     a = ap.parse_args(argv)
-    folders = [pathlib.Path(p).resolve() for p in a.app] or default_apps()
-    if not folders:
+    if a.portal_only and (a.app or a.no_db or a.repo_only):
+        ap.error('--portal-only can not be combined with --app, --no-db or --repo-only')
+    folders = [] if a.portal_only else [pathlib.Path(p).resolve() for p in a.app] or default_apps()
+    with_portal = not (a.app or a.no_db or a.repo_only)
+    if not folders and not with_portal:
         print('no application to sync (no ptl-app.json under samples/*/apex or clients/*/apex)')
         return 0
     for f in folders:
@@ -193,11 +249,20 @@ def main(argv=None):
         if a.c04_globs:
             for f in folders:
                 print('\n'.join(c04_globs(f, manifest)))
+            if with_portal:
+                for row in P.portal_rows():
+                    print('\n'.join(globs_of(row['alias'].lower(), manifest)))
             return 0
+        bad = 0
         if a.check:
-            return 1 if check(folders, manifest, a.no_db) else 0
-        apply(folders, manifest, a)
-    except (SyncError, L.StarterError) as e:
+            bad += check(folders, manifest, a.no_db)
+        else:
+            apply(folders, manifest, a)
+        if with_portal:
+            bad += P.sync_portal(manifest, {alias_of(f).upper(): f for f in default_apps()}, refresh_needed,
+                                 do_apply=a.apply, do_import=a.do_import, validate=not a.no_validate)
+        return 1 if bad else 0
+    except (SyncError, P.PortalError, L.StarterError) as e:
         print('FAIL ' + str(e))
         return 1
     return 0

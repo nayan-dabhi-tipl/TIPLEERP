@@ -20,6 +20,9 @@ create or replace package ptl_health_pkg is
    --    STUCK_PROVISIONING  ERROR    an application in PROVISIONING without a job for HEALTH_STUCK_MINUTES
    --    APP_ID_RANGE        WARNING  a registered application whose App ID is outside APP_ID_RANGE
    --    APP_USED_TWICE      ERROR    one APEX application (alias or App ID) used by two applications
+   --    APP_NOT_IN_REPO     WARNING  a LIVE application made by Register application that was never pulled into the
+   --                                 repository (D-180): its source exists only in this database
+   --    REPO_COPY_OLDER     INFO     a pulled application that a developer changed in App Builder after the last pull
    -- Actions: REGISTER (Register application with the APEX application pre-selected as a linked one), OPEN_APP (the
    -- application page: Retry setup / Remove application for an application that never went live), MARK (Mark as
    -- known with a reason). A finding marked as known (ptl_health_known) is shown greyed and not counted as a problem.

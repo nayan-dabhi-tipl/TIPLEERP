@@ -97,6 +97,25 @@ create or replace package ptl_app_install_pkg is
       p_schema in varchar2
    );
 
+   -- ---------------------------------------------------------------- updates and the repository (Phase 7B, D-180)
+   -- The last change a developer made to the application or one of its pages in App Builder (time of the database
+   -- server); null when nothing changed since it was installed or imported. APEX stamps a page also when a portal user
+   -- saves a report on it, so only changes by a developer account of the workspace count.
+   function developer_change(p_app_id in number) return date;
+
+   -- The steps of provisioning that a core update has to repeat for an application with its own schema: grants and
+   -- synonyms of the portal objects that are missing (a new row of ptl_app_schema_object), APP_USERS and APP_SETTINGS.
+   -- Only for SETUP, LIVE or DISABLED and a schema the portal made; returns one line with what was done. Called by
+   -- core/tools/sync_apps.py in SQLcl as the portal schema, refused in an APEX session. The grants and the robot's DDL
+   -- commit; the caller commits the rest.
+   function refresh_app(p_app_code in varchar2) return varchar2;
+
+   -- Y when the robot has its read-only package PTL_PROVISION_READ (admin_setup/upgrade_robot_002.sql)
+   function robot_can_read return varchar2;
+   -- The DDL of the objects in an application schema the robot made, as a JSON array of type, name, ddl, error
+   -- (core/tools/pull_app.py). Raises e_robot when the robot has no read-only package.
+   function schema_ddl(p_schema in varchar2) return clob;
+
    -- ---------------------------------------------------------------- copies into the application schema (no commit)
    -- Y when the portal can write the tables APP_USERS and APP_SETTINGS of p_schema (made by the robot)
    function has_app_tables(p_schema in varchar2) return varchar2;

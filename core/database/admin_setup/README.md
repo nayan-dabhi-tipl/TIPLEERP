@@ -27,6 +27,11 @@ locked "robot" that can do exactly that and nothing more. The portal calls the r
 - `upgrade_robot_001.sql`: brings an installed robot to the design of D-176 (configuration table, limits read at
   call time, `get_config`). It is setup.sql in UPGRADE mode: it refuses when there is no robot yet, keeps every
   existing value of `PTL_ROBOT_CONFIG`, is safe to run again and ends with exactly `RESULT OK` or `RESULT FAILED`.
+- `upgrade_robot_002.sql` (Phase 7B, D-180): gives an installed robot the read-only package `PTL_PROVISION_READ`, which
+  returns the DDL of the objects in a schema the robot made. `core/tools/pull_app.py` uses it to copy an application's
+  schema into the repository. Run it once, after setup.sql or upgrade_robot_001.sql; it does not touch `PTL_PROVISION`, the
+  log or the limits, reads no table data, leaves out database links and scheduler jobs, and ends with exactly
+  `RESULT OK (robot can read)` or `RESULT FAILED (...)`. Without it everything else works; only that export is left out.
 - `selftest.sql`: proves the robot. It finds the robot, reads its limits with `get_config`, creates the schema
   `<PREFIX>ZZ_SETUP_TEST` through the package, checks it (no password, quota, developer privileges, proxy through the
   portal schema, the portal's APEX workspace, both tables and their grants, `schema_info`), drops it again through the package and checks that it is gone and out of the workspace. It
@@ -36,7 +41,7 @@ locked "robot" that can do exactly that and nothing more. The portal calls the r
 - `uninstall.sql`: removes the robot and everything it owns. It refuses while an application schema made by the robot
   still exists (it lists them).
 
-The package can do only four things:
+The robot can do only these things:
 
 1. Create a schema whose name is the schema prefix + capital letters, digits or `_` (at most 30 characters). The
    schema gets no password, a quota (at most `MAX_QUOTA_MB`) on the configured tablespace, the normal developer
@@ -45,7 +50,8 @@ The package can do only four things:
 2. Create synonyms in such a schema that point to the portal's own `PTL_` objects.
 3. Drop such a schema, but only one it made itself, and only while that schema holds nothing else.
 4. Report the status of such a schema.
-5. Report its own limits (`get_config`, JSON; read by the portal's Environment settings page).
+5. Return the definitions (DDL, no data) of the objects in such a schema (only after `upgrade_robot_002.sql`).
+6. Report its own limits (`get_config`, JSON; read by the portal's Environment settings page).
 
 ## What they will never do
 

@@ -23,6 +23,8 @@ create or replace package body ptl_health_pkg is
    co_type_stuck        constant varchar2(30 char) := 'STUCK_PROVISIONING';
    co_type_range        constant varchar2(30 char) := 'APP_ID_RANGE';
    co_type_twice        constant varchar2(30 char) := 'APP_USED_TWICE';
+   co_type_not_in_repo  constant varchar2(30 char) := 'APP_NOT_IN_REPO';
+   co_type_repo_older   constant varchar2(30 char) := 'REPO_COPY_OLDER';
    -- Admin Console pages (page aliases) and items
    co_page_check      constant varchar2(30 char) := 'HEALTH-CHECK';
    co_page_known      constant varchar2(30 char) := 'HEALTH-KNOWN';
@@ -329,6 +331,41 @@ create or replace package body ptl_health_pkg is
       end loop;
    end check_app_ids;
 
+   -- g. Phase 7B (D-180): a live application whose source is only in this database, and a repository copy that is
+   --    older than the application
+   procedure check_source is
+      l_changed date;
+      l_pulled  date;
+   begin
+      for r in (
+         select a.app_code, a.app_name, a.apex_app_id, a.source_code, a.status_code, a.last_pulled_on, a.repo_path
+           from ptl_app a
+          where (a.source_code = ptl_registry_pkg.co_source_portal
+                 and a.status_code = ptl_registry_pkg.co_status_live)
+             or (a.source_code = ptl_registry_pkg.co_source_repo
+                 and a.last_pulled_on is not null
+                 and a.status_code <> ptl_registry_pkg.co_status_archived)
+          order by a.app_code
+      ) loop
+         if r.source_code = ptl_registry_pkg.co_source_portal then
+            add_finding(co_type_not_in_repo, co_sev_warning, r.app_code,
+               'Application ' || r.app_name || ' is live, but its source is only in this database. A developer '
+               || 'copies it into the repository with: python3 core/tools/pull_app.py ' || r.app_code,
+               co_action_mark);
+         else
+            l_changed := ptl_app_install_pkg.developer_change(p_app_id => r.apex_app_id);
+            -- APEX dates are in the time zone of the database server, like sysdate
+            l_pulled := cast(r.last_pulled_on at time zone to_char(systimestamp, 'TZR') as date);
+            if l_changed > l_pulled then
+               add_finding(co_type_repo_older, co_sev_info, r.app_code,
+                  'Application ' || r.app_name || ' was changed in App Builder after it was last pulled into '
+                  || r.repo_path || '. Pull it again before the next import from the repository overwrites the '
+                  || 'change: python3 core/tools/pull_app.py ' || r.app_code, co_action_mark);
+            end if;
+         end if;
+      end loop;
+   end check_source;
+
    -- ---------------------------------------------------------------- run
    procedure run_check is
       l_start     timestamp with local time zone := systimestamp;
@@ -357,6 +394,7 @@ create or replace package body ptl_health_pkg is
       check_own_schemas;
       check_stuck;
       check_app_ids(l_workspace);
+      check_source;
 
       select coalesce(sum(case when k.finding_key is null and f.severity_code = co_sev_error then 1 end), 0),
              coalesce(sum(case when k.finding_key is null and f.severity_code = co_sev_warning then 1 end), 0),
@@ -483,6 +521,8 @@ create or replace package body ptl_health_pkg is
                 when co_type_stuck        then 'Provisioning stopped'
                 when co_type_range        then 'App ID outside the range'
                 when co_type_twice        then 'APEX application used twice'
+                when co_type_not_in_repo  then 'LIVE app not in repo'
+                when co_type_repo_older   then 'Repo copy older than the app'
                 else p_finding_type
              end;
    end type_label;

@@ -24,3 +24,5 @@ upgrade/0017_env_config.sql	c01-foreign-object	^ptl_env_config\.[a-z_]+$
 upgrade/0017_env_config.sql	c01-foreign-object	^on$
 # 0017: the reviewed move of APP_ID_RANGE to ptl_env_config (copied and compared before the delete; c07_expected.txt).
 upgrade/0017_env_config.sql	c01-client-destructive	^delete from ptl_config_param$
+# 0021 (Phase 7B, D-180): "comment on column ptl_app.<column>", the same scanner limitation as 0016.
+upgrade/0021_app_source.sql	c01-foreign-object	^ptl_app\.(source_code|last_pulled_on|repo_path)$

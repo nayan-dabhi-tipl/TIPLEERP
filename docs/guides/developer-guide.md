@@ -87,13 +87,47 @@ On windows of at least 961 px wide and 600 px high the landing page of `PTL-PORT
 - After a core release changed the starter (`core/apex/ptl-starter/`), every business application follows it in its core-owned
   parts only: `python3 core/tools/sync_apps.py --check` (lists drift per application; exit 1 when anything drifted, also when
   a subscribed component of the imported application needs a refresh), then `python3 core/tools/sync_apps.py --apply [--import]`.
-- Applications: every folder under `samples/*/apex` and `clients/*/apex` with a `ptl-app.json`, or `--app <folder>`.
+- Applications: every folder under `samples/*/apex` and `clients/*/apex` with a `ptl-app.json`, then the applications that exist
+  only in the database (section 12a), or `--app <folder>`.
 - `--apply` never changes a client page, a client component (for example the list `navigation-menu`) or a client value (alias,
   name, `APP_CODE` value, salt): it compares the client fingerprint before and after and puts the folder back if anything would
   change. It validates every application and imports with `--import` (through `tools/apex_import.sh`).
 - Check C-04 after a sync: `core/tools/check_c04_apps.sh snapshot <label>` before; after the import
   `core/tools/check_c04_apps.sh compare <label> $(python3 core/tools/sync_apps.py --c04-globs | sed 's/^/--allow /')`.
 - Tests: `python3 core/tools/test/test_sync_apps.py` (copies under `build/apex`, nothing imported).
+
+## 12a. Applications made with Register application (Phase 7B, D-180)
+Such an application is a copy of the starter in its own schema `ERP_<NAME>` and exists only in the database at first. The
+registry knows this: `ptl_app.source_code` is `PORTAL`, and `REPO` for every application that is in the repository.
+
+Set these once per terminal (SQLcl 26.x of the VS Code extension):
+
+```
+cd ~/projects/ptl-erp-portal
+export PTL_SQLCL=$(ls -d ~/.vscode/extensions/oracle.sql-developer-*/dbtools/sqlcl/bin/sql | tail -1)
+```
+
+1. **Register and set up** in the Admin Console (Register application, users, settings, Go live).
+2. **Copy it into the repository** when development starts: `python3 core/tools/pull_app.py <APP_CODE>` (`--check` first to
+   see what it would write). It writes `clients/<client>/apex/<alias>/` and the DDL of the schema's objects to
+   `clients/<client>/database/<schema>/`. Look at the files and commit them.
+   - The DDL needs `core/database/admin_setup/upgrade_robot_002.sql`, run once by the DB administrator; without it a note
+     says that the schema objects were left out. It is a copy for reading, comparing and building a new database: changes
+     of the schema are made in the schema (`WKSP_TIPLERP[ERP_<NAME>]`), then pulled again.
+3. **Develop** in the folder like any other application and import it with `tools/apex_import.sh <id> <folder>`. The
+   import keeps the application's own parsing schema (the script reads it from the installed application).
+4. **Changed something in App Builder?** Pull again. When the folder was changed too, the tool lists the files and stops;
+   `--overwrite` takes the database version (only when Git has the changes of the folder).
+5. **Core updates** reach every application with one command, pulled or not:
+   `python3 core/tools/sync_apps.py --check`, then `--apply --import`. Order: database (`upgrade_core.sh`), core applications
+   (`install_apex.sh`), applications (`sync_apps.py`).
+   - `--portal-only`: only the applications that are not in the repository. `--repo-only`: only the folders.
+   - Not in the repository: exported, core parts rewritten, imported again; its version before is in `build/portal-backup/`.
+   - With its own schema (pulled or not): missing grants and synonyms of the portal objects, `APP_USERS` and
+     `APP_SETTINGS` are written again after the import.
+   - Left alone, with the reason: REGISTERED, PROVISIONING, FAILED and ARCHIVED applications; a linked application that is not
+     a copy of the starter; a pulled application with a change in App Builder that was not pulled.
+6. **Remove application** does not delete the folder: delete `clients/<client>/apex/<alias>` (and the schema folder) in Git.
 
 ## 13. In-app shell (demo-ready T02, D-131)
 - Every business application made from the starter has the shell: header (company brand and application name), All apps,

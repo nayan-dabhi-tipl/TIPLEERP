@@ -1685,3 +1685,25 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 - Both targets built again. No test, no check; the app was not started by the agent.
 - Files: desktop/{package.json,electron-builder.yml,README.md}, desktop/src/{main.js,security.js,local-pages.js},
   desktop/src/pages/{about.html,about.js,page.css}, docs/work-log.md.
+
+## 2026-12-16 - Phase 7B: portal-created applications in the repository and in updates (D-180)
+
+- Upgrade `0021_app_source.sql` (core 1.13.0): `ptl_app.source_code`, `last_pulled_on`, `repo_path`. `ptl_registry_pkg`:
+  `source_text`, `mark_pulled`, Source on the status card of page 31. `ptl_app_install_pkg`: `developer_change`, `refresh_app`,
+  `robot_can_read`, `schema_ddl`. `ptl_health_pkg`: findings APP_NOT_IN_REPO and REPO_COPY_OLDER.
+- Tools: new `portal_apps.py` and `pull_app.py`; `sync_apps.py` also updates applications that are only in the database
+  (`--portal-only`, `--repo-only`); `tools/apex_import.sh` keeps the parsing schema of an application with its own schema.
+- `tools/apex_allowed_ids.txt`: 1110-1199 instead of 1110-1139, the range Register application takes ids from; an import over
+  another alias stays refused.
+- `core/database/admin_setup/upgrade_robot_002.sql` written, **not run**: the DB administrator runs it once.
+- Read only, for the design: exports of 1103 and 1120 were compared with their sources (other block order, other file name of
+  page 9998, the parsing schema in deployments/default.json).
+- C-06 allowlist: the column comments of 0021 (scanner limitation, as for 0016).
+- Applied with the upgrade runner (8 scripts; client data unchanged; 0 invalid objects); imported 1102 (its source did not
+  change). No test, no check; the new tools were not run, because no portal-created application exists. No screenshot: page 31
+  would need a signed-in user.
+- Files: core/database/{upgrade/0021_app_source.sql,VERSION,ddl/views/ptl_admin_app_v.sql,admin_setup/upgrade_robot_002.sql,
+  admin_setup/README.md}, core/database/packages/{ptl_registry_pkg,ptl_app_install_pkg,ptl_health_pkg}.pk[sb],
+  core/tools/{portal_apps.py,pull_app.py,sync_apps.py,c06_allowlist.txt}, tools/{apex_import.sh,apex_allowed_ids.txt},
+  core/docs/admin-guide.md, docs/guides/developer-guide.md, clients/dcm/README.md, CLAUDE.md,
+  docs/{decision-log.md,work-log.md}.

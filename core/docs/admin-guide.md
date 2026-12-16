@@ -111,6 +111,8 @@ Every application uses the same sign-in page; its layout is chosen here for the 
   **not built yet**: the tile and all its menus then open the **Coming soon** page. When the developer later creates
   the APEX application with that alias, the links work without any change here.
 - A new application is made with **Register application** (D-177); the application page changes existing ones only.
+  The application page shows its **Source**: "Portal-created (not in repo)" until a developer copies it into the repository,
+  then "In repo - last pulled <date> (<folder>)"; "In repo" for an application that was made in the repository.
   Applications kept in the repository are made by the developer with `new_app.py --register` (see the Developer Guide).
 - **Deactivate** hides the application for everyone; nothing is deleted, its history stays.
 - **Order** is the position on the portal strip; **Colour** is a `#rrggbb` value; **Icon** is a Font APEX class
@@ -181,6 +183,8 @@ or drops anything. The Dashboard tile "Health: N errors, N warnings" shows the r
 | Provisioning stopped (no job for HEALTH_STUCK_MINUTES, default 5) | Error | Open application |
 | App ID outside APP_ID_RANGE | Warning | Open application, or Mark as known for a live one |
 | One APEX application used by two applications | Error | Mark as known |
+| LIVE app not in repo (made with Register application, never copied into the repository) | Warning | A developer runs `core/tools/pull_app.py`, or Mark as known |
+| Repo copy older than the app (a developer changed it in App Builder after the last copy) | Info | A developer runs `core/tools/pull_app.py` again, or Mark as known |
 
 The findings are grouped by type (the group header shows the count), errors first inside a group. The two limits
 are changed on System > **Environment settings**.

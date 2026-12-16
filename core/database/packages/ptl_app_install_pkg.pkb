@@ -7,6 +7,7 @@ create or replace package body ptl_app_install_pkg is
    co_yes             constant varchar2(1 char) := 'Y';
    co_no              constant varchar2(1 char) := 'N';
    co_robot_package   constant varchar2(30 char) := 'ptl_provision';
+   co_robot_read      constant varchar2(30 char) := 'PTL_PROVISION_READ';   -- upgrade_robot_002.sql (D-180)
    co_schema_pattern  constant varchar2(40 char) := '^[A-Z][A-Z0-9_]{0,29}$';
    co_table_users     constant varchar2(30 char) := 'APP_USERS';
    co_table_settings  constant varchar2(30 char) := 'APP_SETTINGS';
@@ -427,6 +428,127 @@ create or replace package body ptl_app_install_pkg is
          apex_application_install.clear_all;
          raise;
    end remove_app;
+
+   -- ---------------------------------------------------------------- updates and the repository (Phase 7B, D-180)
+   function developer_change(p_app_id in number) return date is
+      l_changed date;
+   begin
+      select max(c.changed_on)
+        into l_changed
+        from (select x.last_updated_on as changed_on, x.last_updated_by as changed_by
+                from apex_applications x
+               where x.application_id = p_app_id
+              union all
+              select p.last_updated_on, p.last_updated_by
+                from apex_application_pages p
+               where p.application_id = p_app_id) c
+       where c.changed_on is not null
+         and upper(c.changed_by) in (select upper(u.user_name)
+                                       from apex_workspace_apex_users u
+                                      where u.is_application_developer = 'Yes'
+                                         or u.is_admin = 'Yes');
+      return l_changed;
+   end developer_change;
+
+   function refresh_app(p_app_code in varchar2) return varchar2 is
+      l_code     ptl_app.app_code%type := upper(trim(p_app_code));
+      l_status   ptl_app.status_code%type;
+      l_schema   varchar2(128 char);
+      l_grants   pls_integer := 0;
+      l_synonyms pls_integer;
+   begin
+      if sys_context('APEX$SESSION', 'APP_SESSION') is not null then
+         raise_application_error(co_err_check, 'refresh_app runs from core/tools/sync_apps.py, not from a page.');
+      end if;
+      begin
+         select a.status_code, a.schema_name into l_status, l_schema from ptl_app a where a.app_code = l_code;
+      exception
+         when no_data_found then
+            raise_application_error(co_err_check, 'Application ' || l_code || ' does not exist.');
+      end;
+      if l_status not in (ptl_registry_pkg.co_status_setup, ptl_registry_pkg.co_status_live,
+                          ptl_registry_pkg.co_status_disabled)
+      then
+         return 'skipped, status ' || l_status;
+      end if;
+      if l_schema is null or ptl_registry_pkg.made_by_portal(l_schema) = co_no then
+         return 'no schema of its own, nothing to refresh';
+      end if;
+      l_schema := checked_schema(l_schema);
+      if schema_exists(l_schema) = co_no then
+         raise_application_error(co_err_check, 'The schema ' || l_schema || ' does not exist.');
+      end if;
+      -- only what is missing: a grant that is there already is not given again
+      for r in (
+         select o.object_name, o.privilege_code
+           from ptl_app_schema_object o
+          where o.is_active = co_yes
+            and not exists (select null
+                              from user_tab_privs_made p
+                             where p.grantee = l_schema
+                               and p.table_name = o.object_name
+                               and p.privilege = o.privilege_code)
+          order by o.display_seq
+      ) loop
+         -- the same two values as in grant_objects: the privilege is checked by a constraint, the name by dbms_assert
+         execute immediate 'grant ' || case r.privilege_code when 'SELECT' then 'select' else 'execute' end
+                           || ' on ' || dbms_assert.simple_sql_name(r.object_name) || ' to ' || l_schema;
+         l_grants := l_grants + 1;
+      end loop;
+      select count(*)
+        into l_synonyms
+        from ptl_app_schema_object o
+       where o.is_active = co_yes
+         and not exists (select null
+                           from all_synonyms s
+                          where s.owner = l_schema
+                            and s.synonym_name = o.object_name);
+      if l_synonyms > 0 then
+         create_synonyms(p_schema => l_schema);   -- the robot keeps the ones that exist
+      end if;
+      sync_users(p_app_code => l_code);
+      write_settings(p_app_code => l_code);
+      return l_grants || ' grant(s) and ' || l_synonyms || ' synonym(s) added, APP_USERS and APP_SETTINGS written';
+   exception
+      when e_check or e_robot then
+         raise;
+      when others then
+         log_unexpected(p_routine => 'refresh_app', p_context => p_app_code);
+         raise;
+   end refresh_app;
+
+   function robot_can_read return varchar2 is
+      l_count pls_integer;
+   begin
+      select count(*)
+        into l_count
+        from all_objects o
+       where o.owner = ptl_env_pkg.get(p_key => ptl_env_pkg.co_robot_owner, p_required => co_no)
+         and o.object_name = co_robot_read
+         and o.object_type = 'PACKAGE';
+      return case when l_count > 0 then co_yes else co_no end;
+   end robot_can_read;
+
+   function schema_ddl(p_schema in varchar2) return clob is
+      l_schema varchar2(128 char) := checked_schema(p_schema);
+      l_ddl    clob;
+   begin
+      if robot_can_read = co_no then
+         raise_application_error(co_err_robot, 'The robot can not read a schema yet: the DB administrator runs '
+            || 'core/database/admin_setup/upgrade_robot_002.sql once.');
+      end if;
+      execute immediate 'begin :d := '
+                        || dbms_assert.enquote_name(ptl_env_pkg.get(p_key => ptl_env_pkg.co_robot_owner), false)
+                        || '.' || lower(co_robot_read) || '.schema_ddl(p_schema => :s); end;'
+         using out l_ddl, l_schema;
+      return l_ddl;
+   exception
+      when e_check or e_robot then
+         raise;
+      when others then
+         log_unexpected(p_routine => 'schema_ddl', p_context => p_schema);
+         raise;
+   end schema_ddl;
 
    -- ---------------------------------------------------------------- copies into the application schema
    function has_app_tables(p_schema in varchar2) return varchar2 is

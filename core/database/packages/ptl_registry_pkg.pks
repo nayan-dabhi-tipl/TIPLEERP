@@ -40,6 +40,10 @@ create or replace package ptl_registry_pkg is
    co_apex_create constant varchar2(10 char) := 'CREATE';
    co_apex_link   constant varchar2(10 char) := 'LINK';
 
+   -- where the APEX source of an application is kept (ptl_app.source_code, Phase 7B, D-180)
+   co_source_repo   constant varchar2(10 char) := 'REPO';     -- in the repository
+   co_source_portal constant varchar2(10 char) := 'PORTAL';   -- made or linked by Register application, not pulled yet
+
    co_label_in_setup constant varchar2(30 char) := 'In setup';
    -- Admin Console pages that finish the set-up of an application (page aliases)
    co_page_users    constant varchar2(30 char) := 'USERS-OF-MY-APP';
@@ -147,8 +151,24 @@ create or replace package ptl_registry_pkg is
       p_apex_app_id     in ptl_app.apex_app_id%type default null
    ) return ptl_app.id%type;
 
+   -- "Portal-created (not in repo)", "In repo" or "In repo - last pulled <date> (<path>)"
+   function source_text(
+      p_source_code    in ptl_app.source_code%type,
+      p_last_pulled_on in ptl_app.last_pulled_on%type,
+      p_repo_path      in ptl_app.repo_path%type
+   ) return varchar2;
+
+   -- Called by core/tools/pull_app.py after it wrote the application into the repository: source_code REPO, the time
+   -- the export started (so a change made in App Builder during the export is still newer) and the folder. Refused
+   -- in an APEX session. Writes the change log; no commit.
+   procedure mark_pulled(
+      p_app_code  in ptl_app.app_code%type,
+      p_repo_path in ptl_app.repo_path%type,
+      p_pulled_on in ptl_app.last_pulled_on%type
+   );
+
    -- Admin Console markup (escaped, D-063 route R3): the status card of the application page (badge, next step,
-   -- App ID, schema, registration) and the read-only list "What the new app gets" of Register application
+   -- App ID, schema, source, registration) and the read-only list "What the new app gets" of Register application
    procedure render_status_card(p_app_code in ptl_app.app_code%type);
    procedure render_checklist;
 

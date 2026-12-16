@@ -8,7 +8,8 @@ What the core needs from DCM Shriram, as configuration (CLAUDE.md section 5.1: t
 | `apps.template.csv`, `users.template.csv` | the two list formats with two example rows each | yes |
 | `apps.csv`, `users.csv` | **the real lists** (application names, user names) | **no** (`.gitignore`, D-084) |
 | `database/scripts/set_demo_passwords.sql` | one demo password for the users of the list, typed by the project lead | yes (no password inside) |
-| `apex/` | DCM's business applications, made from PTL-STARTER with `core/tools/new_app.py` | yes |
+| `apex/` | DCM's business applications, made from PTL-STARTER with `core/tools/new_app.py`, or with Register application and copied here with `core/tools/pull_app.py` | yes |
+| `database/<schema>/` | DDL of the objects in an application's own schema, written by `pull_app.py` | yes |
 | `migration/`, `tests/` | the dcm_ to ptl_ migration (Phase 03b), retired-theme preference migration and client checks | yes |
 
 ## Loading the application and user lists (demo-ready T05, D-132)
