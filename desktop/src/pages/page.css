@@ -18,6 +18,13 @@ p { margin: 0 0 12px; }
 :focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
 
+.about { display: grid; place-items: center; padding: 24px; background: var(--card); text-align: center; }
+.about main { width: 100%; }
+.about img { width: 80px; height: 80px; margin-bottom: 12px; }
+.about .actions { justify-content: center; }
+.link { color: var(--acc); }
+.wrap { overflow-wrap: anywhere; }
+
 .offline { display: grid; place-items: center; padding: 24px; }
 .offline main { width: 100%; max-width: 520px; padding: 40px; border: 1px solid var(--line); border-radius: 16px;
   background: var(--card); text-align: center; }

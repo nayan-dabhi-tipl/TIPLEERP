@@ -1,6 +1,6 @@
 'use strict';
 // main.js - ERP TIPL, the desktop window of the ERP portal (Phase 8, D-179). It shows the sign-in page of the portal and
-// nothing of its own but the page "Cannot reach the ERP server", the server settings and the menu. It never sees or
+// nothing of its own but the page "Cannot reach the ERP server", the server settings, About and the menu. It never sees or
 // stores a password: the session is the cookie of the server, as in a browser.
 const { app, BrowserWindow, Menu, dialog, ipcMain, nativeTheme, session } = require('electron');
 const path = require('path');
@@ -10,6 +10,8 @@ const localPages = require('./local-pages');
 const security = require('./security');
 const { windowMenu, attachContextMenu } = require('./menu');
 const { handleDownloads } = require('./downloads');
+// the publisher and the company web address: the same values the packages and the Windows uninstall entry use
+const { author: PUBLISHER, homepage: WEBSITE } = require('../package.json');
 
 const TITLE = 'ERP TIPL';
 const APP_ID = 'com.tavishinfotech.erptipl'; // same as appId in electron-builder.yml
@@ -18,6 +20,7 @@ const ERR_ABORTED = -3; // the page was replaced by another one or became a down
 
 let mainWindow = null;
 let settingsWindow = null;
+let aboutWindow = null;
 const failedUrl = new WeakMap(); // web contents -> the address to retry from the offline page
 
 // ------------------------------------------------------------------ windows
@@ -204,8 +207,58 @@ function registerSettings() {
   handleSettings('settings:cancel', () => { setImmediate(() => settingsWindow && settingsWindow.close()); });
 }
 
+// ------------------------------------------------------------------ about
+// a page and not a message box: a message box cannot hold a link
+function openAbout() {
+  if (aboutWindow) {
+    aboutWindow.focus();
+    return;
+  }
+  aboutWindow = new BrowserWindow(windowOptions({
+    title: 'About ' + TITLE,
+    parent: mainWindow,
+    modal: true,
+    width: 480,
+    height: 460,
+    minimizable: false,
+    maximizable: false,
+    webPreferences: webPreferences({ plugins: false })
+  }));
+  const { webContents } = aboutWindow;
+  const close = () => setImmediate(() => aboutWindow && aboutWindow.close());
+  const follow = (url) => {
+    if (url === localPages.BASE + 'website') {
+      security.openExternal(WEBSITE);
+    } else if (url === localPages.BASE + 'close') {
+      close();
+    }
+  };
+  aboutWindow.removeMenu();
+  webContents.on('will-navigate', (event) => {
+    event.preventDefault();
+    follow(event.url);
+  });
+  webContents.setWindowOpenHandler(({ url }) => {
+    follow(url);
+    return { action: 'deny' };
+  });
+  webContents.on('before-input-event', (event, input) => {
+    if (input.type === 'keyDown' && input.code === 'Escape') {
+      close();
+    }
+  });
+  aboutWindow.on('closed', () => { aboutWindow = null; });
+  const query = new URLSearchParams({
+    name: TITLE + ' ' + app.getVersion(),
+    publisher: PUBLISHER,
+    website: WEBSITE,
+    server: settings.current().url || 'not set'
+  });
+  load(webContents, localPages.BASE + 'about.html?' + query);
+}
+
 // ------------------------------------------------------------------ menu
-const target = (win) => (win && win !== settingsWindow ? win : mainWindow);
+const target = (win) => (win && win !== settingsWindow && win !== aboutWindow ? win : mainWindow);
 
 const actions = {
   print: (win) => target(win).webContents.print({}, (ok, reason) => {
@@ -224,15 +277,7 @@ const actions = {
       webContents.reload();
     }
   },
-  about: () => dialog.showMessageBox(mainWindow, {
-    type: 'info',
-    icon: ICON,
-    title: 'About ' + TITLE,
-    message: TITLE + ' ' + app.getVersion(),
-    detail: 'Tavish Infotech\n\nServer: ' + (settings.current().url || 'not set'),
-    buttons: ['OK'],
-    noLink: true
-  })
+  about: openAbout
 };
 
 // ------------------------------------------------------------------ start

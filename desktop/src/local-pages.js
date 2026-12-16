@@ -1,5 +1,5 @@
 'use strict';
-// local-pages.js - the built-in pages (offline, server settings) under erptipl://app/, served from src/pages/.
+// local-pages.js - the built-in pages (offline, server settings, about) under erptipl://app/, served from src/pages/.
 // Only the files listed here exist. An own scheme instead of file:// keeps the pages away from the local disk.
 const { protocol } = require('electron');
 const fs = require('fs');
@@ -8,6 +8,8 @@ const path = require('path');
 const SCHEME = 'erptipl';
 const BASE = SCHEME + '://app/';
 const TYPES = {
+  'about.html': 'text/html; charset=utf-8',
+  'about.js': 'text/javascript; charset=utf-8',
   'offline.html': 'text/html; charset=utf-8',
   'offline.js': 'text/javascript; charset=utf-8',
   'settings.html': 'text/html; charset=utf-8',

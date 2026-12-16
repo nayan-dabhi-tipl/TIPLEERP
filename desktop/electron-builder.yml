@@ -44,6 +44,8 @@ win:
   #   certificateSubjectName: <subject name of the certificate>
   # azureSignOptions: <Azure Trusted Signing account>
 
+# The uninstall entry (Settings > Apps) takes the publisher from `author` and the web address (help and information
+# links) from `homepage` of package.json; the .deb takes its homepage from there too.
 nsis:
   oneClick: false
   perMachine: false

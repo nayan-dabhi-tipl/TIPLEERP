@@ -7,7 +7,7 @@ holds no business logic and never sees or stores a password: the session is the 
 | | |
 |---|---|
 | Name, version | ERP TIPL 1.0.0 |
-| Publisher | Tavish Infotech |
+| Publisher | Tavish Infotech, https://www.tavishinfotech.com/ |
 | App id | `com.tavishinfotech.erptipl` |
 
 ## Folders
@@ -21,7 +21,7 @@ desktop/
   scripts/              make_icons.py, set_profile.py
   src/                  main.js (windows), settings.js (address), security.js (links, permissions), menu.js,
                         downloads.js, window-state.js, local-pages.js, settings-preload.js
-  src/pages/            built-in pages: "Cannot reach the ERP server", Server settings
+  src/pages/            built-in pages: "Cannot reach the ERP server", Server settings, About
   dist/                 the built files (not in git)
 ```
 
@@ -71,7 +71,12 @@ sudo apt install wine wine32:i386
 
 (`sudo dpkg --add-architecture i386 && sudo apt update` first when apt does not know `wine32:i386`.) Without Wine the
 build stops and may leave an `ERP TIPL Setup 1.0.0.exe` of less than 1 MB in `dist/`: that is an unfinished file, delete
-it. The real installer is about 100 MB. On a Windows computer the same commands need no Wine.
+it. The real installer is about 110 MB. On a Windows computer the same commands need no Wine.
+
+A build that stops with `getaddrinfo EAI_AGAIN` could not look up the download server: start it again.
+
+**Publisher and web address** are set once, in `author` and `homepage` of `package.json`. Help > About, the .deb and the
+Windows uninstall entry (Settings > Apps) take them from there.
 
 ## Install
 
@@ -102,7 +107,6 @@ its start script then adds `--no-sandbox` by itself. Use it for a quick look onl
 
 ## Later
 
-- **Homepage:** `homepage` in `package.json` is a placeholder (`.example`); the .deb needs one. Put the company's web address.
 - **Code signing:** the place is marked in `electron-builder.yml` (`win`). The certificate and its password come from the
   environment of the build, never from this repository.
 - **Auto-update:** add `electron-updater` as a dependency, a `publish` block in `electron-builder.yml`, and start it at the

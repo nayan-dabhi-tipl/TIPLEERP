@@ -1673,3 +1673,15 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
   started. No repository tool needed an allowlist entry: the checks read `core/` only; `.gitignore` now keeps
   `desktop/build/` and leaves out `desktop/dist/`.
 - Files: desktop/, .gitignore, CLAUDE.md (section 6), docs/{decision-log.md,work-log.md}.
+
+## 2026-12-16 - Phase 8 fix 8-1: company web address
+
+- The placeholder address is replaced by `https://www.tavishinfotech.com/`, kept only in `homepage` of
+  `desktop/package.json`; About, the .deb and the Windows uninstall entry read it from there (the publisher from `author`).
+- Help > About is now a small built-in page with the address as a link to the default browser (a message box cannot hold
+  a link). Version stays 1.0.0.
+- The project lead tried the first .deb on Ubuntu: all OK. Wine is installed and the Windows installer builds; it is not
+  tried on a Windows PC yet. Still open: the PROD address.
+- Both targets built again. No test, no check; the app was not started by the agent.
+- Files: desktop/{package.json,electron-builder.yml,README.md}, desktop/src/{main.js,security.js,local-pages.js},
+  desktop/src/pages/{about.html,about.js,page.css}, docs/work-log.md.

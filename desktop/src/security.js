@@ -73,4 +73,4 @@ function guard(contents, { childOptions, onLocalAction }) {
   });
 }
 
-module.exports = { applySession, guard, isServer };
+module.exports = { applySession, guard, isServer, openExternal };
