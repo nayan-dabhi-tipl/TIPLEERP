@@ -19,6 +19,10 @@ create or replace package body ptl_env_pkg is
    co_alias_admin   constant varchar2(30 char) := 'PTL-ADMIN';
    co_alias_starter constant varchar2(30 char) := 'PTL-STARTER';
    co_robot_package constant varchar2(30 char) := 'PTL_PROVISION';
+   co_number_format constant varchar2(40 char) := '99999999999999999999D9999999999';
+   co_number_nls    constant varchar2(40 char) := 'nls_numeric_characters=''.,''';
+   co_contrast_low  constant number := 4.5;   -- WCAG AA, the least a suggestion may be held to (D-181)
+   co_contrast_high constant number := 7;     -- WCAG AAA
    co_range_pattern constant varchar2(40 char) := '^\s*(\d{1,9})\s*-\s*(\d{1,9})\s*$';
    co_prefix_pattern constant varchar2(40 char) := '^[A-Z][A-Z0-9]{0,8}_$';
    co_alias_prefix_pattern constant varchar2(40 char) := '^[A-Z][A-Z0-9]{0,18}-$';
@@ -123,7 +127,8 @@ create or replace package body ptl_env_pkg is
          raise_application_error(co_err_invalid, 'The environment value ' || upper(p_key) || ' is not a number ('
             || substr(l_value, 1, 60) || ').');
       end if;
-      return to_number(l_value);
+      -- the decimal point of a stored value is always a point, whatever the session uses
+      return to_number(l_value, co_number_format, co_number_nls);
    end get_number;
 
    function get_range_part(
@@ -399,6 +404,37 @@ create or replace package body ptl_env_pkg is
          l_value := checked_whole_number(l_value, 1, 10, 'seconds');
       elsif p_key = co_preview_delay_ms then
          l_value := checked_whole_number(l_value, 100, 5000, 'milliseconds');
+      elsif p_key = co_logo_min_contrast then
+         l_value := replace(l_value, ',', '.');
+         if not regexp_like(l_value, '^[0-9]{1,2}(\.[0-9]{1,2})?$')
+            or to_number(l_value, co_number_format, co_number_nls) not between co_contrast_low and co_contrast_high
+         then
+            refuse('Enter a contrast from 4.5 (WCAG AA) to 7 (WCAG AAA), for example 4.5.');
+         end if;
+      elsif p_key = co_logo_suggestions then
+         l_value := checked_whole_number(l_value, 1, 6, 'suggestions');
+      elsif p_key = co_logo_max_image_kb then
+         l_value := checked_whole_number(l_value, 10, 10000, 'KB');
+      elsif p_key = co_logo_sample_px then
+         l_value := checked_whole_number(l_value, 32, 512, 'pixels');
+      elsif p_key = co_logo_colour_count then
+         l_value := checked_whole_number(l_value, 2, 12, 'colour groups');
+      elsif p_key = co_logo_cluster_rounds then
+         l_value := checked_whole_number(l_value, 1, 50, 'rounds');
+      elsif p_key = co_logo_colour_distance then
+         l_value := checked_whole_number(l_value, 0, 60, 'distance points');
+      elsif p_key = co_logo_min_saturation then
+         l_value := checked_whole_number(l_value, 0, 60, 'percent');
+      elsif p_key = co_logo_min_lightness then
+         l_value := checked_whole_number(l_value, 0, 40, 'percent');
+      elsif p_key = co_logo_max_lightness then
+         l_value := checked_whole_number(l_value, 60, 100, 'percent');
+      elsif p_key = co_logo_min_alpha then
+         l_value := checked_whole_number(l_value, 1, 100, 'percent');
+      elsif p_key = co_logo_min_share then
+         l_value := checked_whole_number(l_value, 0, 50, 'percent');
+      elsif p_key = co_logo_saturation_weight then
+         l_value := checked_whole_number(l_value, 0, 100, 'percent');
       elsif p_key = co_sample_alias_prefix then
          l_value := upper(l_value);
          if not regexp_like(l_value, co_alias_prefix_pattern) then

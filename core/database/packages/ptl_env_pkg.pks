@@ -40,6 +40,20 @@ create or replace package ptl_env_pkg is
    co_remove_grace_s       constant varchar2(60 char) := 'REMOVE_START_GRACE_SECONDS';
    co_remove_check_s       constant varchar2(60 char) := 'REMOVE_CHECK_SECONDS';
    co_preview_delay_ms     constant varchar2(60 char) := 'REGISTER_PREVIEW_DELAY_MS';
+   -- theme suggestion from the logo (0022, D-181); shipped defaults, editable
+   co_logo_suggestions       constant varchar2(60 char) := 'LOGO_THEME_SUGGESTIONS';
+   co_logo_min_contrast      constant varchar2(60 char) := 'LOGO_THEME_MIN_CONTRAST';
+   co_logo_max_image_kb      constant varchar2(60 char) := 'LOGO_THEME_MAX_IMAGE_KB';
+   co_logo_sample_px         constant varchar2(60 char) := 'LOGO_THEME_SAMPLE_PX';
+   co_logo_colour_count      constant varchar2(60 char) := 'LOGO_THEME_COLOUR_COUNT';
+   co_logo_cluster_rounds    constant varchar2(60 char) := 'LOGO_THEME_CLUSTER_ROUNDS';
+   co_logo_colour_distance   constant varchar2(60 char) := 'LOGO_THEME_COLOUR_DISTANCE';
+   co_logo_min_saturation    constant varchar2(60 char) := 'LOGO_THEME_MIN_SATURATION_PCT';
+   co_logo_min_lightness     constant varchar2(60 char) := 'LOGO_THEME_MIN_LIGHTNESS_PCT';
+   co_logo_max_lightness     constant varchar2(60 char) := 'LOGO_THEME_MAX_LIGHTNESS_PCT';
+   co_logo_min_alpha         constant varchar2(60 char) := 'LOGO_THEME_MIN_ALPHA_PCT';
+   co_logo_min_share         constant varchar2(60 char) := 'LOGO_THEME_MIN_SHARE_PCT';
+   co_logo_saturation_weight constant varchar2(60 char) := 'LOGO_THEME_SATURATION_WEIGHT_PCT';
    co_robot_owner         constant varchar2(60 char) := 'ROBOT_OWNER';
    co_robot_status        constant varchar2(60 char) := 'ROBOT_STATUS';
    co_robot_prefix        constant varchar2(60 char) := 'ROBOT_ALLOWED_SCHEMA_PREFIX';

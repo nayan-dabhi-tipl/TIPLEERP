@@ -16,7 +16,10 @@ page 77 (
         formAutoComplete: false
     }
     comments {
-        comments: Phase D (D-169). Admin Console page; the App Admin of the selected application (or the Module Admin) sets its default theme; every change goes through ptl_theme_pkg.set_app_theme (scope check).
+        comments: Phase D (D-169). Admin Console page; the App Admin of the selected application (or the Module Admin) sets its logo and default theme; changes go through ptl_theme_pkg, ptl_admin_pkg and ptl_logo_theme_pkg (scope check). Phase 5 (D-181): theme from the logo.
+    }
+    javaScript {
+        fileUrls: #APP_FILES#ptl-logo-theme.1.15.0.min.js
     }
 
     region page-title (
@@ -34,7 +37,7 @@ page 77 (
         source {
             htmlCode:
                 ```html
-                The default theme of your application and whether users may choose their own
+                The logo and the default theme of your application, and whether users may choose their own
                 ```
         }
     )
@@ -86,11 +89,314 @@ page 77 (
         }
     )
 
+    region logo (
+        name: Logo
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+            cssClasses: ptl-card t-Form--stretchInputs
+        }
+    )
+
+    region logo-preview (
+        name: Logo preview
+        type: plSqlDynamicContent
+        layout {
+            sequence: 10
+            parentRegion: @logo
+            slot: subRegions
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_admin_pkg.render_app_logo_preview(p_app_code => :P77_APP_CODE);
+                end;
+                ```
+        }
+    )
+
+    pageItem P77_LOGO (
+        type: fileUpload
+        label {
+            label: Logo (light mode)
+            alignment: left
+        }
+        display {
+            displayAs: blockDropzone
+            dropzoneDesc: PNG, SVG, JPG or WebP up to 500 KB
+        }
+        storage {
+            type: appTempFiles
+            maxFileSize: 500
+        }
+        layout {
+            sequence: 20
+            region: @logo
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+        }
+        help {
+            inlineHelpText: PNG, SVG, JPG or WebP up to 500 KB. Shown on the portal tile and in the application header.
+        }
+    )
+
+    pageItem P77_LOGO_DARK (
+        type: fileUpload
+        label {
+            label: Logo for dark mode (optional)
+            alignment: left
+        }
+        display {
+            displayAs: blockDropzone
+            dropzoneDesc: PNG, SVG, JPG or WebP up to 500 KB
+        }
+        storage {
+            type: appTempFiles
+            maxFileSize: 500
+        }
+        layout {
+            sequence: 30
+            region: @logo
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+        }
+        help {
+            inlineHelpText: Needs a light logo. Without it, the light logo is shown on a white plate in dark mode.
+        }
+    )
+
+    button remove_logo (
+        buttonName: REMOVE_LOGO
+        label: Remove logo
+        layout {
+            sequence: 10
+            region: @logo
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--danger
+            ]
+        }
+        behavior {
+            type: standard
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: Remove the logo of this application (both modes)? The icon is shown instead.
+            style: danger
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: ptl_brand_pkg.get_app_logo_url(p_app_code => :P77_APP_CODE) is not null
+        }
+    )
+
+    button save_logo (
+        buttonName: SAVE_LOGO
+        label: Save logo
+        layout {
+            sequence: 20
+            region: @logo
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    region logo-theme (
+        name: Theme from the logo
+        type: staticContent
+        layout {
+            sequence: 25
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+            cssClasses: ptl-card t-Form--stretchInputs
+        }
+    )
+
+    region logo-theme-note (
+        name: About the suggestion
+        type: staticContent
+        layout {
+            sequence: 10
+            parentRegion: @logo-theme
+            slot: subRegions
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+            cssClasses: ptl-note ptl-lt-note
+        }
+        source {
+            htmlCode:
+                ```html
+                Reads the colours of the logo chosen above, or of the current logo, and suggests themes with a light and a dark version. Apply makes one the default theme of this application; a newly chosen logo is saved with it.
+                ```
+        }
+    )
+
+    region logo-theme-panel (
+        name: Suggested themes
+        type: plSqlDynamicContent
+        layout {
+            sequence: 11
+            parentRegion: @logo-theme
+            slot: subRegions
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_logo_theme_pkg.render_panel(
+                      p_file_item  => 'P77_LOGO',
+                      p_value_item => 'P77_SUGGESTION',
+                      p_logo_url   => ptl_brand_pkg.get_app_logo_url(p_app_code => :P77_APP_CODE),
+                      p_request    => 'APPLY_LOGO_THEME',
+                      p_theme_item => null
+                   );
+                end;
+                ```
+        }
+    )
+
+    pageItem P77_SUGGESTION (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        sessionState {
+            storage: request
+        }
+        layout {
+            sequence: 12
+            region: @logo-theme
+            slot: regionBody
+        }
+    )
+
+    button lt_cancel (
+        buttonName: LT_CANCEL
+        label: Cancel
+        layout {
+            sequence: 80
+            region: @logo-theme
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+            cssClasses: u-hidden
+        }
+        behavior {
+            type: standard
+            action: definedByDynamicAction
+        }
+        advanced {
+            htmlDomId: ptl-lt-cancel
+        }
+    )
+
+    button lt_suggest (
+        buttonName: LT_SUGGEST
+        label: Suggest a theme from the logo
+        layout {
+            sequence: 81
+            region: @logo-theme
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            action: definedByDynamicAction
+        }
+        advanced {
+            htmlDomId: ptl-lt-suggest
+        }
+    )
+
+    button lt_apply (
+        buttonName: LT_APPLY
+        label: Apply theme
+        layout {
+            sequence: 82
+            region: @logo-theme
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+            cssClasses: u-hidden
+        }
+        behavior {
+            type: standard
+            action: definedByDynamicAction
+        }
+        advanced {
+            htmlDomId: ptl-lt-apply
+        }
+    )
+
+    process logo-themes (
+        name: LOGO_THEMES
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_logo_theme_pkg.serve_suggestions(p_colours => apex_application.g_x01);
+                end;
+                ```
+        }
+        execution {
+            sequence: 15
+            point: ajaxCallback
+        }
+    )
+
     region theme (
         name: Theme of the application
         type: staticContent
         layout {
-            sequence: 20
+            sequence: 30
             slot: body
         }
         appearance {
@@ -133,6 +439,7 @@ page 77 (
                 ```sql
                 select v.choice_label as d, v.choice_value as r
                   from ptl_admin_theme_choice_v v
+                 where v.app_code is null or v.app_code = :P77_APP_CODE
                  order by v.display_seq, upper(v.choice_label)
                 ```
             displayNullValue: true
@@ -301,6 +608,98 @@ page 77 (
         }
         serverSideCondition {
             whenButtonPressed: @save
+        }
+    )
+
+    process save-app-logo (
+        name: Save application logo
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   if :P77_LOGO is null and :P77_LOGO_DARK is null and :REQUEST = 'SAVE_LOGO' then
+                      apex_error.add_error(p_message          => 'Choose a logo file first.',
+                                           p_display_location => apex_error.c_inline_in_notification);
+                      return;
+                   end if;
+                   if :P77_LOGO is not null then
+                      ptl_admin_pkg.save_app_logo_upload(
+                         p_app_code     => :P77_APP_CODE,
+                         p_variant_code => ptl_brand_pkg.co_variant_light,
+                         p_upload_name  => :P77_LOGO
+                      );
+                   end if;
+                   if :P77_LOGO_DARK is not null then
+                      ptl_admin_pkg.save_app_logo_upload(
+                         p_app_code     => :P77_APP_CODE,
+                         p_variant_code => ptl_brand_pkg.co_variant_dark,
+                         p_upload_name  => :P77_LOGO_DARK
+                      );
+                   end if;
+                   if :REQUEST = 'SAVE_LOGO' then
+                      apex_application.g_print_success_message := 'Logo saved.';
+                   end if;
+                end;
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: SAVE_LOGO,APPLY_LOGO_THEME
+        }
+    )
+
+    process remove-app-logo (
+        name: Remove application logo
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_admin_pkg.remove_app_logo(
+                      p_app_code     => :P77_APP_CODE,
+                      p_variant_code => ptl_brand_pkg.co_variant_light
+                   );
+                end;
+                ```
+        }
+        execution {
+            sequence: 30
+        }
+        successMessage {
+            successMessage: Logo removed.
+        }
+        serverSideCondition {
+            whenButtonPressed: @remove_logo
+        }
+    )
+
+    process apply-logo-theme (
+        name: Apply the theme from the logo
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_logo_theme_pkg.apply_to_app(
+                      p_app_code    => :P77_APP_CODE,
+                      p_choice_json => :P77_SUGGESTION
+                   );
+                end;
+                ```
+        }
+        execution {
+            sequence: 40
+        }
+        successMessage {
+            successMessage: The theme is now the default theme of the application. Users see it on their next page view.
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: APPLY_LOGO_THEME
         }
     )
 

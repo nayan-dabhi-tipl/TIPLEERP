@@ -235,6 +235,19 @@ robot's `get_config`), `DEFAULT` (shipped default), `ADMIN_SET` (changed on the 
 | `REMOVE_START_GRACE_SECONDS` | PROVISIONING | DEFAULT `5` | yes | time Remove application gives its job to start (1 to 60) |
 | `REMOVE_CHECK_SECONDS` | PROVISIONING | DEFAULT `1` | yes | interval at which Remove application looks whether its job is done (1 to 10) |
 | `REGISTER_PREVIEW_DELAY_MS` | PROVISIONING | DEFAULT `300` | yes | page 32: pause in typing before the preview is refreshed, in milliseconds (100 to 5000) |
+| `LOGO_THEME_SUGGESTIONS` | PROVISIONING, shown as Theme from the logo | DEFAULT `3` | yes | theme from the logo: largest number of suggestions shown (1 to 6) |
+| `LOGO_THEME_MIN_CONTRAST` | PROVISIONING, shown as Theme from the logo | DEFAULT `4.5` | yes | theme from the logo: contrast every text of a suggestion must reach, light and dark (4.5 to 7) |
+| `LOGO_THEME_MAX_IMAGE_KB` | PROVISIONING, shown as Theme from the logo | DEFAULT `500` | yes | theme from the logo: largest file whose colours the browser reads (10 to 10000); the upload limit is the parameter `LOGO_MAX_SIZE_KB` |
+| `LOGO_THEME_SAMPLE_PX` | PROVISIONING, shown as Theme from the logo | DEFAULT `160` | yes | theme from the logo: length of the reduced logo whose pixels are read (32 to 512) |
+| `LOGO_THEME_COLOUR_COUNT` | PROVISIONING, shown as Theme from the logo | DEFAULT `6` | yes | theme from the logo: colour groups the logo is divided into (2 to 12) |
+| `LOGO_THEME_CLUSTER_ROUNDS` | PROVISIONING, shown as Theme from the logo | DEFAULT `12` | yes | theme from the logo: largest number of grouping rounds (1 to 50) |
+| `LOGO_THEME_COLOUR_DISTANCE` | PROVISIONING, shown as Theme from the logo | DEFAULT `18` | yes | theme from the logo: groups closer than this are one colour, CIE Lab (0 to 60) |
+| `LOGO_THEME_MIN_SATURATION_PCT` | PROVISIONING, shown as Theme from the logo | DEFAULT `15` | yes | theme from the logo: less saturated pixels are grey and ignored (0 to 60) |
+| `LOGO_THEME_MIN_LIGHTNESS_PCT` | PROVISIONING, shown as Theme from the logo | DEFAULT `8` | yes | theme from the logo: darker pixels are near black and ignored (0 to 40) |
+| `LOGO_THEME_MAX_LIGHTNESS_PCT` | PROVISIONING, shown as Theme from the logo | DEFAULT `92` | yes | theme from the logo: lighter pixels are near white and ignored (60 to 100) |
+| `LOGO_THEME_MIN_ALPHA_PCT` | PROVISIONING, shown as Theme from the logo | DEFAULT `50` | yes | theme from the logo: more transparent pixels are ignored (1 to 100) |
+| `LOGO_THEME_MIN_SHARE_PCT` | PROVISIONING, shown as Theme from the logo | DEFAULT `2` | yes | theme from the logo: smallest part of the visible logo a colour must cover (0 to 50) |
+| `LOGO_THEME_SATURATION_WEIGHT_PCT` | PROVISIONING, shown as Theme from the logo | DEFAULT `40` | yes | theme from the logo: weight of saturation against area in the ranking (0 to 100) |
 | `ROBOT_OWNER` | ROBOT | DETECTED | no | owner of the robot package the portal may execute |
 | `ROBOT_STATUS` | ROBOT | ROBOT | no | REACHABLE, NOT_INSTALLED or ERROR (with the error text) |
 | `ROBOT_ALLOWED_SCHEMA_PREFIX`, `ROBOT_MAX_QUOTA_MB`, `ROBOT_...` | ROBOT | ROBOT | no | the robot's limits from `get_config` |

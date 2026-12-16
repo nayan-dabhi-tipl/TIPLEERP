@@ -1728,3 +1728,22 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 - ZZ-PULL checked read only: APP_USERS as provisioning wrote it, 13 of 13 grants and synonyms; the failed run left nothing.
 - Applied with the upgrade runner; 0 invalid objects. 1102 not changed. No test; the sync was not run.
 - Files: core/database/packages/ptl_app_install_pkg.pkb, core/tools/portal_apps.py, docs/work-log.md.
+
+## 2026-12-16 - Phase 5: theme suggestion from the logo (D-181)
+
+- Upgrade `0022_logo_theme.sql` (core 1.14.0): `ptl_theme.app_id` and 13 `LOGO_THEME_` keys. New `ptl_logo_theme_pkg`
+  (suggestions, contrast, apply). `ptl_theme_pkg`: `is_available_in` (a theme of one application), `remove_app_theme`, change log
+  and APP_SETTINGS in `set_app_theme`. `ptl_admin_pkg`: the App Admin changes the logo of the own application, written to
+  APP_SETTINGS at once. `ptl_env_pkg`: limits of the new keys; numbers are read with a decimal point in every session.
+- Admin Console (files 1.15.0): new `ptl-logo-theme.js`; card "Theme from the logo" on Branding (10) and App settings (77, which
+  also has the logo now), suggestion in Register application (32); page 10 follows docs/ui-standard.md; an App Admin also
+  sees the theme and logo changes of the own applications in the change log.
+- Found while looking at real suggestions with a read-only query and fixed: a logo without usable colours ended in ORA-06502.
+- Applied with the upgrade runner (client data unchanged; 0 invalid objects); imported 1102 only. No static file of another
+  application changed, so no sync of the repository applications. C-06 allowlist: the column comment of 0022.
+- No test. Screenshots in ~/ptl-screenshots/phase-5/ are of a local mock page (real script, styles and suggestions, no
+  sign-in); the real pages were not opened.
+- Files: core/database/{upgrade/0022_logo_theme.sql,VERSION,baseline/manifest.txt,ddl/views/ptl_admin_{env,theme,theme_choice}_v.sql},
+  core/database/packages/{ptl_logo_theme_pkg,ptl_theme_pkg,ptl_env_pkg}.pk[sb], ptl_{admin,registry}_pkg.pkb, core/assets/,
+  core/apex/ptl-admin/, core/tools/{build_admin_console.py,build-assets.sh,c06_allowlist.txt}, core/docs/admin-guide.md,
+  core/database/admin_setup/README.md, core/database/ptl_table_owner.csv, docs/{decision-log.md,work-log.md}.

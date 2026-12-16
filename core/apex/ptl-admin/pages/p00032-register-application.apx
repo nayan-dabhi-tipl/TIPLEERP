@@ -19,7 +19,10 @@ page 32 (
         comments: Phase 4 (D-170 to D-172). Admin Console page, Module Admin only; the registration is one call of ptl_registry_pkg.register_app (status, App Admin, theme, change log) plus the logos (ptl_admin_pkg).
     }
     javaScript {
-        fileUrls: #APP_FILES#ptl-access.1.14.1.min.js
+        fileUrls: [
+            #APP_FILES#ptl-access.1.15.0.min.js
+            #APP_FILES#ptl-logo-theme.1.15.0.min.js
+        ]
     }
 
     region page-title (
@@ -566,6 +569,130 @@ page 32 (
         }
     )
 
+    region logo-theme-note (
+        name: About the suggestion
+        type: staticContent
+        layout {
+            sequence: 40
+            parentRegion: @look
+            slot: subRegions
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+            cssClasses: ptl-note ptl-lt-note
+        }
+        source {
+            htmlCode:
+                ```html
+                Optional: let the portal suggest a default theme from the colours of the logo chosen above.
+                ```
+        }
+    )
+
+    region logo-theme-panel (
+        name: Suggested themes
+        type: plSqlDynamicContent
+        layout {
+            sequence: 41
+            parentRegion: @look
+            slot: subRegions
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_logo_theme_pkg.render_panel(
+                      p_file_item  => 'P32_LOGO',
+                      p_value_item => 'P32_SUGGESTION',
+                      p_logo_url   => null,
+                      p_request    => null,
+                      p_theme_item => 'P32_THEME'
+                   );
+                end;
+                ```
+        }
+    )
+
+    pageItem P32_SUGGESTION (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        sessionState {
+            storage: request
+        }
+        layout {
+            sequence: 42
+            region: @look
+            slot: regionBody
+        }
+    )
+
+    button lt_cancel (
+        buttonName: LT_CANCEL
+        label: Use no suggestion
+        layout {
+            sequence: 80
+            region: @look
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+            cssClasses: u-hidden
+        }
+        behavior {
+            type: standard
+            action: definedByDynamicAction
+        }
+        advanced {
+            htmlDomId: ptl-lt-cancel
+        }
+    )
+
+    button lt_suggest (
+        buttonName: LT_SUGGEST
+        label: Suggest a theme from the logo
+        layout {
+            sequence: 81
+            region: @look
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            action: definedByDynamicAction
+        }
+        advanced {
+            htmlDomId: ptl-lt-suggest
+        }
+    )
+
+    process logo-themes (
+        name: LOGO_THEMES
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_logo_theme_pkg.serve_suggestions(p_colours => apex_application.g_x01);
+                end;
+                ```
+        }
+        execution {
+            sequence: 15
+            point: ajaxCallback
+        }
+    )
+
     pageItem P32_THEME (
         type: selectList
         label {
@@ -578,6 +705,7 @@ page 32 (
                 ```sql
                 select v.choice_label as d, v.choice_value as r
                   from ptl_admin_theme_choice_v v
+                 where v.app_code is null
                  order by v.display_seq, upper(v.choice_label)
                 ```
             displayNullValue: true
@@ -784,6 +912,12 @@ page 32 (
                          p_app_code     => l_code,
                          p_variant_code => ptl_brand_pkg.co_variant_dark,
                          p_upload_name  => :P32_LOGO_DARK
+                      );
+                   end if;
+                   if :P32_SUGGESTION is not null then
+                      ptl_logo_theme_pkg.apply_to_app(
+                         p_app_code    => l_code,
+                         p_choice_json => :P32_SUGGESTION
                       );
                    end if;
                    :P32_NEW_CODE := l_code;

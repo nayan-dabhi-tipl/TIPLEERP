@@ -305,3 +305,36 @@
    .ptl-health-summary { display: grid; grid-template-columns: 1fr 1fr; }
    .ptl-health-count { min-width: 0; }
 }
+
+/* Phase 5 (D-181): theme suggestion from the logo (ptl-logo-theme.js). A preview box sets the theme variables of its
+   suggestion on itself, so it shows that theme whatever theme the console is in. */
+.ptl-lt-status { margin: 10px 0 0; font-size: .875rem; color: var(--ptl-mute); }
+.ptl-lt-status:empty { display: none; }
+.ptl-lt-status.is-warning { padding: 10px 14px; border: 1px solid var(--ptl-warn); border-radius: 8px; color: var(--ptl-ink); background: color-mix(in srgb, var(--ptl-warn) 14%, var(--ptl-surf)); }
+.ptl-lt-status.is-busy::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 8px; vertical-align: -1px; border: 2px solid var(--ptl-line); border-top-color: var(--ptl-acc); border-radius: 50%; animation: ptl-lt-spin 1s linear infinite; }
+@keyframes ptl-lt-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ptl-lt-status.is-busy::before { animation: none; } }
+.ptl-lt-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; margin-top: 14px; }
+.ptl-lt-cards[hidden] { display: none; }
+.ptl-lt-card { display: flex; flex-direction: column; gap: 10px; min-width: 0; margin: 0; padding: 12px; border: 1px solid var(--ptl-line); border-radius: 10px; background: var(--ptl-surf); color: var(--ptl-ink); cursor: pointer; }
+.ptl-lt-card:hover { border-color: var(--ptl-acc); }
+.ptl-lt-card:has(input:checked) { border-color: var(--ptl-acc); box-shadow: 0 0 0 1px var(--ptl-acc); background: var(--ptl-accbg); }
+.ptl-lt-card:has(input:focus-visible) { outline: 2px solid var(--ptl-acc); outline-offset: 2px; }
+.ptl-lt-head { display: flex; align-items: center; gap: 8px; }
+.ptl-lt-head input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--ptl-acc); }
+.ptl-lt-name { font-weight: 600; overflow-wrap: anywhere; }
+.ptl-lt-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ptl-lt-mode { min-width: 0; }
+.ptl-lt-label, .ptl-lt-contrast { display: block; font-size: 12px; color: var(--ptl-ink); }
+.ptl-lt-label { margin-bottom: 4px; }
+.ptl-lt-view { border: 1px solid var(--ptl-line); border-radius: 8px; overflow: hidden; background: var(--ptl-bg); color: var(--ptl-ink); font-size: 12px; line-height: 1.4; }
+.ptl-lt-hd { padding: 6px 8px; background: var(--ptl-hd); color: var(--ptl-hdink); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ptl-lt-page { padding: 8px; }
+.ptl-lt-surface { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 8px; border: 1px solid var(--ptl-line); border-radius: 6px; background: var(--ptl-surf); }
+.ptl-lt-mute { color: var(--ptl-mute); }
+.ptl-lt-link { color: var(--ptl-acc); text-decoration: underline; }
+.ptl-lt-btn { margin-top: 4px; padding: 3px 10px; border-radius: 4px; background: var(--ptl-btn); color: var(--ptl-btnink); font-weight: 600; }
+.ptl-lt-strip { display: flex; margin-top: 6px; border: 1px solid var(--ptl-line); border-radius: 6px; overflow: hidden; }
+.ptl-lt-swatch { flex: 1; height: 16px; background: var(--ptl-lt-c); }
+.ptl-lt-note { margin: 0; }
+@media (max-width: 640px) { #ptl-lt-apply { order: -1; } }

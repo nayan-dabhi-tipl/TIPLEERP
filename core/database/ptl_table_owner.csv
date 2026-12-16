@@ -28,7 +28,7 @@ ptl_group_role_map,K,planned,,Phase 03e: group to role mapping
 ptl_feature,K,active,,feature switches; THEME_SWITCHER is seeded OFF
 ptl_hook,K,active,,the client's registered hooks (0009, module-v1 STEP 5)
 ptl_change_log,L,active,,who changed what through the Admin Console (0009, module-v1 STEP 5)
-ptl_theme,K,active,theme_name;is_active;display_seq,rows with theme_origin_code CORE are core reference (an upgrade may add or retire them; C-07 compares only CLIENT rows; D-147); CLIENT rows are client configuration
+ptl_theme,K,active,theme_name;is_active;display_seq,rows with theme_origin_code CORE are core reference (an upgrade may add or retire them; C-07 compares only CLIENT rows; D-147); CLIENT rows are client configuration; app_id = the theme of one application (0022 Phase 5 D-181)
 ptl_theme_variant,K,active,logo_plate_code,rows of a CORE theme are core reference (D-147); rows of a CLIENT theme are client configuration
 ptl_theme_variant_token,K,active,token_value,rows of a CORE theme are core reference (an upgrade may correct a value; D-147); rows of a CLIENT theme are client configuration
 ptl_user_theme_pref,K,active,,one global theme choice per user; separate from menu preferences

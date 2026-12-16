@@ -134,6 +134,9 @@ INSTALL	code	ddl/triggers/ptl_app_entry_bi.sql
 INSTALL	code	ddl/jobs/ptl_provision_jobs.sql
 INSTALL	code	packages/ptl_admin_pkg.pks
 INSTALL	code	packages/ptl_admin_pkg.pkb
+# Phase 5 (D-181): theme suggestion from the logo; uses ptl_theme_pkg, ptl_admin_pkg and ptl_env_pkg
+INSTALL	code	packages/ptl_logo_theme_pkg.pks
+INSTALL	code	packages/ptl_logo_theme_pkg.pkb
 # Phase 6 (D-177): the health check (tables of 0019); reads the registry, the robot (ptl_app_install_pkg) and env
 INSTALL	code	ddl/triggers/ptl_health_run_biu.sql
 INSTALL	code	ddl/triggers/ptl_health_finding_biu.sql

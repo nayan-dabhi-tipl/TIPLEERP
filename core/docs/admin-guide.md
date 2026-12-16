@@ -24,6 +24,7 @@ open the record again and repeat your change.
 |---|---|
 | Dashboard | Counts (active applications, menus, users, applications not built yet, changes in the last 7 days), core version, the latest changes and the latest logged errors. |
 | Branding | Company name, short name (1 to 5 letters or digits, shown when there is no logo), logo upload (light mode and an optional dark mode logo), "show the logo on a white plate", header preview in light and dark mode. |
+| App settings | The logo, the default theme and mode of one application, a theme suggested from its logo, and whether users may choose their own theme. Also for the App Admin of the application. |
 | Sign-in page | The layout of the sign-in page of every application (5 layouts, live preview) and the optional background picture of the Hero and Side panel layouts. |
 | Themes | Which themes users may choose; the company default theme and mode (Light, Dark or System); one icon colour for all applications; copy a theme into a client theme. |
 | Theme customizer | Change the 26 colours of a client theme (7 groups), start from a preset, check contrast, Save / Cancel / Reset / Copy CSS. |
@@ -103,6 +104,29 @@ Every application uses the same sign-in page; its layout is chosen here for the 
   - **Copy CSS** copies the CSS variables of the theme to the clipboard (for a designer or a developer).
 - At least one theme must stay allowed, and the company default must be one of the allowed themes.
 - The theme switcher in the portal can be hidden with the feature switch **THEME_SWITCHER**.
+
+## 4a. Theme from the logo
+
+The portal can suggest themes from the colours of a logo. Only a logo file is used, never a website.
+
+| Where | What Apply does |
+|---|---|
+| **Branding**, card Theme from the logo | makes the theme the portal default theme (Module Admin) |
+| **App settings**, card Theme from the logo | makes the theme the default theme of this application (App Admin or Module Admin) |
+| **Register application**, card Look | no Apply: the chosen suggestion is used when you press Register application |
+
+1. Choose a logo file, or use the current logo (choose nothing).
+2. Press **Suggest a theme from the logo**. Each suggestion shows its light and its dark version and the lowest contrast
+   of its texts. A theme whose texts are hard to read is never suggested.
+3. Choose one and press **Apply theme**, or **Cancel**: nothing is changed. A newly chosen logo is saved together with the
+   theme.
+
+- A logo that is only black, white or grey has no usable colours; neutral themes are suggested instead.
+- The theme of an application is offered to the users of that application only, in the theme picker with the other themes.
+  Applying another suggestion replaces it. A user who already chose a theme keeps it.
+- The default mode (Light, Dark, System) does not change.
+- An application with its own schema gets the theme and the logo in its table `APP_SETTINGS` at the same time.
+- Every Apply is in the change log. The limits are in Environment settings, group **Theme from the logo**.
 
 ## 5. Applications
 

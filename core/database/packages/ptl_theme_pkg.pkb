@@ -73,9 +73,6 @@ create or replace package body ptl_theme_pkg is
    e_not_app_admin exception;
    pragma exception_init(e_not_app_admin, -20410);
 
-   -- token code -> #rrggbb of one variant of a custom theme (Phase D, D-168)
-   type t_tokens is table of varchar2(7 char) index by varchar2(30 char);
-
    procedure log_unexpected(
       p_routine in varchar2,
       p_context in varchar2 default null
@@ -200,22 +197,34 @@ create or replace package body ptl_theme_pkg is
                        '[[:space:]]', '')) || ',';
    end allowed_codes;
 
-   function is_available(p_theme_code in ptl_theme.theme_code%type) return varchar2 is
+   function is_available_in(
+      p_theme_code in ptl_theme.theme_code%type,
+      p_app_code   in ptl_app.app_code%type
+   ) return varchar2 is
       l_allowed varchar2(4000 char) := allowed_codes;
       l_count   pls_integer;
    begin
       select count(*)
         into l_count
         from ptl_theme t
+        left join ptl_app a
+          on a.id = t.app_id
        where t.theme_code = upper(p_theme_code)
          and t.is_active = co_yes
-         and (l_allowed = ',' || co_all || ','
-              or instr(l_allowed, ',' || t.theme_code || ',') > 0)
+         and (a.app_code = upper(p_app_code)
+              or (t.app_id is null
+                  and (l_allowed = ',' || co_all || ','
+                       or instr(l_allowed, ',' || t.theme_code || ',') > 0)))
          and 2 = (select count(*)
                     from ptl_theme_variant tv
                    where tv.theme_code = t.theme_code
                      and tv.mode_code in (co_mode_light, co_mode_dark));
       return case when l_count = 1 then co_yes else co_no end;
+   end is_available_in;
+
+   function is_available(p_theme_code in ptl_theme.theme_code%type) return varchar2 is
+   begin
+      return is_available_in(p_theme_code => p_theme_code, p_app_code => null);
    end is_available;
 
    function first_available return ptl_theme.theme_code%type is
@@ -335,7 +344,7 @@ create or replace package body ptl_theme_pkg is
                 on a.id = at.app_id
              where a.app_code = p_app_code
          ) loop
-            if r.theme_code is not null and is_available(r.theme_code) = co_yes then
+            if r.theme_code is not null and is_available_in(r.theme_code, p_app_code) = co_yes then
                p_theme_code := r.theme_code;
             elsif style_name(r.apex_style_code) is not null then
                p_source_code := co_source_apex;
@@ -355,7 +364,7 @@ create or replace package body ptl_theme_pkg is
               from ptl_user_theme_pref up
              where up.user_name = upper(p_user_name)
          ) loop
-            if is_available(u.theme_code) = co_yes then
+            if is_available_in(u.theme_code, p_app_code) = co_yes then
                p_theme_code := u.theme_code;
             end if;
             if u.custom_theme_code is not null and custom_exists(p_user_name, u.custom_theme_code) then
@@ -677,6 +686,15 @@ create or replace package body ptl_theme_pkg is
       end if;
    end emit_tokens;
 
+   procedure write_token_json(
+      p_tokens in t_tokens,
+      p_mode   in varchar2
+   ) is
+      l_css varchar2(1 char);
+   begin
+      emit_tokens(p_tokens => p_tokens, p_mode => p_mode, p_theme_code => null, p_json => true, p_css => l_css);
+   end write_token_json;
+
    function custom_declarations(
       p_user_name  in ptl_user.user_name%type,
       p_theme_code in ptl_user_custom_theme.theme_code%type,
@@ -913,7 +931,7 @@ create or replace package body ptl_theme_pkg is
          raise;
    end custom_theme_tokens_json;
 
-   function swatch_css return varchar2 is
+   function swatch_css(p_app_code in ptl_app.app_code%type) return varchar2 is
       l_css varchar2(32767 char);
    begin
       for t in (
@@ -928,7 +946,7 @@ create or replace package body ptl_theme_pkg is
           where t.is_active = co_yes
           group by t.theme_code
       ) loop
-         if is_available(t.theme_code) = co_yes and regexp_like(t.theme_code, '^[A-Z][A-Z0-9_]*$') then
+         if is_available_in(t.theme_code, p_app_code) = co_yes and regexp_like(t.theme_code, '^[A-Z][A-Z0-9_]*$') then
             l_css := l_css || '.ptl-theme-swatch--' || t.theme_code || '{background:linear-gradient(135deg,'
                || t.header_colour || ' 0 50%,' || t.button_colour || ' 50% 75%,' || t.page_colour || ' 75% 100%);}';
          end if;
@@ -987,14 +1005,16 @@ create or replace package body ptl_theme_pkg is
       end if;
       if l_switcher = co_yes then
          for t in (select t.theme_code from ptl_theme t where t.is_active = co_yes order by t.display_seq) loop
-            if is_available(t.theme_code) = co_yes and regexp_like(t.theme_code, '^[A-Z][A-Z0-9_]*$') then
+            if is_available_in(t.theme_code, p_app_code) = co_yes
+               and regexp_like(t.theme_code, '^[A-Z][A-Z0-9_]*$')
+            then
                dbms_lob.append(l_css, 'html[data-ptl-theme="' || t.theme_code || '"][data-ptl-mode="light"]{'
                   || variant_declarations(t.theme_code, co_mode_light) || '}');
                dbms_lob.append(l_css, 'html[data-ptl-theme="' || t.theme_code || '"][data-ptl-mode="dark"]{'
                   || variant_declarations(t.theme_code, co_mode_dark) || '}');
             end if;
          end loop;
-         dbms_lob.append(l_css, swatch_css);
+         dbms_lob.append(l_css, swatch_css(p_app_code));
       end if;
       return l_css;
    exception
@@ -1043,13 +1063,14 @@ create or replace package body ptl_theme_pkg is
       l_allowed    varchar2(1 char);
       l_json       clob;
       l_enabled    varchar2(1 char) := is_switcher_enabled;
+      l_app_code   ptl_app.app_code%type := current_app_code;
    begin
       apex_json.initialize_clob_output;
       apex_json.open_object;
       apex_json.write('enabled', l_enabled);
       if l_enabled = co_yes then
          resolve_choice(p_user_name       => l_user_name,
-                        p_app_code        => current_app_code,
+                        p_app_code        => l_app_code,
                         p_source_code     => l_source,
                         p_theme_code      => l_theme_code,
                         p_apex_style_code => l_style,
@@ -1081,7 +1102,7 @@ create or replace package body ptl_theme_pkg is
              group by t.theme_code, t.theme_name, t.design_profile_code, t.display_seq
              order by t.display_seq, t.theme_code
          ) loop
-            if is_available(t.theme_code) = co_yes then
+            if is_available_in(t.theme_code, l_app_code) = co_yes then
                apex_json.open_object;
                apex_json.write('code', t.theme_code);
                apex_json.write('name', t.theme_name);
@@ -1194,7 +1215,7 @@ create or replace package body ptl_theme_pkg is
       case l_source_in
          when co_source_ptl then
             l_theme_code := upper(l_code);
-            if l_theme_code is null or is_available(l_theme_code) <> co_yes then
+            if l_theme_code is null or is_available_in(l_theme_code, current_app_code) <> co_yes then
                raise_application_error(co_err_theme_not_available, 'This theme is not available.');
             end if;
          when co_source_apex then
@@ -1258,13 +1279,28 @@ create or replace package body ptl_theme_pkg is
       l_style   ptl_app_theme.apex_style_code%type;
       l_mode    ptl_app_theme.mode_code%type := upper(trim(p_mode_code));
       l_allowed ptl_app_theme.user_choice_allowed%type := upper(trim(p_choice_allowed));
+      l_old_theme  varchar2(200 char) := get_app_theme_value(p_app_code);
+      l_old_mode   ptl_app_theme.mode_code%type := get_app_mode(p_app_code);
+      l_old_choice ptl_app_theme.user_choice_allowed%type := get_app_choice_allowed(p_app_code);
+
+      procedure log_value(p_column in varchar2, p_old in varchar2, p_new in varchar2) is
+      begin
+         ptl_change_pkg.log_change(
+            p_table_name   => 'ptl_app_theme',
+            p_business_key => upper(p_app_code),
+            p_action_code  => ptl_change_pkg.co_action_update,
+            p_column_name  => p_column,
+            p_old_value    => p_old,
+            p_new_value    => p_new
+         );
+      end log_value;
    begin
       if ptl_access_pkg.is_app_admin(ptl_session_pkg.get_user_name, p_app_code) <> co_yes then
          raise_application_error(co_err_not_app_admin,
             'Only the App Admin of this application or the Module Admin can change its theme.');
       end if;
       if p_theme_value is not null then
-         if l_source = co_source_ptl and is_available(l_code) = co_yes then
+         if l_source = co_source_ptl and is_available_in(l_code, p_app_code) = co_yes then
             l_theme := upper(l_code);
          elsif l_source = co_source_apex and style_name(l_code) is not null then
             l_style := l_code;
@@ -1296,6 +1332,11 @@ create or replace package body ptl_theme_pkg is
        when not matched then
          insert (app_id, theme_code, apex_style_code, mode_code, user_choice_allowed)
          values (s.app_id, s.theme_code, s.apex_style_code, s.mode_code, s.user_choice_allowed);
+      log_value('default theme', l_old_theme, get_app_theme_value(p_app_code));
+      log_value('mode_code', l_old_mode, l_mode);
+      log_value('user_choice_allowed', l_old_choice, l_allowed);
+      -- an application with its own schema keeps a copy in APP_SETTINGS (D-175); nothing happens for the others
+      ptl_app_install_pkg.write_settings(p_app_code => p_app_code);
    exception
       when e_theme_not_available or e_mode_invalid or e_not_app_admin then
          raise;
@@ -1303,6 +1344,35 @@ create or replace package body ptl_theme_pkg is
          log_unexpected(p_routine => 'set_app_theme', p_context => p_app_code || ':' || p_theme_value);
          raise;
    end set_app_theme;
+
+   procedure remove_app_theme(p_app_code in ptl_app.app_code%type) is
+      l_theme_code ptl_theme.theme_code%type;
+      l_default    ptl_theme.theme_code%type := default_theme_code;
+   begin
+      select max(t.theme_code)
+        into l_theme_code
+        from ptl_theme t
+        join ptl_app a
+          on a.id = t.app_id
+       where a.app_code = upper(p_app_code);
+      if l_theme_code is null then
+         return;
+      end if;
+      update ptl_user_theme_pref up
+         set up.theme_code = l_default
+       where up.theme_code = l_theme_code;
+      update ptl_app_theme at
+         set at.theme_code = null
+       where at.theme_code = l_theme_code;
+      delete from ptl_theme_design_token dt where dt.theme_code = l_theme_code;
+      delete from ptl_theme_variant_token vt where vt.theme_code = l_theme_code;
+      delete from ptl_theme_variant tv where tv.theme_code = l_theme_code;
+      delete from ptl_theme t where t.theme_code = l_theme_code;
+   exception
+      when others then
+         log_unexpected(p_routine => 'remove_app_theme', p_context => p_app_code);
+         raise;
+   end remove_app_theme;
 
    function get_app_theme_value(p_app_code in ptl_app.app_code%type) return varchar2 is
       l_value varchar2(200 char);

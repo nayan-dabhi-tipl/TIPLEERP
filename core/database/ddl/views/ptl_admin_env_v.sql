@@ -8,14 +8,21 @@ select e.config_key,
        e.config_value,
        e.value_type,
        e.category,
-       case e.category
+       -- the keys of the theme suggestion (D-181) have their own group; they are stored as PROVISIONING
+       case case when e.config_key like 'LOGO\_THEME\_%' escape '\' then 'LOGO_THEME' else e.category end
           when 'ENVIRONMENT'  then 'Database'
           when 'APEX'         then 'APEX'
           when 'PROVISIONING' then 'New applications and health check'
+          when 'LOGO_THEME'   then 'Theme from the logo'
           when 'ROBOT'        then 'Robot (read only)'
        end as category_label,
-       case e.category when 'ENVIRONMENT' then 1 when 'APEX' then 2 when 'PROVISIONING' then 3 else 4 end
-          as category_seq,
+       case
+          when e.config_key like 'LOGO\_THEME\_%' escape '\' then 4
+          when e.category = 'ENVIRONMENT' then 1
+          when e.category = 'APEX' then 2
+          when e.category = 'PROVISIONING' then 3
+          else 5
+       end as category_seq,
        e.source_code,
        case e.source_code
           when 'DETECTED'  then 'Detected'

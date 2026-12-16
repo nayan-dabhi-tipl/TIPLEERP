@@ -15,4 +15,6 @@ select t.theme_code,
                                   where cp.param_code = 'DEFAULT_THEME_CODE') then 'Y' else 'N' end as is_default,
        (select count(*) from ptl_user_theme_pref up where up.theme_code = t.theme_code) as user_count
   from ptl_theme t
- where t.is_active = 'Y';
+ where t.is_active = 'Y'
+   -- the theme of one application (from its logo, D-181) is managed on its App settings page
+   and t.app_id is null;

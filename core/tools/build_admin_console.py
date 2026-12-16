@@ -253,7 +253,7 @@ def refresh_da(reg):
     )''')
 
 
-def branch(seq, page, name='Branch back', when_button=None, items=None):
+def branch(seq, page, name='Branch back', when_button=None, items=None, cond_request=None):
     """items (fix 2b-2): page items the target gets, for example {'P31_APP_CODE': '&P31_APP_CODE.'}; needed for a
     page whose key item is not kept in session state between requests"""
     tgt = f'target: {{\n    page: {page}\n}}'
@@ -264,6 +264,8 @@ def branch(seq, page, name='Branch back', when_button=None, items=None):
            ind(block('behavior', tgt), 4)]
     if when_button:
         out.append(ind(block('serverSideCondition', f'whenButtonPressed: @{when_button}'), 4))
+    elif cond_request:
+        out.append(ind(block('serverSideCondition', f'type: requestIsContainedInValue\nvalue: {cond_request}'), 4))
     out.append(')')
     return '\n'.join(out)
 
@@ -372,12 +374,13 @@ PAGE_AUTH = {1: None, 75: 'ptl-app-admin', 76: 'ptl-app-admin', 77: 'ptl-app-adm
 PAGE_ICON = {1: 'fa-dashboard', 10: 'fa-image', 11: 'fa-sign-in', 20: 'fa-paint-brush', 21: 'fa-palette',
              30: 'fa-cubes', 40: 'fa-bars', 42: 'fa-refresh', 50: 'fa-tags', 60: 'fa-key', 70: 'fa-user',
              31: 'fa-cube', 32: 'fa-plus-circle', 73: 'fa-user-plus', 75: 'fa-users', 77: 'fa-gear', 80: 'fa-sliders', 82: 'fa-server', 84: 'fa-heartbeat', 89: 'fa-flag-o', 85: 'fa-toggle-on', 87: 'fa-plug', 90: 'fa-history'}
-NARROW_PAGES = {31, 32, 73, 75, 77, 89}
-PAGE_SUBTITLE = {31: 'Status, details and logo of one application',
+NARROW_PAGES = {10, 31, 32, 73, 75, 77, 89}
+PAGE_SUBTITLE = {10: 'Company name, logo and a portal theme made from the logo',
+                 31: 'Status, details and logo of one application',
                  32: 'Add a new application to the portal and name its App Admin',
                  73: 'Give one user access to many applications',
                  75: 'Add the users of your application and set their level',
-                 77: 'The default theme of your application and whether users may choose their own',
+                 77: 'The logo and the default theme of your application, and whether users may choose their own',
                  84: 'Applications, APEX applications, schemas and App IDs that need attention; the check changes '
                      'nothing',
                  89: 'Accept one finding of the health check as known, with the reason'}
@@ -486,6 +489,41 @@ def section(rid, name, seq, parent, dom):
     return dom_id(comp, dom)
 
 
+# ---------------------------------------------------------------- theme suggestion from the logo (Phase 5, D-181)
+LOGO_THEME_FILE = f'#APP_FILES#ptl-logo-theme.{AVERSION}.min.js'
+LOGO_FILE = (block('display', 'displayAs: blockDropzone\ndropzoneDesc: PNG, SVG, JPG or WebP up to 500 KB'),
+             block('storage', 'type: appTempFiles\nmaxFileSize: 500'))
+
+
+def logo_theme(p, reg, seq, note, logo_url='null', request=None, theme_item=None):
+    """the components of the suggestion in the card reg: the note, the panel ptl-logo-theme.js fills, the hidden item of the
+    choice, the buttons and the Ajax callback. request: Apply submits the page with it; None (registration): no Apply,
+    the choice is applied with the registration"""
+    out = [with_css(static_region('logo-theme-note', 'About the suggestion', seq, note, slot='regionBody',
+                                  template='@/blank-with-attributes', parent=reg), 'ptl-note ptl-lt-note'),
+           plsql_region('logo-theme-panel', 'Suggested themes', seq + 1,
+                        "begin\n   ptl_logo_theme_pkg.render_panel(\n"
+                        f"      p_file_item  => '{p}LOGO',\n      p_value_item => '{p}SUGGESTION',\n"
+                        f"      p_logo_url   => {logo_url},\n"
+                        f"      p_request    => {chr(39) + request + chr(39) if request else 'null'},\n"
+                        f"      p_theme_item => {chr(39) + theme_item + chr(39) if theme_item else 'null'}\n   );\nend;",
+                        template='@/blank-with-attributes', parent=reg),
+           # set by the script, so not value protected; the server computes and checks the choice again
+           item(p + 'SUGGESTION', 'hidden', None, reg, seq + 2, block('settings', 'valueProtected: false'),
+                block('sessionState', 'storage: request')),
+           with_css(button('lt_cancel', 'Cancel' if request else 'Use no suggestion', reg, 80, slot='close', action='da',
+                           static_id='ptl-lt-cancel'), 'u-hidden'),
+           button('lt_suggest', 'Suggest a theme from the logo', reg, 81, slot='create', action='da',
+                  static_id='ptl-lt-suggest'),
+           process('logo-themes', 'LOGO_THEMES',
+                   "begin\n   ptl_logo_theme_pkg.serve_suggestions(p_colours => apex_application.g_x01);\nend;", 15,
+                   point='ajaxCallback')]
+    if request:
+        out.insert(-1, with_css(button('lt_apply', 'Apply theme', reg, 82, slot='create', hot=True, action='da',
+                                       static_id='ptl-lt-apply'), 'u-hidden'))
+    return out
+
+
 # ------------------------------------------------------------------ pages
 pages = {}  # p09000 (Coming soon) is removed from the copy: the console has no menus of a business application
 CMT = 'module-v1 STEP 5 (D-148). Admin Console page; every change goes through ptl_admin_pkg (validation, change log).'
@@ -527,29 +565,36 @@ pages['p00010-branding.apx'] = page(10, 'Branding', 'BRANDING', 'Branding', [
     plsql_region('preview', 'Header preview (light and dark mode)', 10,
                  "begin\n   ptl_admin_pkg.render_brand_preview(p_logo_url => apex_page.get_url(\n"
                  "      p_request => 'APPLICATION_PROCESS=PTL_BRAND_LOGO', p_plain_url => true));\nend;"),
-    region('company', 'Company', 'staticContent', 20),
-    region('logo', 'Logo', 'staticContent', 30),
-    item(P + 'COMPANY_NAME', 'textField', 'Company name', 'company', 10, required=True, maxlen=40,
+    card('company', 'Company', 20),
+    card('logo', 'Logo', 30),
+    item(P + 'COMPANY_NAME', 'textField', 'Company name', 'company', 10, required=True, maxlen=40, template='@/required-above',
          source=fn_src("ptl_config_pkg.get_text(p_param_code => 'COMPANY_NAME')")),
     item(P + 'SHORT_NAME', 'textField', 'Short name (shown when there is no logo)', 'company', 20, required=True,
-         maxlen=5, source=fn_src("ptl_config_pkg.get_text(p_param_code => 'COMPANY_SHORT_NAME')"),
+         maxlen=5, template='@/required-above', source=fn_src("ptl_config_pkg.get_text(p_param_code => 'COMPANY_SHORT_NAME')"),
          help_text='1 to 5 letters or digits, for example ERP.'),
     switch(P + 'SHOW_ON_PLATE', 'Show the logo on a white plate (for dark headers)', 'company', 30,
            src=block("source", "type: sqlQuerySingleValue\nsqlQuery:" + code("sql", "select json_value(ptl_portal_pkg.get_branding_json, '$.showOnPlate') from dual"))),
     item(P + 'LOGO', 'fileUpload', 'Logo (light mode)', 'logo', 10,
          block('display', 'displayAs: blockDropzone\ndropzoneDesc: PNG, SVG, JPG or WebP up to 500 KB'),
-         block('storage', 'type: appTempFiles\nmaxFileSize: 500'), template='@/optional',
+         block('storage', 'type: appTempFiles\nmaxFileSize: 500'), template='@/optional-above',
          help_text='PNG, SVG, JPG or WebP, at most the size of the parameter LOGO_MAX_SIZE_KB. Shown in the header of every page and on the sign-in page. The real file type is checked; an SVG with scripts, event handlers or external references is refused.'),
     item(P + 'LOGO_DARK', 'fileUpload', 'Logo for dark mode (optional)', 'logo', 20,
          block('display', 'displayAs: blockDropzone\ndropzoneDesc: PNG, SVG, JPG or WebP up to 500 KB'),
-         block('storage', 'type: appTempFiles\nmaxFileSize: 500'), template='@/optional',
+         block('storage', 'type: appTempFiles\nmaxFileSize: 500'), template='@/optional-above',
          help_text='Shown instead of the light logo when the page is in dark mode. Without it, the light logo is shown on a white plate in dark mode. Needs a light logo.'),
-    button('save', 'Save', 'company', 10, slot='next', hot=True),
-    button('upload', 'Upload logo', 'logo', 10, slot='next', hot=True),
-    button('remove_logo', 'Remove logo', 'logo', 20, slot='previous', confirm='Remove the logo (and the dark mode logo)? The short name badge is shown instead.',
+    button('save', 'Save branding', 'company', 10, slot='create', hot=True),
+    button('upload', 'Upload logo', 'logo', 10, slot='create', hot=True),
+    button('remove_logo', 'Remove logo', 'logo', 20, slot='close', confirm='Remove the logo (and the dark mode logo)? The short name badge is shown instead.',
            danger=True, validate=False, cond=cond_expr('ptl_brand_pkg.get_asset_url(ptl_brand_pkg.co_asset_logo) is not null')),
-    button('remove_dark_logo', 'Remove dark mode logo', 'logo', 30, slot='previous', confirm='Remove the dark mode logo? The light logo is shown on a white plate in dark mode.',
+    button('remove_dark_logo', 'Remove dark mode logo', 'logo', 30, slot='close', confirm='Remove the dark mode logo? The light logo is shown on a white plate in dark mode.',
            danger=True, validate=False, cond=cond_expr('ptl_brand_pkg.get_asset_url(ptl_brand_pkg.co_asset_logo_dark) is not null')),
+    # Phase 5 (D-181): the portal default theme from the logo
+    card('logo-theme', 'Theme from the logo', 40),
+    *logo_theme(P, 'logo-theme', 10,
+                'Reads the colours of the logo chosen above, or of the current logo, and suggests portal themes with a '
+                'light and a dark version. Apply makes one the portal default theme; a newly chosen logo is saved with '
+                'it. Users who chose their own theme keep it.',
+                logo_url='ptl_brand_pkg.get_asset_url(ptl_brand_pkg.co_asset_logo)', request='APPLY_LOGO_THEME'),
     process('save-branding', 'Save branding', f"begin\n   ptl_admin_pkg.save_branding(\n      p_company_name  => :{P}COMPANY_NAME,\n"
             f"      p_short_name    => :{P}SHORT_NAME,\n      p_show_on_plate => :{P}SHOW_ON_PLATE\n   );\nend;",
             10, when_button='save', success='Branding saved.'),
@@ -558,6 +603,13 @@ pages['p00010-branding.apx'] = page(10, 'Branding', 'BRANDING', 'Branding', [
             f"   if :{P}LOGO_DARK is not null then\n      ptl_admin_pkg.save_brand_upload(\n"
             f"         p_asset_code  => ptl_brand_pkg.co_asset_logo_dark,\n         p_upload_name => :{P}LOGO_DARK\n      );\n   end if;\nend;",
             20, when_button='upload', success='Logo saved.'),
+    process('apply-logo-theme', 'Apply the theme from the logo',
+            f"begin\n   if :{P}LOGO is not null then\n      ptl_admin_pkg.save_logo_upload(p_upload_name => :{P}LOGO);\n   end if;\n"
+            f"   if :{P}LOGO_DARK is not null then\n      ptl_admin_pkg.save_brand_upload(\n"
+            f"         p_asset_code  => ptl_brand_pkg.co_asset_logo_dark,\n         p_upload_name => :{P}LOGO_DARK\n      );\n   end if;\n"
+            f"   ptl_logo_theme_pkg.apply_to_portal(p_choice_json => :{P}SUGGESTION);\nend;",
+            25, when_request='APPLY_LOGO_THEME',
+            success='The theme is now the portal default. Users see it on their next page view.'),
     process('remove-logo', 'Remove logo',
             "begin\n   ptl_admin_pkg.remove_brand_asset(p_asset_code => ptl_brand_pkg.co_asset_logo_dark);\n"
             "   ptl_admin_pkg.remove_logo;\nend;", 30,
@@ -565,7 +617,9 @@ pages['p00010-branding.apx'] = page(10, 'Branding', 'BRANDING', 'Branding', [
     process('remove-dark-logo', 'Remove dark mode logo',
             "begin\n   ptl_admin_pkg.remove_brand_asset(p_asset_code => ptl_brand_pkg.co_asset_logo_dark);\nend;", 40,
             when_button='remove_dark_logo', success='Dark mode logo removed.'),
-], comment=CMT)
+    branch(10, 'BRANDING', name='Show the saved branding', cond_request='APPLY_LOGO_THEME'),
+], comment=CMT + ' Phase 5 (D-181): theme from the logo.',
+   extra_props=block('javaScript', f'fileUrls: {LOGO_THEME_FILE}'))
 
 # 11 Sign-in page (module-v2b; Phase A D-164): layout of the sign-in page of every application and one card per layout
 # with the thumbnail of its own background picture; the picture is changed in the dialog page 12
@@ -1412,19 +1466,48 @@ P = 'P77_'
 def APP_THEME_SRC(fn):
     return block('source', f'type: expression\nplsqlExpression: ptl_theme_pkg.{fn}(p_app_code => :P77_APP_CODE)'
                            '\nused: always')
+SAVE_APP_LOGO = (
+    f"begin\n   if :{P}LOGO is null and :{P}LOGO_DARK is null and :REQUEST = 'SAVE_LOGO' then\n"
+    "      apex_error.add_error(p_message          => 'Choose a logo file first.',\n"
+    "                           p_display_location => apex_error.c_inline_in_notification);\n      return;\n   end if;\n"
+    f"   if :{P}LOGO is not null then\n      ptl_admin_pkg.save_app_logo_upload(\n         p_app_code     => :{P}APP_CODE,\n"
+    f"         p_variant_code => ptl_brand_pkg.co_variant_light,\n         p_upload_name  => :{P}LOGO\n      );\n   end if;\n"
+    f"   if :{P}LOGO_DARK is not null then\n      ptl_admin_pkg.save_app_logo_upload(\n         p_app_code     => :{P}APP_CODE,\n"
+    f"         p_variant_code => ptl_brand_pkg.co_variant_dark,\n         p_upload_name  => :{P}LOGO_DARK\n      );\n   end if;\n"
+    "   if :REQUEST = 'SAVE_LOGO' then\n      apex_application.g_print_success_message := 'Logo saved.';\n   end if;\nend;")
 pages['p00077-app-settings.apx'] = page(77, 'App settings', 'APP-SETTINGS', 'App settings', [
     card('pick', 'Application', 10),
     item(P + 'APP_CODE', 'selectList', 'Application', 'pick', 10,
          block('settings', 'pageActionOnSelection: submitPage\nexecuteValidations: false'), lov_sql(MY_APPS),
          template='@/optional-above'),
-    card('theme', 'Theme of the application', 20),
+    # Phase 5 (D-181): the logo (also for the App Admin) and the theme suggested from it
+    card('logo', 'Logo', 20),
+    plsql_region('logo-preview', 'Logo preview', 10,
+                 f"begin\n   ptl_admin_pkg.render_app_logo_preview(p_app_code => :{P}APP_CODE);\nend;",
+                 template='@/blank-with-attributes', parent='logo'),
+    item(P + 'LOGO', 'fileUpload', 'Logo (light mode)', 'logo', 20, *LOGO_FILE, template='@/optional-above',
+         help_text='PNG, SVG, JPG or WebP up to 500 KB. Shown on the portal tile and in the application header.'),
+    item(P + 'LOGO_DARK', 'fileUpload', 'Logo for dark mode (optional)', 'logo', 30, *LOGO_FILE,
+         template='@/optional-above',
+         help_text='Needs a light logo. Without it, the light logo is shown on a white plate in dark mode.'),
+    button('remove_logo', 'Remove logo', 'logo', 10, slot='close', danger=True, validate=False,
+           confirm='Remove the logo of this application (both modes)? The icon is shown instead.',
+           cond=cond_expr(f'ptl_brand_pkg.get_app_logo_url(p_app_code => :{P}APP_CODE) is not null')),
+    button('save_logo', 'Save logo', 'logo', 20, slot='create', hot=True),
+    card('logo-theme', 'Theme from the logo', 25),
+    *logo_theme(P, 'logo-theme', 10,
+                'Reads the colours of the logo chosen above, or of the current logo, and suggests themes with a light '
+                'and a dark version. Apply makes one the default theme of this application; a newly chosen logo is '
+                'saved with it.',
+                logo_url=f'ptl_brand_pkg.get_app_logo_url(p_app_code => :{P}APP_CODE)', request='APPLY_LOGO_THEME'),
+    card('theme', 'Theme of the application', 30),
     with_css(static_region('order', 'How the theme is chosen', 5,
                            'A user sees their own theme when this application lets them choose; otherwise the theme '
                            'set here; when nothing is set here, the portal default.',
                            slot='regionBody', template='@/blank-with-attributes', parent='theme'), 'ptl-note'),
     item(P + 'THEME', 'selectList', 'Default theme', 'theme', 10,
          lov_sql('select v.choice_label as d, v.choice_value as r\n  from ptl_admin_theme_choice_v v\n'
-                 ' order by v.display_seq, upper(v.choice_label)', 'Portal default'),
+                 ' where v.app_code is null or v.app_code = :P77_APP_CODE\n order by v.display_seq, upper(v.choice_label)', 'Portal default'),
          template='@/optional-above', source=APP_THEME_SRC('get_app_theme_value'),
          help_text='A TIPL theme or an APEX style. An APEX style sets its own mode.'),
     item(P + 'MODE', 'selectList', 'Default mode', 'theme', 20,
@@ -1445,9 +1528,21 @@ pages['p00077-app-settings.apx'] = page(77, 'App settings', 'APP-SETTINGS', 'App
             f"      p_app_code       => :{P}APP_CODE,\n      p_theme_value    => :{P}THEME,\n"
             f"      p_mode_code      => :{P}MODE,\n      p_choice_allowed => :{P}CHOICE\n   );\nend;",
             10, when_button='save', success='Settings saved. Users see them on their next page view.'),
+    process('save-app-logo', 'Save application logo', SAVE_APP_LOGO, 20, when_request='SAVE_LOGO,APPLY_LOGO_THEME'),
+    process('remove-app-logo', 'Remove application logo',
+            f"begin\n   ptl_admin_pkg.remove_app_logo(\n      p_app_code     => :{P}APP_CODE,\n"
+            f"      p_variant_code => ptl_brand_pkg.co_variant_light\n   );\nend;",
+            30, when_button='remove_logo', success='Logo removed.'),
+    process('apply-logo-theme', 'Apply the theme from the logo',
+            f"begin\n   ptl_logo_theme_pkg.apply_to_app(\n      p_app_code    => :{P}APP_CODE,\n"
+            f"      p_choice_json => :{P}SUGGESTION\n   );\nend;",
+            40, when_request='APPLY_LOGO_THEME',
+            success='The theme is now the default theme of the application. Users see it on their next page view.'),
     branch(10, 'APP-SETTINGS', name='Back to the same application'),
 ], comment='Phase D (D-169). Admin Console page; the App Admin of the selected application (or the Module Admin) sets '
-           'its default theme; every change goes through ptl_theme_pkg.set_app_theme (scope check).')
+           'its logo and default theme; changes go through ptl_theme_pkg, ptl_admin_pkg and ptl_logo_theme_pkg (scope '
+           'check). Phase 5 (D-181): theme from the logo.',
+   extra_props=block('javaScript', f'fileUrls: {LOGO_THEME_FILE}'))
 
 # 76 App user (dialog): change the level or remove the direct access
 P = 'P76_'
@@ -1674,9 +1769,9 @@ pages['p00090-change-log.apx'] = page(90, 'Change log', 'CHANGE-LOG', 'Change lo
        'select c.change_id, c.changed_at, c.changed_by, c.source_code, c.table_name, c.business_key, c.action_code,\n'
        '       c.column_name, c.old_value, c.new_value\n  from ptl_admin_change_v c\n'
        ' where ptl_access_pkg.is_module_admin(p_user_name => ptl_session_pkg.get_user_name) = \'Y\'\n'
-       '    or (c.table_name = \'ptl_app_user\'\n'
+       '    or (c.table_name in (\'ptl_app_user\', \'ptl_app_theme\', \'ptl_app_logo\')\n'
        '        and ptl_access_pkg.is_app_admin(p_user_name => ptl_session_pkg.get_user_name,\n'
-       '                                        p_app_code  => substr(c.business_key, 1, instr(c.business_key, \'/\') - 1)) = \'Y\')',
+       '                                        p_app_code  => regexp_substr(c.business_key, \'^[^/]+\')) = \'Y\')',
        [('CHANGE_ID', 'No.', 'text'), ('CHANGED_AT', 'When', 'text'), ('CHANGED_BY', 'Who', 'text'),
         ('SOURCE_CODE', 'Source', 'text'), ('TABLE_NAME', 'Table', 'text'), ('BUSINESS_KEY', 'Record', 'text'),
         ('ACTION_CODE', 'Action', 'text'), ('COLUMN_NAME', 'Column', 'text'), ('OLD_VALUE', 'Old value', 'text'),
@@ -1746,9 +1841,13 @@ pages['p00032-register-application.apx'] = page(32, 'Register application', 'REG
          help_text='PNG, SVG, JPG or WebP up to 500 KB. Without a logo the icon is shown.'),
     item(P + 'LOGO_DARK', 'fileUpload', 'Logo for dark mode', 'look', 20, *LOGO_BLOCKS, template='@/optional-above',
          help_text='Needs a light logo.'),
+    # Phase 5 (D-181): optional, the suggestion chosen here is applied with the registration
+    *logo_theme(P, 'look', 40,
+                'Optional: let the portal suggest a default theme from the colours of the logo chosen above.',
+                theme_item=P + 'THEME'),
     item(P + 'THEME', 'selectList', 'Default theme', 'look', 30,
          lov_sql('select v.choice_label as d, v.choice_value as r\n  from ptl_admin_theme_choice_v v\n'
-                 ' order by v.display_seq, upper(v.choice_label)', 'Portal default'),
+                 ' where v.app_code is null\n order by v.display_seq, upper(v.choice_label)', 'Portal default'),
          template='@/optional-above', help_text='The App Admin can change it later in App settings.'),
     card('gets', 'What the new app gets', 50),
     plsql_region('gets-list', 'What the new app gets list', 10, "begin\n   ptl_registry_pkg.render_checklist;\nend;",
@@ -1782,6 +1881,8 @@ pages['p00032-register-application.apx'] = page(32, 'Register application', 'REG
             f"         p_variant_code => ptl_brand_pkg.co_variant_light,\n         p_upload_name  => :{P}LOGO\n      );\n   end if;\n"
             f"   if :{P}LOGO_DARK is not null then\n      ptl_admin_pkg.save_app_logo_upload(\n         p_app_code     => l_code,\n"
             f"         p_variant_code => ptl_brand_pkg.co_variant_dark,\n         p_upload_name  => :{P}LOGO_DARK\n      );\n   end if;\n"
+            f"   if :{P}SUGGESTION is not null then\n      ptl_logo_theme_pkg.apply_to_app(\n         p_app_code    => l_code,\n"
+            f"         p_choice_json => :{P}SUGGESTION\n      );\n   end if;\n"
             f"   :{P}NEW_CODE := l_code;\n"
             "   apex_application.g_print_success_message := ptl_registry_pkg.next_step_message(p_app_code => l_code);\nend;",
             20, when_button='register'),
@@ -1803,7 +1904,7 @@ pages['p00032-register-application.apx'] = page(32, 'Register application', 'REG
               + f'\nitemsToReturn: {P}ADMIN_PASSWORD'))]),
 ], comment='Phase 4 (D-170 to D-172). Admin Console page, Module Admin only; the registration is one call of '
            'ptl_registry_pkg.register_app (status, App Admin, theme, change log) plus the logos (ptl_admin_pkg).',
-   extra_props=ACCESS_JS)
+   extra_props=block('javaScript', f'fileUrls: [\n    #APP_FILES#ptl-access.{AVERSION}.min.js\n    {LOGO_THEME_FILE}\n]'))
 
 # 34 Remove application (Phase 7 step 2b, D-175): Module Admin only, for an application that never went live
 # (ptl_registry_pkg.can_remove). The name must be typed exactly; ptl_registry_pkg.remove_app removes the APEX
@@ -2070,7 +2171,8 @@ def main():
     sf = (DST / 'shared-components/static-files.apx').read_text()
     sf = re.sub(r'file "ptl-shell\.[^"]*" \(.*?\n\)\n\n?', '', sf, flags=re.S)
     for f, mime in ((f'ptl-admin.{AVERSION}.min.css', 'text/css'), (f'ptl-admin.{AVERSION}.min.js', 'application/javascript'),
-                    (f'ptl-access.{AVERSION}.min.js', 'application/javascript')):
+                    (f'ptl-access.{AVERSION}.min.js', 'application/javascript'),
+                    (f'ptl-logo-theme.{AVERSION}.min.js', 'application/javascript')):
         sf += f'\nfile "{f}" (\n    mimeType: {mime}\n    charSet: utf-8\n)\n'
     (DST / 'shared-components/static-files.apx').write_text(sf)
     print('generated', len(pages), 'pages into', DST)

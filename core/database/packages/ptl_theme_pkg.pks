@@ -12,6 +12,12 @@ create or replace package ptl_theme_pkg is
 
    -- Y when the theme is active and allowed for users
    function is_available(p_theme_code in ptl_theme.theme_code%type) return varchar2;
+   -- the same inside an application: also Y for the theme that belongs to it (ptl_theme.app_id, the theme from its logo,
+   -- D-181), which no other application offers; p_app_code null = is_available
+   function is_available_in(
+      p_theme_code in ptl_theme.theme_code%type,
+      p_app_code   in ptl_app.app_code%type
+   ) return varchar2;
 
    -- the theme and mode in effect for a user (null user: the sign-in page, company default)
    procedure resolve(
@@ -107,6 +113,27 @@ create or replace package ptl_theme_pkg is
       p_page_hex   in varchar2
    ) return clob;
 
+   -- the parts ptl_logo_theme_pkg builds its suggestions from (D-181): the values of a variant by token code
+   -- (ptl_theme_token), made from four colours; a mix of two colours (p_weight = the part of the first, 0 to 1); the
+   -- values as members of the open apex_json object, by css variable
+   type t_tokens is table of varchar2(7 char) index by varchar2(30 char);
+   function custom_tokens(
+      p_header in varchar2,
+      p_accent in varchar2,
+      p_button in varchar2,
+      p_page   in varchar2,
+      p_mode   in varchar2
+   ) return t_tokens;
+   function mix_hex(
+      p_first  in varchar2,
+      p_second in varchar2,
+      p_weight in number
+   ) return varchar2;
+   procedure write_token_json(
+      p_tokens in t_tokens,
+      p_mode   in varchar2
+   );
+
    -- creates (p_theme_code null) or changes a theme of the signed-in user; returns its code (MY_01 .. MY_10)
    function save_custom_theme(
       p_theme_code in ptl_user_custom_theme.theme_code%type,
@@ -143,13 +170,17 @@ create or replace package ptl_theme_pkg is
 
    -- ---------------------------------------------------------------- application default (D-169)
    -- p_theme_value: null (portal default), 'PTL:<theme code>' or 'APEX:<style static id>'; p_mode_code null (portal
-   -- default), LIGHT, DARK or SYSTEM; p_choice_allowed Y or N. App Admin of the application or Module Admin.
+   -- default), LIGHT, DARK or SYSTEM; p_choice_allowed Y or N. App Admin of the application or Module Admin. Every
+   -- change is in the change log; an application with its own schema gets it in APP_SETTINGS at once (D-181).
    procedure set_app_theme(
       p_app_code       in ptl_app.app_code%type,
       p_theme_value    in varchar2,
       p_mode_code      in ptl_app_theme.mode_code%type,
       p_choice_allowed in ptl_app_theme.user_choice_allowed%type
    );
+   -- deletes the theme that belongs to the application (ptl_theme.app_id) before the application is removed; a user who
+   -- had chosen it gets the portal default theme
+   procedure remove_app_theme(p_app_code in ptl_app.app_code%type);
    -- the stored values for the App settings page (theme value as above, Y/N with the portal setting filled in)
    function get_app_theme_value(p_app_code in ptl_app.app_code%type) return varchar2;
    function get_app_mode(p_app_code in ptl_app.app_code%type) return varchar2;

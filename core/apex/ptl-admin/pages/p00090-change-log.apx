@@ -51,9 +51,9 @@ page 90 (
                        c.column_name, c.old_value, c.new_value
                   from ptl_admin_change_v c
                  where ptl_access_pkg.is_module_admin(p_user_name => ptl_session_pkg.get_user_name) = 'Y'
-                    or (c.table_name = 'ptl_app_user'
+                    or (c.table_name in ('ptl_app_user', 'ptl_app_theme', 'ptl_app_logo')
                         and ptl_access_pkg.is_app_admin(p_user_name => ptl_session_pkg.get_user_name,
-                                                        p_app_code  => substr(c.business_key, 1, instr(c.business_key, '/') - 1)) = 'Y')
+                                                        p_app_code  => regexp_substr(c.business_key, '^[^/]+')) = 'Y')
                 ```
         }
         pagination {

@@ -1262,6 +1262,7 @@ create or replace package body ptl_registry_pkg is
       delete from ptl_role_app r where r.app_id = l_id;
       delete from ptl_app_user u where u.app_id = l_id;
       delete from ptl_app_theme t where t.app_id = l_id;
+      ptl_theme_pkg.remove_app_theme(p_app_code => l_code);
       delete from ptl_app_logo g where g.app_code = l_code;
       delete from ptl_menu m where m.app_id = l_id;
       delete from ptl_app a where a.id = l_id;

@@ -5,6 +5,7 @@ page 10 (
     appearance {
         pageTemplate: @/standard
         templateOptions: #DEFAULT#
+        cssClasses: ptl-page-narrow
     }
     navigation {
         cursorFocus: doNotFocusCursor
@@ -15,7 +16,10 @@ page 10 (
         formAutoComplete: false
     }
     comments {
-        comments: module-v1 STEP 5 (D-148). Admin Console page; every change goes through ptl_admin_pkg (validation, change log).
+        comments: module-v1 STEP 5 (D-148). Admin Console page; every change goes through ptl_admin_pkg (validation, change log). Phase 5 (D-181): theme from the logo.
+    }
+    javaScript {
+        fileUrls: #APP_FILES#ptl-logo-theme.1.15.0.min.js
     }
 
     region page-title (
@@ -29,6 +33,12 @@ page 10 (
             template: @/hero
             icon: fa-image
             templateOptions: #DEFAULT#
+        }
+        source {
+            htmlCode:
+                ```html
+                Company name, logo and a portal theme made from the logo
+                ```
         }
     )
 
@@ -64,6 +74,7 @@ page 10 (
         appearance {
             template: @/standard
             templateOptions: #DEFAULT#
+            cssClasses: ptl-card t-Form--stretchInputs
         }
     )
 
@@ -77,6 +88,7 @@ page 10 (
         appearance {
             template: @/standard
             templateOptions: #DEFAULT#
+            cssClasses: ptl-card t-Form--stretchInputs
         }
     )
 
@@ -92,7 +104,7 @@ page 10 (
             slot: regionBody
         }
         appearance {
-            template: @/required-floating
+            template: @/required-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -117,7 +129,7 @@ page 10 (
             slot: regionBody
         }
         appearance {
-            template: @/required-floating
+            template: @/required-above
             templateOptions: #DEFAULT#
         }
         validation {
@@ -184,7 +196,7 @@ page 10 (
             slot: regionBody
         }
         appearance {
-            template: @/optional
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         help {
@@ -212,7 +224,7 @@ page 10 (
             slot: regionBody
         }
         appearance {
-            template: @/optional
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
         help {
@@ -222,11 +234,11 @@ page 10 (
 
     button save (
         buttonName: SAVE
-        label: Save
+        label: Save branding
         layout {
             sequence: 10
             region: @company
-            slot: next
+            slot: create
         }
         appearance {
             buttonTemplate: @/text
@@ -245,7 +257,7 @@ page 10 (
         layout {
             sequence: 10
             region: @logo
-            slot: next
+            slot: create
         }
         appearance {
             buttonTemplate: @/text
@@ -264,7 +276,7 @@ page 10 (
         layout {
             sequence: 20
             region: @logo
-            slot: previous
+            slot: close
         }
         appearance {
             buttonTemplate: @/text
@@ -295,7 +307,7 @@ page 10 (
         layout {
             sequence: 30
             region: @logo
-            slot: previous
+            slot: close
         }
         appearance {
             buttonTemplate: @/text
@@ -317,6 +329,167 @@ page 10 (
         serverSideCondition {
             type: expression
             plsqlExpression: ptl_brand_pkg.get_asset_url(ptl_brand_pkg.co_asset_logo_dark) is not null
+        }
+    )
+
+    region logo-theme (
+        name: Theme from the logo
+        type: staticContent
+        layout {
+            sequence: 40
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+            cssClasses: ptl-card t-Form--stretchInputs
+        }
+    )
+
+    region logo-theme-note (
+        name: About the suggestion
+        type: staticContent
+        layout {
+            sequence: 10
+            parentRegion: @logo-theme
+            slot: subRegions
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+            cssClasses: ptl-note ptl-lt-note
+        }
+        source {
+            htmlCode:
+                ```html
+                Reads the colours of the logo chosen above, or of the current logo, and suggests portal themes with a light and a dark version. Apply makes one the portal default theme; a newly chosen logo is saved with it. Users who chose their own theme keep it.
+                ```
+        }
+    )
+
+    region logo-theme-panel (
+        name: Suggested themes
+        type: plSqlDynamicContent
+        layout {
+            sequence: 11
+            parentRegion: @logo-theme
+            slot: subRegions
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_logo_theme_pkg.render_panel(
+                      p_file_item  => 'P10_LOGO',
+                      p_value_item => 'P10_SUGGESTION',
+                      p_logo_url   => ptl_brand_pkg.get_asset_url(ptl_brand_pkg.co_asset_logo),
+                      p_request    => 'APPLY_LOGO_THEME',
+                      p_theme_item => null
+                   );
+                end;
+                ```
+        }
+    )
+
+    pageItem P10_SUGGESTION (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        sessionState {
+            storage: request
+        }
+        layout {
+            sequence: 12
+            region: @logo-theme
+            slot: regionBody
+        }
+    )
+
+    button lt_cancel (
+        buttonName: LT_CANCEL
+        label: Cancel
+        layout {
+            sequence: 80
+            region: @logo-theme
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+            cssClasses: u-hidden
+        }
+        behavior {
+            type: standard
+            action: definedByDynamicAction
+        }
+        advanced {
+            htmlDomId: ptl-lt-cancel
+        }
+    )
+
+    button lt_suggest (
+        buttonName: LT_SUGGEST
+        label: Suggest a theme from the logo
+        layout {
+            sequence: 81
+            region: @logo-theme
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            action: definedByDynamicAction
+        }
+        advanced {
+            htmlDomId: ptl-lt-suggest
+        }
+    )
+
+    button lt_apply (
+        buttonName: LT_APPLY
+        label: Apply theme
+        layout {
+            sequence: 82
+            region: @logo-theme
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+            cssClasses: u-hidden
+        }
+        behavior {
+            type: standard
+            action: definedByDynamicAction
+        }
+        advanced {
+            htmlDomId: ptl-lt-apply
+        }
+    )
+
+    process logo-themes (
+        name: LOGO_THEMES
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_logo_theme_pkg.serve_suggestions(p_colours => apex_application.g_x01);
+                end;
+                ```
+        }
+        execution {
+            sequence: 15
+            point: ajaxCallback
         }
     )
 
@@ -376,6 +549,38 @@ page 10 (
         }
     )
 
+    process apply-logo-theme (
+        name: Apply the theme from the logo
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   if :P10_LOGO is not null then
+                      ptl_admin_pkg.save_logo_upload(p_upload_name => :P10_LOGO);
+                   end if;
+                   if :P10_LOGO_DARK is not null then
+                      ptl_admin_pkg.save_brand_upload(
+                         p_asset_code  => ptl_brand_pkg.co_asset_logo_dark,
+                         p_upload_name => :P10_LOGO_DARK
+                      );
+                   end if;
+                   ptl_logo_theme_pkg.apply_to_portal(p_choice_json => :P10_SUGGESTION);
+                end;
+                ```
+        }
+        execution {
+            sequence: 25
+        }
+        successMessage {
+            successMessage: The theme is now the portal default. Users see it on their next page view.
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: APPLY_LOGO_THEME
+        }
+    )
+
     process remove-logo (
         name: Remove logo
         type: executeCode
@@ -418,6 +623,22 @@ page 10 (
         }
         serverSideCondition {
             whenButtonPressed: @remove_dark_logo
+        }
+    )
+
+    branch (
+        name: Show the saved branding
+        execution {
+            sequence: 10
+        }
+        behavior {
+            target: {
+                page: BRANDING
+            }
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: APPLY_LOGO_THEME
         }
     )
 

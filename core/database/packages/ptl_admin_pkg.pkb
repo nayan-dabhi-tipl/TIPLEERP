@@ -298,6 +298,16 @@ create or replace package body ptl_admin_pkg is
       end if;
    end assert_admin;
 
+   -- the logo of an application is also the App Admin's (App settings, D-181)
+   procedure assert_app_admin(p_app_code in varchar2) is
+   begin
+      if ptl_access_pkg.is_app_admin(p_user_name => ptl_session_pkg.find_user_name, p_app_code => p_app_code) = co_no
+      then
+         raise_application_error(co_err_not_admin,
+            'Only the App Admin of this application or the Module Admin may change its logo.');
+      end if;
+   end assert_app_admin;
+
    -- ---------------------------------------------------------------- 5a branding
    procedure save_branding(
       p_company_name  in ptl_config_param.param_value%type,
@@ -649,7 +659,7 @@ create or replace package body ptl_admin_pkg is
       l_height    number;
       l_old_file  ptl_app_logo.file_name%type;
    begin
-      assert_admin;
+      assert_app_admin(p_app_code);
       check_app_logo_target(l_code, l_variant);
       if l_variant = ptl_brand_pkg.co_variant_dark then
          select count(*) into l_width from ptl_app_logo al
@@ -690,6 +700,8 @@ create or replace package body ptl_admin_pkg is
          log_update('ptl_app_logo', app_logo_key(l_code, l_variant), 'content', null,
                     co_file_marker || ' ' || l_mime_type || ' ' || l_width || 'x' || l_height);
       end if;
+      -- an application with its own schema keeps a copy of its logo in APP_SETTINGS (D-175, D-181)
+      ptl_app_install_pkg.write_settings(p_app_code => l_code);
    exception
       when e_not_admin or e_invalid_value or e_not_found then
          raise;
@@ -705,7 +717,7 @@ create or replace package body ptl_admin_pkg is
       l_code     ptl_app_logo.app_code%type := upper(p_app_code);
       l_variant  ptl_app_logo.variant_code%type := upper(p_variant_code);
    begin
-      assert_admin;
+      assert_app_admin(p_app_code);
       check_app_logo_target(l_code, l_variant);
       -- removing the light logo removes the dark one too (a dark logo alone is never shown)
       for r in (
@@ -718,6 +730,7 @@ create or replace package body ptl_admin_pkg is
          delete from ptl_app_logo al where al.app_code = l_code and al.variant_code = r.variant_code;
          log_delete('ptl_app_logo', app_logo_key(l_code, r.variant_code), r.file_name);
       end loop;
+      ptl_app_install_pkg.write_settings(p_app_code => l_code);
    exception
       when e_not_admin or e_invalid_value or e_not_found then
          raise;
@@ -748,6 +761,7 @@ create or replace package body ptl_admin_pkg is
            into l_list
            from ptl_theme t
           where t.is_active = co_yes
+            and t.app_id is null
             and 2 = (select count(*) from ptl_theme_variant tv where tv.theme_code = t.theme_code);
          return l_list;
       end if;
@@ -765,7 +779,8 @@ create or replace package body ptl_admin_pkg is
       l_count   pls_integer;
    begin
       assert_admin;
-      select count(*) into l_count from ptl_theme t where t.theme_code = l_code and t.is_active = co_yes;
+      select count(*) into l_count from ptl_theme t
+       where t.theme_code = l_code and t.is_active = co_yes and t.app_id is null;
       if l_count = 0 then
          refuse('Theme ' || l_code || ' does not exist or is retired.');
       end if;
@@ -776,6 +791,7 @@ create or replace package body ptl_admin_pkg is
         into l_new
         from ptl_theme t
        where t.is_active = co_yes
+         and t.app_id is null
          and ((instr(',' || l_current || ',', ',' || t.theme_code || ',') > 0 and t.theme_code <> l_code)
               or (t.theme_code = l_code and l_allowed = co_yes));
       if l_new is null then
@@ -1066,6 +1082,7 @@ create or replace package body ptl_admin_pkg is
         into l_list
         from ptl_theme t
        where t.is_active = co_yes
+         and t.app_id is null
          and instr(co_sep || upper(p_theme_codes) || co_sep, co_sep || t.theme_code || co_sep) > 0;
       if l_list is null then
          refuse('At least one theme must stay available to users.');
