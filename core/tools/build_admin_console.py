@@ -1130,8 +1130,8 @@ pages['p00040-menus.apx'] = page(40, 'Menus', 'MENUS', 'Menus', [
     card('filter', 'Application', 5, css='ptl-filter ptl-notitle'),
     item(P + 'APP', 'selectList', 'Application', 'filter', 10,
          lov_sql('select v.app_name || \' (\' || v.app_code || \')\' as d, v.app_code as r\n  from ptl_admin_app_v v\n order by v.display_seq'),
-         block('advanced', 'warnOnUnsavedChanges: ignore')),
-    button('show', 'Show', 'filter', 10),
+         block('advanced', 'warnOnUnsavedChanges: ignore') + '\n'
+         + block('settings', 'pageActionOnSelection: submitPage\nexecuteValidations: false')),
     ir('menus', 'Menus', 10,
        'select v.app_code, v.menu_code, v.menu_name, v.category_name, v.apex_page_alias, v.page_status, v.icon_class,\n'
        '       v.display_seq, case v.is_active when \'Y\' then \'Active\' else \'Inactive\' end as status_text\n'
@@ -1147,6 +1147,11 @@ pages['p00040-menus.apx'] = page(40, 'Menus', 'MENUS', 'Menus', [
            cond=cond_item_null('P40_APP', null=False), action='redirect', target_page=41),
     button('sync', 'Sync from APEX', 'menus', 20, slot='rightOfInteractiveReportSearchBar',
            cond=cond_item_null('P40_APP', null=False), action='redirect', target_page=42),
+    # Phase 11: the page opens with the menus of the first application in use instead of an empty list
+    process('default-app', 'Default application',
+            "begin\n   if :P40_APP is null then\n"
+            "      select max(v.app_code) keep (dense_rank first order by case v.status_code when 'LIVE' then 0 else 1 end, v.display_seq)\n"
+            "        into :P40_APP\n        from ptl_admin_app_v v;\n   end if;\nend;", 10, point='beforeHeader'),
     refresh_da('menus'),
 ], comment=CMT).replace('''    region menus (''', '''    region menus (''')
 
@@ -1654,9 +1659,9 @@ pages['p00080-parameters.apx'] = page(80, 'Parameters', 'PARAMETERS', 'Configura
        '       case p.is_editable when \'Y\' then \'Yes\' else \'On its own screen\' end as is_editable,\n'
        '       p.default_value, p.updated_by, to_char(p.updated_at, \'YYYY-MM-DD HH24:MI\') as updated_at\n'
        '  from ptl_admin_param_v p',
-       [('PARAM_GROUP', 'Group', 'text'), ('PARAM_CODE', 'Parameter', 'text'), ('PARAM_VALUE', 'Value', 'text'),
+       [('PARAM_GROUP', 'Group', 'text'), ('PARAM_CODE', 'Parameter', 'text'), ('PARAM_VALUE', 'Value', 'break'),
         ('DATA_TYPE', 'Type', 'text'), ('DESCRIPTION', 'Description', 'text'), ('IS_EDITABLE', 'Editable here', 'text'),
-        ('DEFAULT_VALUE', 'Core default', 'text'), ('UPDATED_BY', 'Changed by', 'text'), ('UPDATED_AT', 'Changed', 'text')],
+        ('DEFAULT_VALUE', 'Core default', 'text'), ('UPDATED_BY', 'Changed by', 'text'), ('UPDATED_AT', 'Changed', 'nowrap')],
        link=(81, {'P81_PARAM_CODE': 'PARAM_CODE'}),
        default_report=ir_default_report(['PARAM_GROUP', 'PARAM_CODE', 'PARAM_VALUE', 'DESCRIPTION', 'UPDATED_AT'],
                                         'PARAM_GROUP', ['PARAM_CODE'])),
@@ -1756,7 +1761,7 @@ pages['p00085-features.apx'] = page(85, 'Feature switches', 'FEATURES', 'Feature
        '       f.description, f.updated_by, to_char(f.updated_at, \'YYYY-MM-DD HH24:MI\') as updated_at\n  from ptl_feature f',
        [('FEATURE_CODE', 'Code', 'text'), ('FEATURE_NAME', 'Feature', 'text'), ('IS_ENABLED', 'State', ('badge', 'IS_ENABLED')),
         ('DESCRIPTION', 'What disappears when off', 'text'), ('UPDATED_BY', 'Changed by', 'text'),
-        ('UPDATED_AT', 'Changed', 'text')],
+        ('UPDATED_AT', 'Changed', 'nowrap')],
        link=(86, {'P86_FEATURE_CODE': 'FEATURE_CODE'})),
     refresh_da('features'),
 ], comment=CMT)
@@ -1875,16 +1880,16 @@ pages['p00078-sign-in-log.apx'] = page(78, 'Sign-in log', 'SIGNIN-LOG', 'Sign-in
 # 90 Change log (5f)
 pages['p00090-change-log.apx'] = page(90, 'Change log', 'CHANGE-LOG', 'Change log', [
     ir('changes', 'Change log', 10,
-       'select c.change_id, c.changed_at, c.changed_by, c.source_code, c.table_name, c.business_key, c.action_code,\n'
+       'select c.change_id, to_char(c.changed_at, \'YYYY-MM-DD HH24:MI\') as changed_at, c.changed_by, c.source_code, c.table_name, c.business_key, c.action_code,\n'
        '       c.column_name, c.old_value, c.new_value\n  from ptl_admin_change_v c\n'
        ' where ptl_access_pkg.is_module_admin(p_user_name => ptl_session_pkg.get_user_name) = \'Y\'\n'
        '    or (c.table_name in (\'ptl_app_user\', \'ptl_app_theme\', \'ptl_app_logo\')\n'
        '        and ptl_access_pkg.is_app_admin(p_user_name => ptl_session_pkg.get_user_name,\n'
        '                                        p_app_code  => regexp_substr(c.business_key, \'^[^/]+\')) = \'Y\')',
-       [('CHANGE_ID', 'No.', 'text'), ('CHANGED_AT', 'When', 'text'), ('CHANGED_BY', 'Who', 'text'),
+       [('CHANGE_ID', 'No.', 'text'), ('CHANGED_AT', 'When', 'nowrap'), ('CHANGED_BY', 'Who', 'text'),
         ('SOURCE_CODE', 'Source', 'text'), ('TABLE_NAME', 'Table', 'text'), ('BUSINESS_KEY', 'Record', 'text'),
-        ('ACTION_CODE', 'Action', 'text'), ('COLUMN_NAME', 'Column', 'text'), ('OLD_VALUE', 'Old value', 'text'),
-        ('NEW_VALUE', 'New value', 'text')],
+        ('ACTION_CODE', 'Action', 'text'), ('COLUMN_NAME', 'Column', 'text'), ('OLD_VALUE', 'Old value', 'break'),
+        ('NEW_VALUE', 'New value', 'break')],
        default_report=ir_default_report(['CHANGED_AT', 'CHANGED_BY', 'TABLE_NAME', 'BUSINESS_KEY', 'ACTION_CODE',
                                          'COLUMN_NAME', 'OLD_VALUE', 'NEW_VALUE'], sorts=[('CHANGE_ID', 'desc')])),
 ], comment=CMT + ' Read only.')

@@ -71,6 +71,10 @@ page 40 (
         advanced {
             warnOnUnsavedChanges: ignore
         }
+        settings {
+            pageActionOnSelection: submitPage
+            executeValidations: false
+        }
         layout {
             sequence: 10
             region: @filter
@@ -79,24 +83,6 @@ page 40 (
         appearance {
             template: @/optional-above
             templateOptions: #DEFAULT#
-        }
-    )
-
-    button show (
-        buttonName: SHOW
-        label: Show
-        layout {
-            sequence: 10
-            region: @filter
-            slot: create
-        }
-        appearance {
-            buttonTemplate: @/text
-            templateOptions: #DEFAULT#
-        }
-        behavior {
-            type: standard
-            warnOnUnsavedChanges: doNotCheck
         }
     )
 
@@ -364,6 +350,27 @@ page 40 (
         serverSideCondition {
             type: itemIsNotNull
             item: P40_APP
+        }
+    )
+
+    process default-app (
+        name: Default application
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   if :P40_APP is null then
+                      select max(v.app_code) keep (dense_rank first order by case v.status_code when 'LIVE' then 0 else 1 end, v.display_seq)
+                        into :P40_APP
+                        from ptl_admin_app_v v;
+                   end if;
+                end;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: beforeHeader
         }
     )
 

@@ -5,6 +5,7 @@
    3. names for icon buttons that APEX leaves without one (list, combobox, calendar)
    4. the pressed button of a form shows that it is busy, and no second press is possible
    5. the user menu shows the initials
+   6. a report column of numbers stands at the right
    Everything is an improvement of a page that works without it. No inline style, no eval, CSP clean.
    ================================================================================================== */
 (function () {
@@ -77,7 +78,9 @@
       return;
     }
     var isTree = panel.id === 't_Body_nav';
-    if (isTree && !panel.querySelector('.t-TreeNav')) {
+    if (isTree && !panel.querySelector('.t-TreeNav a, .t-TreeNav .a-TreeView-label')) {
+      // a page without a menu (the portal's own pages): no menu button that opens nothing
+      document.body.classList.add('ptl-no-nav');
       return;
     }
     var scrim = document.createElement('div');
@@ -281,7 +284,37 @@
     item.classList.add('ptl-has-avatar');
   }
 
+  // ---------------------------------------------------------------- 6. columns of numbers stand at the right
+  function alignNumbers(from) {
+    all('.a-IRR-table, .t-Report-report', from).forEach(function (table) {
+      if (table.closest('.ptl-kpis')) {
+        return;
+      }
+      var cells = {};
+      all('td[headers]', table).forEach(function (td) {
+        var key = td.getAttribute('headers').split(' ').pop();
+        (cells[key] = cells[key] || []).push(td);
+      });
+      Object.keys(cells).forEach(function (key) {
+        var head = document.getElementById(key);
+        var name = head ? headText(head) : '';
+        var texts = cells[key].map(function (td) { return td.textContent.trim(); }).filter(Boolean);
+        // an identifier or a year is a name, not a quantity
+        if (!head || !texts.length || /\b(id|code|no\.?|number|year|phone|pin)$/i.test(name)
+            || !texts.every(function (t) { return /^-?[\d.,\s]+%?$/.test(t) && /\d/.test(t); })) {
+          return;
+        }
+        head.classList.add('ptl-num');
+        all('th', table.closest('.a-IRR, .t-Report') || table).forEach(function (th) {
+          if (headText(th) === name) { th.classList.add('ptl-num'); }
+        });
+        cells[key].forEach(function (td) { td.classList.add('ptl-num'); });
+      });
+    });
+  }
+
   function refresh(from) {
+    alignNumbers(from);
     labelReports(from);
     nameButtons(from);
   }

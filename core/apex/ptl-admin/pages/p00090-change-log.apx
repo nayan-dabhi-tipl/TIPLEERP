@@ -54,7 +54,7 @@ page 90 (
             type: sqlQuery
             sqlQuery:
                 ```sql
-                select c.change_id, c.changed_at, c.changed_by, c.source_code, c.table_name, c.business_key, c.action_code,
+                select c.change_id, to_char(c.changed_at, 'YYYY-MM-DD HH24:MI') as changed_at, c.changed_by, c.source_code, c.table_name, c.business_key, c.action_code,
                        c.column_name, c.old_value, c.new_value
                   from ptl_admin_change_v c
                  where ptl_access_pkg.is_module_admin(p_user_name => ptl_session_pkg.get_user_name) = 'Y'
@@ -87,13 +87,16 @@ page 90 (
         column CHANGED_AT (
             type: plainText
             source {
-                dataType: DATE
+                dataType: STRING
             }
             heading {
                 heading: When
             }
             layout {
                 sequence: 2
+            }
+            columnFormatting {
+                htmlExpression: <span class="ptl-nowrap">#CHANGED_AT#</span>
             }
         )
 
@@ -186,6 +189,9 @@ page 90 (
             layout {
                 sequence: 9
             }
+            columnFormatting {
+                htmlExpression: <span class="ptl-break">#OLD_VALUE#</span>
+            }
         )
 
         column NEW_VALUE (
@@ -198,6 +204,9 @@ page 90 (
             }
             layout {
                 sequence: 10
+            }
+            columnFormatting {
+                htmlExpression: <span class="ptl-break">#NEW_VALUE#</span>
             }
         )
 

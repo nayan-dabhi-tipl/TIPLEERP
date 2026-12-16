@@ -34,8 +34,8 @@ const PAGES = {
   'portal-home': [P, 'home'],
   'portal-profile': [P, 'home', { click: '#usrbtn, .ptl-usr button, .usr button, header button[aria-haspopup]' }],
   'portal-theme': [P, 'home', { click: '#ptl-hav', then: '[data-ptl-theme-open]' }],
-  'app-drawer': [D, 'home', { click: '.ptl-drawer-btn' }],
-  'adm-drawer': [A, 'users', { click: '#t_Button_navControl' }],
+  'app-drawer': [D, 'home', { click: '.ptl-drawer-btn', max: 960 }],
+  'adm-drawer': [A, 'users', { click: '#t_Button_navControl', max: 960 }],
   'portal-password': [P, 'change_password'],
   'portal-soon': [P, 'coming-soon'],
   'app-home': [D, 'home'],
@@ -116,7 +116,7 @@ async function setup() {
 
 async function saveTheme(apexStyle) {
   await db.run(`delete from ptl_user_theme_pref where user_name = '${USER}';\n` + (apexStyle
-    ? `insert into ptl_user_theme_pref (user_name, apex_style_code) values ('${USER}', '${apexStyle}');\n` : '') + 'commit;');
+    ? `insert into ptl_user_theme_pref (user_name, theme_code, mode_code, apex_style_code) values ('${USER}', 'DCM', 'LIGHT', '${apexStyle}');\n` : '') + 'commit;');
 }
 
 // local preview: the deployed ptl css/js are answered from core/assets
@@ -210,6 +210,7 @@ async function shoot() {
         if (act.anon && apex) { continue; }
         const pg = act.anon ? anon : page;
         for (const w of widths) {
+          if (act.max && w > act.max) { continue; }
           const file = [name, theme.toLowerCase().replace('_', '-'), mode.toLowerCase().replace(/[^a-z0-9]+/g, '-'), w].join('-') + '.png';
           try {
             const phone = w < 700;

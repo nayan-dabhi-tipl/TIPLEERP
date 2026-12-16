@@ -150,13 +150,16 @@ page 85 (
         column UPDATED_AT (
             type: plainText
             source {
-                dataType: DATE
+                dataType: STRING
             }
             heading {
                 heading: Changed
             }
             layout {
                 sequence: 6
+            }
+            columnFormatting {
+                htmlExpression: <span class="ptl-nowrap">#UPDATED_AT#</span>
             }
         )
 

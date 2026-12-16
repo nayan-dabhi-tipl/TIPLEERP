@@ -177,8 +177,10 @@ body:not(.ptl-portal) h1, body:not(.ptl-portal) h2, body:not(.ptl-portal) h3 { f
 .t-Header .ptl-brand { gap: .625rem; flex: none; }
 .ptl-brand { display: inline-flex; align-items: center; min-width: 0; }
 .ptl-brand-badge { flex: none; background: var(--ptl-mark); color: var(--ptl-markink); font-weight: 700; }
-.t-Header .ptl-brand-badge { display: grid; place-items: center; min-width: 2.25rem; height: 2.25rem; padding: 0 .5rem; border-radius: var(--ptl-r-md); font-family: var(--ptl-font-head); font-size: var(--ptl-fs-sm); letter-spacing: .02em; }
-.t-Header .ptl-brand-name { font-family: var(--ptl-font-head); font-weight: 700; font-size: 1.0625rem; letter-spacing: -.01em; }
+:is(.t-Header, .ptl-brand-preview) .ptl-brand { gap: .625rem; }
+.ptl-slp-brand .ptl-brand-badge { padding: 2px 5px; border-radius: 4px; }
+:is(.t-Header, .ptl-brand-preview) .ptl-brand-badge { display: grid; place-items: center; min-width: 2.25rem; height: 2.25rem; padding: 0 .5rem; border-radius: var(--ptl-r-md); font-family: var(--ptl-font-head); font-size: var(--ptl-fs-sm); letter-spacing: .02em; }
+:is(.t-Header, .ptl-brand-preview) .ptl-brand-name { font-family: var(--ptl-font-head); font-weight: 700; font-size: 1.0625rem; letter-spacing: -.01em; }
 .t-Header .ptl-app-name { min-width: 0; margin-left: .875rem; padding-left: .875rem; border-left: 1px solid color-mix(in srgb, var(--ptl-hdink) 30%, transparent); font-size: var(--ptl-fs-md); font-weight: 500; opacity: .95; overflow: hidden; text-overflow: ellipsis; }
 .t-Header .ptl-env-badge { flex: none; }
 .t-Header-navBar { align-items: center; }
@@ -188,7 +190,11 @@ body:not(.ptl-portal) h1, body:not(.ptl-portal) h2, body:not(.ptl-portal) h3 { f
 .t-Header .t-Button--headerTree { --a-button-background-color: transparent; }
 /* the user: a round badge with the initials (ptl-ui.js sets data-ptl-initials), then the name */
 .ptl-avatar { display: inline-grid; place-items: center; flex: none; width: 2rem; height: 2rem; margin-right: .5rem; border-radius: 50%; background: var(--ptl-mark); color: var(--ptl-markink); font-size: var(--ptl-fs-xs); font-weight: 700; line-height: 1; letter-spacing: .02em; }
+/* no menu on this page (ptl-ui.js): no menu button, no empty column */
+body.ptl-no-nav .t-Header-controls { display: none; }
+body.ptl-no-nav .t-Body-nav { display: none; }
 .t-NavigationBar-item.ptl-has-avatar .t-Icon.fa-user { display: none; }
+.t-NavigationBar-item.has-username .t-Button-label { text-transform: none; }
 .t-NavigationBar-item.ptl-has-avatar .t-Button { padding-inline: .25rem .5rem; }
 
 /* ================================================================================================== 4. SIDE NAVIGATION (Admin Console tree) */
@@ -212,8 +218,8 @@ html .t-TreeNav .a-TreeView-node .a-TreeView-row { border-radius: var(--ptl-r-sm
 .t-TreeNav .a-TreeView-node--topLevel > ul { padding-block: 2px var(--ptl-sp-2); display: grid; gap: 2px; }
 .t-TreeNav .a-TreeView-toggle { color: inherit; opacity: .7; }
 .t-TreeNav .a-TreeView-label:focus-visible { outline: 0; }
-html:not([data-ptl-surface="GLASS"]) #t_TreeNav .a-TreeView-node ul,
-html:not([data-ptl-surface="GLASS"]) #t_TreeNav .a-TreeView-node .a-TreeView-row { background: transparent; box-shadow: none; }
+html #t_TreeNav .a-TreeView-node ul,
+html #t_TreeNav .a-TreeView-node .a-TreeView-row { background: transparent; box-shadow: none; }
 html:not([data-ptl-surface="GLASS"]) #t_TreeNav .a-TreeView-node .a-TreeView-content,
 html:not([data-ptl-surface="GLASS"]) #t_TreeNav .a-TreeView-node .a-TreeView-toggle { color: var(--ptl-navink); }
 html:not([data-ptl-surface="GLASS"]) #t_TreeNav .a-TreeView-node .a-TreeView-row.is-hover { background: color-mix(in srgb, var(--ptl-navink) 8%, transparent) !important; }
@@ -357,8 +363,9 @@ html .t-HeroRegion .t-HeroRegion-icon { background: var(--ptl-accbg); color: var
 .t-Footer-apex, .t-Footer-version { font-size: var(--ptl-fs-xs); color: var(--ptl-mute); }
 .t-Footer-version { display: none; }
 .t-Footer-top { display: none; }
+.t-Footer:not(:has(.ptl-foot)) { border-color: transparent; }
+.ptl-note .ptl-muted { margin: 0; white-space: nowrap; }
 .ptl-foot { display: flex; flex-wrap: wrap; gap: .25rem .5rem; margin: 0; font-size: var(--ptl-fs-xs); line-height: 1.25rem; color: var(--ptl-mute); }
-.ptl-foot span + span::before { content: "\00b7"; margin-right: .5rem; }
 .ptl-foot-inline { justify-content: space-between; width: 100%; }
 
 /* ================================================================================================== 7. CARDS */
@@ -370,8 +377,19 @@ html .t-HeroRegion .t-HeroRegion-icon { background: var(--ptl-accbg); color: var
 .t-Region .ptl-card-intro, .ptl-card-intro { margin: 0 0 var(--ptl-sp-4); color: var(--ptl-mute); font-size: var(--ptl-fs-md); }
 /* a card whose name only repeats the page title keeps it for screen readers (class ptl-notitle) */
 .ptl-notitle > .t-Region-header { position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
-.ptl-card .t-Region-buttons--bottom { padding: var(--ptl-sp-3) var(--ptl-sp-5); background: var(--ptl-surf2); }
+.ptl-card .t-Region-buttons--bottom { align-items: center; min-height: 0; padding: var(--ptl-sp-3) var(--ptl-sp-5); border-top: 1px solid var(--ptl-line); background: var(--ptl-surf2); }
+.t-Region-buttons--bottom :is(.t-Region-buttons-left, .t-Region-buttons-right) { padding: 0; }
+.t-Region-buttons--bottom .t-Button { margin-block: 0; }
 .ptl-card .t-Region-body { padding: var(--ptl-sp-5); }
+.t-Body-content .t-ButtonRegion { border: 1px solid var(--ptl-line); border-radius: var(--ptl-r-lg); background: var(--ptl-surf); box-shadow: var(--ptl-e1); margin-bottom: var(--ptl-sp-4); }
+.t-Body-content .t-ButtonRegion .t-ButtonRegion-buttons { display: flex; flex-wrap: wrap; gap: var(--ptl-sp-2); }
+.t-Body-content .t-ButtonRegion .t-Button { margin: 0; }
+@media (max-width: 640px) {
+   .t-Body-content .t-ButtonRegion-wrap { display: flex; flex-direction: column-reverse; align-items: stretch; gap: var(--ptl-sp-2); padding: var(--ptl-sp-3) var(--ptl-sp-4); }
+   .t-Body-content .t-ButtonRegion-col { padding: 0; }
+   .t-Body-content .t-ButtonRegion-col:not(:has(.t-Button)) { display: none; }
+   .t-Body-content .t-ButtonRegion .t-Button { flex: 1 1 auto; justify-content: center; }
+}
 .ptl-section .t-Region-header { border-radius: 0; min-height: 2.25rem; padding: 0 0 var(--ptl-sp-2); }
 .ptl-section .t-Region-title { font-size: var(--ptl-fs-md); }
 .ptl-section .t-Region-body { padding: var(--ptl-sp-3) 0 0; }
@@ -380,9 +398,10 @@ html .t-HeroRegion .t-HeroRegion-icon { background: var(--ptl-accbg); color: var
 
 /* a filter card: the fields in one row, its button at the end (class ptl-filter) */
 .ptl-filter > .t-Region-bodyWrap { display: flex; align-items: flex-end; gap: var(--ptl-sp-2); padding: var(--ptl-sp-2) var(--ptl-sp-4) var(--ptl-sp-3); }
-.ptl-filter > .t-Region-bodyWrap > .t-Region-body { flex: 1 1 auto; min-width: 0; padding: 0; }
+.ptl-filter > .t-Region-bodyWrap > .t-Region-body { flex: 0 1 30rem; min-width: 0; padding: 0; }
+.ptl-filter:has(.col ~ .col) > .t-Region-bodyWrap > .t-Region-body { flex-basis: 56rem; }
 .ptl-filter > .t-Region-bodyWrap > .t-Region-buttons:not(:has(.t-Button)) { display: none; }
-.ptl-filter > .t-Region-bodyWrap > .t-Region-buttons--bottom:has(.t-Button) { flex: none; width: auto; min-height: 0; padding: 0 0 var(--ptl-sp-2); border: 0; background: transparent; }
+.ptl-filter > .t-Region-bodyWrap > .t-Region-buttons--bottom:has(.t-Button) { flex: none; width: auto; min-height: 0; padding: .5rem 0; border: 0; background: transparent; }
 @media (max-width: 767px) {
    .ptl-filter > .t-Region-bodyWrap { flex-direction: column; align-items: stretch; }
    .ptl-filter > .t-Region-bodyWrap > .t-Region-buttons--bottom:has(.t-Button) { padding: 0; }
@@ -392,9 +411,9 @@ html .t-HeroRegion .t-HeroRegion-icon { background: var(--ptl-accbg); color: var
 .ptl-kpis .t-Report-wrap, .ptl-kpis .t-Report-tableWrap { float: none; width: 100%; overflow: visible; }
 .ptl-kpis table.t-Report-report { display: block; border: 0; }
 .ptl-kpis table.t-Report-report thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.ptl-kpis table.t-Report-report tbody { display: grid; grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); gap: var(--ptl-sp-3); }
+.ptl-kpis table.t-Report-report tbody { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(11.5rem, calc(50% - .5rem)), 1fr)); gap: var(--ptl-sp-3); }
 html .ptl-kpis table.t-Report-report tbody tr { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: .25rem; padding: var(--ptl-sp-4); border: 1px solid var(--ptl-line); border-radius: var(--ptl-r-md); background: var(--ptl-surf); }
-html .ptl-kpis table.t-Report-report tbody td.t-Report-cell { padding: 0; border: 0; background: transparent; text-align: left; font-size: var(--ptl-fs-sm); color: var(--ptl-mute); }
+html .ptl-kpis table.t-Report-report tbody td.t-Report-cell:is(td) { padding: 0 !important; border: 0; background: transparent; text-align: left; font-size: var(--ptl-fs-sm); color: var(--ptl-mute); }
 html .ptl-kpis table.t-Report-report tbody td.t-Report-cell:last-child { font-family: var(--ptl-font-head); font-size: var(--ptl-fs-2xl); line-height: 2rem; font-weight: 700; color: var(--ptl-ink); font-variant-numeric: tabular-nums; }
 
 /* cards of an application home page */
@@ -470,11 +489,17 @@ html .t-Form-inputContainer :is(.apex-page-item-error, .apex-item-text[aria-inva
 /* read only, disabled, display only */
 html .t-Form-inputContainer :is(.apex-item-text, .apex-item-textarea, .apex-item-select):is([readonly], [disabled], .apex_disabled):not(.apex-item-popup-lov, .a-ComboSelect-input) { background: var(--ptl-ui-soft); border-style: solid; border-color: var(--ptl-line); color: var(--ptl-ink); opacity: 1; -webkit-text-fill-color: currentColor; }
 .t-Form-fieldContainer.is-readonly .t-Form-inputContainer::before { display: none; }
-.apex-item-display-only, .display_only { font-size: var(--ptl-fs-md); line-height: 1.375rem; color: var(--ptl-ink); padding: 0; overflow-wrap: anywhere; }
+html .t-Form-inputContainer [class*="-readonly"]:is(input, textarea, select) { width: 100% !important; max-width: none; min-height: var(--ptl-ctl); padding: .5rem .75rem; border: 1px solid var(--ptl-line) !important; border-radius: var(--ptl-r-md); background: var(--ptl-ui-soft) !important; color: var(--ptl-ink); }
+a-combobox, a-combobox .apex-item-comboselect { width: 100%; max-width: none; }
+a-combobox .apex-item-comboselect:not(:has(.a-Chips)) { display: flex; align-items: stretch; }
+a-combobox .apex-item-comboselect:not(:has(.a-Chips)) > .apex-item-text { flex: 1 1 auto; width: 100%; }
+.apex-item-display-only.apex-item-display-only, .display_only.display_only { font-weight: 400; word-break: normal; font-size: var(--ptl-fs-md); line-height: 1.375rem; color: var(--ptl-ink); padding: 0; overflow-wrap: anywhere; }
 /* switch, checkbox, radio */
 .a-Switch { --a-switch-width: 2.5rem; --a-switch-height: 1.5rem; }
 .t-Form-itemWrapper:has(> .a-Switch) { min-height: 2rem; align-items: center; }
-html .apex-item-checkbox label, html .apex-item-radio label, html .apex-item-single-checkbox label { font-size: var(--ptl-fs-md); line-height: 1.25rem; padding-block: .25rem; }
+html .apex-item-checkbox label, html .apex-item-radio label, html .apex-item-single-checkbox label { font-size: var(--ptl-fs-md); line-height: 1.25rem; }
+html .apex-item-group--rc:not(.apex-button-group) { display: flex; flex-wrap: wrap; gap: .25rem var(--ptl-sp-6); padding-block: .25rem; }
+html .apex-item-group--rc:not(.apex-button-group) .apex-item-option.apex-item-option { float: none; width: auto; min-height: 1.75rem; }
 .apex-item-single-checkbox { min-height: 2rem; }
 .a-Switch input:focus-visible + .a-Switch-toggle { outline: 2px solid var(--ptl-acc); outline-offset: 2px; }
 /* colour field */
@@ -489,9 +514,17 @@ html .a-FileDrop:hover, html .a-FileDrop.is-active, html .a-FileDrop:focus-withi
 .a-FileDrop-icon { color: var(--ptl-acc); }
 /* chips of a combobox: ptl-multi (ptl-admin.css) has the details */
 .a-Chip { border-radius: var(--ptl-r-full); }
+/* the last column ends where the card ends */
+:is(.ptl-card, .ptl-form, .t-Dialog-page) .t-Form-fieldContainer { --ut-field-padding-x: 0rem; --ut-field-label-padding-x: 0rem; }
+:is(.ptl-card, .ptl-form, .t-Dialog-page) .col > .t-Form-fieldContainer { margin-inline: 0; }
+:is(.ptl-card, .ptl-form, .t-Dialog-page) .container { padding-inline: 0; }
+:is(.ptl-card, .ptl-form, .t-Dialog-page) .container > .row { margin-inline: 0; }
+:is(.ptl-card, .ptl-form, .t-Dialog-page) .container > .row > .col { padding-inline: .5rem; }
+:is(.ptl-card, .ptl-form, .t-Dialog-page) .container > .row > .col.col-start { padding-inline-start: 0; }
+:is(.ptl-card, .ptl-form, .t-Dialog-page) .container > .row > .col.col-end { padding-inline-end: 0; }
 /* a group of fields in two columns that stacks on a phone (class ptl-grid2 on the region) */
 @media (max-width: 767px) {
-   .ptl-card .row > .col, .t-Dialog-page .row > .col { flex: 0 0 100%; max-width: 100%; margin-inline-start: 0; }
+   :is(.ptl-card, .ptl-form, .t-Dialog-page) .container > .row > .col.col { flex: 0 0 100%; max-width: 100%; margin-inline: 0; padding-inline: 0; }
 }
 
 /* ================================================================================================== 9. BUTTONS */
@@ -534,13 +567,25 @@ html .a-IRR-table th:first-child:has(.a-IRR-headerLink) { padding-inline-start: 
 html .a-IRR-table :is(th, td):last-child { padding-inline-end: var(--ptl-sp-5); }
 html .a-IRR-table tr:hover td { background: var(--ptl-ui-hover); }
 html .a-IRR-table td a { font-weight: 500; }
+html .a-IRR-table td { max-width: 28rem; overflow-wrap: break-word; }
+html :is(.a-IRR-table, .t-Report-report) :is(th, td).ptl-num { text-align: end !important; }
+html .a-IRR-table th.ptl-num .a-IRR-headerLink { justify-content: flex-end; text-align: end; }
+html .ptl-break { display: block; min-width: 7rem; max-width: 24rem; }
 html .a-IRR-table .a-IRR-linkCol, html .a-IRR-table td.a-IRR-linkCol { width: 3rem; }
 html .a-IRR-table td.a-IRR-linkCol a { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: var(--ptl-r-sm); }
 html .a-IRR-table td.a-IRR-linkCol a:hover { background: var(--ptl-accbg); }
 html .a-IRR-table th.a-IRR-header--group { padding: .5rem var(--ptl-sp-5); border-bottom: 1px solid var(--ptl-line); background: var(--ptl-surf2); font-size: var(--ptl-fs-sm); text-align: start; }
 html .a-IRR-pagination, html .a-IRR-paginationWrap { font-size: var(--ptl-fs-sm); }
 html .a-IRR-paginationWrap { padding: var(--ptl-sp-2) var(--ptl-sp-5); border-top: 1px solid var(--ptl-line); color: var(--ptl-mute); }
-html .a-IRR-controlsContainer { border: 0; }
+html .a-IRR-controlsContainer { border: 0; padding: var(--ptl-sp-2) var(--ptl-sp-5) 0; }
+/* filters, highlights and breaks: one chip each */
+html .a-IRR-controls { display: flex; flex-wrap: wrap; gap: var(--ptl-sp-2); }
+html .a-IRR-controls-item { display: inline-flex; align-items: center; width: auto; margin: 0; padding: 0 .25rem 0 .625rem; min-height: 2rem; border: 1px solid var(--ptl-line); border-radius: var(--ptl-r-full); background: var(--ptl-ui-soft); }
+html .a-IRR-controls-cell { display: inline-flex; align-items: center; padding: 0 .25rem; width: auto; }
+/* the pill says what it is with its text; the icon block of the widget repeats it in a solid colour */
+html .a-IRR-controls .a-IRR-controls-cell:has(> .a-IRR-controlsIcon) { display: none; }
+html .a-IRR-controls-item .a-IRR-controlsLabel { min-width: 0; min-height: 0; padding: 0 .25rem; border: 0; background: transparent; box-shadow: none; font-size: var(--ptl-fs-sm); color: var(--ptl-ink); }
+html .a-IRR-controls-item .a-IRR-button--remove { min-height: 1.5rem; padding: .25rem; border-radius: 50%; }
 html .a-IRR-reportSummary:not(:empty) { padding-inline: var(--ptl-sp-5); }
 .js-stickyTableHeader table { width: 100%; }
 
@@ -554,7 +599,8 @@ html .t-Report :is(.t-Report-cell, .t-Report-colHead)[align="right"] { text-alig
 html .t-Report tbody tr:last-child .t-Report-cell { border-bottom: 0; }
 html .t-Report tbody tr:hover .t-Report-cell { background: var(--ptl-ui-hover); }
 .t-Report-paginationText { font-size: var(--ptl-fs-sm); color: var(--ptl-mute); }
-.t-Region > .t-Region-bodyWrap > .t-Region-body:has(> .t-Report), .t-Region > .t-Region-bodyWrap > .t-Region-body:has(.t-Report--stretch):not(:has(.t-Form-fieldContainer, .ptl-note, .ptl-kpis)) { padding: 0; }
+.t-Region > .t-Region-bodyWrap > .t-Region-body:has(> .t-Report), .t-Region > .t-Region-bodyWrap > .t-Region-body:has(.t-Report--stretch):not(:has(.t-Form-fieldContainer, .ptl-note)) { padding: 0; }
+.t-Region.ptl-kpis > .t-Region-bodyWrap > .t-Region-body.t-Region-body { padding: var(--ptl-sp-4); }
 .t-Region-body:has(.t-Report--stretch):not(:has(.t-Form-fieldContainer, .ptl-note)) .t-Report :is(.t-Report-cell, .t-Report-colHead):first-child { padding-inline-start: var(--ptl-sp-5); }
 
 /* interactive grid */
@@ -566,7 +612,8 @@ html .a-IG .a-Toolbar { padding: var(--ptl-sp-3) var(--ptl-sp-5); border-bottom:
 html .a-IRR-noDataMsg, html .nodatafound:not(:empty), html .a-GV-noDataMsg { display: flex; flex-direction: column; align-items: center; gap: var(--ptl-sp-2); padding: var(--ptl-sp-10) var(--ptl-sp-5); text-align: center; font-size: var(--ptl-fs-md); line-height: 1.375rem; color: var(--ptl-mute); }
 html .nodatafound:not(:empty)::before { content: "\f002"; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; background: var(--ptl-accbg); color: var(--ptl-acc); font: normal 1.25rem/1 "Font APEX Small"; }
 html .a-IRR-noDataMsg-icon, html .a-GV-noDataMsg-icon { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; background: var(--ptl-accbg); color: var(--ptl-acc); }
-html .a-IRR-noDataMsg-icon .a-Icon { color: inherit; font-size: 1.25rem; }
+html .a-IRR-noDataMsg-icon .a-Icon { width: 1.25rem; height: 1.25rem; color: inherit; font-size: 1.25rem; line-height: 1; background-size: contain; }
+html .a-IRR-noDataMsg-text { font-size: var(--ptl-fs-md); }
 
 /* phone: one row is one card, label left, value right (ptl-ui.js writes data-label and the class ptl-rows) */
 @media (max-width: 640px) {
@@ -659,7 +706,7 @@ html .ui-tooltip { max-width: 20rem; padding: .375rem .625rem; border: 0; border
 html .apex-rds .apex-rds-item a { font-size: var(--ptl-fs-md); font-weight: 600; }
 
 /* ================================================================================================== 13. CHANGE PASSWORD (class ptl-pw on the region) */
-.ptl-pw { max-width: 30rem; }
+.ptl-pw { max-width: 30rem; margin: var(--ptl-sp-6) auto; }
 .ptl-pw-rules { margin: 0 0 var(--ptl-sp-2); }
 
 /* ================================================================================================== 14. TABLET AND PHONE */

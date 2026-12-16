@@ -100,7 +100,7 @@ body.ptl-portal main.t-Body-contentInner>span{position:absolute}
 .ptl-portal .resume{margin: 14px; border-radius: 12px; background: var(--ptl-hero); color: var(--ptl-heroink); padding: 16px; display: grid; gap: 10px}
 .ptl-portal .resume small{color: color-mix(in srgb, var(--ptl-heroink) 78%, transparent); font-size: 13px}
 .ptl-portal .resume h3{font-size: 20px}
-.ptl-portal .resume .row{display: flex; align-items: center; gap: 10px; justify-content: space-between; flex-wrap: wrap}
+.ptl-portal .resume .row{margin: 0; padding: 0; display: flex; align-items: center; gap: 10px; justify-content: space-between; flex-wrap: wrap}
 .ptl-portal .resume .btn{background: var(--ptl-heroink); color: var(--ptl-hero); border: 0}
 .ptl-portal .chip{display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; padding: 2px 8px; border-radius: 20px; background: color-mix(in srgb, var(--ptl-heroink) 14%, transparent)}
 .ptl-portal .sub{padding: 6px 16px 4px; font-size: 13px; font-weight: 600; color: var(--ptl-mute)}

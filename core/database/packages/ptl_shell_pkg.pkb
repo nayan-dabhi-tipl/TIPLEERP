@@ -16,6 +16,8 @@ create or replace package body ptl_shell_pkg is
    co_menu_code_max   constant pls_integer        := 60;
    co_label_no_page   constant varchar2(30 char)  := 'Page not available';
    co_param_company   constant ptl_config_param.param_code%type := 'COMPANY_NAME';
+   co_upgrade_like    constant varchar2(30 char)  := 'upgrade/%';
+   co_status_ok       constant ptl_install_version.status%type := 'OK';
    co_home_sub        constant varchar2(60 char)  := 'Choose a page to start';
    co_text_no_menus   constant varchar2(100 char) := 'No menu entries are available to you in this application.';
 
@@ -149,9 +151,17 @@ create or replace package body ptl_shell_pkg is
    end get_portal_url;
 
    function get_app_header_html(p_logo_url in varchar2) return varchar2 is
+      l_full_name ptl_user.full_name%type;
    begin
+      select max(u.full_name)
+        into l_full_name
+        from ptl_user u
+       where u.user_name = ptl_session_pkg.find_user_name;
       -- module-v2b: the application logo (decorative: the name follows) before the application name
       return ptl_portal_pkg.get_header_html(p_logo_url => p_logo_url, p_env_badge => 'N')
+             -- Phase 11 (D-183): ptl-ui.js shows this name and its initials in the user menu
+             || case when l_full_name is not null
+                     then '<span hidden data-ptl-user-name="' || apex_escape.html_attribute(l_full_name) || '"></span>' end
              || co_html_app_open
              || ptl_brand_pkg.get_app_logo_html(p_app_code => get_app_code, p_alt => null, p_class => 'ptl-app-mark')
              || apex_escape.html(get_app_name) || co_html_span_close
@@ -439,9 +449,12 @@ create or replace package body ptl_shell_pkg is
    procedure render_footer is
       l_release ptl_install_version.module_version%type;
    begin
-      select max(i.module_version) keep (dense_rank last order by i.id)
+      -- the version of the last numbered upgrade script (like the Core version of ptl_admin_summary_v)
+      select max(i.module_version) keep (dense_rank last order by i.script_name)
         into l_release
-        from ptl_install_version i;
+        from ptl_install_version i
+       where i.script_name like co_upgrade_like
+         and i.status = co_status_ok;
       htp.p('<div class="ptl-foot ptl-foot-inline"><span>&copy; ' || to_char(sysdate, 'YYYY') || ' '
             || apex_escape.html(ptl_config_pkg.get_text(p_param_code => co_param_company)) || '</span><span>'
             || apex_escape.html(get_app_name)

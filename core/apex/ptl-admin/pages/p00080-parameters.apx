@@ -117,6 +117,9 @@ page 80 (
             layout {
                 sequence: 3
             }
+            columnFormatting {
+                htmlExpression: <span class="ptl-break">#PARAM_VALUE#</span>
+            }
         )
 
         column DATA_TYPE (
@@ -187,13 +190,16 @@ page 80 (
         column UPDATED_AT (
             type: plainText
             source {
-                dataType: DATE
+                dataType: STRING
             }
             heading {
                 heading: Changed
             }
             layout {
                 sequence: 9
+            }
+            columnFormatting {
+                htmlExpression: <span class="ptl-nowrap">#UPDATED_AT#</span>
             }
         )
 

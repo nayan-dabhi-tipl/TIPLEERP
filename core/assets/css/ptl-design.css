@@ -547,6 +547,25 @@ html[data-ptl-profile="LIQUID_GLASS"] .t-TreeNav .a-TreeView-content.is-current-
 html[data-ptl-shape="CAPSULE"] .t-TreeNav .a-TreeView-content {
    border-radius: 999px;
 }
+/* Phase 11: one pill only. The open group of the current page is shown by its accent icon, the page by the pill */
+html[data-ptl-surface="GLASS"] .js-navExpanded .t-TreeNav .a-TreeView-node.is-expandable > .a-TreeView-content.is-current,
+html[data-ptl-surface="GLASS"] .js-navExpanded .t-TreeNav .a-TreeView-node.is-collapsible > .a-TreeView-content.is-current,
+html[data-ptl-surface="GLASS"] .js-navExpanded .t-TreeNav .a-TreeView-node--topLevel:has(> ul) > .a-TreeView-content.is-current,
+html[data-ptl-surface="GLASS"] .js-navExpanded .t-TreeNav .a-TreeView-node--topLevel:has(> ul) > .a-TreeView-content.is-current--top {
+   background: transparent;
+   color: var(--ptl-ink);
+   box-shadow: none;
+}
+html[data-ptl-surface="GLASS"] .js-navExpanded .t-TreeNav .a-TreeView-node--topLevel:has(> ul) > .a-TreeView-content:is(.is-current, .is-current--top) .fa {
+   color: var(--ptl-acc);
+}
+/* a field inside a field (search of a report, combobox) has one border, that of the outer one */
+html[data-ptl-surface="GLASS"] body .a-IRR-search .a-IRR-search-field,
+html[data-ptl-surface="GLASS"] body a-combobox .apex-item-comboselect > input.apex-item-text {
+   border-color: transparent;
+   background: transparent;
+   box-shadow: none;
+}
 /* section labels of the navigation (an item without a link) */
 html[data-ptl-surface="GLASS"] .t-TreeNav .a-TreeView-node--topLevel > .a-TreeView-content .a-TreeView-label.nolink,
 html[data-ptl-surface="GLASS"] .t-TreeNav .a-TreeView-label.nolink {
@@ -1116,7 +1135,7 @@ html[data-ptl-surface="GLASS"] body.t-PageBody .t-Body-title:has(.ptl-amenu.ptl-
 html[data-ptl-surface="GLASS"] body.t-PageBody .t-Body-title:has(.ptl-amenu.ptl-pos-right) {
    background-color: var(--ptl-g-panel);
 }
-/* floating column: inset from the edges like the floating navigation */ (a drawer up to 960 px)
+/* floating column: inset from the edges like the floating navigation (a drawer up to 960 px) */
 @media (min-width: 961px) {
    html[data-ptl-nav="FLOATING"] .ptl-pos-left .ptl-amenu-nav,
    html[data-ptl-nav="FLOATING"] .ptl-pos-right .ptl-amenu-nav {
