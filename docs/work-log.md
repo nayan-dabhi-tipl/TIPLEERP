@@ -1707,3 +1707,13 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
   core/tools/{portal_apps.py,pull_app.py,sync_apps.py,c06_allowlist.txt}, tools/{apex_import.sh,apex_allowed_ids.txt},
   core/docs/admin-guide.md, docs/guides/developer-guide.md, clients/dcm/README.md, CLAUDE.md,
   docs/{decision-log.md,work-log.md}.
+
+## 2026-12-16 - Phase 7B fix 7B-1: drift on new portal apps
+
+- `sync_apps.py --check --portal-only` reported `application.apx` and `shared-components/lists.apx` of the new application
+  ZZ-PULL as drift. Both files had the same contents as the starter; the rewrite only put the list `ptl-app-menu` before
+  `navigation-menu` and left out the blank line before the last `)`. Provisioning was right and is unchanged.
+- `portal_apps.py`: `application.apx` and the shared component files are compared component by component, without order and
+  blank lines; a file that differs only in that is left as it is. A changed, missing or extra core component is still drift.
+- Read-only check run on ZZ-PULL (allowed for this diagnosis). No database or APEX change, nothing imported.
+- Files: core/tools/portal_apps.py, docs/guides/developer-guide.md, docs/work-log.md.

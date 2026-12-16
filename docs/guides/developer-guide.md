@@ -122,6 +122,7 @@ export PTL_SQLCL=$(ls -d ~/.vscode/extensions/oracle.sql-developer-*/dbtools/sql
    `python3 core/tools/sync_apps.py --check`, then `--apply --import`. Order: database (`upgrade_core.sh`), core applications
    (`install_apex.sh`), applications (`sync_apps.py`).
    - `--portal-only`: only the applications that are not in the repository. `--repo-only`: only the folders.
+   - The check compares the contents of the components, not their order in a file (an export sorts them by name).
    - Not in the repository: exported, core parts rewritten, imported again; its version before is in `build/portal-backup/`.
    - With its own schema (pulled or not): missing grants and synonyms of the portal objects, `APP_USERS` and
      `APP_SETTINGS` are written again after the import.

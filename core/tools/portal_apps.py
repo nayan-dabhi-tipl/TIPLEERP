@@ -232,6 +232,15 @@ def write_pulled_hash(folder):
     write_meta(folder, meta)
 
 
+def same_components(rel, a, b, manifest):
+    """Equal apart from the order of the components and blank lines between them: a rewrite puts the core components first,
+    an export sorts them by name and ends application.apx with a blank line (fix 7B-1)."""
+    if rel == manifest['application']['file']:
+        (alias_a, parts_a), (alias_b, parts_b) = L.split_application(a), L.split_application(b)
+        return alias_a == alias_b and sorted(parts_a) == sorted(parts_b)
+    return sorted(L.split_components(a)) == sorted(L.split_components(b))
+
+
 # ------------------------------------------------------------------------------------------------- update of PORTAL apps
 class Starter:
     """An export of the installed starter: the reference for applications that are not in the repository."""
@@ -258,8 +267,14 @@ class Starter:
                 mine, theirs = folder / rel, ref / rel
                 if mine.exists() and same_but_ids(mine.read_text(encoding='utf-8'), theirs.read_text(encoding='utf-8')):
                     shutil.copyfile(mine, theirs)
+            shared = [self.manifest['application']['file']] + list(self.manifest['core_components'])
+            original = {rel: (folder / rel).read_text(encoding='utf-8') for rel in shared if (folder / rel).exists()}
             before = L.client_fingerprint(folder, self.manifest)
             changed = L.rewrite_core(folder, ref, self.manifest)
+            for rel, text in original.items():
+                if rel in changed and same_components(rel, text, (folder / rel).read_text(encoding='utf-8'), self.manifest):
+                    (folder / rel).write_text(text, encoding='utf-8')   # only the order differs: nothing to update
+                    changed.remove(rel)
             after = L.client_fingerprint(folder, self.manifest)
         finally:
             shutil.rmtree(ref)
