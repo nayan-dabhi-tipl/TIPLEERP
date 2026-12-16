@@ -1820,8 +1820,10 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 - Console: the Menus page opens with the first live application and follows the selection; change log columns readable; names in the
   user menu instead of the login name. "PTL Admin Console" is now "Admin Console".
 - Assets 1.11.1, console assets 1.17.1, starter 1.5.0. No numbered upgrade script; replaced packages: ptl_shell_pkg,
-  ptl_portal_ui_pkg, ptl_portal_pkg (markup only). Imported 1100 to 1103; the repo applications were updated with
-  `sync_apps.py --apply --import --repo-only`.
+  ptl_portal_ui_pkg, ptl_portal_pkg (markup only). Imported 1100 to 1103; the 13 DCM applications (1110 to 1122) were updated one by one with
+  `sync_apps.py --apply --import --app clients/dcm/apex/<folder>`; the two sample sources were updated.
 - **No test, demo check, suite R, Lighthouse or lint was run** (rule of the brief); the pages were looked at in pictures
   (`tools/dev/shoot_ui.js`, `~/ptl-screenshots/phase-11/`). Tests that compare markup may need an update.
-- Temporary picture user ZZUI_ADMIN created and removed with all its rows.
+- Temporary picture user ZZUI_ADMIN created and removed with all its rows.- **Deviation:** the first sync used `--repo-only`, which also covers `samples/demo/apex`. It installed DEMO-FIN as application 1138,
+  which was not installed before (against the brief: no installs). It was not removed, because the brief also forbids removing
+  applications; its portal entry stays DISABLED. The project lead decides. DEMO-INV (1139) was not installed.
