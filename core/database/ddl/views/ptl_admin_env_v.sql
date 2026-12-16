@@ -11,7 +11,7 @@ select e.config_key,
        case e.category
           when 'ENVIRONMENT'  then 'Database'
           when 'APEX'         then 'APEX'
-          when 'PROVISIONING' then 'New applications'
+          when 'PROVISIONING' then 'New applications and health check'
           when 'ROBOT'        then 'Robot (read only)'
        end as category_label,
        case e.category when 'ENVIRONMENT' then 1 when 'APEX' then 2 when 'PROVISIONING' then 3 else 4 end

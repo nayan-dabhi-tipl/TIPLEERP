@@ -172,17 +172,20 @@ or drops anything. The Dashboard tile "Health: N errors, N warnings" shows the r
 | Finding | Severity | Action |
 |---|---|---|
 | Unregistered APEX application (in the workspace, no application uses it; core applications left out) | Warning | Register / link (Register application with Link to an existing application pre-selected) |
-| Sample application (alias DEMO-...) not registered | Info | Register / link |
+| Sample application (alias starts with SAMPLE_APP_ALIAS_PREFIX, default DEMO-) not registered | Info | Register / link |
 | APEX application missing for an application in set-up | Error | Open application (Retry setup or Remove application) |
 | APEX application missing for a live application | Warning | Mark as known |
 | Robot schema without application (the portal created it, nothing uses it) | Warning | Mark as known |
 | External schema - not managed by the portal (has the prefix, not created by the portal) | Info | Mark as known only; the portal never touches it |
 | Schema problem (missing, not in the workspace, no proxy, a grant or synonym of the portal objects missing) | Error | Open application, or Mark as known for a live one |
-| Provisioning stopped (no job for 5 minutes) | Error | Open application |
+| Provisioning stopped (no job for HEALTH_STUCK_MINUTES, default 5) | Error | Open application |
 | App ID outside APP_ID_RANGE | Warning | Open application, or Mark as known for a live one |
 | One APEX application used by two applications | Error | Mark as known |
 
-**Mark as known** asks for a reason; the finding is then shown greyed as Known and not counted. **Unmark** counts it
+The findings are grouped by type (the group header shows the count), errors first inside a group. The two limits
+are changed on System > **Environment settings**.
+
+**Mark as known** asks for a reason (the stored one is filled in when the finding is already known); the finding is then shown greyed as Known and not counted. **Unmark** counts it
 again. Both are in the Change log. Applications that are disabled or archived are not reported. There is no delete
 or drop button on this page.
 

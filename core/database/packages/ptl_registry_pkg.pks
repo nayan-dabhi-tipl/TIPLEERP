@@ -182,7 +182,7 @@ create or replace package ptl_registry_pkg is
       p_requested_by in varchar2
    );
 
-   -- Y while a job of the application's run is running, or its last step was less than a minute ago
+   -- Y while a job of the application's run is running, or its last step was less than PROVISION_START_GRACE_SECONDS ago
    function provision_running(p_app_code in ptl_app.app_code%type) return varchar2;
 
    -- Y when an application with this code exists; page 31 shows render_app_not_found otherwise (fix 2b-2)

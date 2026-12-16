@@ -221,6 +221,14 @@ robot's `get_config`), `DEFAULT` (shipped default), `ADMIN_SET` (changed on the 
 | `APP_ID_RANGE` | PROVISIONING | DEFAULT (install base + 10 to + 99) | yes | App ID range of new business applications |
 | `APP_SCHEMA_PREFIX` | PROVISIONING | DEFAULT `ERP_` | yes | prefix of new application schemas; must equal the robot's prefix |
 | `APP_SCHEMA_QUOTA_MB` | PROVISIONING | DEFAULT `1024` | yes | quota of a new application schema; at most the robot's largest quota |
+| `HEALTH_STUCK_MINUTES` | PROVISIONING | DEFAULT `5` | yes | health check: minutes without a running job before Provisioning counts as stopped (1 to 1440) |
+| `SAMPLE_APP_ALIAS_PREFIX` | PROVISIONING | DEFAULT `DEMO-` | yes | health check: unregistered APEX applications with this alias prefix are reported as Info |
+| `PROVISION_POLL_SECONDS` | PROVISIONING | DEFAULT `5` | yes | refresh interval of pages 30 and 31 while a provisioning run is going on (1 to 300) |
+| `PROVISION_START_GRACE_SECONDS` | PROVISIONING | DEFAULT `60` | yes | a run still counts as going on this long after its last step when no job is seen (10 to 3600) |
+| `REMOVE_WAIT_SECONDS` | PROVISIONING | DEFAULT `120` | yes | longest wait of Remove application for its job (10 to 600) |
+| `REMOVE_START_GRACE_SECONDS` | PROVISIONING | DEFAULT `5` | yes | time Remove application gives its job to start (1 to 60) |
+| `REMOVE_CHECK_SECONDS` | PROVISIONING | DEFAULT `1` | yes | interval at which Remove application looks whether its job is done (1 to 10) |
+| `REGISTER_PREVIEW_DELAY_MS` | PROVISIONING | DEFAULT `300` | yes | page 32: pause in typing before the preview is refreshed, in milliseconds (100 to 5000) |
 | `ROBOT_OWNER` | ROBOT | DETECTED | no | owner of the robot package the portal may execute |
 | `ROBOT_STATUS` | ROBOT | ROBOT | no | REACHABLE, NOT_INSTALLED or ERROR (with the error text) |
 | `ROBOT_ALLOWED_SCHEMA_PREFIX`, `ROBOT_MAX_QUOTA_MB`, `ROBOT_...` | ROBOT | ROBOT | no | the robot's limits from `get_config` |

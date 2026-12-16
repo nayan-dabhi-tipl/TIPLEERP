@@ -31,6 +31,15 @@ create or replace package ptl_env_pkg is
    co_app_schema_prefix   constant varchar2(60 char) := 'APP_SCHEMA_PREFIX';
    co_app_schema_quota_mb constant varchar2(60 char) := 'APP_SCHEMA_QUOTA_MB';
    co_app_id_range        constant varchar2(60 char) := 'APP_ID_RANGE';
+   -- tuning of registration, provisioning and the health check (0020, D-178); shipped defaults, editable
+   co_health_stuck_minutes constant varchar2(60 char) := 'HEALTH_STUCK_MINUTES';
+   co_sample_alias_prefix  constant varchar2(60 char) := 'SAMPLE_APP_ALIAS_PREFIX';
+   co_provision_poll_s     constant varchar2(60 char) := 'PROVISION_POLL_SECONDS';
+   co_provision_grace_s    constant varchar2(60 char) := 'PROVISION_START_GRACE_SECONDS';
+   co_remove_wait_s        constant varchar2(60 char) := 'REMOVE_WAIT_SECONDS';
+   co_remove_grace_s       constant varchar2(60 char) := 'REMOVE_START_GRACE_SECONDS';
+   co_remove_check_s       constant varchar2(60 char) := 'REMOVE_CHECK_SECONDS';
+   co_preview_delay_ms     constant varchar2(60 char) := 'REGISTER_PREVIEW_DELAY_MS';
    co_robot_owner         constant varchar2(60 char) := 'ROBOT_OWNER';
    co_robot_status        constant varchar2(60 char) := 'ROBOT_STATUS';
    co_robot_prefix        constant varchar2(60 char) := 'ROBOT_ALLOWED_SCHEMA_PREFIX';

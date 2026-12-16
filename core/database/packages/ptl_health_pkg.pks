@@ -8,7 +8,7 @@ create or replace package ptl_health_pkg is
    -- (ptl_health_finding). Findings, each with a type, the object, a severity, an explanation and an action:
    --    UNREGISTERED_APP    WARNING  an APEX application of the workspace that no application row uses (the core
    --                                 applications are left out) -> Register / link
-   --    SAMPLE_APP          INFO     the same for a sample application of the repository (alias co_sample_prefix)
+   --    SAMPLE_APP          INFO     the same for a sample application of the repository (SAMPLE_APP_ALIAS_PREFIX)
    --    MISSING_APEX_APP    ERROR    an application in set-up (SETUP) whose APEX application does not exist
    --                        WARNING  a LIVE application without its APEX application (its users see Coming soon)
    --    ORPHAN_SCHEMA       WARNING  a schema with APP_SCHEMA_PREFIX that the portal made, used by no application
@@ -17,7 +17,7 @@ create or replace package ptl_health_pkg is
    --    SCHEMA_PROBLEM      ERROR    an application whose schema the portal made: the schema is missing, not in the
    --                                 workspace, without the proxy, or a grant or synonym of ptl_app_schema_object is
    --                                 missing (schema_info of the robot and the portal's own dictionary views)
-   --    STUCK_PROVISIONING  ERROR    an application in PROVISIONING without a running job for co_stuck_minutes
+   --    STUCK_PROVISIONING  ERROR    an application in PROVISIONING without a job for HEALTH_STUCK_MINUTES
    --    APP_ID_RANGE        WARNING  a registered application whose App ID is outside APP_ID_RANGE
    --    APP_USED_TWICE      ERROR    one APEX application (alias or App ID) used by two applications
    -- Actions: REGISTER (Register application with the APEX application pre-selected as a linked one), OPEN_APP (the
@@ -63,6 +63,8 @@ create or replace package ptl_health_pkg is
    function severity_seq(p_severity_code in varchar2, p_known in varchar2) return pls_integer deterministic;
    -- Y when the finding (of the latest run) is marked as known
    function finding_known(p_finding_id in ptl_health_finding.id%type) return varchar2;
+   -- the stored reason of a known finding (pre-filled on the Mark as known page), null when it is not known
+   function known_reason(p_finding_id in ptl_health_finding.id%type) return ptl_health_known.reason%type;
 
    -- Admin Console markup (escaped, D-063 route R3): the summary badges of the Health check page, the Dashboard tile
    -- (counts of the stored findings of the last run; nothing is checked on a page view), the action links of one

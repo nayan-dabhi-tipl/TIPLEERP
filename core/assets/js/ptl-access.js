@@ -338,7 +338,10 @@
 
    function schedulePreview() {
       window.clearTimeout(previewTimer);
-      previewTimer = window.setTimeout(preview, 300);
+      // the delay is the environment value REGISTER_PREVIEW_DELAY_MS, rendered by render_register_progress
+      var marker = document.querySelector('[data-ptl-preview-delay-ms]');
+      var delay = marker ? parseInt(marker.getAttribute('data-ptl-preview-delay-ms'), 10) : 0;
+      previewTimer = window.setTimeout(preview, delay || 0);
    }
 
    function upperCode() {

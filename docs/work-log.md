@@ -1643,3 +1643,19 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
   core/tools/{build_admin_console.py,new_app.py,restore_client_data.py}, core/assets (css, dist, ADMIN_VERSION),
   core/apex/ptl-admin, samples/demo/data/ptl_app_data.sql, core/database/tests, tools/test, core/docs/admin-guide.md,
   docs/{decision-log.md,change-requests.md,work-log.md}.
+
+## 2026-12-16 - Phase 6 fix 6-1: config values, grouping, known reason (D-178)
+
+- The project lead checked Phase 6 in the browser: all OK.
+- Upgrade `0020_tuning_keys.sql` (core 1.12.1): eight editable keys in `ptl_env_config` with description and limits
+  (README "Environment keys"); `ptl_env_pkg` has the key constants and the checks; `ptl_registry_pkg`,
+  `ptl_health_pkg` and `ptl-access.js` (through a data attribute of page 32) read them instead of constants.
+- Page 84: findings grouped by type with the count in the group header (`ptl_admin_health_v.type_group`, primary
+  report with a control break), severity order inside a group. Page 89: the stored reason is filled in
+  (`ptl_health_pkg.known_reason`). The environment group label is now "New applications and health check".
+- Applied with the upgrade runner (client data unchanged but the eight declared rows; 0 invalid objects); imported
+  1102 (ADMIN_VERSION 1.14.1). No test, no check, no registration. No screenshots: they need a temporary user.
+- Files: core/database/{upgrade/0020_tuning_keys.sql,VERSION,ddl/views/ptl_admin_health_v.sql,
+  ddl/views/ptl_admin_env_v.sql,admin_setup/README.md}, core/database/packages/{ptl_env_pkg,ptl_health_pkg,
+  ptl_registry_pkg}.pk[sb], core/tools/build_admin_console.py, core/assets, core/apex/ptl-admin,
+  core/docs/admin-guide.md, docs/{decision-log.md,work-log.md}.

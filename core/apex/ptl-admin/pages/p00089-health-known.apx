@@ -103,6 +103,10 @@ page 89 (
             valueRequired: true
             maxLength: 1000
         }
+        source {
+            type: expression
+            plsqlExpression: ptl_health_pkg.known_reason(p_finding_id => :P89_FINDING_ID)
+        }
         help {
             inlineHelpText: Why this finding is accepted, for example: schema of the content system, created by the DBA.
         }

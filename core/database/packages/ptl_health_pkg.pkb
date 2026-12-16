@@ -6,9 +6,7 @@ create or replace package body ptl_health_pkg is
    co_module_name     constant varchar2(30 char) := 'ptl_health_pkg';
    co_yes             constant varchar2(1 char) := 'Y';
    co_no              constant varchar2(1 char) := 'N';
-   co_sample_prefix   constant varchar2(10 char) := 'DEMO-';     -- aliases of the repository's sample applications
    co_core_alias      constant varchar2(10 char) := 'PTL-';      -- aliases of the core applications
-   co_stuck_minutes   constant pls_integer := 5;
    co_reason_max      constant pls_integer := 1000;
    co_object_max      constant pls_integer := 255;
    co_text_max        constant pls_integer := 1000;
@@ -105,6 +103,7 @@ create or replace package body ptl_health_pkg is
    -- ---------------------------------------------------------------- the checks
    -- a. APEX applications of the workspace that no application row uses (core applications left out)
    procedure check_unregistered(p_workspace in varchar2) is
+      l_sample varchar2(60 char) := ptl_env_pkg.get(ptl_env_pkg.co_sample_alias_prefix);
    begin
       for r in (
          select x.application_id, upper(x.alias) as apex_alias, x.application_name
@@ -122,7 +121,7 @@ create or replace package body ptl_health_pkg is
                                 or a.apex_app_id = x.application_id)
           order by x.application_id
       ) loop
-         if r.apex_alias like co_sample_prefix || '%' then
+         if r.apex_alias like l_sample || '%' then
             add_finding(co_type_sample, co_sev_info, coalesce(r.apex_alias, to_char(r.application_id)),
                'Sample application ' || r.application_id || ' (' || r.application_name || ') of the repository is '
                || 'installed but not registered. Register / link it if it should show in the portal.',
@@ -270,18 +269,19 @@ create or replace package body ptl_health_pkg is
 
    -- e. provisioning that stopped: no job for co_stuck_minutes
    procedure check_stuck is
+      l_minutes pls_integer := ptl_env_pkg.get_number(ptl_env_pkg.co_health_stuck_minutes);
    begin
       for r in (
          select a.app_code, a.app_name, a.status_message
            from ptl_app a
           where a.status_code = ptl_registry_pkg.co_status_provisioning
-            and a.updated_at < systimestamp - numtodsinterval(co_stuck_minutes, 'MINUTE')
+            and a.updated_at < systimestamp - numtodsinterval(l_minutes, 'MINUTE')
           order by a.app_code
       ) loop
          if ptl_registry_pkg.provision_running(r.app_code) = co_no then
             add_finding(co_type_stuck, co_sev_error, r.app_code,
                'Application ' || r.app_name || ' is in Provisioning without a running job for more than '
-               || co_stuck_minutes || ' minutes (last step: ' || coalesce(r.status_message, '-') || ').',
+               || l_minutes || ' minutes (last step: ' || coalesce(r.status_message, '-') || ').',
                co_action_open, r.app_code);
          end if;
       end loop;
@@ -524,6 +524,18 @@ create or replace package body ptl_health_pkg is
        where f.id = p_finding_id;
       return case when l_count > 0 then co_yes else co_no end;
    end finding_known;
+
+   function known_reason(p_finding_id in ptl_health_finding.id%type) return ptl_health_known.reason%type is
+      l_reason ptl_health_known.reason%type;
+   begin
+      select max(k.reason)
+        into l_reason
+        from ptl_health_finding f
+        join ptl_health_known k
+          on k.finding_key = f.finding_key
+       where f.id = p_finding_id;
+      return l_reason;
+   end known_reason;
 
    -- ---------------------------------------------------------------- markup
    procedure counts(

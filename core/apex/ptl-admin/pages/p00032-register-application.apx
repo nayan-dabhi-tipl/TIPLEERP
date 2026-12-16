@@ -19,7 +19,7 @@ page 32 (
         comments: Phase 4 (D-170 to D-172). Admin Console page, Module Admin only; the registration is one call of ptl_registry_pkg.register_app (status, App Admin, theme, change log) plus the logos (ptl_admin_pkg).
     }
     javaScript {
-        fileUrls: #APP_FILES#ptl-access.1.14.0.min.js
+        fileUrls: #APP_FILES#ptl-access.1.14.1.min.js
     }
 
     region page-title (

@@ -9,6 +9,9 @@ select x.finding_id,
        x.finding_key,
        x.finding_type,
        ptl_health_pkg.type_label(x.finding_type) as type_label,
+       -- the group header of the report: the type with the number of its findings (fix 6-1)
+       ptl_health_pkg.type_label(x.finding_type) || ' (' || count(*) over (partition by x.finding_type) || ')'
+          as type_group,
        ptl_health_pkg.badge_code(x.severity_code, x.is_known) as badge_code,
        ptl_health_pkg.severity_label(ptl_health_pkg.badge_code(x.severity_code, x.is_known)) as severity_label,
        x.object_name,

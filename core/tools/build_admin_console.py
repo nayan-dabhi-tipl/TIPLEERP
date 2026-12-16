@@ -268,7 +268,20 @@ def branch(seq, page, name='Branch back', when_button=None, items=None):
     return '\n'.join(out)
 
 
-def ir(rid, name, seq, sql, cols, link=None, slot='body', link_icon=None):
+def ir_default_report(display, break_column, sorts):
+    """the primary report of an interactive report (fix 6-1): the shown columns in order, one control break (group
+    header) and the sort columns inside a group"""
+    out = ['savedReport primary-report (', '    visibility: primaryDefault', ind(block('view', 'rowsPerPage: 50'), 4)]
+    for i, col in enumerate(display, 1):
+        out.append(f'\n    displayColumn {col} (\n        sequence: {i}\n    )')
+    for i, col in enumerate(sorts, 1):
+        out.append(f'\n    sort (\n        column: {col}\n' + ind(block('sort', f'direction: asc\nsequence: {i}'), 8) + '\n    )')
+    out.append(f'\n    controlBreak (\n        column: {break_column}\n' + ind(block('layout', 'sequence: 1'), 8) + '\n    )')
+    out.append(')')
+    return '\n'.join(out)
+
+
+def ir(rid, name, seq, sql, cols, link=None, slot='body', link_icon=None, default_report=None):
     """cols: list of (COLUMN, heading, kind) kind: text | hidden | html | nowrap | break | ('badge', CODE) | ('link', ...)
     link_icon (Phase 7 step 2b): (ICON_COLUMN, LABEL_COLUMN) - the icon class and the accessible label of the row link
     come from the query (for example fa-edit / fa-eye), so a read-only row shows a view icon instead of the pencil"""
@@ -321,6 +334,8 @@ def ir(rid, name, seq, sql, cols, link=None, slot='body', link_icon=None):
             c.append(ind(block('security', 'escapeSpecialChars: false'), 8))
         c.append('    )')
         out.append('\n'.join(c))
+    if default_report:
+        out.append(ind(default_report, 4))
     out.append(')')
     return '\n\n'.join(out)
 
@@ -1826,15 +1841,19 @@ pages['p00084-health-check.apx'] = page(84, 'Health check', 'HEALTH-CHECK', 'Hea
                  template='@/blank-with-attributes', parent='summary'),
     button('run_check', 'Run check', 'summary', 10, slot='next', hot=True),
     with_css(ir('findings', 'Findings', 20,
-                'select h.finding_id, h.type_label, h.severity_label, h.badge_code, h.object_name, h.explanation,\n'
+                'select h.finding_id, h.type_group, h.severity_label, h.badge_code, h.object_name, h.explanation,\n'
                 '       h.known_reason, h.action_html, h.severity_seq, h.display_seq\n'
                 '  from ptl_admin_health_v h\n'
-                ' order by h.type_label, h.severity_seq, h.display_seq',
-                [('FINDING_ID', 'Id', 'hidden'), ('TYPE_LABEL', 'Type', 'text'),
+                ' order by h.type_group, h.severity_seq, h.display_seq',
+                [('FINDING_ID', 'Id', 'hidden'), ('TYPE_GROUP', 'Type', 'text'),
                  ('SEVERITY_LABEL', 'Severity', ('badge', 'BADGE_CODE')), ('BADGE_CODE', 'Code', 'hidden'),
                  ('OBJECT_NAME', 'Object', 'break'), ('EXPLANATION', 'What was found', 'text'),
                  ('KNOWN_REASON', 'Known because', 'text'), ('ACTION_HTML', 'Action', 'markup'),
-                 ('SEVERITY_SEQ', 'Order', 'hidden'), ('DISPLAY_SEQ', 'Seq', 'hidden')]),
+                 ('SEVERITY_SEQ', 'Severity order', 'text'), ('DISPLAY_SEQ', 'Found order', 'text')],
+                # fix 6-1: grouped by type (header with the count), errors first inside a group
+                default_report=ir_default_report(
+                    ['TYPE_GROUP', 'SEVERITY_LABEL', 'OBJECT_NAME', 'EXPLANATION', 'KNOWN_REASON', 'ACTION_HTML'],
+                    'TYPE_GROUP', ['SEVERITY_SEQ', 'DISPLAY_SEQ'])),
              'ptl-card ptl-health-findings'),
     process('run-check', 'Run check', "begin\n   ptl_health_pkg.run_check;\nend;", 10, when_button='run_check',
             success='The check ran. Nothing was changed.'),
@@ -1852,6 +1871,7 @@ pages['p00089-health-known.apx'] = page(89, 'Mark as known', 'HEALTH-KNOWN', 'Ma
                  template='@/blank-with-attributes', parent='finding'),
     item(P + 'FINDING_ID', 'hidden', None, 'finding', 20),
     item(P + 'REASON', 'textarea', 'Reason', 'finding', 30, required=True, maxlen=1000, template='@/required-above',
+         source=fn_src(f'ptl_health_pkg.known_reason(p_finding_id => :{P}FINDING_ID)'),
          help_text='Why this finding is accepted, for example: schema of the content system, created by the DBA.'),
     button('cancel', 'Cancel', 'finding', 10, slot='close', action='redirect', target_page=84),
     button('mark', 'Mark as known', 'finding', 20, slot='next', hot=True),

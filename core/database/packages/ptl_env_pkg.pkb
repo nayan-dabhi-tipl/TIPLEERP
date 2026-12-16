@@ -21,6 +21,8 @@ create or replace package body ptl_env_pkg is
    co_robot_package constant varchar2(30 char) := 'PTL_PROVISION';
    co_range_pattern constant varchar2(40 char) := '^\s*(\d{1,9})\s*-\s*(\d{1,9})\s*$';
    co_prefix_pattern constant varchar2(40 char) := '^[A-Z][A-Z0-9]{0,8}_$';
+   co_alias_prefix_pattern constant varchar2(40 char) := '^[A-Z][A-Z0-9]{0,18}-$';
+   co_core_prefix   constant varchar2(10 char) := 'PTL-';   -- aliases of the core applications (product name)
    co_url_pattern   constant varchar2(40 char) := '^https?://[^[:space:]<>"]{3,490}$';
    co_owner         constant varchar2(128 char) := $$plsql_unit_owner;
 
@@ -308,6 +310,20 @@ create or replace package body ptl_env_pkg is
       end if;
    end assert_module_admin;
 
+   -- a whole number from p_low to p_high, or a refusal that names the limits (tuning keys, D-178)
+   function checked_whole_number(
+      p_value in varchar2,
+      p_low   in pls_integer,
+      p_high  in pls_integer,
+      p_unit  in varchar2
+   ) return varchar2 is
+   begin
+      if not regexp_like(p_value, '^[0-9]{1,7}$') or to_number(p_value) not between p_low and p_high then
+         refuse('Enter a whole number of ' || p_unit || ' from ' || p_low || ' to ' || p_high || '.');
+      end if;
+      return to_char(to_number(p_value));
+   end checked_whole_number;
+
    -- the value to store for p_key, or a refusal that says why
    function checked_value(p_key in varchar2, p_value in varchar2) return varchar2 is
       l_value  varchar2(4000 char) := trim(p_value);
@@ -368,6 +384,29 @@ create or replace package body ptl_env_pkg is
          if l_count > 0 then
             refuse('The range contains ' || l_count || ' APEX application(s) of the workspace that are not '
                    || 'registered applications. Choose numbers outside them.');
+         end if;
+      elsif p_key = co_health_stuck_minutes then
+         l_value := checked_whole_number(l_value, 1, 1440, 'minutes');
+      elsif p_key = co_provision_poll_s then
+         l_value := checked_whole_number(l_value, 1, 300, 'seconds');
+      elsif p_key = co_provision_grace_s then
+         l_value := checked_whole_number(l_value, 10, 3600, 'seconds');
+      elsif p_key = co_remove_wait_s then
+         l_value := checked_whole_number(l_value, 10, 600, 'seconds');
+      elsif p_key = co_remove_grace_s then
+         l_value := checked_whole_number(l_value, 1, 60, 'seconds');
+      elsif p_key = co_remove_check_s then
+         l_value := checked_whole_number(l_value, 1, 10, 'seconds');
+      elsif p_key = co_preview_delay_ms then
+         l_value := checked_whole_number(l_value, 100, 5000, 'milliseconds');
+      elsif p_key = co_sample_alias_prefix then
+         l_value := upper(l_value);
+         if not regexp_like(l_value, co_alias_prefix_pattern) then
+            refuse('The prefix is a capital letter, up to 18 more capital letters or digits, and a closing - '
+                   || '(for example SAMPLE-).');
+         end if;
+         if l_value = co_core_prefix then
+            refuse('The prefix ' || co_core_prefix || ' belongs to the core applications.');
          end if;
       elsif p_key = co_instance_url then
          if not regexp_like(l_value, co_url_pattern) then

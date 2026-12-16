@@ -27,13 +27,10 @@ create or replace package body ptl_registry_pkg is
    co_part_schema   constant varchar2(1 char) := '1';
    co_part_app      constant varchar2(1 char) := '2';
    co_part_remove   constant varchar2(1 char) := 'R';
-   co_start_grace_s constant pls_integer := 60;    -- a run counts as going on this long after its last step
-   co_remove_wait_s constant pls_integer := 120;   -- Remove application waits this long for the removal job
    co_error_max     constant pls_integer := 600;   -- the error part of a FAILED message
    co_cause_max     constant pls_integer := 280;   -- the database error inside it (the job context follows)
    co_undo_max      constant pls_integer := 340;   -- the Undone part of a FAILED message
    co_undo_err_max  constant pls_integer := 160;   -- one error inside the Undone part
-   co_poll_seconds  constant pls_integer := 5;     -- pages 30 and 31 reload while a run is going on
    co_page_applications constant varchar2(30 char) := 'APPLICATIONS';   -- Admin Console page 30 (page alias)
 
    -- ---------------------------------------------------------------- helpers
@@ -525,6 +522,7 @@ create or replace package body ptl_registry_pkg is
    end fact;
 
    procedure render_status_card(p_app_code in ptl_app.app_code%type) is
+      l_poll pls_integer;   -- PROVISION_POLL_SECONDS
    begin
       for r in (
          select v.status_code, v.status_label, v.status_message, v.apex_app_id, v.schema_name, v.registered_on,
@@ -540,9 +538,10 @@ create or replace package body ptl_registry_pkg is
          htp.p('</div>');
          if r.status_code = co_status_provisioning then
             if provision_running(p_app_code) = co_yes then
-               htp.p('<p class="ptl-progress" data-ptl-poll-seconds="' || co_poll_seconds || '">'
+               l_poll := ptl_env_pkg.get_number(ptl_env_pkg.co_provision_poll_s);
+               htp.p('<p class="ptl-progress" data-ptl-poll-seconds="' || l_poll || '">'
                      || '<span class="fa fa-spinner fa-anim-spin" aria-hidden="true"></span>'
-                     || esc('Running in the background. This page refreshes every ' || co_poll_seconds
+                     || esc('Running in the background. This page refreshes every ' || l_poll
                             || ' seconds until the run ends; you may leave it and come back.') || '</p>');
             else
                htp.p('<p class="ptl-note">' || esc('The background run stopped without a result. Use Remove '
@@ -735,6 +734,7 @@ create or replace package body ptl_registry_pkg is
    function provision_running(p_app_code in ptl_app.app_code%type) return varchar2 is
       l_code  ptl_app.app_code%type := upper(p_app_code);
       l_count pls_integer;
+      l_grace pls_integer := ptl_env_pkg.get_number(ptl_env_pkg.co_provision_grace_s);
    begin
       -- a job of this application runs, or its last step is so recent that the next part is just starting
       select count(*)
@@ -751,7 +751,7 @@ create or replace package body ptl_registry_pkg is
            from ptl_app a
           where a.app_code = l_code
             and a.status_code = co_status_provisioning
-            and a.updated_at > systimestamp - numtodsinterval(co_start_grace_s, 'SECOND');
+            and a.updated_at > systimestamp - numtodsinterval(l_grace, 'SECOND');
       end if;
       return case when l_count > 0 then co_yes else co_no end;
    end provision_running;
@@ -1102,20 +1102,23 @@ create or replace package body ptl_registry_pkg is
       p_schema   in varchar2
    ) is
       l_waited  pls_integer := 0;
+      l_wait    pls_integer := ptl_env_pkg.get_number(ptl_env_pkg.co_remove_wait_s);
+      l_grace   pls_integer := ptl_env_pkg.get_number(ptl_env_pkg.co_remove_grace_s);
+      l_check   pls_integer := ptl_env_pkg.get_number(ptl_env_pkg.co_remove_check_s);
       l_message ptl_app.status_message%type;
    begin
       start_part(p_app_code, co_part_remove, ptl_session_pkg.get_user_name);
       commit;   -- the job reads the saved row
       loop
          exit when ptl_app_install_pkg.app_installed(p_app_id, p_schema) = co_no;
-         if l_waited >= co_remove_wait_s or (l_waited > 5 and not job_running(co_part_remove)) then
+         if l_waited >= l_wait or (l_waited > l_grace and not job_running(co_part_remove)) then
             select a.status_message into l_message from ptl_app a where a.app_code = p_app_code;
             raise_application_error(co_err_wrong_status, 'The APEX application ' || p_app_id || ' was not removed'
                || case when l_message like 'Removal stopped%' then ': ' || l_message
                        else ' within ' || l_waited || ' seconds. Try again later.' end);
          end if;
-         dbms_session.sleep(1);
-         l_waited := l_waited + 1;
+         dbms_session.sleep(l_check);
+         l_waited := l_waited + l_check;
       end loop;
    end remove_apex_app;
 
@@ -1234,7 +1237,9 @@ create or replace package body ptl_registry_pkg is
 
    procedure render_register_progress is
    begin
-      htp.p('<div id="ptl-register-progress" class="ptl-progress" role="status" aria-live="polite" hidden>'
+      -- the preview delay of the page (ptl-access.js) travels with this region
+      htp.p('<div id="ptl-register-progress" class="ptl-progress" role="status" aria-live="polite" hidden'
+            || ' data-ptl-preview-delay-ms="' || ptl_env_pkg.get_number(ptl_env_pkg.co_preview_delay_ms) || '">'
             || '<span class="fa fa-spinner fa-anim-spin" aria-hidden="true"></span><div><p>'
             || esc('Registering...') || '</p><ol><li>' || esc('The application is saved.') || '</li><li>'
             || esc('With Create automatically the schema and the application are made in the background.')
@@ -1244,6 +1249,7 @@ create or replace package body ptl_registry_pkg is
 
    procedure render_poll_marker is
       l_count pls_integer;
+      l_poll  pls_integer;   -- PROVISION_POLL_SECONDS
    begin
       select count(*)
         into l_count
@@ -1251,9 +1257,10 @@ create or replace package body ptl_registry_pkg is
        where a.status_code = co_status_provisioning
          and provision_running(a.app_code) = co_yes;
       if l_count > 0 then
-         htp.p('<p class="ptl-progress" data-ptl-poll-seconds="' || co_poll_seconds || '">'
+         l_poll := ptl_env_pkg.get_number(ptl_env_pkg.co_provision_poll_s);
+         htp.p('<p class="ptl-progress" data-ptl-poll-seconds="' || l_poll || '">'
                || '<span class="fa fa-spinner fa-anim-spin" aria-hidden="true"></span>'
-               || esc(l_count || ' application(s) in Provisioning. This list refreshes every ' || co_poll_seconds
+               || esc(l_count || ' application(s) in Provisioning. This list refreshes every ' || l_poll
                       || ' seconds while a run is going on.') || '</p>');
       end if;
    exception

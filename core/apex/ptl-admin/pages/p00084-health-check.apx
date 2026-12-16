@@ -110,10 +110,10 @@ page 84 (
             type: sqlQuery
             sqlQuery:
                 ```sql
-                select h.finding_id, h.type_label, h.severity_label, h.badge_code, h.object_name, h.explanation,
+                select h.finding_id, h.type_group, h.severity_label, h.badge_code, h.object_name, h.explanation,
                        h.known_reason, h.action_html, h.severity_seq, h.display_seq
                   from ptl_admin_health_v h
-                 order by h.type_label, h.severity_seq, h.display_seq
+                 order by h.type_group, h.severity_seq, h.display_seq
                 ```
         }
         pagination {
@@ -137,7 +137,7 @@ page 84 (
             }
         )
 
-        column TYPE_LABEL (
+        column TYPE_GROUP (
             type: plainText
             source {
                 dataType: STRING
@@ -238,12 +238,12 @@ page 84 (
         )
 
         column SEVERITY_SEQ (
-            type: hidden
+            type: plainText
             source {
                 dataType: NUMBER
             }
             heading {
-                heading: Order
+                heading: Severity order
             }
             layout {
                 sequence: 9
@@ -251,16 +251,70 @@ page 84 (
         )
 
         column DISPLAY_SEQ (
-            type: hidden
+            type: plainText
             source {
                 dataType: NUMBER
             }
             heading {
-                heading: Seq
+                heading: Found order
             }
             layout {
                 sequence: 10
             }
+        )
+
+        savedReport primary-report (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn TYPE_GROUP (
+                sequence: 1
+            )
+
+            displayColumn SEVERITY_LABEL (
+                sequence: 2
+            )
+
+            displayColumn OBJECT_NAME (
+                sequence: 3
+            )
+
+            displayColumn EXPLANATION (
+                sequence: 4
+            )
+
+            displayColumn KNOWN_REASON (
+                sequence: 5
+            )
+
+            displayColumn ACTION_HTML (
+                sequence: 6
+            )
+
+            sort (
+                column: SEVERITY_SEQ
+                sort {
+                    direction: asc
+                    sequence: 1
+                }
+            )
+
+            sort (
+                column: DISPLAY_SEQ
+                sort {
+                    direction: asc
+                    sequence: 2
+                }
+            )
+
+            controlBreak (
+                column: TYPE_GROUP
+                layout {
+                    sequence: 1
+                }
+            )
         )
 
     )
