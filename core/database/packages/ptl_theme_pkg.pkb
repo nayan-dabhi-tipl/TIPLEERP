@@ -579,17 +579,9 @@ create or replace package body ptl_theme_pkg is
       return l_theme_code;
    end default_theme_code;
 
-   function custom_tokens(
-      p_header in varchar2,
-      p_accent in varchar2,
-      p_button in varchar2,
-      p_page   in varchar2,
-      p_mode   in varchar2
-   ) return t_tokens is
-      l_t     t_tokens;
-      l_card  varchar2(7 char);
-      l_ink   varchar2(7 char);
-      l_base  ptl_theme.theme_code%type := default_theme_code;
+   function default_tokens(p_mode in varchar2) return t_tokens is
+      l_t    t_tokens;
+      l_base ptl_theme.theme_code%type := default_theme_code;
    begin
       for r in (
          select vt.token_code,
@@ -601,6 +593,21 @@ create or replace package body ptl_theme_pkg is
       ) loop
          l_t(r.token_code) := r.token_value;
       end loop;
+      return l_t;
+   end default_tokens;
+
+   function custom_tokens(
+      p_header in varchar2,
+      p_accent in varchar2,
+      p_button in varchar2,
+      p_page   in varchar2,
+      p_mode   in varchar2
+   ) return t_tokens is
+      l_t     t_tokens;
+      l_card  varchar2(7 char);
+      l_ink   varchar2(7 char);
+   begin
+      l_t := default_tokens(p_mode => p_mode);
       l_card := l_t('CARD_BG');
       if p_mode = co_mode_light then
          l_t('PAGE_BG') := p_page;

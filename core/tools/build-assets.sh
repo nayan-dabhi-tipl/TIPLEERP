@@ -38,6 +38,17 @@ npx --yes esbuild@0.28.2 core/assets/js/ptl-admin.js --minify --target=es2018 --
 npx --yes esbuild@0.28.2 core/assets/js/ptl-access.js --minify --target=es2018 --outfile="core/assets/dist/ptl-access.${admin_version}.min.js"
 # Phase 5 (D-181): theme suggestion from the logo, linked by Branding, Register application and App settings
 npx --yes esbuild@0.28.2 core/assets/js/ptl-logo-theme.js --minify --target=es2018 --outfile="core/assets/dist/ptl-logo-theme.${admin_version}.min.js"
+# Phase 5 fix 5-2 (D-181): Google's Material Color Utilities, pinned in core/tools/js-build/package-lock.json and bundled
+# into one file; the licence (Apache-2.0) goes with it. node_modules is not in git and never shipped.
+(cd core/tools/js-build && { [ -d node_modules ] || npm ci --silent; })
+mcu="core/tools/js-build/node_modules/@material/material-color-utilities"
+mcu_version="$(node -p "require('./${mcu}/package.json').version")"
+npx --yes esbuild@0.28.2 core/tools/js-build/material-color.js --bundle --minify --target=es2018 --format=iife \
+   --global-name=ptlMaterialColor --legal-comments=none \
+   --define:Math.random=ptlRandom --inject:core/tools/js-build/seeded-random.js \
+   --banner:js="/*! Material Color Utilities ${mcu_version} | Copyright 2021-2025 Google LLC | Apache-2.0, see ptl-material-color-LICENSE.txt | bundled and minified for ptl ${admin_version} */" \
+   --outfile="core/assets/dist/ptl-material-color.${admin_version}.min.js"
+cp "${mcu}/LICENSE" core/assets/dist/ptl-material-color-LICENSE.txt
 target="core/apex/ptl-portal/shared-components/static-files"
 mkdir -p "${target}"
 cp "core/assets/dist/portal.${version}.min.css" "core/assets/dist/portal.${version}.min.js" \
@@ -60,6 +71,7 @@ for app in core/apex/ptl-portal core/apex/ptl-master core/apex/ptl-starter core/
    if [[ "${app}" == core/apex/ptl-admin ]]; then
       cp "core/assets/dist/ptl-admin.${admin_version}.min.css" "core/assets/dist/ptl-admin.${admin_version}.min.js" \
          "core/assets/dist/ptl-access.${admin_version}.min.js" \
+         "core/assets/dist/ptl-material-color.${admin_version}.min.js" core/assets/dist/ptl-material-color-LICENSE.txt \
          "core/assets/dist/ptl-logo-theme.${admin_version}.min.js" "${dir}/"
    fi
    # the static theme rules are not versioned (ptl-theme.css); master and the sample applications carry a copy

@@ -117,6 +117,9 @@ create or replace package ptl_theme_pkg is
    -- (ptl_theme_token), made from four colours; a mix of two colours (p_weight = the part of the first, 0 to 1); the
    -- values as members of the open apex_json object, by css variable
    type t_tokens is table of varchar2(7 char) index by varchar2(30 char);
+   -- the plain colours of the portal default theme in one mode (light, dark)
+   function default_tokens(p_mode in varchar2) return t_tokens;
+
    function custom_tokens(
       p_header in varchar2,
       p_accent in varchar2,

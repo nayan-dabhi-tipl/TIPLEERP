@@ -20,7 +20,7 @@ page 73 (
         comments: Phase C (D-166). Admin Console page; every change goes through ptl_access_pkg (scope check, change log). Module Admin only: replaces the direct access of the user (set_user_apps).
     }
     javaScript {
-        fileUrls: #APP_FILES#ptl-access.1.15.1.min.js
+        fileUrls: #APP_FILES#ptl-access.1.16.0.min.js
     }
 
     region page-title (

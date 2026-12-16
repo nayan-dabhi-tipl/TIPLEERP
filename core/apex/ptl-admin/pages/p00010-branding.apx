@@ -19,7 +19,10 @@ page 10 (
         comments: module-v1 STEP 5 (D-148). Admin Console page; every change goes through ptl_admin_pkg (validation, change log). Phase 5 (D-181): theme from the logo.
     }
     javaScript {
-        fileUrls: #APP_FILES#ptl-logo-theme.1.15.1.min.js
+        fileUrls: [
+            #APP_FILES#ptl-material-color.1.16.0.min.js
+            #APP_FILES#ptl-logo-theme.1.16.0.min.js
+        ]
     }
 
     region page-title (
@@ -483,10 +486,7 @@ page 10 (
             plsqlCode:
                 ```plsql
                 begin
-                   ptl_logo_theme_pkg.serve_suggestions(
-                      p_colours => apex_application.g_x01,
-                      p_accents => apex_application.g_x02
-                   );
+                   ptl_logo_theme_pkg.serve_checked_themes;
                 end;
                 ```
         }

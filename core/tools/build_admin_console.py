@@ -490,7 +490,8 @@ def section(rid, name, seq, parent, dom):
 
 
 # ---------------------------------------------------------------- theme suggestion from the logo (Phase 5, D-181)
-LOGO_THEME_FILE = f'#APP_FILES#ptl-logo-theme.{AVERSION}.min.js'
+LOGO_THEME_FILE = (f'#APP_FILES#ptl-material-color.{AVERSION}.min.js\n'
+                   f'    #APP_FILES#ptl-logo-theme.{AVERSION}.min.js')
 LOGO_FILE = (block('display', 'displayAs: blockDropzone\ndropzoneDesc: PNG, SVG, JPG or WebP up to 500 KB'),
              block('storage', 'type: appTempFiles\nmaxFileSize: 500'))
 
@@ -516,8 +517,7 @@ def logo_theme(p, reg, seq, note, logo_url='null', request=None, theme_item=None
            button('lt_suggest', 'Suggest a theme from the logo', reg, 81, slot='create', action='da',
                   static_id='ptl-lt-suggest'),
            process('logo-themes', 'LOGO_THEMES',
-                   "begin\n   ptl_logo_theme_pkg.serve_suggestions(\n      p_colours => apex_application.g_x01,\n"
-                   "      p_accents => apex_application.g_x02\n   );\nend;", 15,
+                   "begin\n   ptl_logo_theme_pkg.serve_checked_themes;\nend;", 15,
                    point='ajaxCallback')]
     if request:
         out.insert(-1, with_css(button('lt_apply', 'Apply theme', reg, 82, slot='create', hot=True, action='da',
@@ -620,7 +620,7 @@ pages['p00010-branding.apx'] = page(10, 'Branding', 'BRANDING', 'Branding', [
             when_button='remove_dark_logo', success='Dark mode logo removed.'),
     branch(10, 'BRANDING', name='Show the saved branding', cond_request='APPLY_LOGO_THEME'),
 ], comment=CMT + ' Phase 5 (D-181): theme from the logo.',
-   extra_props=block('javaScript', f'fileUrls: {LOGO_THEME_FILE}'))
+   extra_props=block('javaScript', f'fileUrls: [\n    {LOGO_THEME_FILE}\n]'))
 
 # 11 Sign-in page (module-v2b; Phase A D-164): layout of the sign-in page of every application and one card per layout
 # with the thumbnail of its own background picture; the picture is changed in the dialog page 12
@@ -1543,7 +1543,7 @@ pages['p00077-app-settings.apx'] = page(77, 'App settings', 'APP-SETTINGS', 'App
 ], comment='Phase D (D-169). Admin Console page; the App Admin of the selected application (or the Module Admin) sets '
            'its logo and default theme; changes go through ptl_theme_pkg, ptl_admin_pkg and ptl_logo_theme_pkg (scope '
            'check). Phase 5 (D-181): theme from the logo.',
-   extra_props=block('javaScript', f'fileUrls: {LOGO_THEME_FILE}'))
+   extra_props=block('javaScript', f'fileUrls: [\n    {LOGO_THEME_FILE}\n]'))
 
 # 76 App user (dialog): change the level or remove the direct access
 P = 'P76_'
@@ -2173,6 +2173,8 @@ def main():
     sf = re.sub(r'file "ptl-shell\.[^"]*" \(.*?\n\)\n\n?', '', sf, flags=re.S)
     for f, mime in ((f'ptl-admin.{AVERSION}.min.css', 'text/css'), (f'ptl-admin.{AVERSION}.min.js', 'application/javascript'),
                     (f'ptl-access.{AVERSION}.min.js', 'application/javascript'),
+                    (f'ptl-material-color.{AVERSION}.min.js', 'application/javascript'),
+                    ('ptl-material-color-LICENSE.txt', 'text/plain'),
                     (f'ptl-logo-theme.{AVERSION}.min.js', 'application/javascript')):
         sf += f'\nfile "{f}" (\n    mimeType: {mime}\n    charSet: utf-8\n)\n'
     (DST / 'shared-components/static-files.apx').write_text(sf)

@@ -23,8 +23,7 @@ create or replace package body ptl_env_pkg is
    co_number_nls    constant varchar2(40 char) := 'nls_numeric_characters=''.,''';
    co_contrast_low  constant number := 4.5;   -- WCAG AA, the least a suggestion may be held to (D-181)
    co_contrast_high constant number := 7;     -- WCAG AAA
-   co_share_low     constant number := 0.1;   -- the smallest accent of a logo, in percent of its area (fix 5-1)
-   co_share_high    constant number := 20;
+   co_scheme_styles constant varchar2(60 char) := '^(FIDELITY|CONTENT|TONAL_SPOT|VIBRANT)$';
    co_range_pattern constant varchar2(40 char) := '^\s*(\d{1,9})\s*-\s*(\d{1,9})\s*$';
    co_prefix_pattern constant varchar2(40 char) := '^[A-Z][A-Z0-9]{0,8}_$';
    co_alias_prefix_pattern constant varchar2(40 char) := '^[A-Z][A-Z0-9]{0,18}-$';
@@ -419,35 +418,26 @@ create or replace package body ptl_env_pkg is
          l_value := checked_whole_number(l_value, 10, 10000, 'KB');
       elsif p_key = co_logo_sample_px then
          l_value := checked_whole_number(l_value, 32, 512, 'pixels');
-      elsif p_key = co_logo_colour_count then
-         l_value := checked_whole_number(l_value, 2, 12, 'colour groups');
-      elsif p_key = co_logo_cluster_rounds then
-         l_value := checked_whole_number(l_value, 1, 50, 'rounds');
-      elsif p_key = co_logo_colour_distance then
-         l_value := checked_whole_number(l_value, 0, 60, 'distance points');
-      elsif p_key = co_logo_min_saturation then
-         l_value := checked_whole_number(l_value, 0, 60, 'percent');
-      elsif p_key = co_logo_min_lightness then
-         l_value := checked_whole_number(l_value, 0, 40, 'percent');
-      elsif p_key = co_logo_max_lightness then
-         l_value := checked_whole_number(l_value, 60, 100, 'percent');
       elsif p_key = co_logo_min_alpha then
          l_value := checked_whole_number(l_value, 1, 100, 'percent');
-      elsif p_key = co_logo_min_share then
-         l_value := checked_whole_number(l_value, 0, 50, 'percent');
-      elsif p_key in (co_logo_hue_gap, co_logo_difference) then
+      elsif p_key = co_logo_max_colours then
+         l_value := checked_whole_number(l_value, 16, 256, 'colours');
+      elsif p_key = co_logo_source_colours then
+         l_value := checked_whole_number(l_value, 2, 20, 'colours');
+      elsif p_key = co_logo_min_chroma then
+         l_value := checked_whole_number(l_value, 0, 90, 'percent');
+      elsif p_key = co_logo_difference then
          l_value := checked_whole_number(l_value, 10, 90, 'degrees');
-      elsif p_key = co_logo_accent_saturation then
-         l_value := checked_whole_number(l_value, 20, 100, 'percent');
-      elsif p_key = co_logo_accent_share then
-         l_value := replace(l_value, ',', '.');
-         if not regexp_like(l_value, '^[0-9]{1,2}(\.[0-9])?$')
-            or to_number(l_value, co_number_format, co_number_nls) not between co_share_low and co_share_high
-         then
-            refuse('Enter a percentage from 0.1 to 20, for example 0.5.');
+      elsif p_key = co_logo_scheme_style then
+         l_value := upper(l_value);
+         if not regexp_like(l_value, co_scheme_styles) then
+            refuse('Enter FIDELITY, CONTENT, TONAL_SPOT or VIBRANT.');
          end if;
-      elsif p_key = co_logo_saturation_weight then
-         l_value := checked_whole_number(l_value, 0, 100, 'percent');
+      elsif p_key = co_logo_contrast_level then
+         l_value := replace(l_value, ',', '.');
+         if not regexp_like(l_value, '^(0(\.[0-9]{1,2})?|1(\.0{1,2})?)$') then
+            refuse('Enter a number from 0 (normal) to 1 (highest contrast), for example 0.5.');
+         end if;
       elsif p_key = co_sample_alias_prefix then
          l_value := upper(l_value);
          if not regexp_like(l_value, co_alias_prefix_pattern) then

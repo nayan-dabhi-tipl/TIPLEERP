@@ -10,3 +10,7 @@ upgrade/0013_signin_background_per_layout.sql	PTL_CONFIG_PARAM	changed	1	D-164 S
 # 0017 (Phase 7 step 2a, D-176, project lead 2026-12-14): APP_ID_RANGE moves to ptl_env_config (one source of truth);
 # the parameter row is removed after the copy is proven equal.
 upgrade/0017_env_config.sql	PTL_CONFIG_PARAM	removed	1	D-176 APP_ID_RANGE moved to ptl_env_config
+# 0024 (Phase 5 fix 5-2, D-181, project lead 2026-12-16): the keys of the own colour grouping are replaced by those of the
+# Material Color Utilities; nothing reads them any more.
+upgrade/0024_logo_theme_material.sql	PTL_ENV_CONFIG	removed	11	D-181 fix 5-2 retired LOGO_THEME_ keys
+upgrade/0025_logo_theme_reuse_key.sql	PTL_ENV_CONFIG	removed	1	D-181 fix 5-2 key of 0024 that is not needed

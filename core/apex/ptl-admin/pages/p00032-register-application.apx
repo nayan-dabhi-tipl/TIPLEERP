@@ -20,8 +20,9 @@ page 32 (
     }
     javaScript {
         fileUrls: [
-            #APP_FILES#ptl-access.1.15.1.min.js
-            #APP_FILES#ptl-logo-theme.1.15.1.min.js
+            #APP_FILES#ptl-access.1.16.0.min.js
+            #APP_FILES#ptl-material-color.1.16.0.min.js
+            #APP_FILES#ptl-logo-theme.1.16.0.min.js
         ]
     }
 
@@ -683,10 +684,7 @@ page 32 (
             plsqlCode:
                 ```plsql
                 begin
-                   ptl_logo_theme_pkg.serve_suggestions(
-                      p_colours => apex_application.g_x01,
-                      p_accents => apex_application.g_x02
-                   );
+                   ptl_logo_theme_pkg.serve_checked_themes;
                 end;
                 ```
         }

@@ -1764,3 +1764,26 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 - Files: core/database/{upgrade/0023_logo_theme_accent.sql,VERSION,admin_setup/README.md},
   core/database/packages/{ptl_logo_theme_pkg,ptl_env_pkg}.pk[sb], core/assets/, core/apex/ptl-admin/,
   core/tools/build_admin_console.py, core/docs/admin-guide.md, docs/{decision-log.md,work-log.md}.
+
+## 2026-12-16 - Phase 5 fix 5-2: Material Color Utilities for the logo themes
+
+- Why the real page differed from the mock of fix 5-1: it read the chosen file correctly, but the file was another one. The
+  mock used the master picture; the uploaded copy has a reduced palette (same picture, fewer colours). With it the own colour
+  grouping found only blue and orange, which gives exactly the names the user saw. Reproduced with that file.
+- `@material/material-color-utilities` 0.4.0 (Apache-2.0) bundled by `build-assets.sh` from `core/tools/js-build/` into
+  `ptl-material-color` (91 KB, 22 KB compressed); licence text as a static file; new THIRD_PARTY_NOTICES.md.
+- `ptl-logo-theme.js`: own grouping removed; extraction, pairs and the 26 values of both variants with the library. A chosen file
+  that can not be read is reported instead of reading the old logo; the message names the file that was read.
+- The quantizer of the library starts at random places, so one file gave different themes each time: fixed sequence in the bundle.
+- `ptl_logo_theme_pkg`: colour building removed; checks and stores the themes of the browser (`serve_checked_themes`).
+- Upgrades 0024 and 0025 (core 1.15.0): 11 keys removed, 5 added (0025 removes a key of 0024 that turned out to be needless);
+  both removals are declared in c07_expected.txt. Admin Console files 1.16.0; pages 10, 32 and 77.
+- The first run stopped at ptl_theme_pkg (a type used before its declaration); corrected and run again at once.
+- Applied with the upgrade runner (other client data unchanged; 0 invalid objects); imported 1102 only (the first try could not
+  read the alias, nothing was imported). No other application uses the changed files.
+- No test. Local mock with the shipped files, the real panel of the package and its real answers, read only:
+  ~/ptl-screenshots/phase-5/mock-fix-5-2-*.png. The real pages were not opened.
+- Files: core/database/{upgrade/{0024,0025}_*.sql,upgrade/c07_expected.txt,VERSION,admin_setup/README.md},
+  core/database/packages/{ptl_logo_theme_pkg,ptl_env_pkg,ptl_theme_pkg}.pk[sb], core/assets/, core/apex/ptl-admin/,
+  core/tools/{js-build/,build-assets.sh,build_admin_console.py,c06_allowlist.txt}, core/docs/admin-guide.md, README.md,
+  THIRD_PARTY_NOTICES.md, docs/{decision-log.md,work-log.md}.

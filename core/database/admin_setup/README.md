@@ -239,19 +239,13 @@ robot's `get_config`), `DEFAULT` (shipped default), `ADMIN_SET` (changed on the 
 | `LOGO_THEME_MIN_CONTRAST` | PROVISIONING, shown as Theme from the logo | DEFAULT `4.5` | yes | theme from the logo: contrast every text of a suggestion must reach, light and dark (4.5 to 7) |
 | `LOGO_THEME_MAX_IMAGE_KB` | PROVISIONING, shown as Theme from the logo | DEFAULT `500` | yes | theme from the logo: largest file whose colours the browser reads (10 to 10000); the upload limit is the parameter `LOGO_MAX_SIZE_KB` |
 | `LOGO_THEME_SAMPLE_PX` | PROVISIONING, shown as Theme from the logo | DEFAULT `160` | yes | theme from the logo: length of the reduced logo whose pixels are read (32 to 512) |
-| `LOGO_THEME_COLOUR_COUNT` | PROVISIONING, shown as Theme from the logo | DEFAULT `6` | yes | theme from the logo: colour groups the logo is divided into (2 to 12) |
-| `LOGO_THEME_CLUSTER_ROUNDS` | PROVISIONING, shown as Theme from the logo | DEFAULT `12` | yes | theme from the logo: largest number of grouping rounds (1 to 50) |
-| `LOGO_THEME_COLOUR_DISTANCE` | PROVISIONING, shown as Theme from the logo | DEFAULT `18` | yes | theme from the logo: groups closer than this are one colour, CIE Lab (0 to 60) |
-| `LOGO_THEME_MIN_SATURATION_PCT` | PROVISIONING, shown as Theme from the logo | DEFAULT `15` | yes | theme from the logo: less saturated pixels are grey and ignored (0 to 60) |
-| `LOGO_THEME_MIN_LIGHTNESS_PCT` | PROVISIONING, shown as Theme from the logo | DEFAULT `8` | yes | theme from the logo: darker pixels are near black and ignored (0 to 40) |
-| `LOGO_THEME_MAX_LIGHTNESS_PCT` | PROVISIONING, shown as Theme from the logo | DEFAULT `92` | yes | theme from the logo: lighter pixels are near white and ignored (60 to 100) |
 | `LOGO_THEME_MIN_ALPHA_PCT` | PROVISIONING, shown as Theme from the logo | DEFAULT `50` | yes | theme from the logo: more transparent pixels are ignored (1 to 100) |
-| `LOGO_THEME_MIN_SHARE_PCT` | PROVISIONING, shown as Theme from the logo | DEFAULT `2` | yes | theme from the logo: smallest part of the visible logo a colour must cover (0 to 50) |
-| `LOGO_THEME_SATURATION_WEIGHT_PCT` | PROVISIONING, shown as Theme from the logo | DEFAULT `40` | yes | theme from the logo: weight of saturation against area in the ranking (0 to 100) |
-| `LOGO_THEME_HUE_GAP_DEG` | PROVISIONING, shown as Theme from the logo | DEFAULT `25` | yes | theme from the logo: hues further apart than this are never grouped together, degrees (10 to 90) |
-| `LOGO_THEME_ACCENT_SATURATION_PCT` | PROVISIONING, shown as Theme from the logo | DEFAULT `60` | yes | theme from the logo: how vivid an accent colour must be (20 to 100) |
-| `LOGO_THEME_ACCENT_SHARE_PCT` | PROVISIONING, shown as Theme from the logo | DEFAULT `0.5` | yes | theme from the logo: smallest part of the visible logo an accent must cover (0.1 to 20) |
 | `LOGO_THEME_MIN_DIFFERENCE_DEG` | PROVISIONING, shown as Theme from the logo | DEFAULT `25` | yes | theme from the logo: least hue difference between two suggestions, and between base and accent, degrees (10 to 90) |
+| `LOGO_THEME_MAX_COLOURS` | PROVISIONING, shown as Theme from the logo | DEFAULT `128` | yes | theme from the logo: the largest number of colours the logo is reduced to before they are ranked (16 to 256) |
+| `LOGO_THEME_SOURCE_COLOURS` | PROVISIONING, shown as Theme from the logo | DEFAULT `12` | yes | theme from the logo: how many ranked colours of the logo are considered, the most different hues first (2 to 20) |
+| `LOGO_THEME_SCHEME_STYLE` | PROVISIONING, shown as Theme from the logo | DEFAULT `FIDELITY` | yes | theme from the logo: the Material scheme: FIDELITY or CONTENT stay closest to the logo, TONAL_SPOT is calm, VIBRANT is strong |
+| `LOGO_THEME_CONTRAST_LEVEL` | PROVISIONING, shown as Theme from the logo | DEFAULT `0` | yes | theme from the logo: the contrast level of the Material scheme for surfaces and neutral texts (0 = normal to 1 = highest) |
+| `LOGO_THEME_MIN_CHROMA_PCT` | PROVISIONING, shown as Theme from the logo | DEFAULT `35` | yes | theme from the logo: a colour must be at least so vivid, in percent of the most vivid colour of the logo (0 to 90) |
 | `ROBOT_OWNER` | ROBOT | DETECTED | no | owner of the robot package the portal may execute |
 | `ROBOT_STATUS` | ROBOT | ROBOT | no | REACHABLE, NOT_INSTALLED or ERROR (with the error text) |
 | `ROBOT_ALLOWED_SCHEMA_PREFIX`, `ROBOT_MAX_QUOTA_MB`, `ROBOT_...` | ROBOT | ROBOT | no | the robot's limits from `get_config` |

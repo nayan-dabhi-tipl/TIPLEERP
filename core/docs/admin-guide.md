@@ -121,15 +121,40 @@ The portal can suggest themes from the colours of a logo. Only a logo file is us
 3. Choose one and press **Apply theme**, or **Cancel**: nothing is changed. A newly chosen logo is saved together with the
    theme.
 
-- A logo with several colours gives pairs: a main colour for the header and an accent for buttons, links and highlights, for
-  example "Deep blue & orange". A small but vivid part of the logo is enough for an accent. Light and dark use the same
-  colours in lighter or darker tones. A logo with one colour gives different styles of it.
+- The colours are read with Google's Material Color Utilities, the colour system of Android. Nothing is sent to the internet.
+- A logo with several colours gives pairs: one colour for the header and a very different one for buttons and highlights, for
+  example "Deep blue & orange". The message above the cards names the file that was read. The same file always gives the same
+  suggestions; a logo with few different colours can give fewer than the number in Environment settings.
+- A logo with one colour gives a theme of that colour and two neutral versions, with a note.
 - A logo that is only black, white or grey has no usable colours; neutral themes are suggested instead.
 - The theme of an application is offered to the users of that application only, in the theme picker with the other themes.
   Applying another suggestion replaces it. A user who already chose a theme keeps it.
 - The default mode (Light, Dark, System) does not change.
 - An application with its own schema gets the theme and the logo in its table `APP_SETTINGS` at the same time.
 - Every Apply is in the change log. The limits are in Environment settings, group **Theme from the logo**.
+
+### How the colours are used
+
+For administrators who want to know where a colour comes from. "Base" is the first colour in the name, "accent" the second;
+tones are steps from 0 (black) to 100 (white) of the same hue.
+
+| Theme value | Material role | Light | Dark |
+|---|---|---|---|
+| Header | primary palette of the base (primary container) | the colour of the logo, at most tone 30 (first suggestion) or 45 | the same, at most tone 35 |
+| Button, badge, card "Continue" | primary palette of the accent (its primary container) | the colour of the logo | the same, lighter when it is too dark for the page |
+| Text on header and button | on-primary-container | white when it reads, otherwise black | the same |
+| Link, icon | primary of the accent | the nearest tone that reads; of the base when the accent is orange or yellow | the nearest tone that reads, of the accent |
+| Selected row | secondary palette | tone 95 | tone 20 |
+| Chart bar | primary of the accent | 3 : 1 on the card | 3 : 1 on the card |
+| Page / card | surface / surface container lowest (dark: surface container) | role | role |
+| Panel, menu / table header | surface container low / surface container (dark: high) | role | role |
+| Text / second text / border | on-surface / on-surface-variant / outline-variant | role | role |
+| Success, warning, error | the status colours of the portal theme | nearest tone that reads | nearest tone that reads |
+
+- An orange or yellow header keeps its own tone with black text in both modes, because a darker orange is brown. Its pages take
+  their light tint from the accent.
+- Of the four colours of a custom theme, header = Header, button = Button, accent = Link and page = Page.
+- The database checks the contrast of every text once more, when the suggestions are shown and when one is applied.
 
 ## 5. Applications
 

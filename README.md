@@ -24,6 +24,9 @@ A single landing page for a client's Oracle APEX business applications. After lo
 ## Repository layout
 `core/` (the product), `samples/demo/` (demo data and applications), `clients/<code>/` (a client's data, brand and applications), `tools/` (project tools), `docs/`.
 
+## Open-source parts
+Theme suggestions from a logo use Google's Material Color Utilities (Apache-2.0), bundled in one static file; the fonts are Inter and Montserrat (OFL). Versions and licences: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
 ## Current status
 Phases 00 to 03 are built. Phase 03b (productization: module rename, core / samples / clients split, upgrade runner, checks C-01 to C-09) is in progress; the other phases follow the [phase plan](docs/01-phase-plan.md).
 
