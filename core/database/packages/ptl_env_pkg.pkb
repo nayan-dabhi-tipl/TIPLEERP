@@ -24,6 +24,11 @@ create or replace package body ptl_env_pkg is
    co_contrast_low  constant number := 4.5;   -- WCAG AA, the least a suggestion may be held to (D-181)
    co_contrast_high constant number := 7;     -- WCAG AAA
    co_scheme_styles constant varchar2(60 char) := '^(FIDELITY|CONTENT|TONAL_SPOT|VIBRANT)$';
+   co_env_types     constant varchar2(60 char) := '^(DEV|TEST|PROD)$';
+   co_class_list    constant varchar2(90 char) :=
+      '^(LETTER|UPPER|LOWER|DIGIT|SPECIAL)(,(LETTER|UPPER|LOWER|DIGIT|SPECIAL))*$';
+   co_user_prefix_pattern constant varchar2(40 char) := '^[A-Z][A-Z0-9_.-]{1,29}$';
+   co_role_admin    constant ptl_role.role_code%type := 'ERP_ADMIN';
    co_range_pattern constant varchar2(40 char) := '^\s*(\d{1,9})\s*-\s*(\d{1,9})\s*$';
    co_prefix_pattern constant varchar2(40 char) := '^[A-Z][A-Z0-9]{0,8}_$';
    co_alias_prefix_pattern constant varchar2(40 char) := '^[A-Z][A-Z0-9]{0,18}-$';
@@ -146,6 +151,54 @@ create or replace package body ptl_env_pkg is
       end if;
       return case when p_part = 1 then l_low else l_high end;
    end get_range_part;
+
+   -- ---------------------------------------------------------------- environment type (Phase 10A, D-182)
+   function is_prod return varchar2 is
+   begin
+      return case when get(co_env_type) = co_env_prod then co_yes else co_no end;
+   end is_prod;
+
+   procedure assert_not_prod(p_what in varchar2) is
+   begin
+      if is_prod = co_yes then
+         raise_application_error(co_err_prod, p_what || ' is refused: ' || co_env_type || ' is ' || co_env_prod || '.');
+      end if;
+   end assert_not_prod;
+
+   function real_admin_count(p_except_user in varchar2 default null) return pls_integer is
+      l_count pls_integer;
+   begin
+      select count(distinct u.user_name)
+        into l_count
+        from ptl_user u
+        join ptl_user_security_v s
+          on s.user_name = u.user_name
+        join ptl_user_role ur
+          on ur.user_id = u.id
+        join ptl_role r
+          on r.id = ur.role_id
+       where r.role_code = co_role_admin
+         and r.is_active = co_yes
+         and u.is_active = co_yes
+         and u.password_hash is not null
+         and s.is_demo_user = co_no
+         and u.user_name <> coalesce(upper(p_except_user), '-');
+      return l_count;
+   exception
+      when others then
+         log_unexpected(p_routine => 'real_admin_count', p_context => p_except_user);
+         raise;
+   end real_admin_count;
+
+   function get_env_badge_html return varchar2 is
+      l_type ptl_env_config.config_value%type := get(co_env_type, co_no);
+   begin
+      if l_type is null or l_type = co_env_prod then
+         return null;
+      end if;
+      return '<span class="ptl-env-badge ptl-env-badge--' || apex_escape.html_attribute(l_type) || '" title="'
+             || 'This is not the live system">' || apex_escape.html(l_type) || '</span>';
+   end get_env_badge_html;
 
    -- ---------------------------------------------------------------- detect
    procedure detect is
@@ -438,6 +491,42 @@ create or replace package body ptl_env_pkg is
          if not regexp_like(l_value, '^(0(\.[0-9]{1,2})?|1(\.0{1,2})?)$') then
             refuse('Enter a number from 0 (normal) to 1 (highest contrast), for example 0.5.');
          end if;
+      elsif p_key = co_env_type then
+         l_value := upper(l_value);
+         if not regexp_like(l_value, co_env_types) then
+            refuse('Enter DEV, TEST or PROD.');
+         end if;
+         if l_value = co_env_prod and real_admin_count = 0 then
+            refuse('No ERP_ADMIN user could sign in: in PROD demo users are blocked. Give a user who is no demo user '
+                   || 'the role ERP_ADMIN and a password first.');
+         end if;
+      elsif p_key = co_sec_hash_iterations then
+         l_value := checked_whole_number(l_value, 10000, 1000000, 'iterations');
+      elsif p_key = co_sec_max_failed then
+         l_value := checked_whole_number(l_value, 3, 20, 'wrong passwords');
+      elsif p_key = co_sec_lock_minutes then
+         l_value := checked_whole_number(l_value, 1, 1440, 'minutes');
+      elsif p_key = co_sec_min_length then
+         l_value := checked_whole_number(l_value, 8, 64, 'characters');
+      elsif p_key = co_sec_history then
+         l_value := checked_whole_number(l_value, 0, 24, 'passwords');
+      elsif p_key = co_sec_expiry_days then
+         l_value := checked_whole_number(l_value, 0, 1095, 'days');
+      elsif p_key = co_sec_signin_log_days then
+         l_value := checked_whole_number(l_value, 1, 3650, 'days');
+      elsif p_key = co_sec_signin_purge_rows then
+         l_value := checked_whole_number(l_value, 10, 10000, 'rows');
+      elsif p_key = co_sec_classes then
+         l_value := replace(upper(l_value), ' ');
+         if l_value <> co_none and not regexp_like(l_value, co_class_list) then
+            refuse('Enter one or more of LETTER, UPPER, LOWER, DIGIT, SPECIAL separated by commas, or NONE.');
+         end if;
+      elsif p_key = co_sec_demo_prefix then
+         l_value := upper(l_value);
+         if not regexp_like(l_value, co_user_prefix_pattern) then
+            refuse('Enter the first characters of the demo user names (2 to 30 capital letters, digits, _ . or -), '
+                   || 'for example DEMO_, or NONE.');
+         end if;
       elsif p_key = co_sample_alias_prefix then
          l_value := upper(l_value);
          if not regexp_like(l_value, co_alias_prefix_pattern) then
@@ -486,6 +575,9 @@ create or replace package body ptl_env_pkg is
          set e.config_value = l_new,
              e.source_code  = co_source_admin_set
        where e.config_key = l_key;
+      if l_key = co_sec_demo_prefix and is_prod = co_yes and real_admin_count = 0 then
+         refuse('With this prefix no ERP_ADMIN user could sign in any more.');
+      end if;
       ptl_change_pkg.log_change(
          p_table_name   => co_table_name,
          p_business_key => l_key,

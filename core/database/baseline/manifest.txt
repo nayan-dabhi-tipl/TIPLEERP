@@ -78,6 +78,8 @@ INSTALL	code	packages/ptl_hook_pkg.pks
 INSTALL	code	packages/ptl_hook_pkg.pkb
 # module-v2b (D-160 to D-163): logos and sign-in layouts; ptl_brand_pkg uses the tables of 0012, and the shell,
 # portal, portal UI and admin bodies call it
+# Phase 10A (D-182): the portal, shell, access, admin and auth bodies read the environment keys (spec only here)
+INSTALL	code	packages/ptl_env_pkg.pks
 INSTALL	code	packages/ptl_brand_pkg.pks
 INSTALL	code	packages/ptl_brand_pkg.pkb
 INSTALL	code	packages/ptl_shell_pkg.pkb
@@ -100,6 +102,9 @@ INSTALL	code	packages/ptl_portal_ui_pkg.pkb
 INSTALL	code	packages/ptl_shell_ui_pkg.pks
 INSTALL	code	packages/ptl_shell_ui_pkg.pkb
 INSTALL	code	packages/ptl_auth_pkg.pkb
+# Phase 10A (D-182): effective lock, demo user and password format; read by the user views
+INSTALL	code	ddl/views/ptl_user_security_v.sql
+INSTALL	code	ddl/views/ptl_admin_signin_v.sql
 INSTALL	code	ddl/views/ptl_admin_app_v.sql
 INSTALL	code	ddl/views/ptl_admin_menu_v.sql
 INSTALL	code	ddl/views/ptl_admin_category_v.sql
@@ -120,7 +125,6 @@ INSTALL	code	ddl/views/ptl_admin_app_user_v.sql
 INSTALL	code	ddl/views/ptl_admin_theme_choice_v.sql
 # Phase 4 (D-170 to D-172): registration; calls ptl_access_pkg and ptl_theme_pkg, reads ptl_admin_app_v
 # Phase 7 step 2a (D-176): the environment values of ptl_env_config (0017); read by the registry
-INSTALL	code	packages/ptl_env_pkg.pks
 INSTALL	code	packages/ptl_env_pkg.pkb
 INSTALL	code	ddl/views/ptl_admin_env_v.sql
 # Phase 7 step 2b (D-175): the objects granted to an application schema (0018), the robot calls and the APEX install;

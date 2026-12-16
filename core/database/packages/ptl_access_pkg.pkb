@@ -9,11 +9,6 @@ create or replace package body ptl_access_pkg is
    co_user_pattern    constant varchar2(40 char) := '^[A-Z0-9][A-Z0-9_.@-]{1,254}$';
    co_email_pattern   constant varchar2(60 char) := '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$';
    co_password_marker constant varchar2(30 char) := '(set when the user was added)';
-   co_param_min_len   constant ptl_config_param.param_code%type := 'PASSWORD_MIN_LENGTH';
-   co_password_length constant pls_integer := 12;
-   -- letters and digits without the ones that are easy to mix up (I, l, O, 0, 1)
-   co_letters         constant varchar2(60 char) := 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
-   co_digits          constant varchar2(10 char) := '23456789';
 
    -- ---------------------------------------------------------------- helpers
    procedure log_unexpected(p_routine in varchar2, p_context in varchar2 default null) is
@@ -760,18 +755,8 @@ create or replace package body ptl_access_pkg is
    end find_user_json;
 
    function generate_password return varchar2 is
-      l_length   pls_integer := greatest(co_password_length,
-                                         coalesce(ptl_config_pkg.get_number(p_param_code => co_param_min_len), 0));
-      l_all      varchar2(70 char) := co_letters || co_digits;
-      l_password varchar2(200 char);
    begin
-      -- one letter and one digit first, so the rules REQUIRE_LETTER and REQUIRE_DIGIT always hold
-      l_password := substr(co_letters, trunc(dbms_random.value(1, length(co_letters) + 1)), 1)
-                    || substr(co_digits, trunc(dbms_random.value(1, length(co_digits) + 1)), 1);
-      for i in 3 .. l_length loop
-         l_password := l_password || substr(l_all, trunc(dbms_random.value(1, length(l_all) + 1)), 1);
-      end loop;
-      return l_password;
+      return ptl_auth_pkg.generate_password;
    exception
       when others then
          log_unexpected(p_routine => 'generate_password');

@@ -285,8 +285,16 @@ create or replace package ptl_admin_pkg is
       p_designation in ptl_user.designation%type,
       p_unit_name   in ptl_user.unit_name%type,
       p_is_active   in ptl_user.is_active%type,
-      p_row_version in ptl_user.row_version%type
+      p_row_version in ptl_user.row_version%type,
+      p_is_demo     in ptl_user.is_demo%type default null   -- Phase 10A (D-182); null = leave as it is
    );
+
+   -- status line of one user (escaped markup, route R3, D-063): badge, failed sign-ins, end of the lock, password
+   -- format, demo user (Phase 10A, D-182)
+   procedure render_user_status(p_user_name in ptl_user.user_name%type);
+
+   -- note above the users: how many are locked, on the old password format, demo users (Phase 10A, D-182)
+   procedure render_user_security;
 
    -- the roles of the user, as role codes separated by ':' (shuttle value)
    procedure set_user_roles(

@@ -216,7 +216,10 @@ create or replace package body ptl_admin_pkg is
       if upper(p_user_name) = ptl_session_pkg.get_user_name then
          raise_application_error(co_err_last_admin, 'You cannot ' || p_action || ' your own account.');
       end if;
-      if holds_admin(p_user_name) and admin_count(p_except_user => p_user_name) = 0 then
+      -- in PROD a demo user is no administrator who could help (Phase 10A, D-182)
+      if holds_admin(p_user_name)
+         and (admin_count(p_except_user => p_user_name) = 0
+              or (ptl_env_pkg.is_prod = co_yes and ptl_env_pkg.real_admin_count(p_except_user => p_user_name) = 0)) then
          raise_application_error(
             co_err_last_admin,
             'You cannot ' || p_action || ' the last active administrator. Give another user ERP_ADMIN first.'
@@ -1183,7 +1186,7 @@ create or replace package body ptl_admin_pkg is
    procedure render_brand_preview(p_logo_url in varchar2) is
       l_header varchar2(32767);
    begin
-      l_header := ptl_portal_pkg.get_header_html(p_logo_url => p_logo_url);
+      l_header := ptl_portal_pkg.get_header_html(p_logo_url => p_logo_url, p_env_badge => co_no);
       -- the same header markup twice: ptl-admin.css forces light mode in the first box and dark mode in the second
       htp.p('<div class="ptl-bp-pair">');
       htp.p('<figure class="ptl-bp ptl-bp--light"><div class="ptl-brand-preview">' || l_header || '</div>'
@@ -1199,7 +1202,7 @@ create or replace package body ptl_admin_pkg is
 
    procedure render_signin_preview(p_layout_code in varchar2) is
       l_current ptl_signin_layout.signin_layout_code%type := upper(substr(p_layout_code, 1, 30));
-      l_brand   varchar2(32767) := ptl_portal_pkg.get_header_html(p_logo_url => null);
+      l_brand   varchar2(32767) := ptl_portal_pkg.get_header_html(p_logo_url => null, p_env_badge => co_no);
       l_bg_url  varchar2(4000 char);
    begin
       if l_current is null then
@@ -1869,9 +1872,11 @@ create or replace package body ptl_admin_pkg is
       p_designation in ptl_user.designation%type,
       p_unit_name   in ptl_user.unit_name%type,
       p_is_active   in ptl_user.is_active%type,
-      p_row_version in ptl_user.row_version%type
+      p_row_version in ptl_user.row_version%type,
+      p_is_demo     in ptl_user.is_demo%type default null
    ) is
       l_active varchar2(1 char) := yn(p_is_active);
+      l_demo  ptl_user.is_demo%type := case when p_is_demo is not null then yn(p_is_demo) end;
       l_name  ptl_user.user_name%type := upper(trim(p_user_name));
       l_email ptl_user.email%type := lower(trim(p_email));
       l_old   ptl_user%rowtype;
@@ -1893,14 +1898,16 @@ create or replace package body ptl_admin_pkg is
          if l_count > 0 then
             raise_application_error(co_err_duplicate, 'A user ' || l_name || ' already exists.');
          end if;
-         insert into ptl_user (user_name, full_name, email, designation, unit_name, is_active)
-         values (l_name, trim(p_full_name), l_email, trim(p_designation), trim(p_unit_name), l_active);
+         insert into ptl_user (user_name, full_name, email, designation, unit_name, is_active, is_demo)
+         values (l_name, trim(p_full_name), l_email, trim(p_designation), trim(p_unit_name), l_active,
+                 coalesce(l_demo, co_no));
          log_create('ptl_user', l_name, trim(p_full_name));
          return;
       end if;
       begin
-         select u.full_name, u.email, u.designation, u.unit_name, u.is_active, u.row_version
-           into l_old.full_name, l_old.email, l_old.designation, l_old.unit_name, l_old.is_active, l_old.row_version
+         select u.full_name, u.email, u.designation, u.unit_name, u.is_active, u.row_version, u.is_demo
+           into l_old.full_name, l_old.email, l_old.designation, l_old.unit_name, l_old.is_active, l_old.row_version,
+                l_old.is_demo
            from ptl_user u where u.user_name = l_name for update;
       exception
          when no_data_found then
@@ -1910,18 +1917,24 @@ create or replace package body ptl_admin_pkg is
       if l_old.is_active = co_yes and l_active = co_no then
          protect_admin(l_name, 'deactivate');
       end if;
+      l_demo := coalesce(l_demo, l_old.is_demo);
+      if l_demo = co_yes and l_old.is_demo = co_no and ptl_env_pkg.is_prod = co_yes then
+         protect_admin(l_name, 'block (demo user in PROD)');
+      end if;
       update ptl_user u
          set u.full_name   = trim(p_full_name),
              u.email       = l_email,
              u.designation = trim(p_designation),
              u.unit_name   = trim(p_unit_name),
-             u.is_active   = l_active
+             u.is_active   = l_active,
+             u.is_demo     = l_demo
        where u.user_name = l_name;
       log_update('ptl_user', l_name, 'full_name', l_old.full_name, trim(p_full_name));
       log_update('ptl_user', l_name, 'email', l_old.email, l_email);
       log_update('ptl_user', l_name, 'designation', l_old.designation, trim(p_designation));
       log_update('ptl_user', l_name, 'unit_name', l_old.unit_name, trim(p_unit_name));
       log_update('ptl_user', l_name, 'is_active', l_old.is_active, l_active);
+      log_update('ptl_user', l_name, 'is_demo', l_old.is_demo, l_demo);
    exception
       when e_not_admin or e_invalid_value or e_not_found or e_duplicate or e_row_changed or e_last_admin then
          raise;
@@ -1929,6 +1942,71 @@ create or replace package body ptl_admin_pkg is
          log_unexpected(p_routine => 'save_user', p_context => p_user_name);
          raise;
    end save_user;
+
+   -- ---------------------------------------------------------------- sign-in state of the users (Phase 10A, D-182)
+   procedure render_user_status(p_user_name in ptl_user.user_name%type) is
+      co_sep_html constant varchar2(20 char) := ' &middot; ';
+   begin
+      assert_admin;
+      for r in (
+         select v.status_code,
+                v.status_text,
+                v.failed_login_count,
+                v.is_locked,
+                v.locked_until,
+                v.hash_format,
+                v.is_demo_user,
+                v.password_changed_at
+           from ptl_admin_user_v v
+          where v.user_name = upper(p_user_name)
+      ) loop
+         htp.p('<p class="ptl-note"><span class="ptl-badge ptl-badge--' || r.status_code || '">'
+               || apex_escape.html(r.status_text) || '</span> '
+               || case
+                     when r.locked_until is not null then
+                        'until ' || to_char(r.locked_until, 'YYYY-MM-DD HH24:MI') || co_sep_html
+                     when r.is_locked = co_yes then 'until an administrator unlocks' || co_sep_html
+                  end
+               || 'Failed sign-ins: ' || r.failed_login_count
+               || case when r.password_changed_at is not null then
+                          co_sep_html || 'Password set ' || to_char(r.password_changed_at, 'YYYY-MM-DD') end
+               || case when r.hash_format = 'OLD' then
+                          co_sep_html || 'Password in the old format (renewed at the next sign-in)' end
+               || case when r.is_demo_user = co_yes then co_sep_html || 'Demo user: no sign-in in PROD' end
+               || '</p>');
+      end loop;
+   exception
+      when e_not_admin then
+         raise;
+      when others then
+         log_unexpected(p_routine => 'render_user_status', p_context => p_user_name);
+         raise;
+   end render_user_status;
+
+   procedure render_user_security is
+      l_locked pls_integer;
+      l_old    pls_integer;
+      l_total  pls_integer;
+      l_demo   pls_integer;
+   begin
+      assert_admin;
+      select count(case when s.is_locked = 'Y' then 1 end),
+             count(case when s.hash_format = 'OLD' then 1 end),
+             count(case when s.hash_format <> 'NONE' then 1 end),
+             count(case when s.is_demo_user = 'Y' then 1 end)
+        into l_locked, l_old, l_total, l_demo
+        from ptl_user_security_v s;
+      htp.p('<p class="ptl-note"><span class="ptl-badge ptl-badge--'
+            || case when l_locked > 0 then 'LOCKED' else 'ACTIVE' end || '">Locked: ' || l_locked || '</span> Passwords in the old format: ' || l_old || ' of ' || l_total
+            || ' (each is renewed when its user signs in). Demo users: ' || l_demo
+            || '. To unlock a user, open the user and press Unlock.</p>');
+   exception
+      when e_not_admin then
+         raise;
+      when others then
+         log_unexpected(p_routine => 'render_user_security');
+         raise;
+   end render_user_security;
 
    procedure set_user_roles(
       p_user_name  in ptl_user.user_name%type,
@@ -1988,7 +2066,7 @@ create or replace package body ptl_admin_pkg is
             raise_application_error(co_err_not_found, 'User ' || l_name || ' does not exist.');
       end;
       protect_admin(l_name, 'lock');
-      -- locked_at null: no automatic unlock after LOGIN_LOCK_MINUTES (ptl_auth_pkg unlocks only a dated lock)
+      -- locked_at null: no automatic unlock after SECURITY_LOCK_MINUTES (ptl_auth_pkg unlocks only a dated lock)
       update ptl_user u set u.is_locked = co_yes, u.locked_at = null where u.user_name = l_name;
       log_update('ptl_user', l_name, 'is_locked', l_locked, co_yes);
    exception

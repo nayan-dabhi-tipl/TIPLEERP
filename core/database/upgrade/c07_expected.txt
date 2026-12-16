@@ -14,3 +14,6 @@ upgrade/0017_env_config.sql	PTL_CONFIG_PARAM	removed	1	D-176 APP_ID_RANGE moved 
 # Material Color Utilities; nothing reads them any more.
 upgrade/0024_logo_theme_material.sql	PTL_ENV_CONFIG	removed	11	D-181 fix 5-2 retired LOGO_THEME_ keys
 upgrade/0025_logo_theme_reuse_key.sql	PTL_ENV_CONFIG	removed	1	D-181 fix 5-2 key of 0024 that is not needed
+# 0026 (Phase 10A, D-182, project lead 2026-12-16): the sign-in parameters move to the Security keys of ptl_env_config; a value
+# an administrator changed is carried over first.
+upgrade/0026_security_hardening.sql	PTL_CONFIG_PARAM	removed	6	D-182 sign-in parameters replaced by SECURITY_ keys

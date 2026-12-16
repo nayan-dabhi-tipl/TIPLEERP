@@ -61,6 +61,7 @@ case "${1:-}" in
       echo "window OPEN: DEMO-FIN $fin_id, DEMO-INV $inv_id"
       ;;
    open)
+      bash tools/test/refuse_prod.sh "fixture_window.sh" || exit 1   # Phase 10A (D-182)
       [ ! -e "$state" ] || { echo "REFUSED: a window is already open ($state); close it first" >&2; exit 1; }
       for id in $fin_id $inv_id; do
          [ -z "$(alias_of "$id")" ] || { echo "REFUSED: application id $id is taken" >&2; exit 1; }

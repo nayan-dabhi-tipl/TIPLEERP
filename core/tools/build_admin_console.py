@@ -373,9 +373,10 @@ PAGE_AUTH = {1: None, 75: 'ptl-app-admin', 76: 'ptl-app-admin', 77: 'ptl-app-adm
 # UI fix 1: icon and subtitle of the page heading (Hero region) of every normal page (docs/ui-standard.md)
 PAGE_ICON = {1: 'fa-dashboard', 10: 'fa-image', 11: 'fa-sign-in', 20: 'fa-paint-brush', 21: 'fa-palette',
              30: 'fa-cubes', 40: 'fa-bars', 42: 'fa-refresh', 50: 'fa-tags', 60: 'fa-key', 70: 'fa-user',
-             31: 'fa-cube', 32: 'fa-plus-circle', 73: 'fa-user-plus', 75: 'fa-users', 77: 'fa-gear', 80: 'fa-sliders', 82: 'fa-server', 84: 'fa-heartbeat', 89: 'fa-flag-o', 85: 'fa-toggle-on', 87: 'fa-plug', 90: 'fa-history'}
+             78: 'fa-list-alt', 31: 'fa-cube', 32: 'fa-plus-circle', 73: 'fa-user-plus', 75: 'fa-users', 77: 'fa-gear', 80: 'fa-sliders', 82: 'fa-server', 84: 'fa-heartbeat', 89: 'fa-flag-o', 85: 'fa-toggle-on', 87: 'fa-plug', 90: 'fa-history'}
 NARROW_PAGES = {10, 31, 32, 73, 75, 77, 89}
-PAGE_SUBTITLE = {10: 'Company name, logo and a portal theme made from the logo',
+PAGE_SUBTITLE = {78: 'Every attempt to sign in, with its result, address and browser',
+                 10: 'Company name, logo and a portal theme made from the logo',
                  31: 'Status, details and logo of one application',
                  32: 'Add a new application to the portal and name its App Admin',
                  73: 'Give one user access to many applications',
@@ -1249,14 +1250,28 @@ pages['p00061-role.apx'] = page(61, 'Role', 'ROLE', 'Role', [
     cancel_da(),
 ], modal=True, comment=CMT)
 
+def password_rules(p, reg, seq, template='@/optional-above'):
+    """Phase 10A (D-182): the rules of ptl_auth_pkg (Security keys) under the field of a new password"""
+    return item(p + 'PASSWORD_RULES', 'displayOnly', 'Password rules', reg, seq,
+                block('settings', 'sendOnPageSubmit: false'), template=template,
+                source=block('source', 'type: expression\nplsqlExpression: ptl_auth_pkg.get_password_rules_text\n'
+                                       'used: always'))
+
+
 # 70 Users (5e)
 pages['p00070-users.apx'] = page(70, 'Users', 'USERS', 'Users', [
+    # Phase 10A (D-182): locked users, passwords in the old format, demo users
+    plsql_region('user-security', 'Sign-in state', 5, "begin\n   ptl_admin_pkg.render_user_security;\nend;",
+                 template='@/blank-with-attributes'),
     ir('users', 'Users', 10,
-       'select u.user_name, u.full_name, u.email, u.designation, u.unit_name, u.status_text, u.role_names,\n'
-       '       u.must_change_password, u.app_count, u.user_name as app_access\n  from ptl_admin_user_v u',
+       'select u.user_name, u.full_name, u.email, u.designation, u.unit_name, u.status_text, u.status_code,\n'
+       '       u.failed_login_count, u.role_names, u.must_change_password, u.hash_format_label, u.demo_label,\n'
+       '       u.app_count, u.user_name as app_access\n  from ptl_admin_user_v u',
        [('USER_NAME', 'User name', 'text'), ('FULL_NAME', 'Full name', 'text'), ('EMAIL', 'E-mail', 'text'),
-        ('DESIGNATION', 'Designation', 'text'), ('UNIT_NAME', 'Unit', 'text'), ('STATUS_TEXT', 'Status', 'text'),
+        ('DESIGNATION', 'Designation', 'text'), ('UNIT_NAME', 'Unit', 'text'), ('STATUS_TEXT', 'Status', ('badge', 'STATUS_CODE')),
+        ('STATUS_CODE', 'Status code', 'hidden'), ('FAILED_LOGIN_COUNT', 'Failed sign-ins', 'text'),
         ('ROLE_NAMES', 'Roles', 'text'), ('MUST_CHANGE_PASSWORD', 'Must change password', 'text'),
+        ('HASH_FORMAT_LABEL', 'Password format', 'text'), ('DEMO_LABEL', 'Demo user', 'text'),
         ('APP_COUNT', 'Applications', 'text'),
         ('APP_ACCESS', 'App access', ('link', 73, {'P73_USER_NAME': 'USER_NAME'}, 'App access'))],
        link=(71, {'P71_USER_NAME': 'USER_NAME'})),
@@ -1266,17 +1281,21 @@ pages['p00070-users.apx'] = page(70, 'Users', 'USERS', 'Users', [
 ], comment=CMT)
 P = 'P71_'
 pages['p00071-user.apx'] = page(71, 'User', 'USER', 'User', [
+    # Phase 10A (D-182): status badge, failed sign-ins, end of the lock, password format
+    plsql_region('user-status', 'Sign-in state', 5, f"begin\n   ptl_admin_pkg.render_user_status(p_user_name => :{P}USER_NAME);\nend;",
+                 slot='contentBody', template='@/blank-with-attributes', cond=cond_item_null(P + 'USER_NAME', null=False)),
     region('user', 'User', 'form', 10, 'contentBody', '@/blank-with-attributes',
-           block('source', 'location: localDatabase\ntype: sqlQuery\nsqlQuery:' + code('sql', 'select u.user_name, u.full_name, u.email, u.designation, u.unit_name, u.is_active, u.row_version,\n       u.role_codes, u.status_text, u.is_locked\n  from ptl_admin_user_v u')) + '\n' + block('edit', 'enabled: false')),
+           block('source', 'location: localDatabase\ntype: sqlQuery\nsqlQuery:' + code('sql', 'select u.user_name, u.full_name, u.email, u.designation, u.unit_name, u.is_active, u.row_version,\n       u.role_codes, u.is_locked, u.is_demo\n  from ptl_admin_user_v u')) + '\n' + block('edit', 'enabled: false')),
     buttons_region(),
     item(P + 'USER_NAME', 'textField', 'User name', 'user', 10, read_only_when_saved(), required=True, maxlen=255, source=form_src('user', 'USER_NAME', pk=True),
          help_text='The sign-in name, in capital letters. Cannot be changed later.'),
-    item(P + 'STATUS_TEXT', 'displayOnly', 'Status', 'user', 15, source=form_src('user', 'STATUS_TEXT')),
     item(P + 'FULL_NAME', 'textField', 'Full name', 'user', 20, required=True, maxlen=200, source=form_src('user', 'FULL_NAME')),
     item(P + 'EMAIL', 'textField', 'E-mail', 'user', 30, maxlen=320, source=form_src('user', 'EMAIL')),
     item(P + 'DESIGNATION', 'textField', 'Designation', 'user', 40, maxlen=200, source=form_src('user', 'DESIGNATION')),
     item(P + 'UNIT_NAME', 'textField', 'Unit', 'user', 50, maxlen=200, source=form_src('user', 'UNIT_NAME')),
     switch(P + 'IS_ACTIVE', 'Active', 'user', 60, src=form_src('user', 'IS_ACTIVE')),
+    switch(P + 'IS_DEMO', 'Demo user', 'user', 65, src=form_src('user', 'IS_DEMO'),
+           help_text='A demo user can not sign in when ENV_TYPE is PROD.'),
     multi_combobox(P + 'ROLE_CODES', 'Roles of this user', 'user', 70,
                    'select r.role_name || \' (\' || r.role_code || \')\' as d, r.role_code as r\n  from ptl_admin_role_v r\n'
                    ' order by upper(r.role_name), r.role_code', form_src('user', 'ROLE_CODES')),
@@ -1291,12 +1310,12 @@ pages['p00071-user.apx'] = page(71, 'User', 'USER', 'User', [
            cond=cond_item_null(P + 'ROW_VERSION', null=False)),
     button('save', 'Save', 'buttons', 20, hot=True),
     form_init('user'),
-    process('default-user', 'New user defaults', f"begin\n   if :{P}ROW_VERSION is null and :{P}IS_ACTIVE is null then\n      :{P}IS_ACTIVE := 'Y';\n   end if;\nend;",
+    process('default-user', 'New user defaults', f"begin\n   if :{P}ROW_VERSION is null and :{P}IS_ACTIVE is null then\n      :{P}IS_ACTIVE := 'Y';\n   end if;\n   :{P}IS_DEMO := coalesce(:{P}IS_DEMO, 'N');\nend;",
             20, point='beforeHeader'),
     process('save-user', 'Save user',
             "begin\n   ptl_admin_pkg.save_user(\n" + ",\n".join(
                 f"      p_{c.lower():<11} => :{P}{c}" for c in
-                ['USER_NAME', 'FULL_NAME', 'EMAIL', 'DESIGNATION', 'UNIT_NAME', 'IS_ACTIVE', 'ROW_VERSION'])
+                ['USER_NAME', 'FULL_NAME', 'EMAIL', 'DESIGNATION', 'UNIT_NAME', 'IS_ACTIVE', 'ROW_VERSION', 'IS_DEMO'])
             + f"\n   );\n   ptl_admin_pkg.set_user_roles(p_user_name => :{P}USER_NAME, p_role_codes => :{P}ROLE_CODES);\nend;",
             20, when_button='save', success='User saved. A new user signs in after an administrator sets a password.'),
     process('lock-user', 'Lock user', f"begin\n   ptl_admin_pkg.lock_user(p_user_name => :{P}USER_NAME);\nend;", 30,
@@ -1317,6 +1336,7 @@ pages['p00072-reset-password.apx'] = page(72, 'Reset password', 'RESET-PASSWORD'
     item(P + 'CONFIRM', 'password', 'New password again', 'reset', 30, block('sessionState', 'storage: request'),
          required=True, maxlen=128),
     button('cancel', 'Cancel', 'buttons', 10, slot='close', action='da', validate=False),
+    password_rules(P, 'reset', 25, template='@/optional-floating'),
     button('save', 'Set password', 'buttons', 20, hot=True),
     process('reset-password', 'Reset password',
             f"begin\n   ptl_admin_pkg.reset_password(\n      p_user_name    => :P71_USER_NAME,\n      p_new_password => :{P}NEW_PASSWORD,\n"
@@ -1432,7 +1452,8 @@ pages['p00075-users-of-my-app.apx'] = page(75, 'Users of my app', 'USERS-OF-MY-A
     item(P + 'FULL_NAME', 'textField', 'Full name', 'add', 30, template='@/optional-above', maxlen=200),
     item(P + 'TEMP_PASSWORD', 'textField', 'Temporary password', 'add', 40,
          block('sessionState', 'storage: request'), template='@/optional-above', maxlen=128,
-         help_text='At least 8 characters with letters and a number. The user must change it at the first sign-in.'),
+         help_text='The user must change it at the first sign-in.'),
+    password_rules(P, 'add', 45),
     button('generate', 'Generate password', 'add', 10, slot='close', action='da', static_id='ptl-generate'),
     item(P + 'ACCESS_LEVEL', 'selectList', 'Level', 'add', 50, lov_static([('App User', 'APP_USER'), ('App Admin', 'APP_ADMIN')]),
          block('default', 'type: static\nstaticValue: APP_USER'), template='@/optional-above'),
@@ -1764,6 +1785,39 @@ pages['p00088-hook.apx'] = page(88, 'Hook', 'HOOK', 'Client hook', [
     cancel_da(),
 ], modal=True, comment=CMT)
 
+# 78 Sign-in log (Phase 10A, D-182): Module Admin only, read only; written and purged by ptl_auth_pkg
+P = 'P78_'
+pages['p00078-sign-in-log.apx'] = page(78, 'Sign-in log', 'SIGNIN-LOG', 'Sign-in log', [
+    card('filter', 'Filter', 10),
+    item(P + 'USER', 'textField', 'User name contains', 'filter', 10, template='@/optional-above', maxlen=255),
+    item(P + 'RESULT', 'selectList', 'Result', 'filter', 20,
+         lov_static([('OK', 'OK'), ('OK, password expired', 'EXPIRED'), ('Wrong password', 'WRONG_PASSWORD'),
+                     ('Locked', 'LOCKED'), ('Unknown user', 'UNKNOWN_USER'), ('Blocked demo user', 'DEMO_BLOCKED'),
+                     ('Inactive user', 'INACTIVE'), ('No password set', 'NO_PASSWORD'),
+                     ('Refused by a company rule', 'RULE_DENIED')], 'All results'),
+         template='@/optional-above', start_new_row=False),
+    item(P + 'DAYS', 'selectList', 'Period', 'filter', 30,
+         lov_static([('Last 24 hours', '1'), ('Last 7 days', '7'), ('Last 30 days', '30')], 'Everything kept'),
+         template='@/optional-above', start_new_row=False),
+    button('reset', 'Reset', 'filter', 10, slot='close', action='redirect', target_page=78),
+    button('apply', 'Show', 'filter', 20, slot='create', hot=True),
+    with_css(ir('signins', 'Sign-ins', 20,
+       'select s.signin_id, to_char(s.attempted_at, \'YYYY-MM-DD HH24:MI:SS\') as attempted_text, s.user_name_typed,\n'
+       '       s.result_label, s.badge_code, s.client_ip, s.app_alias, s.user_agent, s.forwarded_for\n'
+       '  from ptl_admin_signin_v s\n'
+       ' where (:P78_USER is null or instr(upper(s.user_name_typed), upper(:P78_USER)) > 0)\n'
+       '   and (:P78_RESULT is null or s.result_code = :P78_RESULT)\n'
+       '   and (:P78_DAYS is null or s.attempted_at > systimestamp - numtodsinterval(to_number(:P78_DAYS), \'DAY\'))\n'
+       ' order by s.signin_id desc',
+       [('SIGNIN_ID', 'No.', 'hidden'), ('ATTEMPTED_TEXT', 'When', 'nowrap'),
+        ('USER_NAME_TYPED', 'User name as typed', 'break'), ('RESULT_LABEL', 'Result', ('badge', 'BADGE_CODE')),
+        ('BADGE_CODE', 'Badge code', 'hidden'), ('CLIENT_IP', 'IP address', 'nowrap'),
+        ('APP_ALIAS', 'Application', 'text'), ('USER_AGENT', 'Browser', 'break'),
+        ('FORWARDED_FOR', 'Forwarded for', 'break')]), 'ptl-card'),
+    branch(90, 'SIGNIN-LOG', name='Stay on the sign-in log'),
+], comment='Phase 10A (D-182). Admin Console page, Module Admin only; read only. ptl_auth_pkg writes the rows and purges '
+           'those older than SECURITY_SIGNIN_LOG_DAYS.')
+
 # 90 Change log (5f)
 pages['p00090-change-log.apx'] = page(90, 'Change log', 'CHANGE-LOG', 'Change log', [
     ir('changes', 'Change log', 10,
@@ -1835,7 +1889,8 @@ pages['p00032-register-application.apx'] = page(32, 'Register application', 'REG
     item(P + 'ADMIN_FULL_NAME', 'textField', 'Full name', 'admin', 30, template='@/optional-above', maxlen=200),
     item(P + 'ADMIN_PASSWORD', 'textField', 'Temporary password', 'admin', 40,
          block('sessionState', 'storage: request'), template='@/optional-above', maxlen=128,
-         help_text='At least 8 characters with letters and a number. The App Admin must change it at the first sign-in.'),
+         help_text='The App Admin must change it at the first sign-in.'),
+    password_rules(P, 'admin', 45),
     button('generate', 'Generate password', 'admin', 10, slot='close', action='da', static_id='ptl-generate'),
     card('look', 'Look (optional)', 40),
     item(P + 'LOGO', 'fileUpload', 'Logo (light mode)', 'look', 10, *LOGO_BLOCKS, template='@/optional-above',
@@ -1999,6 +2054,7 @@ NAV_GROUPS = [
     ('grp-access', 'Users & access', 'fa-users', [
         ('users', 'Users', 'fa-user', 'USERS', 70),
         ('user-app-access', 'User app access', 'fa-user-plus', 'USER-APP-ACCESS', 73),
+        ('signin-log', 'Sign-in log', 'fa-list-alt', 'SIGNIN-LOG', 78),
         ('roles', 'Roles (legacy)', 'fa-key', 'ROLES', 60)]),
     ('grp-look', 'Look & feel', 'fa-desktop', [
         ('branding', 'Branding', 'fa-image', 'BRANDING', 10),

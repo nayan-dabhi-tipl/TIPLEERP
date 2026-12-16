@@ -352,13 +352,36 @@ list admin-menu (
         }
     )
 
+    entry signin-log (
+        label: Sign-in log
+        icon {
+            imageIconCssClasses: fa-list-alt
+        }
+        layout {
+            sequence: 330
+            parentEntry: @grp-access
+        }
+        link {
+            target: {
+                page: SIGNIN-LOG
+            }
+        }
+        isCurrent {
+            type: pages
+            pages: 78
+        }
+        security {
+            authorizationScheme: @ptl-module-admin
+        }
+    )
+
     entry roles (
         label: Roles (legacy)
         icon {
             imageIconCssClasses: fa-key
         }
         layout {
-            sequence: 330
+            sequence: 340
             parentEntry: @grp-access
         }
         link {

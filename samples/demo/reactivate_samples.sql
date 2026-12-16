@@ -4,6 +4,14 @@
 -- Run in SQLcl from this folder: @reactivate_samples.sql   Re-runnable. Commits.
 -- ====================================================================================================
 set feedback on
+-- Phase 10A (D-182): refused when ENV_TYPE is PROD
+whenever sqlerror exit failure rollback
+begin
+   ptl_env_pkg.assert_not_prod(p_what => 'reactivate_samples.sql');
+end;
+/
+whenever sqlerror continue none
+
 update ptl_app a
    set a.is_active = 'Y'
  where a.apex_app_alias like 'DEMO-%'

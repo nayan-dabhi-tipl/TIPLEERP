@@ -46,3 +46,5 @@ ptl_app_schema_object,R,active,object_type;privilege_code;note;is_active;display
 ptl_health_run,L,active,,one run of the health check with its counts (0019 Phase 6 D-177)
 ptl_health_finding,T,active,,findings of the latest health check run; replaced by the next run (0019 Phase 6 D-177)
 ptl_health_known,K,active,,health check findings the Module Admin marked as known with the reason (0019 Phase 6 D-177)
+ptl_user_password_history,K,active,,hashes of earlier passwords per user (0026 Phase 10A D-182)
+ptl_signin_log,L,active,,one row per sign-in attempt (0026 Phase 10A D-182); purged by ptl_auth_pkg after SECURITY_SIGNIN_LOG_DAYS

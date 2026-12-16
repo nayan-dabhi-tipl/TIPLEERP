@@ -9,19 +9,26 @@ select e.config_key,
        e.value_type,
        e.category,
        -- the keys of the theme suggestion (D-181) have their own group; they are stored as PROVISIONING
-       case case when e.config_key like 'LOGO\_THEME\_%' escape '\' then 'LOGO_THEME' else e.category end
+       -- so do the keys of the security hardening (D-182)
+       case case
+               when e.config_key like 'LOGO\_THEME\_%' escape '\' then 'LOGO_THEME'
+               when e.config_key = 'ENV_TYPE' or e.config_key like 'SECURITY\_%' escape '\' then 'SECURITY'
+               else e.category
+            end
           when 'ENVIRONMENT'  then 'Database'
           when 'APEX'         then 'APEX'
           when 'PROVISIONING' then 'New applications and health check'
           when 'LOGO_THEME'   then 'Theme from the logo'
+          when 'SECURITY'     then 'Security'
           when 'ROBOT'        then 'Robot (read only)'
        end as category_label,
        case
           when e.config_key like 'LOGO\_THEME\_%' escape '\' then 4
+          when e.config_key = 'ENV_TYPE' or e.config_key like 'SECURITY\_%' escape '\' then 5
           when e.category = 'ENVIRONMENT' then 1
           when e.category = 'APEX' then 2
           when e.category = 'PROVISIONING' then 3
-          else 5
+          else 6
        end as category_seq,
        e.source_code,
        case e.source_code

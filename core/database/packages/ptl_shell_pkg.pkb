@@ -148,10 +148,12 @@ create or replace package body ptl_shell_pkg is
    function get_app_header_html(p_logo_url in varchar2) return varchar2 is
    begin
       -- module-v2b: the application logo (decorative: the name follows) before the application name
-      return ptl_portal_pkg.get_header_html(p_logo_url => p_logo_url)
+      return ptl_portal_pkg.get_header_html(p_logo_url => p_logo_url, p_env_badge => 'N')
              || co_html_app_open
              || ptl_brand_pkg.get_app_logo_html(p_app_code => get_app_code, p_alt => null, p_class => 'ptl-app-mark')
-             || apex_escape.html(get_app_name) || co_html_span_close;
+             || apex_escape.html(get_app_name) || co_html_span_close
+             -- Phase 10A (D-182): DEV or TEST after the application name
+             || ptl_env_pkg.get_env_badge_html;
    exception
       when others then
          log_unexpected(p_routine => 'get_app_header_html');

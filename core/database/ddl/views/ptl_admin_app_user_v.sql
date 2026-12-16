@@ -44,14 +44,14 @@ select a.app_code,
        listagg(distinct acc.role_code, ', ') within group (order by acc.role_code) as role_codes,
        case
           when u.is_active = 'N' then 'Inactive'
-          when u.is_locked = 'Y' then 'Locked'
+          when s.is_locked = 'Y' then 'Locked'
           when max(case when u.password_hash is null then 1 else 0 end) = 1 then 'No password'
           else 'Active'
        end as status_text,
        -- UI fix 1: code of the status badge (ACTIVE, INACTIVE, LOCKED, NO_PASSWORD)
        case
           when u.is_active = 'N' then 'INACTIVE'
-          when u.is_locked = 'Y' then 'LOCKED'
+          when s.is_locked = 'Y' then 'LOCKED'
           when max(case when u.password_hash is null then 1 else 0 end) = 1 then 'NO_PASSWORD'
           else 'ACTIVE'
        end as status_code
@@ -60,4 +60,6 @@ select a.app_code,
     on a.id = acc.app_id
   join ptl_user u
     on u.id = acc.user_id
- group by a.app_code, a.app_name, u.user_name, u.full_name, u.email, u.is_active, u.is_locked;
+  join ptl_user_security_v s
+    on s.user_name = u.user_name
+ group by a.app_code, a.app_name, u.user_name, u.full_name, u.email, u.is_active, s.is_locked;

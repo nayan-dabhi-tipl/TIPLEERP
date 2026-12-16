@@ -21,6 +21,13 @@ create or replace package body ptl_theme_pkg is
    -- the Universal Theme style sheet of the session style gives the look, see apply_session_style).
 
    co_module_name           constant varchar2(30 char) := 'ptl_theme_pkg';
+   -- the environment badge of the headers (Phase 10A, D-182): served with the theme css, which every application
+   -- already loads, so no static file of an application changes; the text stands on a surface colour, readable on every header
+   co_env_badge_css constant varchar2(600 char) :=
+      '.ptl-env-badge{display:inline-block;flex:none;margin-left:.6rem;padding:1px 7px;border:2px solid var(--ptl-warn);'
+      || 'border-radius:6px;background:var(--ptl-surf);color:var(--ptl-ink);font:700 11px/1.5 Inter,sans-serif;'
+      || 'letter-spacing:.04em;vertical-align:middle;text-shadow:none}'
+      || '.ptl-env-badge--TEST{border-color:var(--ptl-acc)}.ptl-brand .ptl-env-badge{margin-left:0}';
    co_feature_switcher      constant ptl_feature.feature_code%type := 'THEME_SWITCHER';
    co_param_default_theme   constant ptl_config_param.param_code%type := 'DEFAULT_THEME_CODE';
    co_param_default_mode    constant ptl_config_param.param_code%type := 'DEFAULT_THEME_MODE';
@@ -1482,6 +1489,7 @@ create or replace package body ptl_theme_pkg is
       l_css := get_theme_css(p_user_name => ptl_session_pkg.find_user_name, p_app_code => current_app_code);
       reply_header('text/css');
       apex_util.prn(p_clob => l_css, p_escape => false);
+      htp.prn(co_env_badge_css);
       if dbms_lob.istemporary(l_css) = 1 then
          dbms_lob.freetemporary(l_css);
       end if;

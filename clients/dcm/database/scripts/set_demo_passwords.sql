@@ -18,6 +18,14 @@ set echo off
 set feedback off
 set serveroutput on size unlimited
 
+-- Phase 10A (D-182): refused when ENV_TYPE is PROD
+whenever sqlerror exit failure rollback
+begin
+   ptl_env_pkg.assert_not_prod(p_what => 'set_demo_passwords.sql');
+end;
+/
+whenever sqlerror continue none
+
 prompt Setting the demo password for the users of the DCM list, as:
 select user as connected_as from dual;
 

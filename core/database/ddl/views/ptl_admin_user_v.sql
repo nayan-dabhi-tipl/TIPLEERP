@@ -11,7 +11,16 @@ select u.user_name,
        u.designation,
        u.unit_name,
        u.is_active,
-       u.is_locked,
+       -- Phase 10A (D-182): the state that counts now (a lock whose minutes are over is no lock)
+       s.is_locked,
+       s.locked_until,
+       s.failed_login_count,
+       u.is_demo,
+       s.is_demo_user,
+       case s.is_demo_user when 'Y' then 'Yes' else 'No' end as demo_label,
+       case s.hash_format when 'CURRENT' then 'Current' when 'OLD' then 'Old' else 'None' end as hash_format_label,
+       s.hash_format,
+       s.password_changed_at,
        case when u.password_hash is null then 'N' else 'Y' end as has_password,
        u.must_change_password,
        u.row_version,
@@ -27,10 +36,16 @@ select u.user_name,
          where ur.user_id = u.id) as role_names,
        case
           when u.is_active = 'N' then 'Inactive'
-          when u.is_locked = 'Y' then 'Locked'
+          when s.is_locked = 'Y' then 'Locked'
           when u.password_hash is null then 'No password'
           else 'Active'
        end as status_text,
+       case
+          when u.is_active = 'N' then 'INACTIVE'
+          when s.is_locked = 'Y' then 'LOCKED'
+          when u.password_hash is null then 'NO_PASSWORD'
+          else 'ACTIVE'
+       end as status_code,
        (select count(*)
           from ptl_app a
          where exists (select null
@@ -67,4 +82,6 @@ select u.user_name,
            and r.is_active = 'Y') as role_app_names,
        u.updated_by,
        u.updated_at
-  from ptl_user u;
+  from ptl_user u
+  join ptl_user_security_v s
+    on s.user_name = u.user_name;

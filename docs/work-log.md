@@ -1787,3 +1787,27 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
   core/database/packages/{ptl_logo_theme_pkg,ptl_env_pkg,ptl_theme_pkg}.pk[sb], core/assets/, core/apex/ptl-admin/,
   core/tools/{js-build/,build-assets.sh,build_admin_console.py,c06_allowlist.txt}, core/docs/admin-guide.md, README.md,
   THIRD_PARTY_NOTICES.md, docs/{decision-log.md,work-log.md}.
+
+## 2026-12-16 - Phase 10A: security hardening
+
+- Upgrade `0026_security_hardening.sql` (core 1.16.0): `ptl_user.is_demo`, `ptl_user_password_history`, `ptl_signin_log`, the 11
+  keys of the group Security; the six old sign-in parameters removed (all had their shipped values, so nothing was carried over).
+- `ptl_auth_pkg`: PBKDF2, old hashes still accepted and replaced at sign-in, password rules, history, expiry, sign-in log, demo
+  users blocked in PROD, temporary passwords from `DBMS_CRYPTO` instead of `DBMS_RANDOM`.
+- Environment badge in `ptl_portal_pkg.get_header_html` and `ptl_shell_pkg.get_app_header_html`, style with the theme css.
+- Admin Console: Users (sign-in state, Locked badge, failed sign-ins, password format, demo user), User (state, Demo user switch),
+  password rules on pages 32, 72 and 75, new page 78 Sign-in log.
+- In PROD `install_demo.sql`, `reactivate_samples.sql`, `set_initial_passwords.sql`, `set_demo_passwords.sql`, `run_suite_r.sh` and
+  `fixture_window.sh open` refuse to run.
+- The first two runs stopped at compile errors (ptl_theme_pkg: constant after a function; ptl_auth_pkg: private function inside an
+  insert); corrected at once. In between nobody could sign in on DEV for a few minutes.
+- Applied with the upgrade runner (0 invalid objects); imported 1102 only. No source of another application changed, no sync needed.
+- **No test was run and nobody has signed in yet.** Seen: the badge on the sign-in pages of 1101 and 1102
+  (~/ptl-screenshots/phase-10/), the new keys and the views with read-only queries. `phase_02_db_tests.sql` was adapted to the new
+  keys but not run. Suite R: every sign-in of a test now adds a row to `ptl_signin_log`, so the counts step will report that table.
+- Files: core/database/{upgrade/0026_security_hardening.sql,upgrade/c07_expected.txt,VERSION,ptl_table_owner.csv,
+  baseline/manifest.txt,admin_setup/README.md,install/set_admin_password.sql,tests/phase_02_db_tests.sql},
+  core/database/ddl/views/ptl_{user_security,admin_signin,admin_user,admin_app_user,admin_summary,admin_env}_v.sql,
+  core/database/packages/ptl_{auth,env,admin,access,portal,shell,theme}_pkg.pk[sb], core/apex/ptl-admin/,
+  core/tools/{build_admin_console.py,c06_allowlist.txt}, core/docs/{admin,install}-guide.md, samples/demo/, tools/test/,
+  clients/dcm/database/scripts/set_demo_passwords.sql, CLAUDE.md, docs/{01-phase-plan.md,decision-log.md,work-log.md}.

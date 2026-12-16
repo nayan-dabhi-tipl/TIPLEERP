@@ -52,6 +52,20 @@ create or replace package ptl_env_pkg is
    co_logo_contrast_level    constant varchar2(60 char) := 'LOGO_THEME_CONTRAST_LEVEL';
    co_logo_min_chroma        constant varchar2(60 char) := 'LOGO_THEME_MIN_CHROMA_PCT';
    co_logo_difference        constant varchar2(60 char) := 'LOGO_THEME_MIN_DIFFERENCE_DEG';
+   -- environment type and security (0026, D-182); shipped defaults, editable
+   co_env_type               constant varchar2(60 char) := 'ENV_TYPE';
+   co_sec_hash_iterations    constant varchar2(60 char) := 'SECURITY_HASH_ITERATIONS';
+   co_sec_max_failed         constant varchar2(60 char) := 'SECURITY_MAX_FAILED_LOGINS';
+   co_sec_lock_minutes       constant varchar2(60 char) := 'SECURITY_LOCK_MINUTES';
+   co_sec_min_length         constant varchar2(60 char) := 'SECURITY_PASSWORD_MIN_LENGTH';
+   co_sec_classes            constant varchar2(60 char) := 'SECURITY_PASSWORD_CLASSES';
+   co_sec_history            constant varchar2(60 char) := 'SECURITY_PASSWORD_HISTORY';
+   co_sec_expiry_days        constant varchar2(60 char) := 'SECURITY_PASSWORD_EXPIRY_DAYS';
+   co_sec_signin_log_days    constant varchar2(60 char) := 'SECURITY_SIGNIN_LOG_DAYS';
+   co_sec_signin_purge_rows  constant varchar2(60 char) := 'SECURITY_SIGNIN_PURGE_ROWS';
+   co_sec_demo_prefix        constant varchar2(60 char) := 'SECURITY_DEMO_USER_PREFIX';
+   co_none                   constant varchar2(10 char) := 'NONE';   -- no class / no prefix
+   co_env_prod               constant varchar2(10 char) := 'PROD';
    co_robot_owner         constant varchar2(60 char) := 'ROBOT_OWNER';
    co_robot_status        constant varchar2(60 char) := 'ROBOT_STATUS';
    co_robot_prefix        constant varchar2(60 char) := 'ROBOT_ALLOWED_SCHEMA_PREFIX';
@@ -73,6 +87,7 @@ create or replace package ptl_env_pkg is
    co_err_missing     constant pls_integer := -20180;
    co_err_invalid     constant pls_integer := -20181;
    co_err_not_allowed constant pls_integer := -20182;
+   co_err_prod        constant pls_integer := -20183;
 
    e_missing exception;
    pragma exception_init(e_missing, -20180);
@@ -80,6 +95,8 @@ create or replace package ptl_env_pkg is
    pragma exception_init(e_invalid, -20181);
    e_not_allowed exception;
    pragma exception_init(e_not_allowed, -20182);
+   e_prod exception;
+   pragma exception_init(e_prod, -20183);
 
    -- the value of p_key; raises -20180 with what to do when the key is missing or empty (p_required Y)
    function get(
@@ -95,6 +112,19 @@ create or replace package ptl_env_pkg is
       p_key  in varchar2,
       p_part in pls_integer
    ) return number;
+
+   -- Y when ENV_TYPE is PROD, else N
+   function is_prod return varchar2;
+
+   -- for demo data scripts and tools: raises -20183 when ENV_TYPE is PROD; p_what names what was refused
+   procedure assert_not_prod(p_what in varchar2);
+
+   -- active ERP_ADMIN users that can still sign in when ENV_TYPE is PROD (password set, no demo user), without
+   -- p_except_user
+   function real_admin_count(p_except_user in varchar2 default null) return pls_integer;
+
+   -- the environment badge of the headers (escaped markup, route R3, D-063); null in PROD
+   function get_env_badge_html return varchar2;
 
    procedure detect;
 

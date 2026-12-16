@@ -4,7 +4,8 @@
 -- admin_user argument). RUN BY THE PERSON WHO INSTALLS THE PORTAL ONLY, in SQLcl, connected as the portal schema:
 --    sql -name <connection> @set_admin_password.sql <ADMIN_USER>
 -- The password is typed at a hidden prompt (accept ... hide). It is never passed to an AI tool, never written to
--- a file and never committed. It must follow the rules (PASSWORD_MIN_LENGTH characters, one letter, one digit)
+-- a file and never committed. It must follow the rules (Security keys of the environment settings: length, characters,
+-- not the user name, not one of the last passwords)
 -- and must not contain
 -- the characters ~ or ' . The administrator must change it at the first login (ptl_auth_pkg.set_password sets
 -- must_change_password = Y). 'set verify off' stops SQLcl from printing the substituted text.

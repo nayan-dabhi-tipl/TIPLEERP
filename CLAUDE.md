@@ -78,6 +78,8 @@ and re-raised; never `when others then null`; no `dbms_output` in production cod
 | `ptl_error_log` | business unique key, audit columns | append-only log written by `ptl_log_pkg` |
 | `ptl_change_log` (planned, Phase 03d) | business unique key, audit columns | append-only log |
 | `ptl_install_version` | audit columns | insert-only control table |
+| `ptl_signin_log` | business unique key, audit columns | append-only log written and purged by `ptl_auth_pkg` (D-182) |
+| `ptl_user_password_history` | business unique key, audit columns | append-only hashes written and trimmed by `ptl_auth_pkg` (D-182) |
 
 
 ### 5.1 Core versus client ownership (D-087)

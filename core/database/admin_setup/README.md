@@ -246,6 +246,17 @@ robot's `get_config`), `DEFAULT` (shipped default), `ADMIN_SET` (changed on the 
 | `LOGO_THEME_SCHEME_STYLE` | PROVISIONING, shown as Theme from the logo | DEFAULT `FIDELITY` | yes | theme from the logo: the Material scheme: FIDELITY or CONTENT stay closest to the logo, TONAL_SPOT is calm, VIBRANT is strong |
 | `LOGO_THEME_CONTRAST_LEVEL` | PROVISIONING, shown as Theme from the logo | DEFAULT `0` | yes | theme from the logo: the contrast level of the Material scheme for surfaces and neutral texts (0 = normal to 1 = highest) |
 | `LOGO_THEME_MIN_CHROMA_PCT` | PROVISIONING, shown as Theme from the logo | DEFAULT `35` | yes | theme from the logo: a colour must be at least so vivid, in percent of the most vivid colour of the logo (0 to 90) |
+| `ENV_TYPE` | PROVISIONING, shown as Security | DEFAULT `DEV` | yes | DEV, TEST or PROD: badge in every header for DEV and TEST; in PROD demo users can not sign in and the demo scripts refuse to run |
+| `SECURITY_HASH_ITERATIONS` | PROVISIONING, shown as Security | DEFAULT `50000` | yes | iterations of PBKDF2-HMAC-SHA512 (10000 to 1000000); existing hashes follow at the next sign-in |
+| `SECURITY_MAX_FAILED_LOGINS` | PROVISIONING, shown as Security | DEFAULT `5` | yes | wrong passwords in a row that lock a user (3 to 20) |
+| `SECURITY_LOCK_MINUTES` | PROVISIONING, shown as Security | DEFAULT `15` | yes | minutes until such a lock ends by itself (1 to 1440) |
+| `SECURITY_PASSWORD_MIN_LENGTH` | PROVISIONING, shown as Security | DEFAULT `10` | yes | least number of characters (8 to 64) |
+| `SECURITY_PASSWORD_CLASSES` | PROVISIONING, shown as Security | DEFAULT `LETTER,DIGIT` | yes | characters a password must contain: LETTER, UPPER, LOWER, DIGIT, SPECIAL separated by commas, or NONE |
+| `SECURITY_PASSWORD_HISTORY` | PROVISIONING, shown as Security | DEFAULT `3` | yes | a new password must not be one of this many last ones, the current one included (0 to 24; 0 = no check) |
+| `SECURITY_PASSWORD_EXPIRY_DAYS` | PROVISIONING, shown as Security | DEFAULT `0` | yes | days after which a password must be changed (0 to 1095; 0 = never) |
+| `SECURITY_SIGNIN_LOG_DAYS` | PROVISIONING, shown as Security | DEFAULT `90` | yes | days a row of the sign-in log is kept (1 to 3650) |
+| `SECURITY_SIGNIN_PURGE_ROWS` | PROVISIONING, shown as Security | DEFAULT `500` | yes | most rows one sign-in purges from the sign-in log (10 to 10000) |
+| `SECURITY_DEMO_USER_PREFIX` | PROVISIONING, shown as Security | DEFAULT `DEMO_` | yes | users whose name starts with this are demo users, besides those with the switch Demo user; NONE = only the switch |
 | `ROBOT_OWNER` | ROBOT | DETECTED | no | owner of the robot package the portal may execute |
 | `ROBOT_STATUS` | ROBOT | ROBOT | no | REACHABLE, NOT_INSTALLED or ERROR (with the error text) |
 | `ROBOT_ALLOWED_SCHEMA_PREFIX`, `ROBOT_MAX_QUOTA_MB`, `ROBOT_...` | ROBOT | ROBOT | no | the robot's limits from `get_config` |

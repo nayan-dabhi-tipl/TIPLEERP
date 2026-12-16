@@ -38,6 +38,7 @@ open the record again and repeat your change.
 | Feature switches | Turn optional portal features on or off. |
 | Hooks | Client procedures that the core calls at fixed points (for the client's developer). |
 | Health check | Run check lists what needs attention: unregistered or missing APEX applications, schemas, stopped set-ups, App IDs. Mark as known with a reason. |
+| Sign-in log | Every attempt to sign in with its result, IP address and browser (Module Admin only). |
 | Change log | Every change made in the console, newest first, with filters. |
 
 ## 3. Branding
@@ -197,11 +198,76 @@ tones are steps from 0 (black) to 100 (white) of the same hue.
   - The user name is the sign-in name (upper case) and cannot be changed later.
   - **Deactivate** stops sign-in and keeps the history. **Lock** also stops sign-in until an administrator unlocks
     the user (an administrator lock never ends by itself; a lock after too many failed sign-ins ends after the
-    configured minutes).
+    configured minutes). See section 7a.
   - **Reset password:** type the new password twice. It is never shown again, never logged, and the user must change
     it at the next sign-in. Tell the user the password in person or through a separate channel.
   - You cannot lock, deactivate or remove ERP_ADMIN from **yourself**, and the **last active administrator** is always
     protected.
+
+## 7a. Security
+
+The values are on System > **Environment settings**, group **Security**. They work at once and each change is in the change
+log.
+
+### Passwords
+
+- Stored as PBKDF2-HMAC-SHA512 with a random salt per user. Nobody can read a password. A password set before this version
+  is stored in the new format when its user next signs in; the user notices nothing. **Users** and the Dashboard show how many
+  users are still on the old format.
+- More iterations (`SECURITY_HASH_ITERATIONS`) make a stolen hash harder to guess and every sign-in slower: about 10 ms per
+  1000 iterations on the database it was measured on, so half a second with the default 50000. OWASP recommends 210000,
+  which takes about 2 seconds here.
+- The rules are shown next to every field for a new password: length, characters, not the user name (for an e-mail address
+  the part before the @), not one of the last passwords. The history starts with this version.
+- With `SECURITY_PASSWORD_EXPIRY_DAYS` above 0, a user whose password is older must change it before going on. A user who
+  is working at that moment is asked on the next page.
+
+### Locked users
+
+- After `SECURITY_MAX_FAILED_LOGINS` wrong passwords in a row the user is locked for `SECURITY_LOCK_MINUTES`. The sign-in page
+  always says "Invalid username or password.", also for a locked or an unknown user, so tell users to call you.
+- **Users** shows the badge Locked and the failed sign-ins. Open the user and press **Unlock**: the count starts again at 0.
+- A wrong current password on the Change password page counts too.
+
+If every administrator is locked out, wait until the lock ends, or let the person with database access run this as the portal
+schema (no password is needed or shown):
+
+```sql
+begin
+   ptl_auth_pkg.unlock_user(p_username => 'ADMIN_USER_NAME');
+   commit;
+end;
+/
+```
+
+### Sign-in log
+
+Users & access > **Sign-in log**: time, user name as typed, result, IP address, application and browser. Filter by user,
+result and period.
+
+- The time is the time of the database or, when the application knows it, of your browser.
+- The IP address is the first one of the header `X-Forwarded-For`. A client can send a false one; the last address under
+  "Forwarded for" comes from the nearest proxy.
+- A user may type the password into the user name field by mistake; it is then visible here. Ask the user to change it.
+- Rows older than `SECURITY_SIGNIN_LOG_DAYS` are deleted during sign-ins, at most `SECURITY_SIGNIN_PURGE_ROWS` each time. There
+  is no scheduled job, so while nobody signs in nothing is deleted.
+
+### Environment type
+
+`ENV_TYPE` is DEV, TEST or PROD.
+
+- **DEV and TEST:** a small badge in the header of the portal, the Admin Console and every application, also on the sign-in page.
+- **PROD:** no badge. Demo users can not sign in; the attempt is in the log as "Blocked demo user". A demo user has the switch
+  **Demo user** on the user page or a name that starts with `SECURITY_DEMO_USER_PREFIX`. A demo user who is already signed in
+  stays signed in until the session ends. The demo data scripts and the test tools refuse to run.
+- PROD is refused while no other ERP_ADMIN user with a password exists, because nobody could administer the portal.
+- APEX debug mode is switched off in every application, in every environment.
+
+### Sessions
+
+The applications have no limit of their own; the limits of the APEX instance apply (Instance Administration > Security >
+Session Timeout). Read with `select session_max_idle_sec, session_life_timeout_on from apex_workspace_sessions`. They can not
+be changed in the Admin Console yet.
 
 ## 8. Parameters, feature switches and hooks
 

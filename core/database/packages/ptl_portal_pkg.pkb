@@ -718,7 +718,10 @@ create or replace package body ptl_portal_pkg is
          raise;
    end get_branding_json;
 
-   function get_header_html(p_logo_url in varchar2) return varchar2 is
+   function get_header_html(
+      p_logo_url  in varchar2,
+      p_env_badge in varchar2 default 'Y'
+   ) return varchar2 is
       l_company  varchar2(4000 char);
       l_short    varchar2(4000 char);
       l_has_logo varchar2(1 char);
@@ -758,6 +761,7 @@ create or replace package body ptl_portal_pkg is
          l_html := l_html || co_html_badge_open || apex_escape.html(l_short) || co_html_brand_close;
       end if;
       l_html := l_html || co_html_name_open || apex_escape.html(l_company) || co_html_brand_close
+                || case when p_env_badge = co_yes then ptl_env_pkg.get_env_badge_html end
                 || co_html_brand_close;
       return l_html;
    exception

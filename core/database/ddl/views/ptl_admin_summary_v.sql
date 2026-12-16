@@ -16,7 +16,12 @@ select 30, 'Active menus', to_char((select count(*) from ptl_menu m where m.is_a
 union all
 select 40, 'Active users', to_char((select count(*) from ptl_user u where u.is_active = 'Y')) from dual
 union all
-select 50, 'Locked users', to_char((select count(*) from ptl_user u where u.is_locked = 'Y')) from dual
+select 50, 'Locked users', to_char((select count(*) from ptl_user_security_v s where s.is_locked = 'Y')) from dual
+union all
+-- Phase 10A (D-182): users whose password hash is replaced at their next sign-in
+select 55, 'Users with a password in the old format',
+       to_char((select count(*) from ptl_user_security_v s where s.hash_format = 'OLD'))
+  from dual
 union all
 select 60, 'Roles', to_char((select count(*) from ptl_role r where r.is_active = 'Y')) from dual
 union all

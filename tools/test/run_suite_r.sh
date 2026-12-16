@@ -85,6 +85,8 @@ finish() {
    echo "SUITE R PASS"; exit 0
 }
 
+# Phase 10A (D-182): the suite makes test users and opens the sample window; never on a live system
+bash tools/test/refuse_prod.sh "run_suite_r.sh" || exit 1
 run_step gate_selftest python3 tools/test/suite_gate.py --selftest
 bash tools/test/counts.sh snapshot "suite-$label" > "$out/counts-snapshot.log" 2>&1 && counted=1
 for s in phase_01_tests phase_02_db_tests phase_03_db_tests phase_03b_core_tests module_v1_admin_tests; do run_step "$s" sql_script "$s"; done

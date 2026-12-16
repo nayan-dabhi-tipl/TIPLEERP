@@ -175,7 +175,7 @@ Update this table whenever a phase changes status.
   only `ERP_ADMIN` or developers can view debug output; (c) repeat the CSP / console check on the final build.
 - **Open items carried from earlier phases:** (1) the client grant `grant execute on sys.dbms_crypto to wksp_tiplerp;` was requested on
   2026-12-03 (D-045); when it is received, replace the SHA-512 chain hash (option A) by PBKDF2 (option B, D-030) and rehash users at their next
-  login. This must be done **before TEST and PROD**.
+  login. This must be done **before TEST and PROD**. **Done in DEV by Phase 10A (D-182);** TEST and PROD still need the grant.
 
 ## How every phase is documented
 

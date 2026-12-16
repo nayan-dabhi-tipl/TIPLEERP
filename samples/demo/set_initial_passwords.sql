@@ -4,8 +4,8 @@
 -- RUN BY THE PROJECT LEAD ONLY, in SQLcl, connected as WKSP_TIPLERP, from this folder:
 --    @set_initial_passwords.sql
 -- Passwords are typed at a hidden prompt (accept ... hide). They are never passed to an AI tool, never written to a
--- file and never committed. Each password must follow the rules (at least PASSWORD_MIN_LENGTH characters, one letter,
--- one digit) and must not contain the characters ~ or ' . Each user must change the password at the first login
+-- file and never committed. Each password must follow the rules (Security keys of the environment settings:
+-- length, characters, not the user name) and must not contain the characters ~ or ' . Each user must change the password at the first login
 -- (ptl_auth_pkg.set_password sets must_change_password = Y, D-032).
 -- Known limit (accepted for DEV, D-032): while the call runs, its text contains the password and can be visible in
 -- the shared SQL area of the database for a short time. This is why the first password is valid only until the
@@ -17,6 +17,14 @@ set verify off
 set echo off
 set feedback off
 set serveroutput on size unlimited
+
+-- Phase 10A (D-182): refused when ENV_TYPE is PROD
+whenever sqlerror exit failure rollback
+begin
+   ptl_env_pkg.assert_not_prod(p_what => 'set_initial_passwords.sql');
+end;
+/
+whenever sqlerror continue none
 
 prompt Setting the first passwords as the current user:
 select user as connected_as from dual;

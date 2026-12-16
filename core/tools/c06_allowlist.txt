@@ -31,3 +31,7 @@ upgrade/0022_logo_theme.sql	c01-foreign-object	^ptl_theme\.app_id$
 # 0024 (Phase 5 fix 5-2, D-181): the retired LOGO_THEME_ keys are removed by the project lead's decision (c07_expected.txt).
 upgrade/0024_logo_theme_material.sql	c01-client-destructive	^delete from ptl_env_config$
 upgrade/0025_logo_theme_reuse_key.sql	c01-client-destructive	^delete from ptl_env_config$
+# 0026 (Phase 10A, D-182): "comment on column ptl_<table>.<column>", the same scanner limitation as 0016; the six sign-in
+# parameters are removed after their values were carried over (c07_expected.txt).
+upgrade/0026_security_hardening.sql	c01-foreign-object	^ptl_(user|user_password_history|signin_log)\.[a-z_]+$
+upgrade/0026_security_hardening.sql	c01-client-destructive	^delete from ptl_config_param$

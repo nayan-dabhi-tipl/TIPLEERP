@@ -475,7 +475,32 @@ page 32 (
             maxLength: 128
         }
         help {
-            inlineHelpText: At least 8 characters with letters and a number. The App Admin must change it at the first sign-in.
+            inlineHelpText: The App Admin must change it at the first sign-in.
+        }
+    )
+
+    pageItem P32_PASSWORD_RULES (
+        type: displayOnly
+        label {
+            label: Password rules
+            alignment: left
+        }
+        settings {
+            sendOnPageSubmit: false
+        }
+        layout {
+            sequence: 45
+            region: @admin
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+        }
+        source {
+            type: expression
+            plsqlExpression: ptl_auth_pkg.get_password_rules_text
+            used: always
         }
     )
 

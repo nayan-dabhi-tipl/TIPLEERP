@@ -20,5 +20,18 @@ The database code of a release stays compatible with the applications of the rel
 a subprogram, view or column that the previous applications use (a change gets a new name; the old one goes in a later release).
 Details: the project's install guide (section 3a) and the header of `core/tools/upgrade_core.py`.
 
+## 2b. Privileges for the sign-in
+
+Passwords are hashed with `DBMS_CRYPTO` (D-182). Before the installation, or before an upgrade to core 1.16.0, the database
+administrator runs once (the schema name is yours):
+
+```sql
+grant execute on sys.dbms_crypto to <PORTAL_SCHEMA>;
+```
+
+Without it `ptl_auth_pkg` does not compile and nobody can sign in.
+
+On the live system set `ENV_TYPE` to PROD after the first administrator has a password (Admin Guide, section 7a).
+
 ## 3. To be written
 Parameters of `install_core` (workspace, schema, id base, base URL, administrator), Autonomous Database prerequisites (network ACL, wallet), go-live checks per authentication method, troubleshooting.

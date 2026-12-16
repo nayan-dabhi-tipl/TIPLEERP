@@ -23,6 +23,31 @@ page 71 (
         comments: module-v1 STEP 5 (D-148). Admin Console page; every change goes through ptl_admin_pkg (validation, change log).
     }
 
+    region user-status (
+        name: Sign-in state
+        type: plSqlDynamicContent
+        layout {
+            sequence: 5
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_admin_pkg.render_user_status(p_user_name => :P71_USER_NAME);
+                end;
+                ```
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P71_USER_NAME
+        }
+    )
+
     region user (
         name: User
         type: form
@@ -40,7 +65,7 @@ page 71 (
             sqlQuery:
                 ```sql
                 select u.user_name, u.full_name, u.email, u.designation, u.unit_name, u.is_active, u.row_version,
-                       u.role_codes, u.status_text, u.is_locked
+                       u.role_codes, u.is_locked, u.is_demo
                   from ptl_admin_user_v u
                 ```
         }
@@ -93,28 +118,6 @@ page 71 (
         }
         help {
             inlineHelpText: The sign-in name, in capital letters. Cannot be changed later.
-        }
-    )
-
-    pageItem P71_STATUS_TEXT (
-        type: displayOnly
-        label {
-            label: Status
-            alignment: left
-        }
-        layout {
-            sequence: 15
-            region: @user
-            slot: regionBody
-        }
-        appearance {
-            template: @/optional-floating
-            templateOptions: #DEFAULT#
-        }
-        source {
-            formRegion: @user
-            column: STATUS_TEXT
-            dataType: varchar2
         }
     )
 
@@ -245,6 +248,38 @@ page 71 (
             formRegion: @user
             column: IS_ACTIVE
             dataType: varchar2
+        }
+    )
+
+    pageItem P71_IS_DEMO (
+        type: switch
+        label {
+            label: Demo user
+            alignment: left
+        }
+        settings {
+            useDefaults: false
+            onValue: Y
+            onLabel: Yes
+            offValue: N
+            offLabel: No
+        }
+        layout {
+            sequence: 65
+            region: @user
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @user
+            column: IS_DEMO
+            dataType: varchar2
+        }
+        help {
+            inlineHelpText: A demo user can not sign in when ENV_TYPE is PROD.
         }
     )
 
@@ -483,6 +518,7 @@ page 71 (
                    if :P71_ROW_VERSION is null and :P71_IS_ACTIVE is null then
                       :P71_IS_ACTIVE := 'Y';
                    end if;
+                   :P71_IS_DEMO := coalesce(:P71_IS_DEMO, 'N');
                 end;
                 ```
         }
@@ -506,7 +542,8 @@ page 71 (
                       p_designation => :P71_DESIGNATION,
                       p_unit_name   => :P71_UNIT_NAME,
                       p_is_active   => :P71_IS_ACTIVE,
-                      p_row_version => :P71_ROW_VERSION
+                      p_row_version => :P71_ROW_VERSION,
+                      p_is_demo     => :P71_IS_DEMO
                    );
                    ptl_admin_pkg.set_user_roles(p_user_name => :P71_USER_NAME, p_role_codes => :P71_ROLE_CODES);
                 end;
