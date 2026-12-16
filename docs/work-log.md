@@ -1659,3 +1659,17 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
   ddl/views/ptl_admin_env_v.sql,admin_setup/README.md}, core/database/packages/{ptl_env_pkg,ptl_health_pkg,
   ptl_registry_pkg}.pk[sb], core/tools/build_admin_console.py, core/assets, core/apex/ptl-admin,
   core/docs/admin-guide.md, docs/{decision-log.md,work-log.md}.
+
+## 2026-12-16 - Phase 8: desktop app ERP TIPL (D-179)
+
+- New folder `desktop/`: Electron app that opens the portal sign-in, with server settings (profiles and per-user
+  address), offline page, menu and shortcuts, downloads, window state; icons made from the master artwork.
+- Built: `ERP TIPL-1.0.0.AppImage` and `erp-tipl_1.0.0_amd64.deb` in `desktop/dist/` (not in git).
+- **Open: the Windows installer.** It needs Wine on the build computer (`sudo apt install wine wine32:i386`, run by
+  the project lead), then `npm run build:win`. The portable Wine bundle of electron-builder 26.18 was tried and does
+  not start (its Linux archive has no Windows libraries).
+- Open: the PROD address; the company web address for the package data.
+- No database or APEX change (one read of `ptl_env_config` for the DEV address). No test, no check; the app was not
+  started. No repository tool needed an allowlist entry: the checks read `core/` only; `.gitignore` now keeps
+  `desktop/build/` and leaves out `desktop/dist/`.
+- Files: desktop/, .gitignore, CLAUDE.md (section 6), docs/{decision-log.md,work-log.md}.

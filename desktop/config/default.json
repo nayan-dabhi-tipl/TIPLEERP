@@ -1,0 +1,13 @@
+{
+  "defaultProfile": "DEV",
+  "profiles": {
+    "DEV": {
+      "label": "Development",
+      "url": "https://g5167f73f2c9438-yos1vg32mtycjusm.adb.ap-mumbai-1.oraclecloudapps.com/ords/r/tiplerp/ptl-portal/login"
+    },
+    "PROD": {
+      "label": "Production",
+      "url": ""
+    }
+  }
+}

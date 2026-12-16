@@ -1,0 +1,38 @@
+/* page.css - the built-in pages, light and dark */
+:root { color-scheme: light dark; --bg: #f3f4f6; --card: #ffffff; --ink: #1f2937; --mute: #4b5563; --line: #d1d5db;
+  --acc: #1d4ed8; --accink: #ffffff; --bad: #b91c1c; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #111827; --card: #1f2937; --ink: #f3f4f6; --mute: #c3c9d3; --line: #4b5563; --acc: #93b4ff;
+    --accink: #111827; --bad: #fca5a5; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink);
+  font: 16px/1.5 "Segoe UI", system-ui, "Ubuntu", sans-serif; }
+h1 { margin: 0 0 8px; font-size: 1.5rem; line-height: 1.25; }
+p { margin: 0 0 12px; }
+.mute { color: var(--mute); }
+.address { overflow-wrap: anywhere; font-weight: 600; }
+.button { display: inline-block; padding: 10px 20px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--card); color: var(--ink); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+.button.main { border-color: var(--acc); background: var(--acc); color: var(--accink); }
+:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+
+.offline { display: grid; place-items: center; padding: 24px; }
+.offline main { width: 100%; max-width: 520px; padding: 40px; border: 1px solid var(--line); border-radius: 16px;
+  background: var(--card); text-align: center; }
+.offline img { width: 96px; height: 96px; margin-bottom: 16px; }
+.offline .actions { justify-content: center; }
+
+.settings { padding: 24px; background: var(--card); }
+fieldset { margin: 16px 0 0; padding: 0; border: 0; }
+legend { padding: 0; font-weight: 600; }
+.choice { display: flex; gap: 12px; align-items: flex-start; margin-top: 8px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 8px; }
+.choice input { margin-top: 5px; }
+.choice small { display: block; color: var(--mute); overflow-wrap: anywhere; }
+input[type="url"] { width: 100%; margin-top: 4px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--card); color: var(--ink); font: inherit; }
+.field { display: block; margin-top: 12px; font-weight: 600; }
+.error { margin-top: 12px; color: var(--bad); font-weight: 600; }
+[hidden] { display: none; }

@@ -107,6 +107,7 @@ core/
   docs/      product documentation (guides)
 samples/demo/   demo dataset (30 applications, menus, roles, sample users) and demo business applications (apex/demo-fin, demo-inv)
 clients/<code>/ client.parameters, data/ (load sheets), brand/, hooks/ (client packages), apex/ (the client's business applications), migration/
+desktop/        desktop app ERP TIPL (Electron, D-179): src/, config/ (server profiles), build/ (icons), scripts/; dist/ is not in git
 tools/          project and runner tools: apex_import.sh, apex_allowed_ids.txt, phase_tasks.py, hooks/guard.py, backup/, test/, dev/, rename_module.py
 docs/           project documents: plan, decision log, work log, change requests, phase folders, guides
 .claude/        settings.json (permissions, guard hook) and commands (/next-step, /phase-status)
