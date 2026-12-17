@@ -1,0 +1,7 @@
+{
+  "id": 1118,
+  "alias": "DCM-PAMA",
+  "code": "DCM_PAMA",
+  "client": "dcm",
+  "starter_version": "1.0.0"
+}

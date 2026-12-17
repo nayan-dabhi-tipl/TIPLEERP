@@ -1,0 +1,92 @@
+# electron-builder.yml - packaging of the desktop app ERP TIPL (Phase 8, D-179). Output: desktop/dist/
+appId: com.tavishinfotech.erptipl
+productName: ERP TIPL
+copyright: Copyright (c) 2026 Tavish Infotech
+directories:
+  buildResources: build
+  output: dist
+files:
+  - package.json
+  - src/**/*
+  - config/**/*
+asar: true
+npmRebuild: false
+# only the languages the app uses (smaller download)
+electronLanguages:
+  - en-US
+  - en-GB
+
+# hardening of the packed Electron program: it cannot be used as a Node.js runtime and loads only its own app.asar;
+# cookies are encrypted on disk with the key store of the operating system
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  onlyLoadAppFromAsar: true
+  enableCookieEncryption: true
+
+# the AppImage runtime that needs no libfuse2 (Ubuntu 24.04 and later do not have it); electron-builder downloads it.
+# Wine: on Linux the system package is needed to write the Windows uninstaller (README). The portable bundle that
+# electron-builder 26.18 offers (toolsets.wine 1.0.1) does not start: its Linux archive holds no Windows libraries.
+toolsets:
+  appimage: 1.0.3
+
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  icon: build/icon.ico
+  # CODE SIGNING (not now): until then Windows shows "Unknown publisher". When Tavish Infotech has a certificate, add
+  # one of these; the certificate and its password come from the environment, never from this repository:
+  # signtoolOptions:
+  #   publisherName: Tavish Infotech
+  #   signingHashAlgorithms: [sha256]
+  #   certificateSubjectName: <subject name of the certificate>
+  # azureSignOptions: <Azure Trusted Signing account>
+
+# The uninstall entry (Settings > Apps) takes the publisher from `author` and the web address (help and information
+# links) from `homepage` of package.json; the .deb takes its homepage from there too.
+nsis:
+  oneClick: false
+  perMachine: false
+  selectPerMachineByDefault: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: ERP TIPL
+  uninstallDisplayName: ERP TIPL
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  installerHeaderIcon: build/icon.ico
+  deleteAppDataOnUninstall: false
+  artifactName: ${productName} Setup ${version}.${ext}
+
+# MICROSOFT STORE (Phase 9, not built now): same appId and publisher; the values come from Partner Center
+# appx:
+#   applicationId: ERPTIPL
+#   displayName: ERP TIPL
+#   publisherDisplayName: Tavish Infotech
+#   identityName: <Package/Identity/Name of Partner Center>
+#   publisher: <Package/Identity/Publisher of Partner Center, CN=...>
+
+linux:
+  target:
+    - target: AppImage
+      arch: [x64]
+    - target: deb
+      arch: [x64]
+  icon: build/icons
+  executableName: erp-tipl
+  category: Office
+  synopsis: Desktop window for the ERP portal
+  maintainer: Tavish Infotech
+  vendor: Tavish Infotech
+
+appImage:
+  artifactName: ${productName}-${version}.${ext}
+
+deb:
+  artifactName: erp-tipl_${version}_${arch}.${ext}
+
+# AUTO-UPDATE (not now): add a publish block here and electron-updater in src/main.js (README, "Later")
+publish: null

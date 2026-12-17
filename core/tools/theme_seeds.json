@@ -1,0 +1,10 @@
+{
+ "comment": "Seed colours of the generic shipped themes derived by core/tools/theme_tokens.py (module-v1 STEP 4, D-147): header / primary, accent, background tint. Generic product reference data (CLAUDE.md 5.1 item 5).",
+ "themes": [
+  {"code": "MIDNIGHT_INDIGO", "name": "Midnight Indigo", "seq": 20, "header": "#1e1b4b", "accent": "#6366f1", "tint": "#eef2ff"},
+  {"code": "MOCHA_MOUSSE", "name": "Mocha Mousse", "seq": 30, "header": "#3b2a20", "accent": "#a47864", "tint": "#f7f1ec"},
+  {"code": "CRIMSON_CHARCOAL", "name": "Crimson Charcoal", "seq": 40, "header": "#1f2937", "accent": "#be123c", "tint": "#fff1f2"},
+  {"code": "NAVY_GOLD", "name": "Navy & Gold", "seq": 50, "header": "#0f172a", "accent": "#ca8a04", "tint": "#f8fafc"},
+  {"code": "OLIVE_SAGE", "name": "Olive Sage", "seq": 60, "header": "#2f3a23", "accent": "#6b7f3a", "tint": "#f4f7ee"}
+ ]
+}

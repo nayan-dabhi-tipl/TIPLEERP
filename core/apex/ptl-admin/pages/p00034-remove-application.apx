@@ -1,0 +1,208 @@
+page 34 (
+    name: Remove application
+    alias: REMOVE-APP
+    title: Remove application
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        chained: false
+        resizable: false
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        authorizationScheme: @ptl-module-admin
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+    comments {
+        comments: Phase 7 step 2b (D-175). Admin Console dialog, Module Admin only; the removal is one call of ptl_registry_pkg.remove_app.
+    }
+
+    region summary (
+        name: What is removed
+        type: plSqlDynamicContent
+        layout {
+            sequence: 5
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_registry_pkg.render_remove_summary(p_app_code => :P34_APP_CODE);
+                end;
+                ```
+        }
+    )
+
+    region confirm (
+        name: Confirm
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 90
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P34_APP_CODE (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @confirm
+            slot: regionBody
+        }
+    )
+
+    pageItem P34_CONFIRM_NAME (
+        type: textField
+        label {
+            label: Type the name of the application to confirm
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @confirm
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+            maxLength: 200
+        }
+        help {
+            inlineHelpText: Exactly as shown on the application page. This cannot be undone.
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            action: definedByDynamicAction
+            executeValidations: false
+        }
+    )
+
+    button remove (
+        buttonName: REMOVE
+        label: Remove application
+        layout {
+            sequence: 20
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--danger
+            ]
+        }
+        behavior {
+            type: standard
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    process remove-app (
+        name: Remove application
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_registry_pkg.remove_app(
+                      p_app_code     => :P34_APP_CODE,
+                      p_confirm_name => :P34_CONFIRM_NAME
+                   );
+                end;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        successMessage {
+            successMessage: Application removed.
+        }
+        serverSideCondition {
+            whenButtonPressed: @remove
+        }
+    )
+
+    branch (
+        name: Back to the applications
+        execution {
+            sequence: 10
+        }
+        behavior {
+            target: {
+                page: APPLICATIONS
+            }
+        }
+        serverSideCondition {
+            whenButtonPressed: @remove
+        }
+    )
+
+    dynamicAction cancel-dialog (
+        name: Cancel Dialog
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @cancel
+        }
+
+        action native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)

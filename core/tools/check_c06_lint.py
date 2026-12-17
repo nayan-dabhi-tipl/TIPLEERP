@@ -11,9 +11,11 @@ Not allowed: drop, truncate, delete, rename, grant, revoke, alter table ... modi
    table, an anonymous block (declare, begin), host, @, @@, exec, any other statement, and every object that is not ptl_ (check C-01
    names). An update of a client table column that is not listed in core_owned_columns of core/database/ptl_table_owner.csv is a
    violation; so is an update of a control table.
-Two reviewed exceptions, written by the author on a comment line directly above the statement:
+Three reviewed exceptions, written by the author on a comment line directly above the statement:
    -- c06-allow: widen <reason>    an alter table ... modify that only widens a column
    -- c06-allow: block <reason>    an anonymous PL/SQL block (for example a data migration), reviewed by a person
+   -- c06-allow: constraint <reason>   "alter table <t> drop constraint ptl_..." where <t> is a CONTROL table (class C of the
+                                   registry), to replace a constraint that the same script adds again (Phase 03c, DEF-03c-01)
 Every script needs the line "-- module_version: x.y.z". Rows added to a client table (insert, merge insert) must be declared in a header
 line "-- adds-rows: <table>" (check C-07 then allows extra rows in that table).
 Usage: python3 core/tools/check_c06_lint.py [--root DIR] [--registry FILE] [FILE ...]      Exit 1 with file:line and the rule.
@@ -105,6 +107,12 @@ def lint(rel, text, reg, allow):
             if verb == 'modify':
                 if not allow_annotation(raw_lines, st.line, 'widen'):
                     add(st.line, 'alter-modify', 'alter table %s modify (reviewed exception: -- c06-allow: widen <reason>)' % m.group(1))
+            elif verb == 'drop' and re.match(r'alter table ' + NAME + r' drop constraint ptl_\w+$', t) \
+                    and reg.get(m.group(1).split('.')[-1], (None,))[0] == 'C' \
+                    and allow_annotation(raw_lines, st.line, 'constraint'):
+                # reviewed exception (Phase 03c, DEF-03c-01): a constraint of a CONTROL table is replaced (dropped and added
+                # again in the same script); control tables hold no client data
+                continue
             else:
                 add(st.line, 'alter-' + verb, 'alter table %s %s' % (m.group(1), verb))
             continue

@@ -15,7 +15,7 @@ import re
 import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-STATUSES = ("PENDING", "DONE", "FAILED", "SKIPPED")
+STATUSES = ("PENDING", "DONE", "FAILED", "SKIPPED", "MOVED")  # MOVED: moved to another phase by a decision (D-127)
 HEAD = re.compile(r"^### (T\d+[a-z]?) - (.+?)\s*$")
 
 
@@ -65,7 +65,7 @@ def cmd_status(path):
     lines, tasks = parse(path)
     cnt = {s: sum(1 for t in tasks if t["status"] == s) for s in STATUSES}
     print("Phase tasks file: %s" % os.path.relpath(path, ROOT))
-    print("Tasks: %d   DONE %d   PENDING %d   FAILED %d   SKIPPED %d" % (len(tasks), cnt["DONE"], cnt["PENDING"], cnt["FAILED"], cnt["SKIPPED"]))
+    print("Tasks: %d   DONE %d   PENDING %d   FAILED %d   SKIPPED %d   MOVED %d" % (len(tasks), cnt["DONE"], cnt["PENDING"], cnt["FAILED"], cnt["SKIPPED"], cnt["MOVED"]))
     print("Types: AUTO %d   STOP-USER %d" % (sum(1 for t in tasks if t["type"] == "AUTO"), sum(1 for t in tasks if t["type"] == "STOP-USER")))
     failed = [t for t in tasks if t["status"] == "FAILED"]
     nxt = next((t for t in tasks if t["status"] == "PENDING"), None)

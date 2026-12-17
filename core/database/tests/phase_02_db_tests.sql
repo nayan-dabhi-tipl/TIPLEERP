@@ -42,14 +42,13 @@ select tc.test_id,
            from dual
          union all
          select 'DB2-03',
-                case when (select count(cp.param_code) from ptl_config_param cp
-                            where (cp.param_code, cp.data_type) in (
-                                     ('MAX_FAILED_LOGINS', 'NUMBER'), ('LOGIN_LOCK_MINUTES', 'NUMBER'),
-                                     ('PASSWORD_MIN_LENGTH', 'NUMBER'), ('PASSWORD_REQUIRE_LETTER', 'VARCHAR2'),
-                                     ('PASSWORD_REQUIRE_DIGIT', 'VARCHAR2'), ('PASSWORD_HASH_ROUNDS', 'NUMBER'),
-                                     ('CONFIG_CACHE_SECONDS', 'NUMBER'))) = 7
+                case when (select count(e.config_key) from ptl_env_config e
+                            where e.config_key = 'ENV_TYPE'
+                               or e.config_key like 'SECURITY\_%' escape '\') = 11
+                      and (select count(cp.param_code) from ptl_config_param cp
+                            where (cp.param_code, cp.data_type) in (('CONFIG_CACHE_SECONDS', 'NUMBER'))) = 1
                      then 1 else 0 end,
-                'The 7 phase 02 configuration parameters exist with the right data type'
+                'ENV_TYPE, the 10 Security keys (D-182) and CONFIG_CACHE_SECONDS exist'
            from dual
          union all
          select 'DB2-04',
@@ -372,8 +371,8 @@ begin
    remove_test_users;
    select count(u.id), sum(u.row_version) into l_users_before, l_version_sum from ptl_user u;
    select count(el.module_name) into l_errors_start from ptl_error_log el;
-   l_max          := ptl_config_pkg.get_number(p_param_code => 'MAX_FAILED_LOGINS');
-   l_lock_minutes := ptl_config_pkg.get_number(p_param_code => 'LOGIN_LOCK_MINUTES');
+   l_max          := ptl_env_pkg.get_number(ptl_env_pkg.co_sec_max_failed);
+   l_lock_minutes := ptl_env_pkg.get_number(ptl_env_pkg.co_sec_lock_minutes);
    l_pw_a  := random_password;
    l_pw_a2 := random_password;
    l_pw_b  := random_password;
@@ -402,7 +401,7 @@ begin
    read_user(co_user_a);
    report('MA-25', l_ok and l_failed = 0 and l_locked = 'N', 'correct password: true, count 0, not locked');
    dbms_output.put_line('INFO  one login check takes ' || to_char(l_seconds, 'FM990.000') || ' s with '
-                        || ptl_config_pkg.get_number(p_param_code => 'PASSWORD_HASH_ROUNDS') || ' rounds');
+                        || ptl_env_pkg.get_number(ptl_env_pkg.co_sec_hash_iterations) || ' iterations');
    l_ok := ptl_auth_pkg.authenticate(p_username => ' ' || lower(co_user_a) || ' ', p_password => l_pw_a);
    report('MA-25b', l_ok, 'user name is trimmed and case-insensitive');
 
@@ -414,7 +413,7 @@ begin
    report('MA-26', not l_ok and l_failed = 1 and l_errors_now = l_errors_start,
           'wrong password: false, count 1 and still 1 after rollback, no error log row');
 
-   -- MA-27: lock after MAX_FAILED_LOGINS; the correct password is then refused too
+   -- MA-27: lock after SECURITY_MAX_FAILED_LOGINS; the correct password is then refused too
    l_ok := ptl_auth_pkg.authenticate(p_username => co_user_a, p_password => l_pw_a);   -- back to 0
    wrong_logins(co_user_a, l_max - 1);
    read_user(co_user_a);
@@ -510,22 +509,20 @@ begin
       end;
       report('MA-35c', not l_raised, 'a password of 10 characters with a letter and a digit is accepted');
       rollback;
-      -- the rule follows ptl_config_param without a deployment
+      -- the rule follows ptl_env_config without a deployment
       l_rejected := 0;
-      ptl_config_pkg.set_value(p_param_code => 'PASSWORD_MIN_LENGTH', p_param_value => '40');
+      update ptl_env_config e set e.config_value = '40' where e.config_key = ptl_env_pkg.co_sec_min_length;
       try_rule(l_pw_a2);
-      ptl_config_pkg.set_value(p_param_code => 'PASSWORD_MIN_LENGTH', p_param_value => '10');
       rollback;
-      ptl_config_pkg.refresh_cache;
-      report('MA-35b', l_rejected = 1 and ptl_config_pkg.get_number(p_param_code => 'PASSWORD_MIN_LENGTH') = 10,
-             'a password valid at length 10 is rejected after PASSWORD_MIN_LENGTH is set to 40 (then restored)');
+      report('MA-35b', l_rejected = 1,
+             'a password of normal length is rejected while SECURITY_PASSWORD_MIN_LENGTH is 40 (rolled back)');
    end;
 
    -- MA-35d: the rules text follows the parameters
-   report('MA-35d', ptl_auth_pkg.get_password_rules_text like 'At least 10 characters, one letter, one digit.%',
+   report('MA-35d', ptl_auth_pkg.get_password_rules_text like 'At least % characters, one letter, one digit.%',
           'get_password_rules_text builds the sentence from the parameters');
 
-   -- MA-37: automatic unlock after LOGIN_LOCK_MINUTES
+   -- MA-37: automatic unlock after SECURITY_LOCK_MINUTES
    wrong_logins(co_user_a, l_max);
    age_lock(co_user_a, l_lock_minutes - 1);
    l_ok := ptl_auth_pkg.authenticate(p_username => co_user_a, p_password => l_pw_a2);

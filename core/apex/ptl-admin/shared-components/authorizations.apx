@@ -1,0 +1,41 @@
+authorization ptl-admin-console (
+    name: PTL Admin Console
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody: return ptl_admin_pkg.is_console_user = 'Y';
+    }
+    advanced {
+        evaluationType: perPageView
+    }
+    error {
+        errorMessage: The Admin Console is only for the Module Admin and App Admins.
+    }
+)
+
+authorization ptl-module-admin (
+    name: PTL Module Admin
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody: return ptl_access_pkg.is_module_admin(p_user_name => ptl_session_pkg.get_user_name) = 'Y';
+    }
+    advanced {
+        evaluationType: perPageView
+    }
+    error {
+        errorMessage: This page is only for the Module Admin.
+    }
+)
+
+authorization ptl-app-admin (
+    name: PTL App Admin
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody: return ptl_access_pkg.is_app_admin(p_user_name => ptl_session_pkg.get_user_name, p_app_code => ptl_access_pkg.admin_app_or_default(p_user_name => ptl_session_pkg.get_user_name, p_app_code => v('P' || v('APP_PAGE_ID') || '_APP_CODE'))) = 'Y';
+    }
+    advanced {
+        evaluationType: perPageView
+    }
+    error {
+        errorMessage: This page is only for the App Admins of the selected application.
+    }
+)

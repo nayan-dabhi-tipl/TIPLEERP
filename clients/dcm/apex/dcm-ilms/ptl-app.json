@@ -1,0 +1,7 @@
+{
+  "id": 1116,
+  "alias": "DCM-ILMS",
+  "code": "DCM_ILMS",
+  "client": "dcm",
+  "starter_version": "1.0.0"
+}

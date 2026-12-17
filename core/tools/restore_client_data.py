@@ -49,6 +49,12 @@ class Db:
         return [l.strip() for l in out.splitlines() if l.strip()]
 
 
+def entry_trigger(action):
+    """disables or enables the single entry point trigger of ptl_app (Phase 6, D-177) when it exists"""
+    return ("declare l_n number; begin select count(*) into l_n from user_triggers where trigger_name = 'PTL_APP_ENTRY_BI'; "
+            "if l_n > 0 then execute immediate 'alter trigger ptl_app_entry_bi %s'; end if; end;\n/" % action)
+
+
 def registry():
     out = {}
     with open(ROOT / 'core' / 'database' / 'ptl_table_owner.csv', newline='', encoding='utf-8') as fh:
@@ -106,6 +112,7 @@ def main():
         load.append('begin for c in (select column_name from user_tab_columns where table_name = upper(\'%s\') and nullable = \'N\') '
                     'loop execute immediate \'alter table %s modify (\' || c.column_name || \' null)\'; end loop; end;\n/' % (s, s))
     db.run('\n'.join(load))
+    trigger_off = False
     try:
         for t, cols, keys, _ in plan:
             text = (data / (t + '.sql')).read_text(encoding='utf-8')
@@ -134,6 +141,10 @@ def main():
             print('restore: STOPPED, nothing was changed:\n  ' + '\n  '.join(problems))
             return 1
         # 3. merge
+        # Phase 6 (D-177): trigger ptl_app_entry_bi lets a ptl_app row in only through ptl_registry_pkg; a restore puts
+        # back rows that existed (with their ids), so the trigger is off during the merge and on again in finally
+        db.run(entry_trigger('disable'))
+        trigger_off = True
         body = ['whenever sqlerror exit failure rollback', 'alter session disable parallel dml;']
         if a.replace:
             # fresh install: the seeds gave other ids than the backup; children are deleted first, then every backup row is loaded
@@ -177,6 +188,8 @@ def main():
         print('restore: done. rows: ' + ', '.join(db.lines(union + ';')))
         return 0
     finally:
+        if trigger_off:
+            db.run(entry_trigger('enable'))
         drop = '\n'.join("declare l_n number; begin select count(*) into l_n from user_tables where table_name = upper('%s'); "
                          "if l_n > 0 then execute immediate 'drop table %s purge'; end if; end;\n/" % (short[t], short[t])
                          for t in tables)

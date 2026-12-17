@@ -5,10 +5,15 @@ create or replace package ptl_auth_pkg is
    --    set_password     : administrator or script sets a password; the user must change it at first login.
    --    change_password  : the user changes the own password.
    --    unlock_user      : administrator removes a lock without changing the password.
-   -- Hashing is option A (D-030): per-user salt and chained SHA-512 with STANDARD_HASH, rounds from
-   -- PASSWORD_HASH_ROUNDS and stored per user, so users can be moved to PBKDF2 later (option B).
+   --    generate_password: a random password that follows the rules, for temporary passwords.
+   -- Hashing (Phase 10A, D-182): PBKDF2-HMAC-SHA512 with DBMS_CRYPTO.MAC and a random salt per user. Algorithm,
+   -- iterations, salt and hash are stored per user (password_scheme, password_rounds, password_salt, password_hash).
+   -- A hash in the old format (SHA512-CHAIN, D-030) or with other iterations than SECURITY_HASH_ITERATIONS is replaced
+   -- at the next successful sign-in. Needs execute on sys.dbms_crypto.
+   -- All limits are the Security keys of ptl_env_config (Admin Console > System > Environment settings).
    -- The password is never logged, stored or returned. The caller controls the transaction; nothing here
-   -- commits except the failed-login counter and the lock, which use a private autonomous transaction (D-031).
+   -- commits except the failed-login counter and the lock (D-031), the sign-in log and the new hash of a sign-in
+   -- (D-182), which use private autonomous transactions.
    -- Caution: because of that autonomous transaction, authenticate and change_password must run in a
    -- transaction that has not yet changed the same ptl_user row (otherwise the two transactions wait for
    -- each other and Oracle raises ORA-00060).
@@ -29,9 +34,10 @@ create or replace package ptl_auth_pkg is
    pragma exception_init(e_same_password, -20304);
 
    -- True only for an active, unlocked user with a password set and the right password. Every other case
-   -- (unknown, inactive, locked, no password, wrong password) returns false after the same hashing work and
-   -- without telling which one it was. A wrong password counts as a failed attempt; a lock older than
-   -- LOGIN_LOCK_MINUTES is released first. Parameters are named as APEX expects for a custom scheme.
+   -- (unknown, inactive, locked, no password, wrong password, demo user in PROD) returns false after about the same
+   -- hashing work and without telling which one it was; the sign-in log (ptl_signin_log) says it to the administrator.
+   -- A wrong password counts as a failed attempt; a lock older than SECURITY_LOCK_MINUTES is released first.
+   -- Parameters are named as APEX expects for a custom scheme.
    function authenticate(
       p_username in varchar2,
       p_password in varchar2
@@ -56,10 +62,14 @@ create or replace package ptl_auth_pkg is
    -- Sets is_locked to N, the failed count to 0 and locked_at to null; the password is unchanged.
    procedure unlock_user(p_username in ptl_user.user_name%type);
 
-   -- The password rules as one sentence for the change-password page, built from the PASSWORD_* parameters.
+   -- The password rules as text for every page with a new password, built from the Security keys.
    function get_password_rules_text return varchar2;
 
-   -- Y when the user must set an own password before anything else (must_change_password = Y), else N.
+   -- A random password that follows the length and character rules (Generate password of the Admin Console).
+   function generate_password return varchar2;
+
+   -- Y when the user must set an own password before anything else: must_change_password = Y, or the password is older
+   -- than SECURITY_PASSWORD_EXPIRY_DAYS. Else N.
    function needs_password_change(p_username in ptl_user.user_name%type) return varchar2;
 
    -- Y for an active user, else N. Delegates to ptl_portal_pkg.is_active_user.

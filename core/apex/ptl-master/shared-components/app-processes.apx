@@ -15,6 +15,25 @@ appProcess ptl-brand-logo (
     }
 )
 
+appProcess ptl-asset (
+    name: PTL_ASSET
+    type: executeCode
+    execution {
+        point: ajaxCallback
+        sequence: 11
+    }
+    source {
+        plsqlCode:
+            ```plsql
+            begin
+               -- module-v2b (D-161): logos and the sign-in picture by kind, code, variant and version (x01 to x04);
+               -- a file that is missing or not allowed answers 404 (also on the public sign-in page)
+               ptl_brand_pkg.serve_asset;
+            end;
+            ```
+    }
+)
+
 appProcess ptl-theme-css (
     name: PTL_THEME_CSS
     type: executeCode
@@ -26,7 +45,104 @@ appProcess ptl-theme-css (
         plsqlCode:
             ```plsql
             begin
-               ptl_portal_pkg.serve_theme_css;
+               if ptl_theme_pkg.is_switcher_enabled = 'Y' then
+                  ptl_theme_pkg.serve_theme_css;
+               else
+                  ptl_portal_pkg.serve_theme_css;
+               end if;
+            end;
+            ```
+    }
+)
+
+appProcess ptl-theme-data (
+    name: PTL_THEME_DATA
+    type: executeCode
+    execution {
+        point: ajaxCallback
+        sequence: 25
+    }
+    source {
+        plsqlCode:
+            ```plsql
+            begin
+               ptl_theme_pkg.serve_switcher_data;
+            end;
+            ```
+    }
+    serverSideCondition {
+        type: userIsAuthenticated
+    }
+)
+
+appProcess ptl-theme-save (
+    name: PTL_THEME_SAVE
+    type: executeCode
+    execution {
+        point: ajaxCallback
+        sequence: 26
+    }
+    source {
+        plsqlCode:
+            ```plsql
+            begin
+               -- Phase D: x01 the code, x02 the mode, x03 the source (PTL, APEX or CUSTOM; empty = PTL)
+               ptl_theme_pkg.serve_save_choice(
+                  p_source_code => apex_application.g_x03,
+                  p_code        => apex_application.g_x01,
+                  p_mode_code   => apex_application.g_x02
+               );
+            end;
+            ```
+    }
+    serverSideCondition {
+        type: userIsAuthenticated
+    }
+)
+
+appProcess ptl-theme-custom (
+    name: PTL_THEME_CUSTOM
+    type: executeCode
+    execution {
+        point: ajaxCallback
+        sequence: 27
+    }
+    source {
+        plsqlCode:
+            ```plsql
+            begin
+               -- Phase D (D-168): the user's own themes; x01 PREVIEW, SAVE or DELETE, x02 code, x03 name, x04 to x07
+               -- the header, accent, button and page colours
+               ptl_theme_pkg.serve_custom(
+                  p_action     => apex_application.g_x01,
+                  p_theme_code => apex_application.g_x02,
+                  p_theme_name => apex_application.g_x03,
+                  p_header_hex => apex_application.g_x04,
+                  p_accent_hex => apex_application.g_x05,
+                  p_button_hex => apex_application.g_x06,
+                  p_page_hex   => apex_application.g_x07
+               );
+            end;
+            ```
+    }
+    serverSideCondition {
+        type: userIsAuthenticated
+    }
+)
+
+appProcess ptl-theme-style (
+    name: PTL_THEME_STYLE
+    type: executeCode
+    execution {
+        point: beforeHeader
+        sequence: 5
+    }
+    source {
+        plsqlCode:
+            ```plsql
+            begin
+               -- Phase D (D-167): the APEX theme style of the session (the chosen APEX style, else the application's own)
+               ptl_theme_pkg.apply_session_style;
             end;
             ```
     }
@@ -53,6 +169,31 @@ appProcess ptl-force-password-change (
     }
 )
 
+appProcess ptl-menu-hook (
+    name: PTL_MENU_HOOK
+    type: executeCode
+    execution {
+        point: beforeHeader
+        sequence: 15
+    }
+    source {
+        plsqlCode:
+            ```plsql
+            begin
+               -- client hook BEFORE_MENU_BUILD (module-v2 PART C1): the menus a hook hides, before any menu is built
+               ptl_hook_pkg.prepare_menu_filter(
+                  p_user_name => ptl_session_pkg.get_user_name,
+                  p_app_code  => ptl_shell_pkg.get_app_code
+               );
+            end;
+            ```
+    }
+    serverSideCondition {
+        type: expression
+        plsqlExpression: apex_authentication.is_authenticated and :APP_PAGE_ID not in (9998, 9999)
+    }
+)
+
 appProcess ptl-record-page-visit (
     name: PTL_RECORD_PAGE_VISIT
     type: executeCode
@@ -63,31 +204,9 @@ appProcess ptl-record-page-visit (
     source {
         plsqlCode:
             ```plsql
-            declare
-               l_alias varchar2(255 char);
-               l_title varchar2(255 char);
             begin
-               begin
-                  select coalesce(p.page_alias, to_char(p.page_id)),
-                         coalesce(p.page_title, p.page_name)
-                    into l_alias,
-                         l_title
-                    from apex_application_pages p
-                   where p.application_id = :APP_ID
-                     and p.page_id = :APP_PAGE_ID;
-                  l_title := apex_plugin_util.replace_substitutions(p_value => l_title, p_escape => false);
-               exception
-                  when others then
-                     l_alias := to_char(:APP_PAGE_ID);
-                     l_title := l_alias;
-               end;
                -- never raises: a failure is written to ptl_error_log and the page still opens (D-026)
-               ptl_portal_pkg.record_page_visit(
-                  p_user_name  => ptl_session_pkg.get_user_name,
-                  p_app_code   => apex_app_setting.get_value('APP_CODE'),
-                  p_page_alias => l_alias,
-                  p_page_title => l_title
-               );
+               ptl_shell_pkg.record_page_visit;
             exception
                when others then
                   ptl_log_pkg.log_error(
@@ -136,5 +255,68 @@ appProcess ptl-menu-search (
                ptl_portal_ui_pkg.serve_menu_search_json(p_user_name => ptl_session_pkg.get_user_name);
             end;
             ```
+    }
+)
+
+appProcess ptl-save-menu-pref (
+    name: PTL_SAVE_MENU_PREF
+    type: executeCode
+    execution {
+        point: ajaxCallback
+        sequence: 41
+    }
+    source {
+        plsqlCode:
+            ```plsql
+            begin
+               -- Phase 04 full (module-v2 PART D): Ajax of the application menu (ptl-shell.js)
+               ptl_shell_ui_pkg.serve_save_menu_pref;
+            end;
+            ```
+    }
+    serverSideCondition {
+        type: userIsAuthenticated
+    }
+)
+
+appProcess ptl-reset-menu-pref (
+    name: PTL_RESET_MENU_PREF
+    type: executeCode
+    execution {
+        point: ajaxCallback
+        sequence: 42
+    }
+    source {
+        plsqlCode:
+            ```plsql
+            begin
+               -- Phase 04 full (module-v2 PART D): Ajax of the application menu (ptl-shell.js)
+               ptl_shell_ui_pkg.serve_reset_menu_pref;
+            end;
+            ```
+    }
+    serverSideCondition {
+        type: userIsAuthenticated
+    }
+)
+
+appProcess ptl-app-search (
+    name: PTL_APP_SEARCH
+    type: executeCode
+    execution {
+        point: ajaxCallback
+        sequence: 43
+    }
+    source {
+        plsqlCode:
+            ```plsql
+            begin
+               -- Phase 04 full (module-v2 PART D): Ajax of the application menu (ptl-shell.js)
+               ptl_shell_ui_pkg.serve_app_search_json;
+            end;
+            ```
+    }
+    serverSideCondition {
+        type: userIsAuthenticated
     }
 )

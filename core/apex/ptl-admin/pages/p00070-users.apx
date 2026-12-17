@@ -1,0 +1,397 @@
+page 70 (
+    name: Users
+    alias: USERS
+    title: Users
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        authorizationScheme: @ptl-module-admin
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+    comments {
+        comments: module-v1 STEP 5 (D-148). Admin Console page; every change goes through ptl_admin_pkg (validation, change log).
+    }
+
+    region page-title (
+        name: Users
+        type: staticContent
+        layout {
+            sequence: 1
+            slot: body
+        }
+        appearance {
+            template: @/hero
+            icon: fa-user
+            templateOptions: #DEFAULT#
+        }
+        source {
+            htmlCode:
+                ```html
+                Who may sign in, with state and access
+                ```
+        }
+    )
+
+    region user-security (
+        name: Sign-in state
+        type: plSqlDynamicContent
+        layout {
+            sequence: 5
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_admin_pkg.render_user_security;
+                end;
+                ```
+        }
+    )
+
+    region users (
+        name: Users
+        type: interactiveReport
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+            cssClasses: ptl-notitle
+        }
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select u.user_name, u.full_name, u.email, u.designation, u.unit_name, u.status_text, u.status_code,
+                       u.failed_login_count, u.role_names, u.must_change_password, u.hash_format_label, u.demo_label,
+                       u.app_count, u.user_name as app_access
+                  from ptl_admin_user_v u
+                ```
+        }
+        link {
+            linkColumn: customTarget
+            target: {
+                page: 71
+                clearCache: 71
+                items: {
+                    P71_USER_NAME: \#USER_NAME#\
+                }
+            }
+            linkIcon: <span role="img" aria-label="Edit" class="fa fa-edit" title="Edit"></span>
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: Nothing to show here. Change the search or the filter to see more.
+        }
+
+
+        column USER_NAME (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: User name
+            }
+            layout {
+                sequence: 1
+            }
+        )
+
+        column FULL_NAME (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Full name
+            }
+            layout {
+                sequence: 2
+            }
+        )
+
+        column EMAIL (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: E-mail
+            }
+            layout {
+                sequence: 3
+            }
+        )
+
+        column DESIGNATION (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Designation
+            }
+            layout {
+                sequence: 4
+            }
+        )
+
+        column UNIT_NAME (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Unit
+            }
+            layout {
+                sequence: 5
+            }
+        )
+
+        column STATUS_TEXT (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Status
+            }
+            layout {
+                sequence: 6
+            }
+            columnFormatting {
+                htmlExpression: <span class="ptl-badge ptl-badge--#STATUS_CODE#">#STATUS_TEXT#</span>
+            }
+        )
+
+        column STATUS_CODE (
+            type: hidden
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Status code
+            }
+            layout {
+                sequence: 7
+            }
+        )
+
+        column FAILED_LOGIN_COUNT (
+            type: plainText
+            source {
+                dataType: NUMBER
+            }
+            heading {
+                heading: Failed sign-ins
+            }
+            layout {
+                sequence: 8
+            }
+        )
+
+        column ROLE_NAMES (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Roles
+            }
+            layout {
+                sequence: 9
+            }
+        )
+
+        column MUST_CHANGE_PASSWORD (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Must change password
+            }
+            layout {
+                sequence: 10
+            }
+        )
+
+        column HASH_FORMAT_LABEL (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Password format
+            }
+            layout {
+                sequence: 11
+            }
+        )
+
+        column DEMO_LABEL (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Demo user
+            }
+            layout {
+                sequence: 12
+            }
+        )
+
+        column APP_COUNT (
+            type: plainText
+            source {
+                dataType: NUMBER
+            }
+            heading {
+                heading: Applications
+            }
+            layout {
+                sequence: 13
+            }
+        )
+
+        column APP_ACCESS (
+            type: link
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: App access
+            }
+            layout {
+                sequence: 14
+            }
+            link {
+                target: {
+                    page: 73
+                    clearCache: 73
+                    items: {
+                        P73_USER_NAME: \#USER_NAME#\
+                    }
+                }
+                linkText: App access
+            }
+        )
+
+        savedReport primary-report (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn FULL_NAME (
+                sequence: 1
+            )
+
+            displayColumn USER_NAME (
+                sequence: 2
+            )
+
+            displayColumn DESIGNATION (
+                sequence: 3
+            )
+
+            displayColumn UNIT_NAME (
+                sequence: 4
+            )
+
+            displayColumn STATUS_TEXT (
+                sequence: 5
+            )
+
+            displayColumn ROLE_NAMES (
+                sequence: 6
+            )
+
+            displayColumn APP_COUNT (
+                sequence: 7
+            )
+
+            displayColumn APP_ACCESS (
+                sequence: 8
+            )
+
+            sort (
+                column: FULL_NAME
+                sort {
+                    direction: asc
+                    sequence: 1
+                }
+            )
+        )
+
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Add user
+        layout {
+            sequence: 10
+            region: @users
+            slot: rightOfInteractiveReportSearchBar
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            action: redirectThisApp
+            target: {
+                page: 71
+                clearCache: 71
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    dynamicAction users-dialog-closed (
+        name: Refresh after dialog
+        execution {
+            sequence: 20
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @users
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @users
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)

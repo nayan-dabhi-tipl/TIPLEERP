@@ -1,0 +1,7 @@
+{
+  "id": 1120,
+  "alias": "DCM-CMA",
+  "code": "DCM_CMA",
+  "client": "dcm",
+  "starter_version": "1.0.0"
+}

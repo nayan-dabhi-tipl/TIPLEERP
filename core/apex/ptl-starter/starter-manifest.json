@@ -1,0 +1,105 @@
+{
+  "manifest_version": 1,
+  "starter_version": "1.5.1",
+  "comment": "What the core owns inside a business application made from PTL-STARTER (Phase 03c T10, D-128). core/tools/sync_apps.py rewrites only these parts with core/tools/starter_lib.py; everything else belongs to the client and is never touched. Paths are relative to the application folder.",
+  "application": {
+    "file": "application.apx",
+    "core_blocks": [
+      "logo",
+      "navigation",
+      "navigationMenu",
+      "navigationBar",
+      "userInterface",
+      "appFormatMasks",
+      "authentication",
+      "authorization",
+      "css",
+      "javaScript",
+      "security",
+      "runtime",
+      "availability",
+      "errorHandling",
+      "advanced",
+      "appSetting APP_CODE",
+      "appSetting PTL_STARTER_VERSION"
+    ],
+    "core_blocks_client_value": [
+      "appSetting APP_CODE"
+    ],
+    "client_blocks": [
+      "alias",
+      "prop name",
+      "sessionStateProtection",
+      "substitution APP_NAME"
+    ]
+  },
+  "core_files": [
+    "deployments/default.json",
+    "pages/p00000-global-page.apx",
+    "pages/p09000-coming-soon.apx",
+    "pages/p09998-change_password.apx",
+    "pages/p09999-login.apx",
+    "shared-components/app-computations.apx",
+    "shared-components/app-items.apx",
+    "shared-components/app-processes.apx",
+    "shared-components/authentications.apx",
+    "shared-components/authorizations.apx",
+    "shared-components/component-settings.apx",
+    "shared-components/themes/universal-theme/theme.apx"
+  ],
+  "core_components": {
+    "shared-components/lists.apx": [
+      "list navigation-bar",
+      "list ptl-app-menu"
+    ],
+    "shared-components/build-options.apx": [
+      "buildOption commented-out"
+    ],
+    "shared-components/lovs.apx": [
+      "lov boolean"
+    ],
+    "shared-components/breadcrumbs.apx": [
+      "breadcrumb breadcrumb"
+    ],
+    "page-groups.apx": [
+      "pageGroup administration"
+    ],
+    "shared-components/static-files.apx": [
+      "file \"icons/app-icon-*.png\"",
+      "file \"ptl-theme.css\"",
+      "file \"ptl-ut.*.min.css\"",
+      "file \"ptl-theme-switcher.*.min.css\"",
+      "file \"ptl-theme-switcher.*.min.js\"",
+      "file \"ptl-login.*.min.css\"",
+      "file \"Inter-latin-wght.woff2\"",
+      "file \"Montserrat-latin-wght.woff2\"",
+      "file \"ptl-design.*.min.css\"",
+      "file \"ptl-theme-boot.*.min.js\"",
+      "file \"ptl-shell.*.min.css\"",
+      "file \"ptl-shell.*.min.js\"",
+      "file \"ptl-ui.*.min.css\"",
+      "file \"ptl-ui.*.min.js\""
+    ]
+  },
+  "core_static_files": [
+    "icons/app-icon-*.png",
+    "ptl-theme.css",
+    "ptl-ut.*.min.css",
+    "ptl-theme-switcher.*.min.css",
+    "ptl-theme-switcher.*.min.js",
+    "ptl-login.*.min.css",
+    "Inter-latin-wght.woff2",
+    "Montserrat-latin-wght.woff2",
+    "ptl-design.*.min.css",
+    "ptl-theme-boot.*.min.js",
+    "ptl-shell.*.min.css",
+    "ptl-shell.*.min.js",
+    "ptl-ui.*.min.css",
+    "ptl-ui.*.min.js"
+  ],
+  "client_owned": [
+    "application alias, name, id, APP_NAME, the value of APP_CODE, the checksum salt",
+    "every page other than 0, 9000 (COMING-SOON), 9998 and 9999 (HOME of the starter shows the application menus as cards, ptl_shell_pkg.render_app_home; the client may replace it)",
+    "every component and static file not listed above, for example the build option ptl-placeholder of the placeholder pages and the list navigation-menu"
+  ]
+}

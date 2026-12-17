@@ -1,0 +1,774 @@
+list navigation-bar (
+    name: Navigation Bar
+
+    entry all-apps (
+        label: All apps
+        icon {
+            imageIconCssClasses: fa-th-large
+        }
+        layout {
+            sequence: 5
+        }
+        link {
+            target: {
+                type: url
+                url: &PTL_PORTAL_URL.
+            }
+        }
+        serverSideCondition {
+            type: userIsAuthenticated
+        }
+    )
+
+    entry app-user (
+        label: &APP_USER.
+        icon {
+            imageIconCssClasses: fa-user
+        }
+        layout {
+            sequence: 10
+        }
+        link {
+            target: {
+                type: url
+                url: #
+            }
+        }
+        userDefinedAttributes {
+            2: has-username
+        }
+    )
+
+    entry list_item (
+        label: ---
+        layout {
+            sequence: 20
+            parentEntry: @app-user
+        }
+        link {
+            target: {
+                type: url
+                url: separator
+            }
+        }
+        serverSideCondition {
+            type: userIsAuthenticated
+        }
+    )
+
+    entry sign-out (
+        label: Sign Out
+        icon {
+            imageIconCssClasses: fa-sign-out
+        }
+        layout {
+            sequence: 30
+            parentEntry: @app-user
+        }
+        link {
+            target: {
+                page: LOGIN
+            }
+        }
+        serverSideCondition {
+            type: userIsAuthenticated
+        }
+    )
+
+    entry theme-switcher (
+        label: Theme
+        icon {
+            imageIconCssClasses: fa-adjust
+        }
+        layout {
+            sequence: 25
+            parentEntry: @app-user
+        }
+        link {
+            target: {
+                type: url
+                url: #ptl-theme
+            }
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: apex_authentication.is_authenticated and ptl_theme_pkg.is_switcher_enabled = 'Y'
+        }
+    )
+
+    entry change-password (
+        label: Change password
+        icon {
+            imageIconCssClasses: fa-key
+        }
+        layout {
+            sequence: 27
+            parentEntry: @app-user
+        }
+        link {
+            target: {
+                page: CHANGE_PASSWORD
+            }
+        }
+        serverSideCondition {
+            type: userIsAuthenticated
+        }
+    )
+
+)
+
+list ptl-app-menu (
+    name: PTL Application Menu
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            select v.lvl, v.label, v.target, v.is_current, v.image
+              from ptl_app_menu_list_v v
+             order by v.sort_category, v.sort_menu, v.lvl
+            ```
+    }
+    subscription {
+        master: @/1100/ptl-app-menu
+    }
+)
+
+list navigation-menu (
+    name: Navigation Menu
+
+    entry home (
+        label: Home
+        icon {
+            imageIconCssClasses: fa-home
+        }
+        layout {
+            sequence: 10
+        }
+        link {
+            target: {
+                page: 1
+            }
+        }
+    )
+
+)
+
+
+list admin-menu (
+    name: Admin Console Menu
+
+    entry grp-overview (
+        label: Overview
+        icon {
+            imageIconCssClasses: fa-home
+        }
+        layout {
+            sequence: 100
+        }
+        security {
+            authorizationScheme: @ptl-module-admin
+        }
+    )
+
+    entry home (
+        label: Dashboard
+        icon {
+            imageIconCssClasses: fa-dashboard
+        }
+        layout {
+            sequence: 110
+            parentEntry: @grp-overview
+        }
+        link {
+            target: {
+                page: HOME
+            }
+        }
+        isCurrent {
+            type: pages
+            pages: 1
+        }
+        security {
+            authorizationScheme: @ptl-module-admin
+        }
+    )
+
+    entry grp-applications (
+        label: Applications
+        icon {
+            imageIconCssClasses: fa-th-large
+        }
+        layout {
+            sequence: 200
+        }
+        security {
+            authorizationScheme: @ptl-module-admin
+        }
+    )
+
+    entry applications (
+        label: Applications
+        icon {
+            imageIconCssClasses: fa-cubes
+        }
+        layout {
+            sequence: 210
+            parentEntry: @grp-applications
+        }
+        link {
+            target: {
+                page: APPLICATIONS
+            }
+        }
+        isCurrent {
+            type: pages
+            pages: [
+                30
+                31
+            ]
+        }
+        security {
+            authorizationScheme: @ptl-module-admin
+        }
+    )
+
+    entry register-app (
+        label: Register application
+        icon {
+            imageIconCssClasses: fa-plus-circle
+        }
+        layout {
+            sequence: 220
+            parentEntry: @grp-applications
+        }
+        link {
+            target: {
+                page: REGISTER-APP
+            }
+        }
+        isCurrent {
+            type: pages
+            pages: 32
+        }
+        security {
+            authorizationScheme: @ptl-module-admin
+        }
+    )
+
+    entry menus (
+        label: Menus
+        icon {
+            imageIconCssClasses: fa-bars
+        }
+        layout {
+            sequence: 230
+            parentEntry: @grp-applications
+        }
+        link {
+            target: {
+                page: MENUS
+            }
+        }
+        isCurrent {
+            type: pages
+            pages: [
+                40
+                41
+                42
+            ]
+        }
+        security {
+            authorizationScheme: @ptl-module-admin
+        }
+    )
+
+    entry categories (
+        label: Menu categories
+        icon {
+            imageIconCssClasses: fa-tags
+        }
+        layout {
+            sequence: 240
+            parentEntry: @grp-applications
+        }
+        link {
+            target: {
+                page: CATEGORIES
+            }
+        }
+        isCurrent {
+            type: pages
+            pages: [
+                50
+                51
+            ]
+        }
+        security {
+            authorizationScheme: @ptl-module-admin
+        }
+    )
+
+    entry grp-access (
+        label: Users & access
+        icon {
+            imageIconCssClasses: fa-users
+        }
+        layout {
+            sequence: 300
+        }
+        security {
+            authorizationScheme: @ptl-module-admin
+        }
+    )
+
+    entry users (
+        label: Users
+        icon {
+            imageIconCssClasses: fa-user
+        }
+        layout {
+            sequence: 310
+            parentEntry: @grp-access
+        }
+        link {
+            target: {
+                page: USERS
+            }
+        }
+        isCurrent {
+            type: pages
+            pages: [
+                70
+                71
+                72
+            ]
+        }
+        security {
+            authorizationScheme: @ptl-module-admin
+        }
+    )
+
+    entry user-app-access (
+        label: User app access
+        icon {
+            imageIconCssClasses: fa-user-plus
+        }
+        layout {
+            sequence: 320
+            parentEntry: @grp-access
+        }
+        link {
+            target: {
+                page: USER-APP-ACCESS
+            }
+        }
+        isCurrent {
+            type: pages
+            pages: 73
+        }
+        security {
+            authorizationScheme: @ptl-module-admin
+        }
+    )
+
+    entry signin-log (
+        label: Sign-in log
+        icon {
+            imageIconCssClasses: fa-list-alt
+        }
+        layout {
+            sequence: 330
+            parentEntry: @grp-access
+        }
+        link {
+            target: {
+                page: SIGNIN-LOG
+            }
+        }
+        isCurrent {
+            type: pages
+            pages: 78
+        }
+        security {
+            authorizationScheme: @ptl-module-admin
+        }
+    )
+
+    entry roles (
+        label: Roles (legacy)
+        icon {
+            imageIconCssClasses: fa-key
+        }
+        layout {
+            sequence: 340
+            parentEntry: @grp-access
+        }
+        link {
+            target: {
+                page: ROLES
+            }
+        }
+        isCurrent {
+            type: pages
+            pages: [
+                60
+                61
+            ]
+        }
+        security {
+            authorizationScheme: @ptl-module-admin
+        }
+    )
+
+    entry grp-look (
+        label: Look & feel
+        icon {
+            imageIconCssClasses: fa-desktop
+        }
+        layout {
+            sequence: 400
+        }
+        security {
+            authorizationScheme: @ptl-module-admin
+        }
+    )
+
+    entry branding (
+        label: Branding
+        icon {
+            imageIconCssClasses: fa-image
+        }
+        layout {
+            sequence: 410
+            parentEntry: @grp-look
+        }
+        link {
+            target: {
+                page: BRANDING
+            }
+        }
+        isCurrent {
+            type: pages
+            pages: 10
+        }
+        security {
+            authorizationScheme: @ptl-module-admin
+        }
+    )
+
+    entry sign-in (
+        label: Sign-in page
+        icon {
+            imageIconCssClasses: fa-sign-in
+        }
+        layout {
+            sequence: 420
+            parentEntry: @grp-look
+        }
+        link {
+            target: {
+                page: SIGN-IN
+            }
+        }
+        isCurrent {
+            type: pages
+            pages: [
+                11
+                12
+            ]
+        }
+        security {
+            authorizationScheme: @ptl-module-admin
+        }
+    )
+
+    entry themes (
+        label: Themes
+        icon {
+            imageIconCssClasses: fa-paint-brush
+        }
+        layout {
+            sequence: 430
+            parentEntry: @grp-look
+        }
+        link {
+            target: {
+                page: THEMES
+            }
+        }
+        isCurrent {
+            type: pages
+            pages: 20
+        }
+        security {
+            authorizationScheme: @ptl-module-admin
+        }
+    )
+
+    entry customizer (
+        label: Theme customizer
+        icon {
+            imageIconCssClasses: fa-magic
+        }
+        layout {
+            sequence: 440
+            parentEntry: @grp-look
+        }
+        link {
+            target: {
+                page: THEME-CUSTOMIZER
+            }
+        }
+        isCurrent {
+            type: pages
+            pages: 21
+        }
+        security {
+            authorizationScheme: @ptl-module-admin
+        }
+    )
+
+    entry grp-system (
+        label: System
+        icon {
+            imageIconCssClasses: fa-cog
+        }
+        layout {
+            sequence: 500
+        }
+        security {
+            authorizationScheme: @ptl-module-admin
+        }
+    )
+
+    entry parameters (
+        label: Parameters
+        icon {
+            imageIconCssClasses: fa-sliders
+        }
+        layout {
+            sequence: 510
+            parentEntry: @grp-system
+        }
+        link {
+            target: {
+                page: PARAMETERS
+            }
+        }
+        isCurrent {
+            type: pages
+            pages: [
+                80
+                81
+            ]
+        }
+        security {
+            authorizationScheme: @ptl-module-admin
+        }
+    )
+
+    entry environment (
+        label: Environment settings
+        icon {
+            imageIconCssClasses: fa-server
+        }
+        layout {
+            sequence: 520
+            parentEntry: @grp-system
+        }
+        link {
+            target: {
+                page: ENVIRONMENT
+            }
+        }
+        isCurrent {
+            type: pages
+            pages: [
+                82
+                83
+            ]
+        }
+        security {
+            authorizationScheme: @ptl-module-admin
+        }
+    )
+
+    entry features (
+        label: Feature switches
+        icon {
+            imageIconCssClasses: fa-toggle-on
+        }
+        layout {
+            sequence: 530
+            parentEntry: @grp-system
+        }
+        link {
+            target: {
+                page: FEATURES
+            }
+        }
+        isCurrent {
+            type: pages
+            pages: [
+                85
+                86
+            ]
+        }
+        security {
+            authorizationScheme: @ptl-module-admin
+        }
+    )
+
+    entry hooks (
+        label: Hooks
+        icon {
+            imageIconCssClasses: fa-plug
+        }
+        layout {
+            sequence: 540
+            parentEntry: @grp-system
+        }
+        link {
+            target: {
+                page: HOOKS
+            }
+        }
+        isCurrent {
+            type: pages
+            pages: [
+                87
+                88
+            ]
+        }
+        security {
+            authorizationScheme: @ptl-module-admin
+        }
+    )
+
+    entry health (
+        label: Health check
+        icon {
+            imageIconCssClasses: fa-heartbeat
+        }
+        layout {
+            sequence: 550
+            parentEntry: @grp-system
+        }
+        link {
+            target: {
+                page: HEALTH-CHECK
+            }
+        }
+        isCurrent {
+            type: pages
+            pages: [
+                84
+                89
+            ]
+        }
+        security {
+            authorizationScheme: @ptl-module-admin
+        }
+    )
+
+    entry change-log (
+        label: Change log
+        icon {
+            imageIconCssClasses: fa-history
+        }
+        layout {
+            sequence: 560
+            parentEntry: @grp-system
+        }
+        link {
+            target: {
+                page: CHANGE-LOG
+            }
+        }
+        isCurrent {
+            type: pages
+            pages: 90
+        }
+        security {
+            authorizationScheme: @ptl-module-admin
+        }
+    )
+
+    entry grp-my-apps (
+        label: My applications
+        icon {
+            imageIconCssClasses: fa-briefcase
+        }
+        layout {
+            sequence: 600
+        }
+    )
+
+    entry users-of-my-app (
+        label: Users of my app
+        icon {
+            imageIconCssClasses: fa-users
+        }
+        layout {
+            sequence: 610
+            parentEntry: @grp-my-apps
+        }
+        link {
+            target: {
+                page: USERS-OF-MY-APP
+            }
+        }
+        isCurrent {
+            type: pages
+            pages: [
+                75
+                76
+            ]
+        }
+    )
+
+    entry app-settings (
+        label: App settings
+        icon {
+            imageIconCssClasses: fa-gear
+        }
+        layout {
+            sequence: 620
+            parentEntry: @grp-my-apps
+        }
+        link {
+            target: {
+                page: APP-SETTINGS
+            }
+        }
+        isCurrent {
+            type: pages
+            pages: 77
+        }
+    )
+
+    entry my-change-log (
+        label: Change log
+        icon {
+            imageIconCssClasses: fa-history
+        }
+        layout {
+            sequence: 630
+            parentEntry: @grp-my-apps
+        }
+        link {
+            target: {
+                page: CHANGE-LOG
+            }
+        }
+        isCurrent {
+            type: pages
+            pages: 90
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: ptl_access_pkg.is_module_admin(p_user_name => ptl_session_pkg.get_user_name) = 'N'
+        }
+    )
+
+)

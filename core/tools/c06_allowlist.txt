@@ -3,3 +3,35 @@
 # added later is granted to the scripts that were applied before it existed.
 # 0001 was applied in task T36, before the rule "declare added rows with -- adds-rows:" (T41); it adds the default parameter.
 upgrade/0001_add_portal_base_url.sql	undeclared-row-addition	ptl_config_param
+# 0013 (Phase A, D-164, project lead's decision 2026-12-12): the reviewed migration block removes the retired shared slot
+# SIGNIN_BACKGROUND only after its picture is proven copied to SIGNIN_BG_HERO (or when it holds no picture).
+upgrade/0013_signin_background_per_layout.sql	c01-client-destructive	^delete from ptl_brand_asset$
+# 0013: "comment on column ptl_signin_layout.uses_background" is a ptl_ column; the name scanner reads table.column as one name.
+upgrade/0013_signin_background_per_layout.sql	c01-foreign-object	^ptl_signin_layout\.uses_background$
+# 0014 (Phase C, D-166): "comment on column ptl_app_user.<column>" names ptl_ columns; the name scanner reads only the part
+# after the dot. The audit trigger "for insert or update on ptl_app_user" is read as "update on".
+upgrade/0014_app_user_access.sql	c01-foreign-object	^ptl_app_user\.[a-z_]+$
+upgrade/0014_app_user_access.sql	c01-foreign-object	^on$
+# 0015 (Phase D, D-167 to D-169): "comment on column ptl_<table>.<column>" names ptl_ columns of the new tables and of
+# ptl_user_theme_pref; the audit triggers "for insert or update on ptl_..." are read as "update on".
+upgrade/0015_theme_levels_custom.sql	c01-foreign-object	^ptl_(user_theme_pref|user_custom_theme|app_theme)\.[a-z_]+$
+upgrade/0015_theme_levels_custom.sql	c01-foreign-object	^on$
+# 0016 (Phase 4, D-170): "comment on column ptl_app.<column>" and the trigger "update on ptl_app".
+upgrade/0016_app_registration_status.sql	c01-foreign-object	^ptl_app\.[a-z_]+$
+upgrade/0016_app_registration_status.sql	c01-foreign-object	^on$
+# 0017 (Phase 7 step 2a, D-176): "comment on column ptl_env_config.<column>" and the trigger "... on ptl_env_config".
+upgrade/0017_env_config.sql	c01-foreign-object	^ptl_env_config\.[a-z_]+$
+upgrade/0017_env_config.sql	c01-foreign-object	^on$
+# 0017: the reviewed move of APP_ID_RANGE to ptl_env_config (copied and compared before the delete; c07_expected.txt).
+upgrade/0017_env_config.sql	c01-client-destructive	^delete from ptl_config_param$
+# 0021 (Phase 7B, D-180): "comment on column ptl_app.<column>", the same scanner limitation as 0016.
+upgrade/0021_app_source.sql	c01-foreign-object	^ptl_app\.(source_code|last_pulled_on|repo_path)$
+# 0022 (Phase 5, D-181): "comment on column ptl_theme.app_id", the same scanner limitation as 0016.
+upgrade/0022_logo_theme.sql	c01-foreign-object	^ptl_theme\.app_id$
+# 0024 (Phase 5 fix 5-2, D-181): the retired LOGO_THEME_ keys are removed by the project lead's decision (c07_expected.txt).
+upgrade/0024_logo_theme_material.sql	c01-client-destructive	^delete from ptl_env_config$
+upgrade/0025_logo_theme_reuse_key.sql	c01-client-destructive	^delete from ptl_env_config$
+# 0026 (Phase 10A, D-182): "comment on column ptl_<table>.<column>", the same scanner limitation as 0016; the six sign-in
+# parameters are removed after their values were carried over (c07_expected.txt).
+upgrade/0026_security_hardening.sql	c01-foreign-object	^ptl_(user|user_password_history|signin_log)\.[a-z_]+$
+upgrade/0026_security_hardening.sql	c01-client-destructive	^delete from ptl_config_param$

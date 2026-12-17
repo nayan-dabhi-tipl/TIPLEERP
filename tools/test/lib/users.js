@@ -47,7 +47,8 @@ async function createAll(runId) {
 
 function readPassword(pwFile) { return fs.readFileSync(pwFile, 'utf8'); }
 
-// removes users, roles, preferences and activity rows of every ZZ<run>_ user; safe to call twice
+// removes users, roles, preferences (menu and theme) and activity rows of every ZZ<run>_ user; safe to call twice.
+// Theme preferences (module-v1 STEP 4) reference the user by user_name, so they go before the user.
 async function removeAll(runId) {
   const p = await db.prefix();
   const like = ('ZZ' + runId + '\\_%').toUpperCase();
@@ -55,6 +56,7 @@ async function removeAll(runId) {
   await db.run(
     `delete from ${p}_activity_log where user_id in ${ids};\n` +
     `delete from ${p}_user_pref where user_id in ${ids};\n` +
+    `delete from ${p}_user_theme_pref where user_name like '${like}' escape '\\';\n` +
     `delete from ${p}_user_role where user_id in ${ids};\n` +
     `delete from ${p}_user where user_name like '${like}' escape '\\';\ncommit;`
   );

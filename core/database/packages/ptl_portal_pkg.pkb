@@ -9,6 +9,9 @@ create or replace package body ptl_portal_pkg is
    co_param_retention_days   constant ptl_config_param.param_code%type := 'ACTIVITY_LOG_RETENTION_DAYS';
    co_param_default_position constant ptl_config_param.param_code%type := 'DEFAULT_MENU_POSITION';
    co_param_default_display  constant ptl_config_param.param_code%type := 'DEFAULT_MENU_DISPLAY';
+   co_scope_all              constant varchar2(4 char) := 'ALL';
+   co_scope_app              constant varchar2(4 char) := 'APP';
+   co_scope_none             constant varchar2(4 char) := 'NONE';
    co_param_company_name     constant ptl_config_param.param_code%type := 'COMPANY_NAME';
    co_param_company_short    constant ptl_config_param.param_code%type := 'COMPANY_SHORT_NAME';
    co_param_single_icon      constant ptl_config_param.param_code%type := 'APP_ICON_SINGLE_COLOUR';
@@ -128,35 +131,13 @@ create or replace package body ptl_portal_pkg is
    -- access
    -- -------------------------------------------------------------------------------------------------
 
+   -- Phase C (D-166): the one access check is ptl_access_pkg.has_app_access (role access UNION direct access)
    function has_app_access(
       p_user_name in ptl_user.user_name%type,
       p_app_code  in ptl_app.app_code%type
    ) return varchar2 is
-      l_result varchar2(1 char);
    begin
-      select case
-                when exists (
-                   select null
-                     from ptl_user u
-                     join ptl_user_role ur
-                       on ur.user_id = u.id
-                     join ptl_role r
-                       on r.id = ur.role_id
-                     join ptl_role_app ra
-                       on ra.role_id = r.id
-                     join ptl_app a
-                       on a.id = ra.app_id
-                    where u.user_name = upper(p_user_name)
-                      and u.is_active = co_yes
-                      and r.is_active = co_yes
-                      and a.app_code = p_app_code
-                      and a.is_active = co_yes
-                ) then co_yes
-                else co_no
-             end
-        into l_result
-        from dual;
-      return l_result;
+      return ptl_access_pkg.has_app_access(p_user_name => p_user_name, p_app_code => p_app_code);
    exception
       when others then
          log_unexpected(p_routine => 'has_app_access', p_context => p_user_name || ' / ' || p_app_code);
@@ -184,25 +165,10 @@ create or replace package body ptl_portal_pkg is
          raise;
    end is_active_user;
 
+   -- Phase C (D-166): the Module Admin check lives in ptl_access_pkg
    function is_admin(p_user_name in ptl_user.user_name%type) return varchar2 is
-      l_result varchar2(1 char);
    begin
-      select case
-                when exists (
-                   select null
-                     from ptl_user u
-                     join ptl_user_role ur on ur.user_id = u.id
-                     join ptl_role r on r.id = ur.role_id
-                    where u.user_name = upper(p_user_name)
-                      and u.is_active = co_yes
-                      and r.is_active = co_yes
-                      and r.role_code = co_role_admin
-                ) then co_yes
-                else co_no
-             end
-        into l_result
-        from dual;
-      return l_result;
+      return ptl_access_pkg.is_module_admin(p_user_name => p_user_name);
    exception
       when others then
          log_unexpected(p_routine => 'is_admin', p_context => p_user_name);
@@ -309,6 +275,8 @@ create or replace package body ptl_portal_pkg is
                    'homePage'    value a.home_page_alias,
                    'icon'        value a.icon_class,
                    'color'       value a.color_hex,
+                   -- Phase 4 (D-170): LIVE, or a set-up status for the Module Admin and the App Admins
+                   'status'      value a.status_code,
                    'categories'  value (
                       select json_arrayagg(
                                 json_object(
@@ -331,6 +299,7 @@ create or replace package body ptl_portal_pkg is
                                        where m.app_id = a.id
                                          and m.category_code = mc.category_code
                                          and m.is_active = co_yes
+                                         and ptl_hook_pkg.is_menu_hidden(p_user_name, a.app_code, m.menu_code) = co_no
                                    ) format json
                                    returning clob
                                 )
@@ -344,6 +313,7 @@ create or replace package body ptl_portal_pkg is
                                  where m2.app_id = a.id
                                    and m2.category_code = mc.category_code
                                    and m2.is_active = co_yes
+                                   and ptl_hook_pkg.is_menu_hidden(p_user_name, a.app_code, m2.menu_code) = co_no
                              )
                    ) format json
                    returning clob
@@ -354,17 +324,8 @@ create or replace package body ptl_portal_pkg is
         into l_json
         from ptl_app a
        where a.is_active = co_yes
-         and exists (
-                select null
-                  from ptl_user_role ur
-                  join ptl_role r
-                    on r.id = ur.role_id
-                  join ptl_role_app ra
-                    on ra.role_id = r.id
-                 where ur.user_id = l_user_id
-                   and r.is_active = co_yes
-                   and ra.app_id = a.id
-             );
+         -- Phase C (D-166): role access UNION direct access, decided by the one check of ptl_access_pkg
+         and ptl_access_pkg.has_app_access(p_user_name => p_user_name, p_app_code => a.app_code) = co_yes;
 
       return coalesce(l_json, to_clob(co_empty_array));
    exception
@@ -513,6 +474,7 @@ create or replace package body ptl_portal_pkg is
       l_position ptl_user_pref.position_code%type;
       l_display  ptl_user_pref.display_code%type;
       l_is_set   varchar2(1 char);
+      l_scope    varchar2(4 char);
       l_json     clob;
    begin
       l_user_id := get_user_id(p_user_name => p_user_name);
@@ -520,9 +482,11 @@ create or replace package body ptl_portal_pkg is
 
       begin
          select up.position_code,
-                up.display_code
+                up.display_code,
+                case when up.app_id is null then co_scope_all else co_scope_app end
            into l_position,
-                l_display
+                l_display,
+                l_scope
            from ptl_user_pref up
           where up.user_id = l_user_id
             and (up.app_id = l_app_id or up.app_id is null)
@@ -534,12 +498,15 @@ create or replace package body ptl_portal_pkg is
             l_position := ptl_config_pkg.get_text(p_param_code => co_param_default_position);
             l_display  := ptl_config_pkg.get_text(p_param_code => co_param_default_display);
             l_is_set   := co_no;
+            l_scope    := co_scope_none;
       end;
 
+      -- scope (Phase 04, ADB-01): APP = a row for this application, ALL = the all-applications row, NONE = never chosen
       select json_object(
                 'position' value l_position,
                 'display'  value l_display,
-                'isSet'    value l_is_set
+                'isSet'    value l_is_set,
+                'scope'    value l_scope
                 returning clob
              )
         into l_json
@@ -562,9 +529,20 @@ create or replace package body ptl_portal_pkg is
    ) is
       l_user_id ptl_user.id%type;
       l_app_id  ptl_app.id%type;
+      l_count   pls_integer;
    begin
       l_user_id := get_user_id(p_user_name => p_user_name);
       l_app_id  := get_app_id(p_app_code => p_app_code);
+      -- Phase 04 (ADB-02): only codes of the two lookup tables; a forged Ajax call cannot save anything else
+      select count(*)
+        into l_count
+        from ptl_menu_position mp
+        join ptl_menu_display md
+          on md.display_code = p_display_code
+       where mp.position_code = p_position_code;
+      if l_count = 0 or coalesce(p_apply_to_all, co_no) not in (co_yes, co_no) then
+         raise_application_error(co_err_invalid_menu_pref, 'Choose a menu position and a menu style.');
+      end if;
 
       if p_apply_to_all = co_yes then
          delete from ptl_user_pref up
@@ -607,7 +585,7 @@ create or replace package body ptl_portal_pkg is
             );
       end if;
    exception
-      when e_user_not_found or e_app_not_found then
+      when e_user_not_found or e_app_not_found or e_invalid_menu_pref then
          raise;
       when others then
          log_unexpected(p_routine => 'save_menu_pref', p_context => p_user_name || ' / ' || p_app_code);
@@ -687,6 +665,13 @@ create or replace package body ptl_portal_pkg is
          p_page_alias => p_page_alias,
          p_page_title => p_page_title
       );
+      -- client hook AFTER_PAGE_VISIT (module-v2 PART C1): result ignored, never raises
+      ptl_hook_pkg.after_page_visit(
+         p_user_name  => p_user_name,
+         p_app_code   => p_app_code,
+         p_page_alias => p_page_alias,
+         p_page_title => p_page_title
+      );
    exception
       when others then
          -- D-026: the page must open even when the visit cannot be recorded; the error is logged, not raised
@@ -733,12 +718,17 @@ create or replace package body ptl_portal_pkg is
          raise;
    end get_branding_json;
 
-   function get_header_html(p_logo_url in varchar2) return varchar2 is
+   function get_header_html(
+      p_logo_url  in varchar2,
+      p_env_badge in varchar2 default 'Y'
+   ) return varchar2 is
       l_company  varchar2(4000 char);
       l_short    varchar2(4000 char);
       l_has_logo varchar2(1 char);
       l_url      varchar2(4000 char) := trim(p_logo_url);
       l_html     varchar2(32000 char);
+      l_logo     varchar2(16000 char);
+      l_name     ptl_user.full_name%type;
    begin
       l_company := ptl_config_pkg.get_text(p_param_code => co_param_company_name);
       l_short   := ptl_config_pkg.get_text(p_param_code => co_param_company_short);
@@ -760,14 +750,31 @@ create or replace package body ptl_portal_pkg is
       end if;
 
       l_html := co_html_brand_open;
-      if l_has_logo = co_yes and l_url is not null then
+      -- module-v2b: in an APEX session the logo comes from ptl_brand_pkg (versioned url of PTL_ASSET, the dark logo
+      -- or the white plate in dark mode, reserved size); p_logo_url stays for the applications of the release before
+      l_logo := case when l_has_logo = co_yes then ptl_brand_pkg.get_company_logo_html(p_alt => l_company) end;
+      if l_logo is not null then
+         l_html := l_html || l_logo;
+      elsif l_has_logo = co_yes and l_url is not null then
          l_html := l_html || co_html_logo_open || apex_escape.html_attribute(l_url)
                    || co_html_logo_alt || apex_escape.html_attribute(l_company) || co_html_logo_close;
       else
          l_html := l_html || co_html_badge_open || apex_escape.html(l_short) || co_html_brand_close;
       end if;
       l_html := l_html || co_html_name_open || apex_escape.html(l_company) || co_html_brand_close
+                || case when p_env_badge = co_yes then ptl_env_pkg.get_env_badge_html end
                 || co_html_brand_close;
+      -- Phase 11 (D-183): ptl-ui.js shows this name and its initials in the user menu of the portal's own pages;
+      -- the business applications get the same span from ptl_shell_pkg.get_app_header_html
+      if p_env_badge = co_yes then
+         select max(u.full_name)
+           into l_name
+           from ptl_user u
+          where u.user_name = ptl_session_pkg.find_user_name;
+         if l_name is not null then
+            l_html := l_html || '<span hidden data-ptl-user-name="' || apex_escape.html_attribute(l_name) || '"></span>';
+         end if;
+      end if;
       return l_html;
    exception
       when others then

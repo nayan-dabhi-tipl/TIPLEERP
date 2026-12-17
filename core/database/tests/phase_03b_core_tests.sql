@@ -337,12 +337,16 @@ declare
       p_script in varchar2,
       p_sum    in varchar2,
       p_kind   in varchar2 default 'UPGRADE',
-      p_status in varchar2 default 'OK'
+      p_status in varchar2 default 'OK',
+      p_at     in varchar2 default null
    ) return varchar2 is
    begin
+      -- p_at: an explicit applied_at (timestamp literal text), for the business key script + time (D-117)
       return 'insert into ptl_install_version (module_version, script_name, script_checksum, kind, status, applied_by, '
-             || 'duration_ms) values (''0.0.0'', ''zz/' || p_script || '.sql'', ''' || p_sum || ''', ''' || p_kind
-             || ''', ''' || p_status || ''', user, 1)';
+             || 'duration_ms' || case when p_at is not null then ', applied_at' end
+             || ') values (''0.0.0'', ''zz/' || p_script || '.sql'', ''' || p_sum || ''', ''' || p_kind
+             || ''', ''' || p_status || ''', user, 1'
+             || case when p_at is not null then ', timestamp ''' || p_at || '''' end || ')';
    end ins;
 begin
    select count(*) into l_before from ptl_install_version;
@@ -350,7 +354,7 @@ begin
    -- IV-01: structure from the dictionary: keys, three checks, no audit columns, every column commented
    select count(*) into l_n from user_constraints uc
     where uc.table_name = 'PTL_INSTALL_VERSION'
-      and uc.constraint_name in ('PTL_PK_INSTALL_VERSION', 'PTL_UK_INSTALL_VERSION_SCRIPT',
+      and uc.constraint_name in ('PTL_PK_INSTALL_VERSION', 'PTL_UK_INSTALL_VERSION_APPLIED',
                                  'PTL_CK_INSTALL_VERSION_KIND', 'PTL_CK_INSTALL_VERSION_STATUS',
                                  'PTL_CK_INSTALL_VERSION_DURATION');
    select count(*) into l_audit from user_tab_columns utc
@@ -366,11 +370,13 @@ begin
    select count(*) into l_n from ptl_install_version v where v.script_name = 'zz/t1.sql';
    report('IV-02', l_raised = 0 and l_n = 1, 'a valid row is inserted');
 
-   -- IV-03: the same script + checksum + status is refused; a failed run of it or an edited script (other checksum) is
-   -- another row
-   report('IV-03', code_of(ins('t1', co_sum_a)) = -1 and code_of(ins('t1', co_sum_a, p_status => 'FAILED')) = 0
-                   and code_of(ins('t1', co_sum_b)) = 0,
-          'script + checksum + status is unique (ORA-00001); a FAILED row and an edited script are other rows');
+   -- IV-03 (business key changed by upgrade 0002, D-117, DEF-03c-03): script + applied_at is unique; the same script and
+   -- checksum may be applied again at another time (code applied again after a rollback); ROLLED_BACK is a valid status
+   report('IV-03', code_of(ins('t4', co_sum_a, p_at => '2000-01-01 00:00:00')) = 0
+                   and code_of(ins('t4', co_sum_b, p_at => '2000-01-01 00:00:00')) = -1
+                   and code_of(ins('t4', co_sum_a, p_at => '2000-01-01 00:00:01')) = 0
+                   and code_of(ins('t4', co_sum_a, p_status => 'ROLLED_BACK', p_at => '2000-01-01 00:00:02')) = 0,
+          'script + applied_at is unique (ORA-00001); the same script and checksum again later and ROLLED_BACK are other rows');
 
    -- IV-04: kind and status are checked
    report('IV-04', code_of(ins('t2', co_sum_a, p_kind => 'DROP')) = -2290

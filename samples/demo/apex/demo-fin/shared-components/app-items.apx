@@ -24,3 +24,21 @@ appItem PTL_USER_NAME (
         master: @/1100/PTL_USER_NAME
     }
 )
+
+appItem PTL_APP_HEADER_HTML (
+    security {
+        sessionStateProtection: restricted
+    }
+    subscription {
+        master: @/1100/PTL_APP_HEADER_HTML
+    }
+)
+
+appItem PTL_PORTAL_URL (
+    security {
+        sessionStateProtection: restricted
+    }
+    subscription {
+        master: @/1100/PTL_PORTAL_URL
+    }
+)

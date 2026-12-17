@@ -15,3 +15,15 @@ appItem PTL_USER_NAME (
         sessionStateProtection: restricted
     }
 )
+
+appItem PTL_APP_HEADER_HTML (
+    security {
+        sessionStateProtection: restricted
+    }
+)
+
+appItem PTL_PORTAL_URL (
+    security {
+        sessionStateProtection: restricted
+    }
+)

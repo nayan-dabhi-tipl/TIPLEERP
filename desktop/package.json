@@ -1,0 +1,23 @@
+{
+  "name": "erp-tipl",
+  "productName": "ERP TIPL",
+  "version": "1.0.0",
+  "description": "ERP TIPL - desktop window for the ERP portal",
+  "author": "Tavish Infotech",
+  "homepage": "https://www.tavishinfotech.com/",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "src/main.js",
+  "desktopName": "erp-tipl.desktop",
+  "scripts": {
+    "dev": "electron .",
+    "icons": "python3 scripts/make_icons.py",
+    "profile": "python3 scripts/set_profile.py",
+    "build:win": "electron-builder --win --x64 --publish never",
+    "build:linux": "electron-builder --linux --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  }
+}

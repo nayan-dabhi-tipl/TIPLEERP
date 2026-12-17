@@ -1,0 +1,356 @@
+page 84 (
+    name: Health check
+    alias: HEALTH-CHECK
+    title: Health check
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        authorizationScheme: @ptl-module-admin
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+    comments {
+        comments: Phase 6 (D-177). Admin Console page, Module Admin only; the check and Mark as known go through ptl_health_pkg. Nothing is deleted or dropped from here.
+    }
+
+    region page-title (
+        name: Health check
+        type: staticContent
+        layout {
+            sequence: 1
+            slot: body
+        }
+        appearance {
+            template: @/hero
+            icon: fa-heartbeat
+            templateOptions: #DEFAULT#
+        }
+        source {
+            htmlCode:
+                ```html
+                Applications, APEX applications, schemas and App IDs that need attention; the check changes nothing
+                ```
+        }
+    )
+
+    region summary (
+        name: Summary
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+            cssClasses: ptl-card t-Form--stretchInputs
+        }
+    )
+
+    region summary-body (
+        name: Summary of the last run
+        type: plSqlDynamicContent
+        layout {
+            sequence: 10
+            parentRegion: @summary
+            slot: subRegions
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_health_pkg.render_summary;
+                end;
+                ```
+        }
+    )
+
+    button run_check (
+        buttonName: RUN_CHECK
+        label: Run check
+        layout {
+            sequence: 10
+            region: @summary
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    region findings (
+        name: Findings
+        type: interactiveReport
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+            cssClasses: ptl-card ptl-health-findings
+        }
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select h.finding_id, h.type_group, h.severity_label, h.badge_code, h.object_name, h.explanation,
+                       h.known_reason, h.action_html, h.severity_seq, h.display_seq
+                  from ptl_admin_health_v h
+                 order by h.type_group, h.severity_seq, h.display_seq
+                ```
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: Nothing to show here. Change the search or the filter to see more.
+        }
+
+
+        column FINDING_ID (
+            type: hidden
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Id
+            }
+            layout {
+                sequence: 1
+            }
+        )
+
+        column TYPE_GROUP (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Type
+            }
+            layout {
+                sequence: 2
+            }
+        )
+
+        column SEVERITY_LABEL (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Severity
+            }
+            layout {
+                sequence: 3
+            }
+            columnFormatting {
+                htmlExpression: <span class="ptl-badge ptl-badge--#BADGE_CODE#">#SEVERITY_LABEL#</span>
+            }
+        )
+
+        column BADGE_CODE (
+            type: hidden
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Code
+            }
+            layout {
+                sequence: 4
+            }
+        )
+
+        column OBJECT_NAME (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Object
+            }
+            layout {
+                sequence: 5
+            }
+            columnFormatting {
+                htmlExpression: <span class="ptl-break">#OBJECT_NAME#</span>
+            }
+        )
+
+        column EXPLANATION (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: What was found
+            }
+            layout {
+                sequence: 6
+            }
+        )
+
+        column KNOWN_REASON (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Known because
+            }
+            layout {
+                sequence: 7
+            }
+        )
+
+        column ACTION_HTML (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Action
+            }
+            layout {
+                sequence: 8
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column SEVERITY_SEQ (
+            type: plainText
+            source {
+                dataType: NUMBER
+            }
+            heading {
+                heading: Severity order
+            }
+            layout {
+                sequence: 9
+            }
+        )
+
+        column DISPLAY_SEQ (
+            type: plainText
+            source {
+                dataType: NUMBER
+            }
+            heading {
+                heading: Found order
+            }
+            layout {
+                sequence: 10
+            }
+        )
+
+        savedReport primary-report (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn TYPE_GROUP (
+                sequence: 1
+            )
+
+            displayColumn SEVERITY_LABEL (
+                sequence: 2
+            )
+
+            displayColumn OBJECT_NAME (
+                sequence: 3
+            )
+
+            displayColumn EXPLANATION (
+                sequence: 4
+            )
+
+            displayColumn KNOWN_REASON (
+                sequence: 5
+            )
+
+            displayColumn ACTION_HTML (
+                sequence: 6
+            )
+
+            sort (
+                column: SEVERITY_SEQ
+                sort {
+                    direction: asc
+                    sequence: 1
+                }
+            )
+
+            sort (
+                column: DISPLAY_SEQ
+                sort {
+                    direction: asc
+                    sequence: 2
+                }
+            )
+
+            controlBreak (
+                column: TYPE_GROUP
+                layout {
+                    sequence: 1
+                }
+            )
+        )
+
+    )
+
+    process run-check (
+        name: Run check
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_health_pkg.run_check;
+                end;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        successMessage {
+            successMessage: The check ran. Nothing was changed.
+        }
+        serverSideCondition {
+            whenButtonPressed: @run_check
+        }
+    )
+
+    branch (
+        name: Stay on the health check
+        execution {
+            sequence: 90
+        }
+        behavior {
+            target: {
+                page: HEALTH-CHECK
+            }
+        }
+    )
+
+)

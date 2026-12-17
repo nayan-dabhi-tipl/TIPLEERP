@@ -36,7 +36,7 @@ The developer may talk to you in Hindi or Hinglish. You still write every artefa
 
 ## 4. How the work is organised
 
-- Work happens phase by phase. `docs/01-phase-plan.md` is the master plan. Order: 03b, CR-01, 03c, 04, 03d, 03e, 05, 06, 07, 08 (D-092, D-093).
+- Work happens phase by phase. `docs/01-phase-plan.md` is the master plan. Order: 03b, CR-01, 03c, 04, 05, 06, 03d, 03e, 07, 08 (D-092, D-093; order after 03c changed by D-127).
 - Each phase has a folder `docs/phases/phase-NN-<name>/` with:
   - `README.md` - objectives, scope (FR ids), what was built and how, how to install or reproduce it.
   - `tasks.md` - the numbered tasks (T01 ...), each AUTO or STOP-USER, with status; **read by the continuous runner**.
@@ -78,6 +78,8 @@ and re-raised; never `when others then null`; no `dbms_output` in production cod
 | `ptl_error_log` | business unique key, audit columns | append-only log written by `ptl_log_pkg` |
 | `ptl_change_log` (planned, Phase 03d) | business unique key, audit columns | append-only log |
 | `ptl_install_version` | audit columns | insert-only control table |
+| `ptl_signin_log` | business unique key, audit columns | append-only log written and purged by `ptl_auth_pkg` (D-182) |
+| `ptl_user_password_history` | business unique key, audit columns | append-only hashes written and trimmed by `ptl_auth_pkg` (D-182) |
 
 
 ### 5.1 Core versus client ownership (D-087)
@@ -85,7 +87,7 @@ and re-raised; never `when others then null`; no `dbms_output` in production cod
 2. Core install and upgrade scripts may **only create, alter or replace `ptl_` objects** and never read or write client business objects. Core packages **never reference client objects**; a client rule is reached only through a registered **hook** (name from configuration, fixed JSON signature, allow-listed client prefix, errors logged, never breaks the core flow).
 3. **Never edit core for one client.** A client need is met by configuration, a feature switch, a theme token, a hook, or a core change that serves every client.
 4. A core release never contains a client's configuration (client name, colours, logo, users, applications, menus, roles, hooks, authentication settings). Core defaults are neutral.
-5. The folders under `core/` contain no client name, colour literal outside the default theme, host, application id (except the install parameter default) or user name; `core/tools/check_core_clean.sh` must pass.
+5. The folders under `core/` contain no client name or client-specific colour literal, host, application id (except the install parameter default) or user name. Generic shipped-theme colours are allowed only in their dedicated reference data/checker files; `core/tools/check_core_clean.sh` must pass.
 
 ### 5.2 Upgrade rules (D-087)
 1. Packages, views, triggers, static files and the core applications may be replaced on upgrade.
@@ -103,10 +105,11 @@ core/
   database/  baseline/ upgrade/ ddl/ packages/ data/ (core seed only) install/ tests/ ptl_table_owner.csv
   apex/      ptl-master/ ptl-portal/ ptl-starter/ ptl-admin/   APEXlang sources of the core applications
   assets/    css/ js/ fonts/ dist/    static files (source and minified)
-  tools/     product tools: build-assets.sh, render_apex.py, install_apex.sh, new_app.py, sync_apps.py, check_*.sh, generators
+  tools/     product tools: build-assets.sh, render_apex.py, install_apex.sh, new_app.py, pull_app.py, sync_apps.py, check_*.sh, generators
   docs/      product documentation (guides)
 samples/demo/   demo dataset (30 applications, menus, roles, sample users) and demo business applications (apex/demo-fin, demo-inv)
 clients/<code>/ client.parameters, data/ (load sheets), brand/, hooks/ (client packages), apex/ (the client's business applications), migration/
+desktop/        desktop app ERP TIPL (Electron, D-179): src/, config/ (server profiles), build/ (icons), scripts/; dist/ is not in git
 tools/          project and runner tools: apex_import.sh, apex_allowed_ids.txt, phase_tasks.py, hooks/guard.py, backup/, test/, dev/, rename_module.py
 docs/           project documents: plan, decision log, work log, change requests, phase folders, guides
 .claude/        settings.json (permissions, guard hook) and commands (/next-step, /phase-status)
@@ -117,10 +120,10 @@ File names are lowercase and equal to the object name.
 ## 7. APEX conventions
 
 - Applications are built and changed as APEXlang source in the repository, validated, then imported. No manual change in App Builder without exporting it back the same day.
-- **Importing:** the **only** allowed way is `tools/apex_import.sh <app_id> <folder>`. It refuses to run without an explicit application id from `tools/apex_allowed_ids.txt` (core 1100 to 1103, business 1110 to 1139), validates first, and logs every import. **A raw `apex import` is not allowed** (without `-id` APEX creates a stray application); the guard hook blocks it.
+- **Importing:** the **only** allowed way is `tools/apex_import.sh <app_id> <folder>`. It refuses to run without an explicit application id from `tools/apex_allowed_ids.txt` (core 1100 to 1103, business 1110 to 1199), validates first, and logs every import. **A raw `apex import` is not allowed** (without `-id` APEX creates a stray application); the guard hook blocks it.
 - Application alias: upper case. Core applications `PTL-MASTER`, `PTL-PORTAL`, `PTL-ADMIN`, `PTL-STARTER`; the alias of a client's business application is the client's choice and is stored in `ptl_app` (demo applications `DEMO-FIN`, `DEMO-INV`; DCM's own `DCM-<CODE>`, D-077). The source folder is lower case. Page aliases are upper case too, for example `HOME` (D-018). Links use aliases and page aliases, never application ids or page numbers.
 - **No hard-coded application ids.** Ids come from the install parameter (default base 1100: master = base, portal = base + 1, admin console = base + 2, starter = base + 3, business range from base + 10, D-078); sources are rendered for another base by `core/tools/render_apex.py`.
-- Every business application is a **copy of `PTL-STARTER`** made with `core/tools/new_app.py` and kept in sync with core upgrades by `core/tools/sync_apps.py` (core-owned parts only; client pages are never touched). It subscribes to the master application for authentication, authorization, Page 0, theme style and shared files.
+- Every business application is a **copy of `PTL-STARTER`** made with `core/tools/new_app.py` and kept in sync with core upgrades by `core/tools/sync_apps.py` (core-owned parts only; client pages are never touched). An application made with Register application exists only in the database until `core/tools/pull_app.py` copies it into the repository (D-180); sync_apps.py updates both kinds. It subscribes to the master application for authentication, authorization, Page 0, theme style and shared files.
 - Page processes, validations and Ajax callbacks call `ptl_portal_pkg` or another package. No business SQL in pages. The signed-in portal user is read only through `ptl_session_pkg.get_user_name` (since Phase 03b task T31), never directly from `APP_USER`.
 - Icons use Font APEX classes (`fa-...`) stored in the data, not hardcoded in pages.
 - **Page build rules (D-046, all phases):**
@@ -147,6 +150,7 @@ File names are lowercase and equal to the object name.
 - **Row-count rule (D-102):** before any test that adds or removes rows, record the row counts of the affected tables (`bash tools/test/counts.sh snapshot <label>`); after the cleanup compare (`compare <label>`). Any difference is a failure. Cleanup runs also when the test failed.
 - Test users are temporary `ZZ...` users with roles copied from sample users; they and all their rows are removed afterwards.
 - The regression suite R (database scripts, smoke suite, checks C-01 to C-09, grep for old names, dictionary check of subscriptions, counts compare) runs before a phase is closed; a failing test is never skipped or weakened.
+- **Demo rule (D-153 condition):** DEV is also the client demo system. Never run suite R or `tools/test/fixture_window.sh` while the project lead is showing a client demo on DEV (the fixture window switches the client applications off); the project lead says when a demo runs. The demo check (`tools/test/check_demo.js`) runs after every database or application change, and a step that breaks it is undone.
 
 ## 10. Safety and working rules
 
@@ -158,7 +162,7 @@ File names are lowercase and equal to the object name.
 
 ## 11. Before you finish any task
 
-1. Code compiles and follows section 5; `core/` follows 5.1 and 5.2 (checks C-01 to C-09; C-08 hooks follows with Phase 03d).
+1. Code compiles and follows section 5; `core/` follows 5.1 and 5.2 (checks C-01 to C-09; C-08 hooks follows with Phase 05, D-127).
 2. Tests for the change exist and pass, or the test plan says how to test it manually; the row-count rule was applied.
 3. `docs/work-log.md` has a new entry; the phase README, `tasks.md` and test results are updated; guides are updated when a step is not a screen.
 4. Any decision you made is in `docs/decision-log.md`; any change to the wireframe or a closed phase is in `docs/change-requests.md`.

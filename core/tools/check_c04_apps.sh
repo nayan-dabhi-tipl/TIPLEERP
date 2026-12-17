@@ -36,9 +36,19 @@ fi
 # export every client application and print "<sha256>  <alias>/<path>"
 take() {
    work="$(mktemp -d "$dir/.c04work.XXXXXX")"
+   local before attempt
    for id in $ids; do
-      printf 'apex export -applicationid %s -dir %s -exptype APEXLANG\nexit\n' "$id" "$work" > "$work/.exp.sql"
-      "$apex_sqlcl" -S -name "$conn" @"$work/.exp.sql" < /dev/null > "$work/.exp.log" 2>&1
+      # every application must add one folder; a failed export (network error) is repeated once, then the whole take fails
+      # (module-v1 STEP 6: a silently missing application made a later compare report all its files as NEW)
+      before="$(find "$work" -mindepth 1 -maxdepth 1 -type d | wc -l)"
+      for attempt in 1 2; do
+         printf 'apex export -applicationid %s -dir %s -exptype APEXLANG\nexit\n' "$id" "$work" > "$work/.exp.sql"
+         "$apex_sqlcl" -S -name "$conn" @"$work/.exp.sql" < /dev/null > "$work/.exp.log" 2>&1
+         [ "$(find "$work" -mindepth 1 -maxdepth 1 -type d | wc -l)" -gt "$before" ] && break
+         if [ "$attempt" = 2 ]; then
+            echo "C-04: export of application $id failed twice" >&2; rm -r "$work"; return 1
+         fi
+      done
    done
    rm -f "$work/.exp.sql" "$work/.exp.log"
    # generated timestamps would be normalised here (the export of APEXLANG holds none: two exports are byte-identical)

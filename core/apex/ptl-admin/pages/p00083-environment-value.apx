@@ -1,0 +1,310 @@
+page 83 (
+    name: Environment value
+    alias: ENVIRONMENT-VALUE
+    title: Environment value
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        chained: false
+        resizable: false
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        authorizationScheme: @ptl-module-admin
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+    comments {
+        comments: Phase 7 step 2a (D-176). Admin Console page, Module Admin only; changes go through ptl_env_pkg.
+    }
+
+    region env (
+        name: Environment value
+        type: form
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select e.config_key, e.config_value, e.category_label, e.source_label, e.description,
+                       e.is_editable
+                  from ptl_admin_env_v e
+                ```
+        }
+        edit {
+            enabled: false
+        }
+    )
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 90
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P83_CONFIG_KEY (
+        type: displayOnly
+        label {
+            label: Key
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @env
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @env
+            column: CONFIG_KEY
+            dataType: varchar2
+            primaryKey: true
+        }
+    )
+
+    pageItem P83_DESCRIPTION (
+        type: displayOnly
+        label {
+            label: What it is
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @env
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @env
+            column: DESCRIPTION
+            dataType: varchar2
+        }
+    )
+
+    pageItem P83_CATEGORY_LABEL (
+        type: displayOnly
+        label {
+            label: Group
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @env
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @env
+            column: CATEGORY_LABEL
+            dataType: varchar2
+        }
+    )
+
+    pageItem P83_SOURCE_LABEL (
+        type: displayOnly
+        label {
+            label: Source
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            region: @env
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @env
+            column: SOURCE_LABEL
+            dataType: varchar2
+        }
+    )
+
+    pageItem P83_IS_EDITABLE (
+        type: hidden
+        layout {
+            sequence: 45
+            region: @env
+            slot: regionBody
+        }
+        source {
+            formRegion: @env
+            column: IS_EDITABLE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P83_CONFIG_VALUE (
+        type: textField
+        label {
+            label: Value
+            alignment: left
+        }
+        readOnly {
+            type: expression
+            plsqlExpression: coalesce(:P83_IS_EDITABLE, 'N') <> 'Y'
+        }
+        layout {
+            sequence: 50
+            region: @env
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+            maxLength: 4000
+        }
+        source {
+            formRegion: @env
+            column: CONFIG_VALUE
+            dataType: varchar2
+        }
+        help {
+            inlineHelpText: Detected values and the robot's limits are read only here. A value you save is kept by Re-detect.
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            action: definedByDynamicAction
+            executeValidations: false
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Save
+        layout {
+            sequence: 20
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            warnOnUnsavedChanges: doNotCheck
+        }
+        serverSideCondition {
+            type: item=value
+            item: P83_IS_EDITABLE
+            value: Y
+        }
+    )
+
+    process initialize-form (
+        name: Initialize form
+        type: formInitialization
+        formRegion: @env
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+    )
+
+    process save-env (
+        name: Save environment value
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_env_pkg.set_value(p_key => :P83_CONFIG_KEY, p_value => :P83_CONFIG_VALUE);
+                end;
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        successMessage {
+            successMessage: Environment value saved.
+        }
+        serverSideCondition {
+            whenButtonPressed: @save
+        }
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        execution {
+            sequence: 90
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: SAVE
+        }
+    )
+
+    dynamicAction cancel-dialog (
+        name: Cancel Dialog
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @cancel
+        }
+
+        action native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)

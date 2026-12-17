@@ -23,13 +23,27 @@ file "icons/app-icon-512.png" (
     charSet: utf-8
 )
 
-
 file "ptl-theme.css" (
     mimeType: text/css
     charSet: utf-8
 )
 
-file "ptl-login.1.4.0.min.css" (
+file "ptl-ut.1.11.1.min.css" (
+    mimeType: text/css
+    charSet: utf-8
+)
+
+file "ptl-theme-switcher.1.11.1.min.css" (
+    mimeType: text/css
+    charSet: utf-8
+)
+
+file "ptl-theme-switcher.1.11.1.min.js" (
+    mimeType: text/javascript
+    charSet: utf-8
+)
+
+file "ptl-login.1.11.1.min.css" (
     mimeType: text/css
     charSet: utf-8
 )
@@ -40,4 +54,34 @@ file "Inter-latin-wght.woff2" (
 
 file "Montserrat-latin-wght.woff2" (
     mimeType: font/woff2
+)
+
+file "ptl-design.1.11.1.min.css" (
+    mimeType: text/css
+    charSet: utf-8
+)
+
+file "ptl-theme-boot.1.11.1.min.js" (
+    mimeType: text/javascript
+    charSet: utf-8
+)
+
+file "ptl-shell.1.11.1.min.css" (
+    mimeType: text/css
+    charSet: utf-8
+)
+
+file "ptl-shell.1.11.1.min.js" (
+    mimeType: text/javascript
+    charSet: utf-8
+)
+
+file "ptl-ui.1.11.1.min.css" (
+    mimeType: text/css
+    charSet: utf-8
+)
+
+file "ptl-ui.1.11.1.min.js" (
+    mimeType: application/javascript
+    charSet: utf-8
 )

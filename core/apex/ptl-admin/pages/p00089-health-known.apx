@@ -1,0 +1,244 @@
+page 89 (
+    name: Mark as known
+    alias: HEALTH-KNOWN
+    title: Mark as known
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+        cssClasses: ptl-page-narrow
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        authorizationScheme: @ptl-module-admin
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+    comments {
+        comments: Phase 6 (D-177). Admin Console page, Module Admin only; the check and Mark as known go through ptl_health_pkg. Nothing is deleted or dropped from here.
+    }
+
+    region page-title (
+        name: Mark as known
+        type: staticContent
+        layout {
+            sequence: 1
+            slot: body
+        }
+        appearance {
+            template: @/hero
+            icon: fa-flag-o
+            templateOptions: #DEFAULT#
+        }
+        source {
+            htmlCode:
+                ```html
+                Accept one finding of the health check as known, with the reason
+                ```
+        }
+    )
+
+    region finding (
+        name: Finding
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+            cssClasses: ptl-card t-Form--stretchInputs
+        }
+    )
+
+    region finding-body (
+        name: The finding
+        type: plSqlDynamicContent
+        layout {
+            sequence: 10
+            parentRegion: @finding
+            slot: subRegions
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_health_pkg.render_finding(p_finding_id => :P89_FINDING_ID);
+                end;
+                ```
+        }
+    )
+
+    pageItem P89_FINDING_ID (
+        type: hidden
+        layout {
+            sequence: 20
+            region: @finding
+            slot: regionBody
+        }
+    )
+
+    pageItem P89_REASON (
+        type: textarea
+        label {
+            label: Reason
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @finding
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+            maxLength: 1000
+        }
+        source {
+            type: expression
+            plsqlExpression: ptl_health_pkg.known_reason(p_finding_id => :P89_FINDING_ID)
+        }
+        help {
+            inlineHelpText: Why this finding is accepted, for example: schema of the content system, created by the DBA.
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @finding
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            action: redirectThisApp
+            target: {
+                page: 84
+                clearCache: 84
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button mark (
+        buttonName: MARK
+        label: Mark as known
+        layout {
+            sequence: 20
+            region: @finding
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button unmark (
+        buttonName: UNMARK
+        label: Unmark
+        layout {
+            sequence: 30
+            region: @finding
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: Show this finding as a problem again?
+            style: information
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: ptl_health_pkg.finding_known(p_finding_id => :P89_FINDING_ID) = 'Y'
+        }
+    )
+
+    process mark-known (
+        name: Mark as known
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_health_pkg.mark_known(
+                      p_finding_id => :P89_FINDING_ID,
+                      p_reason     => :P89_REASON
+                   );
+                end;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        successMessage {
+            successMessage: Marked as known.
+        }
+        serverSideCondition {
+            whenButtonPressed: @mark
+        }
+    )
+
+    process unmark-known (
+        name: Unmark
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_health_pkg.unmark_known(p_finding_id => :P89_FINDING_ID);
+                end;
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        successMessage {
+            successMessage: The finding counts as a problem again.
+        }
+        serverSideCondition {
+            whenButtonPressed: @unmark
+        }
+    )
+
+    branch (
+        name: Back to the health check
+        execution {
+            sequence: 90
+        }
+        behavior {
+            target: {
+                page: HEALTH-CHECK
+            }
+        }
+    )
+
+)

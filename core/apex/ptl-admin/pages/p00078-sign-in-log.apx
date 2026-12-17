@@ -1,0 +1,379 @@
+page 78 (
+    name: Sign-in log
+    alias: SIGNIN-LOG
+    title: Sign-in log
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        authorizationScheme: @ptl-module-admin
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+    comments {
+        comments: Phase 10A (D-182). Admin Console page, Module Admin only; read only. ptl_auth_pkg writes the rows and purges those older than SECURITY_SIGNIN_LOG_DAYS.
+    }
+
+    region page-title (
+        name: Sign-in log
+        type: staticContent
+        layout {
+            sequence: 1
+            slot: body
+        }
+        appearance {
+            template: @/hero
+            icon: fa-list-alt
+            templateOptions: #DEFAULT#
+        }
+        source {
+            htmlCode:
+                ```html
+                Every attempt to sign in, with its result, address and browser
+                ```
+        }
+    )
+
+    region filter (
+        name: Filter
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+            cssClasses: ptl-card t-Form--stretchInputs ptl-filter ptl-notitle
+        }
+    )
+
+    pageItem P78_USER (
+        type: textField
+        label {
+            label: User name contains
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @filter
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 255
+        }
+    )
+
+    pageItem P78_RESULT (
+        type: selectList
+        label {
+            label: Result
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:OK;OK,OK, password expired;EXPIRED,Wrong password;WRONG_PASSWORD,Locked;LOCKED,Unknown user;UNKNOWN_USER,Blocked demo user;DEMO_BLOCKED,Inactive user;INACTIVE,No password set;NO_PASSWORD,Refused by a company rule;RULE_DENIED
+            displayNullValue: true
+            nullDisplayValue: All results
+        }
+        layout {
+            sequence: 20
+            region: @filter
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P78_DAYS (
+        type: selectList
+        label {
+            label: Period
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:Last 24 hours;1,Last 7 days;7,Last 30 days;30
+            displayNullValue: true
+            nullDisplayValue: Everything kept
+        }
+        layout {
+            sequence: 30
+            region: @filter
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    button reset (
+        buttonName: RESET
+        label: Reset
+        layout {
+            sequence: 10
+            region: @filter
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            action: redirectThisApp
+            target: {
+                page: 78
+                clearCache: 78
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button apply (
+        buttonName: APPLY
+        label: Show
+        layout {
+            sequence: 20
+            region: @filter
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    region signins (
+        name: Sign-ins
+        type: interactiveReport
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+            cssClasses: ptl-card ptl-notitle
+        }
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select s.signin_id, to_char(s.attempted_at, 'YYYY-MM-DD HH24:MI:SS') as attempted_text, s.user_name_typed,
+                       s.result_label, s.badge_code, s.client_ip, s.app_alias, s.user_agent, s.forwarded_for
+                  from ptl_admin_signin_v s
+                 where (:P78_USER is null or instr(upper(s.user_name_typed), upper(:P78_USER)) > 0)
+                   and (:P78_RESULT is null or s.result_code = :P78_RESULT)
+                   and (:P78_DAYS is null or s.attempted_at > systimestamp - numtodsinterval(to_number(:P78_DAYS), 'DAY'))
+                 order by s.signin_id desc
+                ```
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: Nothing to show here. Change the search or the filter to see more.
+        }
+
+
+        column SIGNIN_ID (
+            type: hidden
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: No.
+            }
+            layout {
+                sequence: 1
+            }
+        )
+
+        column ATTEMPTED_TEXT (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: When
+            }
+            layout {
+                sequence: 2
+            }
+            columnFormatting {
+                htmlExpression: <span class="ptl-nowrap">#ATTEMPTED_TEXT#</span>
+            }
+        )
+
+        column USER_NAME_TYPED (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: User name as typed
+            }
+            layout {
+                sequence: 3
+            }
+            columnFormatting {
+                htmlExpression: <span class="ptl-break">#USER_NAME_TYPED#</span>
+            }
+        )
+
+        column RESULT_LABEL (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Result
+            }
+            layout {
+                sequence: 4
+            }
+            columnFormatting {
+                htmlExpression: <span class="ptl-badge ptl-badge--#BADGE_CODE#">#RESULT_LABEL#</span>
+            }
+        )
+
+        column BADGE_CODE (
+            type: hidden
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Badge code
+            }
+            layout {
+                sequence: 5
+            }
+        )
+
+        column CLIENT_IP (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: IP address
+            }
+            layout {
+                sequence: 6
+            }
+            columnFormatting {
+                htmlExpression: <span class="ptl-nowrap">#CLIENT_IP#</span>
+            }
+        )
+
+        column APP_ALIAS (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Application
+            }
+            layout {
+                sequence: 7
+            }
+        )
+
+        column USER_AGENT (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Browser
+            }
+            layout {
+                sequence: 8
+            }
+            columnFormatting {
+                htmlExpression: <span class="ptl-break">#USER_AGENT#</span>
+            }
+        )
+
+        column FORWARDED_FOR (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Forwarded for
+            }
+            layout {
+                sequence: 9
+            }
+            columnFormatting {
+                htmlExpression: <span class="ptl-break">#FORWARDED_FOR#</span>
+            }
+        )
+
+        savedReport primary-report (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn ATTEMPTED_TEXT (
+                sequence: 1
+            )
+
+            displayColumn USER_NAME_TYPED (
+                sequence: 2
+            )
+
+            displayColumn RESULT_LABEL (
+                sequence: 3
+            )
+
+            displayColumn CLIENT_IP (
+                sequence: 4
+            )
+
+            displayColumn APP_ALIAS (
+                sequence: 5
+            )
+
+            displayColumn USER_AGENT (
+                sequence: 6
+            )
+        )
+
+    )
+
+    branch (
+        name: Stay on the sign-in log
+        execution {
+            sequence: 90
+        }
+        behavior {
+            target: {
+                page: SIGNIN-LOG
+            }
+        }
+    )
+
+)

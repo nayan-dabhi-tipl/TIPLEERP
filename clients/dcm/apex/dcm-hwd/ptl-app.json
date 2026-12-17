@@ -1,0 +1,7 @@
+{
+  "id": 1111,
+  "alias": "DCM-HWD",
+  "code": "DCM_HWD",
+  "client": "dcm",
+  "starter_version": "1.0.0"
+}

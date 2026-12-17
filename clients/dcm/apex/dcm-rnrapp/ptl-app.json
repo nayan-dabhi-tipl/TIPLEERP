@@ -1,0 +1,7 @@
+{
+  "id": 1119,
+  "alias": "DCM-RNRAPP",
+  "code": "DCM_RNRAPP",
+  "client": "dcm",
+  "starter_version": "1.0.0"
+}

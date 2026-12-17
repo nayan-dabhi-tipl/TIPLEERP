@@ -26,3 +26,11 @@ node_modules/
 core/database/install/tmp/
 build/
 __pycache__/
+
+# real client lists (application and user names): never in git (D-084); the templates are committed
+clients/*/apps.csv
+clients/*/users.csv
+
+# desktop app (Phase 8): desktop/build/ holds the icons and is committed; the built installers are not
+!/desktop/build/
+/desktop/dist/

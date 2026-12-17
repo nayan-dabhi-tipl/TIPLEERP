@@ -8,6 +8,14 @@
 set define off
 set verify off
 set feedback on
+-- Phase 10A (D-182): refused when ENV_TYPE is PROD
+whenever sqlerror exit failure rollback
+begin
+   ptl_env_pkg.assert_not_prod(p_what => 'install_demo.sql');
+end;
+/
+whenever sqlerror continue none
+
 prompt ptl_role (sample roles)
 @@data/ptl_role_data.sql
 prompt ptl_app

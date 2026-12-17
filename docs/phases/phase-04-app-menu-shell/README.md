@@ -2,10 +2,26 @@
 
 | Item | Value |
 |---|---|
-| Status | **DRAFT PLAN** (written 2026-12-03, nothing built, no APEX import, no database change). Waits for the answers to section 9. |
-| Started | not started |
+| Status | **BUILT in module-v2 PART D** (2026-12-10, branch `module-v1`), replacing "Phase 04 lite"; see section 0. Browser test by the project lead pending (final checklist). |
+| Started | 2026-12-10 |
 | Closed | - |
 | Requirements | FR-17 to FR-23, and the in-application part of FR-04, FR-05, FR-08 (header items), see `docs/05-functional-spec.md` |
+
+## 0. What was built (module-v2 PART D, 2026-12-10)
+
+Decision D-158 (PROPOSED, autonomous): Q41, Q42, Q44 to Q48, Q51, Q52 as recommended; deviations Q43 (pages keep the
+Universal Theme `standard` template and header), Q49 (pages keep their own `h1`), Q50 (files `ptl-shell.<v>`).
+
+| Part | What |
+|---|---|
+| Database (core 1.4.0) | `upgrade/0011_menu_shell.sql`: column `description` on `ptl_menu_position` and `ptl_menu_display` (texts filled only where empty). `ptl_portal_pkg`: `get_menu_pref_json` adds `scope` (APP, ALL, NONE); `save_menu_pref` accepts only codes of the two lookup tables and Y/N (`e_invalid_menu_pref`, -20209). New package `ptl_shell_ui_pkg`: `has_app_menu`, `can_customize_menu`, `render_app_menu` (escaped R3 markup: switcher, search, Dashboard, categories, Customize button, the `<dialog>`), `serve_save_menu_pref`, `serve_reset_menu_pref`, `serve_app_search_json`. `ptl_shell_pkg.render_breadcrumb`: Home > Application > **Category** > Page. |
+| Master | Ajax processes `PTL_SAVE_MENU_PREF`, `PTL_RESET_MENU_PREF`, `PTL_APP_SEARCH` (authenticated users only). |
+| Starter 1.2.0 (synced to every business application) | Page 0 region "Application menu" (slot breadcrumbBar, sequence 5, condition `has_app_menu`); subscriptions of the three processes; user menu entries "Customize menu" and "Reset menu preferences" (condition `can_customize_menu`); static files `ptl-shell.1.6.0.min.css/js`; `security { deepLinking: true }` (CR-03). |
+| Positions and styles | TOP: a bar under the header, categories open as disclosure menus (click, arrow keys, Esc). LEFT / RIGHT: a fixed column (16rem; 4.5rem rail for Icon only, names as tooltips on hover and focus and as the accessible name). Label only hides the icons. Phone (640 px and less): every position becomes one strip, no sideways scroll. The Universal Theme navigation list is hidden where the menu is shown. Premium profiles: glass bar or floating glass column, accent pill for the current entry (`ptl-design.css`). |
+| First visit and Customize | Native `<dialog>`: position and style cards with a small picture and the description from the data, a live preview of the first four categories, "Use this setting for all my applications" (checked unless the user has a choice for this application only), Skip (saves the configured default) / Cancel / Apply. The first-visit dialog opens by itself and cannot be closed with Esc. Saving reloads the page in the new layout. Reset asks for confirmation, removes every preference row of the user and shows the first-visit dialog again (Q46). |
+| Search and switcher | The search covers every menu of every application of the user (Q51, feature GLOBAL_SEARCH), "/" focuses it, arrow keys and Enter open a result. The switcher lists the user's applications with the current one marked. |
+| Skip link | With the menu on the page the skip link focuses the main content itself, so the menu is bypassed too (`ptl-shell.js`). |
+| Tests | `core/database/tests/module_v2_menu_tests.sql` MS-01..MS-12 (preference API) all PASS; `tools/test/check_menu_shell.js` MN-01..MN-12 (first visit, Esc, Skip, TOP disclosure, switcher, search, Customize from the user menu, breadcrumb category, Reset, CR-03 deep link, refusal, and every theme x 3 positions x 3 styles: shown, UT navigation hidden, content not covered, style applied, no sideways scroll, axe 0, no JavaScript error); `tools/test/check_app_shell.js` updated for the new menu. |
 
 ## 1. Objective
 Inside every business application the user sees the same shell as in the approved wireframe (`docs/reference/wireframe-dcm-erp-landing.html`,

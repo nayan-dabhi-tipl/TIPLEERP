@@ -1,0 +1,262 @@
+page 90 (
+    name: Change log
+    alias: CHANGE-LOG
+    title: Change log
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+    comments {
+        comments: module-v1 STEP 5 (D-148). Admin Console page; every change goes through ptl_admin_pkg (validation, change log). Read only.
+    }
+
+    region page-title (
+        name: Change log
+        type: staticContent
+        layout {
+            sequence: 1
+            slot: body
+        }
+        appearance {
+            template: @/hero
+            icon: fa-history
+            templateOptions: #DEFAULT#
+        }
+        source {
+            htmlCode:
+                ```html
+                Who changed what, and when
+                ```
+        }
+    )
+
+    region changes (
+        name: Change log
+        type: interactiveReport
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+            cssClasses: ptl-notitle
+        }
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select c.change_id, to_char(c.changed_at, 'YYYY-MM-DD HH24:MI') as changed_at, c.changed_by, c.source_code, c.table_name, c.business_key, c.action_code,
+                       c.column_name, c.old_value, c.new_value
+                  from ptl_admin_change_v c
+                 where ptl_access_pkg.is_module_admin(p_user_name => ptl_session_pkg.get_user_name) = 'Y'
+                    or (c.table_name in ('ptl_app_user', 'ptl_app_theme', 'ptl_app_logo')
+                        and ptl_access_pkg.is_app_admin(p_user_name => ptl_session_pkg.get_user_name,
+                                                        p_app_code  => regexp_substr(c.business_key, '^[^/]+')) = 'Y')
+                ```
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: Nothing to show here. Change the search or the filter to see more.
+        }
+
+
+        column CHANGE_ID (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: No.
+            }
+            layout {
+                sequence: 1
+            }
+        )
+
+        column CHANGED_AT (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: When
+            }
+            layout {
+                sequence: 2
+            }
+            columnFormatting {
+                htmlExpression: <span class="ptl-nowrap">#CHANGED_AT#</span>
+            }
+        )
+
+        column CHANGED_BY (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Who
+            }
+            layout {
+                sequence: 3
+            }
+        )
+
+        column SOURCE_CODE (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Source
+            }
+            layout {
+                sequence: 4
+            }
+        )
+
+        column TABLE_NAME (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Table
+            }
+            layout {
+                sequence: 5
+            }
+        )
+
+        column BUSINESS_KEY (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Record
+            }
+            layout {
+                sequence: 6
+            }
+        )
+
+        column ACTION_CODE (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Action
+            }
+            layout {
+                sequence: 7
+            }
+        )
+
+        column COLUMN_NAME (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Column
+            }
+            layout {
+                sequence: 8
+            }
+        )
+
+        column OLD_VALUE (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: Old value
+            }
+            layout {
+                sequence: 9
+            }
+            columnFormatting {
+                htmlExpression: <span class="ptl-break">#OLD_VALUE#</span>
+            }
+        )
+
+        column NEW_VALUE (
+            type: plainText
+            source {
+                dataType: STRING
+            }
+            heading {
+                heading: New value
+            }
+            layout {
+                sequence: 10
+            }
+            columnFormatting {
+                htmlExpression: <span class="ptl-break">#NEW_VALUE#</span>
+            }
+        )
+
+        savedReport primary-report (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn CHANGED_AT (
+                sequence: 1
+            )
+
+            displayColumn CHANGED_BY (
+                sequence: 2
+            )
+
+            displayColumn TABLE_NAME (
+                sequence: 3
+            )
+
+            displayColumn BUSINESS_KEY (
+                sequence: 4
+            )
+
+            displayColumn ACTION_CODE (
+                sequence: 5
+            )
+
+            displayColumn COLUMN_NAME (
+                sequence: 6
+            )
+
+            displayColumn OLD_VALUE (
+                sequence: 7
+            )
+
+            displayColumn NEW_VALUE (
+                sequence: 8
+            )
+
+            sort (
+                column: CHANGE_ID
+                sort {
+                    direction: desc
+                    sequence: 1
+                }
+            )
+        )
+
+    )
+
+)

@@ -1,0 +1,650 @@
+page 10 (
+    name: Branding
+    alias: BRANDING
+    title: Branding
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+        cssClasses: ptl-page-narrow
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        authorizationScheme: @ptl-module-admin
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+    comments {
+        comments: module-v1 STEP 5 (D-148). Admin Console page; every change goes through ptl_admin_pkg (validation, change log). Phase 5 (D-181): theme from the logo.
+    }
+    javaScript {
+        fileUrls: [
+            #APP_FILES#ptl-material-color.1.17.1.min.js
+            #APP_FILES#ptl-logo-theme.1.17.1.min.js
+        ]
+    }
+
+    region page-title (
+        name: Branding
+        type: staticContent
+        layout {
+            sequence: 1
+            slot: body
+        }
+        appearance {
+            template: @/hero
+            icon: fa-image
+            templateOptions: #DEFAULT#
+        }
+        source {
+            htmlCode:
+                ```html
+                Company name, logo and a portal theme made from the logo
+                ```
+        }
+    )
+
+    region preview (
+        name: Header preview (light and dark mode)
+        type: plSqlDynamicContent
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_admin_pkg.render_brand_preview(p_logo_url => apex_page.get_url(
+                      p_request => 'APPLICATION_PROCESS=PTL_BRAND_LOGO', p_plain_url => true));
+                end;
+                ```
+        }
+    )
+
+    region company (
+        name: Company
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+            cssClasses: ptl-card t-Form--stretchInputs
+        }
+    )
+
+    region logo (
+        name: Logo
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+            cssClasses: ptl-card t-Form--stretchInputs
+        }
+    )
+
+    pageItem P10_COMPANY_NAME (
+        type: textField
+        label {
+            label: Company name
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @company
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+            maxLength: 40
+        }
+        source {
+            type: expression
+            plsqlExpression: ptl_config_pkg.get_text(p_param_code => 'COMPANY_NAME')
+        }
+    )
+
+    pageItem P10_SHORT_NAME (
+        type: textField
+        label {
+            label: Short name (shown when there is no logo)
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @company
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+            maxLength: 5
+        }
+        source {
+            type: expression
+            plsqlExpression: ptl_config_pkg.get_text(p_param_code => 'COMPANY_SHORT_NAME')
+        }
+        help {
+            inlineHelpText: 1 to 5 letters or digits, for example ERP.
+        }
+    )
+
+    pageItem P10_SHOW_ON_PLATE (
+        type: switch
+        label {
+            label: Show the logo on a white plate (for dark headers)
+            alignment: left
+        }
+        settings {
+            useDefaults: false
+            onValue: Y
+            onLabel: Yes
+            offValue: N
+            offLabel: No
+        }
+        layout {
+            sequence: 30
+            region: @company
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+        }
+        source {
+            type: sqlQuerySingleValue
+            sqlQuery:
+                ```sql
+                select json_value(ptl_portal_pkg.get_branding_json, '$.showOnPlate') from dual
+                ```
+        }
+    )
+
+    pageItem P10_LOGO (
+        type: fileUpload
+        label {
+            label: Logo (light mode)
+            alignment: left
+        }
+        display {
+            displayAs: blockDropzone
+            dropzoneDesc: PNG, SVG, JPG or WebP up to 500 KB
+        }
+        storage {
+            type: appTempFiles
+            maxFileSize: 500
+        }
+        layout {
+            sequence: 10
+            region: @logo
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+        }
+        help {
+            inlineHelpText: PNG, SVG, JPG or WebP, at most the size of the parameter LOGO_MAX_SIZE_KB. Shown in the header of every page and on the sign-in page. The real file type is checked; an SVG with scripts, event handlers or external references is refused.
+        }
+    )
+
+    pageItem P10_LOGO_DARK (
+        type: fileUpload
+        label {
+            label: Logo for dark mode (optional)
+            alignment: left
+        }
+        display {
+            displayAs: blockDropzone
+            dropzoneDesc: PNG, SVG, JPG or WebP up to 500 KB
+        }
+        storage {
+            type: appTempFiles
+            maxFileSize: 500
+        }
+        layout {
+            sequence: 20
+            region: @logo
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+        }
+        help {
+            inlineHelpText: Shown instead of the light logo when the page is in dark mode. Without it, the light logo is shown on a white plate in dark mode. Needs a light logo.
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Save branding
+        layout {
+            sequence: 10
+            region: @company
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button upload (
+        buttonName: UPLOAD
+        label: Upload logo
+        layout {
+            sequence: 10
+            region: @logo
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button remove_logo (
+        buttonName: REMOVE_LOGO
+        label: Remove logo
+        layout {
+            sequence: 20
+            region: @logo
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--danger
+            ]
+        }
+        behavior {
+            type: standard
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: Remove the logo (and the dark mode logo)? The short name badge is shown instead.
+            style: danger
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: ptl_brand_pkg.get_asset_url(ptl_brand_pkg.co_asset_logo) is not null
+        }
+    )
+
+    button remove_dark_logo (
+        buttonName: REMOVE_DARK_LOGO
+        label: Remove dark mode logo
+        layout {
+            sequence: 30
+            region: @logo
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--danger
+            ]
+        }
+        behavior {
+            type: standard
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: Remove the dark mode logo? The light logo is shown on a white plate in dark mode.
+            style: danger
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: ptl_brand_pkg.get_asset_url(ptl_brand_pkg.co_asset_logo_dark) is not null
+        }
+    )
+
+    region logo-theme (
+        name: Theme from the logo
+        type: staticContent
+        layout {
+            sequence: 40
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+            cssClasses: ptl-card t-Form--stretchInputs
+        }
+    )
+
+    region logo-theme-note (
+        name: About the suggestion
+        type: staticContent
+        layout {
+            sequence: 10
+            parentRegion: @logo-theme
+            slot: subRegions
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+            cssClasses: ptl-note ptl-lt-note
+        }
+        source {
+            htmlCode:
+                ```html
+                Reads the colours of the logo chosen above, or of the current logo, and suggests portal themes with a light and a dark version. Apply makes one the portal default theme; a newly chosen logo is saved with it. Users who chose their own theme keep it.
+                ```
+        }
+    )
+
+    region logo-theme-panel (
+        name: Suggested themes
+        type: plSqlDynamicContent
+        layout {
+            sequence: 11
+            parentRegion: @logo-theme
+            slot: subRegions
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_logo_theme_pkg.render_panel(
+                      p_file_item  => 'P10_LOGO',
+                      p_value_item => 'P10_SUGGESTION',
+                      p_logo_url   => ptl_brand_pkg.get_asset_url(ptl_brand_pkg.co_asset_logo),
+                      p_request    => 'APPLY_LOGO_THEME',
+                      p_theme_item => null
+                   );
+                end;
+                ```
+        }
+    )
+
+    pageItem P10_SUGGESTION (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        sessionState {
+            storage: request
+        }
+        layout {
+            sequence: 12
+            region: @logo-theme
+            slot: regionBody
+        }
+    )
+
+    button lt_cancel (
+        buttonName: LT_CANCEL
+        label: Cancel
+        layout {
+            sequence: 80
+            region: @logo-theme
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+            cssClasses: u-hidden
+        }
+        behavior {
+            type: standard
+            action: definedByDynamicAction
+        }
+        advanced {
+            htmlDomId: ptl-lt-cancel
+        }
+    )
+
+    button lt_suggest (
+        buttonName: LT_SUGGEST
+        label: Suggest a theme from the logo
+        layout {
+            sequence: 81
+            region: @logo-theme
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            action: definedByDynamicAction
+        }
+        advanced {
+            htmlDomId: ptl-lt-suggest
+        }
+    )
+
+    button lt_apply (
+        buttonName: LT_APPLY
+        label: Apply theme
+        layout {
+            sequence: 82
+            region: @logo-theme
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+            cssClasses: u-hidden
+        }
+        behavior {
+            type: standard
+            action: definedByDynamicAction
+        }
+        advanced {
+            htmlDomId: ptl-lt-apply
+        }
+    )
+
+    process logo-themes (
+        name: LOGO_THEMES
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_logo_theme_pkg.serve_checked_themes;
+                end;
+                ```
+        }
+        execution {
+            sequence: 15
+            point: ajaxCallback
+        }
+    )
+
+    process save-branding (
+        name: Save branding
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_admin_pkg.save_branding(
+                      p_company_name  => :P10_COMPANY_NAME,
+                      p_short_name    => :P10_SHORT_NAME,
+                      p_show_on_plate => :P10_SHOW_ON_PLATE
+                   );
+                end;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        successMessage {
+            successMessage: Branding saved.
+        }
+        serverSideCondition {
+            whenButtonPressed: @save
+        }
+    )
+
+    process upload-logo (
+        name: Upload logo
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   if :P10_LOGO is not null then
+                      ptl_admin_pkg.save_logo_upload(p_upload_name => :P10_LOGO);
+                   end if;
+                   if :P10_LOGO_DARK is not null then
+                      ptl_admin_pkg.save_brand_upload(
+                         p_asset_code  => ptl_brand_pkg.co_asset_logo_dark,
+                         p_upload_name => :P10_LOGO_DARK
+                      );
+                   end if;
+                end;
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        successMessage {
+            successMessage: Logo saved.
+        }
+        serverSideCondition {
+            whenButtonPressed: @upload
+        }
+    )
+
+    process apply-logo-theme (
+        name: Apply the theme from the logo
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   if :P10_LOGO is not null then
+                      ptl_admin_pkg.save_logo_upload(p_upload_name => :P10_LOGO);
+                   end if;
+                   if :P10_LOGO_DARK is not null then
+                      ptl_admin_pkg.save_brand_upload(
+                         p_asset_code  => ptl_brand_pkg.co_asset_logo_dark,
+                         p_upload_name => :P10_LOGO_DARK
+                      );
+                   end if;
+                   ptl_logo_theme_pkg.apply_to_portal(p_choice_json => :P10_SUGGESTION);
+                end;
+                ```
+        }
+        execution {
+            sequence: 25
+        }
+        successMessage {
+            successMessage: The theme is now the portal default. Users see it on their next page view.
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: APPLY_LOGO_THEME
+        }
+    )
+
+    process remove-logo (
+        name: Remove logo
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_admin_pkg.remove_brand_asset(p_asset_code => ptl_brand_pkg.co_asset_logo_dark);
+                   ptl_admin_pkg.remove_logo;
+                end;
+                ```
+        }
+        execution {
+            sequence: 30
+        }
+        successMessage {
+            successMessage: Logo removed.
+        }
+        serverSideCondition {
+            whenButtonPressed: @remove_logo
+        }
+    )
+
+    process remove-dark-logo (
+        name: Remove dark mode logo
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_admin_pkg.remove_brand_asset(p_asset_code => ptl_brand_pkg.co_asset_logo_dark);
+                end;
+                ```
+        }
+        execution {
+            sequence: 40
+        }
+        successMessage {
+            successMessage: Dark mode logo removed.
+        }
+        serverSideCondition {
+            whenButtonPressed: @remove_dark_logo
+        }
+    )
+
+    branch (
+        name: Show the saved branding
+        execution {
+            sequence: 10
+        }
+        behavior {
+            target: {
+                page: BRANDING
+            }
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: APPLY_LOGO_THEME
+        }
+    )
+
+)

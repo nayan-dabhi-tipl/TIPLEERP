@@ -14,22 +14,24 @@ page 1 (
         formAutoComplete: false
     }
 
-    region welcome (
-        name: Welcome
-        type: staticContent
+    region app-home (
+        name: Application home
+        type: plSqlDynamicContent
         layout {
             sequence: 10
             slot: body
         }
         appearance {
-            template: @/standard
-            templateOptions: [
-                #DEFAULT#
-                js-headingLevel-1
-            ]
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
         }
         source {
-            htmlCode: <p>Welcome, &APP_USER.. You are in Finance & Accounts (&APP_NAME.).</p>
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_shell_pkg.render_app_home;
+                end;
+                ```
         }
     )
 

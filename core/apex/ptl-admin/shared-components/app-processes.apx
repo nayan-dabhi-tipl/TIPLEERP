@@ -1,0 +1,256 @@
+appProcess ptl-brand-logo (
+    name: PTL_BRAND_LOGO
+    type: executeCode
+    execution {
+        point: ajaxCallback
+        sequence: 10
+    }
+    source {
+        plsqlCode:
+            ```plsql
+            begin
+               ptl_portal_pkg.serve_brand_asset(p_asset_code => ptl_portal_pkg.co_asset_header_logo);
+            end;
+            ```
+    }
+    subscription {
+        master: @/1100/ptl-brand-logo
+    }
+)
+
+appProcess ptl-asset (
+    name: PTL_ASSET
+    type: executeCode
+    execution {
+        point: ajaxCallback
+        sequence: 11
+    }
+    source {
+        plsqlCode:
+            ```plsql
+            begin
+               -- module-v2b (D-161): logos and the sign-in picture by kind, code, variant and version (x01 to x04);
+               -- a file that is missing or not allowed answers 404 (also on the public sign-in page)
+               ptl_brand_pkg.serve_asset;
+            end;
+            ```
+    }
+    subscription {
+        master: @/1100/ptl-asset
+    }
+)
+
+appProcess ptl-theme-css (
+    name: PTL_THEME_CSS
+    type: executeCode
+    execution {
+        point: ajaxCallback
+        sequence: 20
+    }
+    source {
+        plsqlCode:
+            ```plsql
+            begin
+               if ptl_theme_pkg.is_switcher_enabled = 'Y' then
+                  ptl_theme_pkg.serve_theme_css;
+               else
+                  ptl_portal_pkg.serve_theme_css;
+               end if;
+            end;
+            ```
+    }
+    subscription {
+        master: @/1100/ptl-theme-css
+    }
+)
+
+appProcess ptl-theme-data (
+    name: PTL_THEME_DATA
+    type: executeCode
+    execution {
+        point: ajaxCallback
+        sequence: 25
+    }
+    source {
+        plsqlCode:
+            ```plsql
+            begin
+               ptl_theme_pkg.serve_switcher_data;
+            end;
+            ```
+    }
+    serverSideCondition {
+        type: userIsAuthenticated
+    }
+    subscription {
+        master: @/1100/ptl-theme-data
+    }
+)
+
+appProcess ptl-theme-save (
+    name: PTL_THEME_SAVE
+    type: executeCode
+    execution {
+        point: ajaxCallback
+        sequence: 26
+    }
+    source {
+        plsqlCode:
+            ```plsql
+            begin
+               -- Phase D: x01 the code, x02 the mode, x03 the source (PTL, APEX or CUSTOM; empty = PTL)
+               ptl_theme_pkg.serve_save_choice(
+                  p_source_code => apex_application.g_x03,
+                  p_code        => apex_application.g_x01,
+                  p_mode_code   => apex_application.g_x02
+               );
+            end;
+            ```
+    }
+    serverSideCondition {
+        type: userIsAuthenticated
+    }
+    subscription {
+        master: @/1100/ptl-theme-save
+    }
+)
+
+appProcess ptl-theme-custom (
+    name: PTL_THEME_CUSTOM
+    type: executeCode
+    execution {
+        point: ajaxCallback
+        sequence: 27
+    }
+    source {
+        plsqlCode:
+            ```plsql
+            begin
+               -- Phase D (D-168): the user's own themes; x01 PREVIEW, SAVE or DELETE, x02 code, x03 name, x04 to x07
+               -- the header, accent, button and page colours
+               ptl_theme_pkg.serve_custom(
+                  p_action     => apex_application.g_x01,
+                  p_theme_code => apex_application.g_x02,
+                  p_theme_name => apex_application.g_x03,
+                  p_header_hex => apex_application.g_x04,
+                  p_accent_hex => apex_application.g_x05,
+                  p_button_hex => apex_application.g_x06,
+                  p_page_hex   => apex_application.g_x07
+               );
+            end;
+            ```
+    }
+    serverSideCondition {
+        type: userIsAuthenticated
+    }
+    subscription {
+        master: @/1100/ptl-theme-custom
+    }
+)
+
+appProcess ptl-theme-style (
+    name: PTL_THEME_STYLE
+    type: executeCode
+    execution {
+        point: beforeHeader
+        sequence: 5
+    }
+    source {
+        plsqlCode:
+            ```plsql
+            begin
+               -- Phase D (D-167): the APEX theme style of the session (the chosen APEX style, else the application's own)
+               ptl_theme_pkg.apply_session_style;
+            end;
+            ```
+    }
+    subscription {
+        master: @/1100/ptl-theme-style
+    }
+)
+
+appProcess ptl-force-password-change (
+    name: PTL_FORCE_PASSWORD_CHANGE
+    type: executeCode
+    execution {
+        point: beforeHeader
+        sequence: 10
+    }
+    source {
+        plsqlCode:
+            ```plsql
+            begin
+               apex_util.redirect_url(p_url => apex_page.get_url(p_page => 'CHANGE_PASSWORD'));
+            end;
+            ```
+    }
+    serverSideCondition {
+        type: expression
+        plsqlExpression: apex_authentication.is_authenticated and :APP_PAGE_ID not in (9998, 9999) and ptl_auth_pkg.needs_password_change(p_username => ptl_session_pkg.get_user_name) = 'Y'
+    }
+    subscription {
+        master: @/1100/ptl-force-password-change
+    }
+)
+
+appProcess ptl-menu-hook (
+    name: PTL_MENU_HOOK
+    type: executeCode
+    execution {
+        point: beforeHeader
+        sequence: 15
+    }
+    source {
+        plsqlCode:
+            ```plsql
+            begin
+               -- client hook BEFORE_MENU_BUILD (module-v2 PART C1): the menus a hook hides, before any menu is built
+               ptl_hook_pkg.prepare_menu_filter(
+                  p_user_name => ptl_session_pkg.get_user_name,
+                  p_app_code  => ptl_shell_pkg.get_app_code
+               );
+            end;
+            ```
+    }
+    serverSideCondition {
+        type: expression
+        plsqlExpression: apex_authentication.is_authenticated and :APP_PAGE_ID not in (9998, 9999)
+    }
+    subscription {
+        master: @/1100/ptl-menu-hook
+    }
+)
+
+appProcess ptl-record-page-visit (
+    name: PTL_RECORD_PAGE_VISIT
+    type: executeCode
+    execution {
+        point: afterHeader
+        sequence: 20
+    }
+    source {
+        plsqlCode:
+            ```plsql
+            begin
+               -- never raises: a failure is written to ptl_error_log and the page still opens (D-026)
+               ptl_shell_pkg.record_page_visit;
+            exception
+               when others then
+                  ptl_log_pkg.log_error(
+                     p_module    => 'PTL Page 0 page visit',
+                     p_message   => sqlerrm,
+                     p_backtrace => dbms_utility.format_error_backtrace,
+                     p_context   => ptl_session_pkg.find_user_name
+                  );
+            end;
+            ```
+    }
+    serverSideCondition {
+        type: expression
+        plsqlExpression: apex_authentication.is_authenticated and :APP_PAGE_ID <> 9998 and apex_app_setting.get_value('APP_CODE') is not null
+    }
+    subscription {
+        master: @/1100/ptl-record-page-visit
+    }
+)
+

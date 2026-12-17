@@ -1,0 +1,1237 @@
+page 31 (
+    name: Application
+    alias: APPLICATION
+    title: Application
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+        cssClasses: ptl-page-narrow
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        authorizationScheme: @ptl-module-admin
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+    comments {
+        comments: module-v1 STEP 5 (D-148). Admin Console page; every change goes through ptl_admin_pkg (validation, change log). Phase 4 (D-170): the detail page of one application with its status actions (ptl_registry_pkg).
+    }
+
+    region page-title (
+        name: Application
+        type: staticContent
+        layout {
+            sequence: 1
+            slot: body
+        }
+        appearance {
+            template: @/hero
+            icon: fa-cube
+            templateOptions: #DEFAULT#
+        }
+        source {
+            htmlCode:
+                ```html
+                Status, details and logo of one application
+                ```
+        }
+    )
+
+    region not-found (
+        name: Application not found
+        type: plSqlDynamicContent
+        layout {
+            sequence: 1
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_registry_pkg.render_app_not_found;
+                end;
+                ```
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: ptl_registry_pkg.app_exists(p_app_code => :P31_APP_CODE) = 'N'
+        }
+    )
+
+    region status (
+        name: Status
+        type: staticContent
+        layout {
+            sequence: 5
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+            cssClasses: ptl-card t-Form--stretchInputs
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: ptl_registry_pkg.app_exists(p_app_code => :P31_APP_CODE) = 'Y'
+        }
+    )
+
+    region status-body (
+        name: Status details
+        type: plSqlDynamicContent
+        layout {
+            sequence: 10
+            parentRegion: @status
+            slot: subRegions
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_registry_pkg.render_status_card(p_app_code => :P31_APP_CODE);
+                end;
+                ```
+        }
+    )
+
+    button go_live (
+        buttonName: GO_LIVE
+        label: Go live
+        layout {
+            sequence: 10
+            region: @status
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: :P31_STATUS_CODE in (ptl_registry_pkg.co_status_setup)
+        }
+    )
+
+    button enable (
+        buttonName: ENABLE
+        label: Enable
+        layout {
+            sequence: 20
+            region: @status
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: :P31_STATUS_CODE in (ptl_registry_pkg.co_status_disabled)
+        }
+    )
+
+    button retry (
+        buttonName: RETRY
+        label: Retry setup
+        layout {
+            sequence: 30
+            region: @status
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: :P31_STATUS_CODE in (ptl_registry_pkg.co_status_failed, ptl_registry_pkg.co_status_registered)
+        }
+    )
+
+    button disable (
+        buttonName: DISABLE
+        label: Disable
+        layout {
+            sequence: 40
+            region: @status
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--danger
+            ]
+        }
+        behavior {
+            type: standard
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: Disable this application? It is hidden from every user until it is enabled again.
+            style: danger
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: :P31_STATUS_CODE in (ptl_registry_pkg.co_status_live, ptl_registry_pkg.co_status_setup, ptl_registry_pkg.co_status_registered, ptl_registry_pkg.co_status_failed)
+        }
+    )
+
+    button archive (
+        buttonName: ARCHIVE
+        label: Archive
+        layout {
+            sequence: 50
+            region: @status
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--danger
+            ]
+        }
+        behavior {
+            type: standard
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: Archive this application? It is hidden from every user. Its schema and data are kept.
+            style: danger
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: :P31_STATUS_CODE in (ptl_registry_pkg.co_status_live, ptl_registry_pkg.co_status_setup, ptl_registry_pkg.co_status_registered, ptl_registry_pkg.co_status_failed, ptl_registry_pkg.co_status_disabled)
+        }
+    )
+
+    button remove (
+        buttonName: REMOVE
+        label: Remove application
+        layout {
+            sequence: 55
+            region: @status
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--danger
+            ]
+        }
+        behavior {
+            type: standard
+            action: redirectThisApp
+            target: {
+                page: 34
+                clearCache: 34
+                items: {
+                    P34_APP_CODE: &P31_APP_CODE.
+                }
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: ptl_registry_pkg.can_remove(p_app_code => :P31_APP_CODE) = 'Y'
+        }
+    )
+
+    button users (
+        buttonName: USERS
+        label: Users of this app
+        layout {
+            sequence: 60
+            region: @status
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            action: redirectThisApp
+            target: {
+                page: 75
+                clearCache: 75
+                items: {
+                    P75_APP_CODE: &P31_APP_CODE.
+                }
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: :P31_STATUS_CODE in (ptl_registry_pkg.co_status_live, ptl_registry_pkg.co_status_setup, ptl_registry_pkg.co_status_registered, ptl_registry_pkg.co_status_failed, ptl_registry_pkg.co_status_provisioning)
+        }
+    )
+
+    button settings (
+        buttonName: SETTINGS
+        label: App settings
+        layout {
+            sequence: 70
+            region: @status
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            action: redirectThisApp
+            target: {
+                page: 77
+                clearCache: 77
+                items: {
+                    P77_APP_CODE: &P31_APP_CODE.
+                }
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: :P31_STATUS_CODE in (ptl_registry_pkg.co_status_live, ptl_registry_pkg.co_status_setup, ptl_registry_pkg.co_status_registered, ptl_registry_pkg.co_status_failed, ptl_registry_pkg.co_status_provisioning)
+        }
+    )
+
+    region schema (
+        name: Schema
+        type: staticContent
+        layout {
+            sequence: 7
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+            cssClasses: ptl-card t-Form--stretchInputs
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: ptl_registry_pkg.app_exists(p_app_code => :P31_APP_CODE) = 'Y'
+        }
+    )
+
+    region schema-body (
+        name: Schema details
+        type: plSqlDynamicContent
+        layout {
+            sequence: 10
+            parentRegion: @schema
+            slot: subRegions
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_registry_pkg.render_schema_card(p_app_code => :P31_APP_CODE);
+                end;
+                ```
+        }
+    )
+
+    region app (
+        name: Details
+        type: form
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+            cssClasses: ptl-card t-Form--stretchInputs
+        }
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select v.app_code, v.app_name, v.description, v.app_group_name, v.apex_app_alias,
+                       v.home_page_alias, v.icon_class, v.color_hex, v.display_seq, v.is_active, v.row_version,
+                       v.link_status, v.status_code
+                  from ptl_admin_app_v v
+                ```
+        }
+        edit {
+            enabled: false
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: ptl_registry_pkg.app_exists(p_app_code => :P31_APP_CODE) = 'Y'
+        }
+    )
+
+    pageItem P31_APP_CODE (
+        type: textField
+        label {
+            label: Code
+            alignment: left
+        }
+        readOnly {
+            type: itemIsNotNull
+            item: P31_ROW_VERSION
+        }
+        layout {
+            sequence: 10
+            region: @app
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+            maxLength: 30
+        }
+        source {
+            formRegion: @app
+            column: APP_CODE
+            dataType: varchar2
+            primaryKey: true
+        }
+        help {
+            inlineHelpText: Capital letters, digits and _. Cannot be changed later.
+        }
+    )
+
+    pageItem P31_APP_NAME (
+        type: textField
+        label {
+            label: Name
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @app
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+            maxLength: 200
+        }
+        source {
+            formRegion: @app
+            column: APP_NAME
+            dataType: varchar2
+        }
+    )
+
+    pageItem P31_DESCRIPTION (
+        type: textarea
+        label {
+            label: Description
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @app
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 1000
+        }
+        source {
+            formRegion: @app
+            column: DESCRIPTION
+            dataType: varchar2
+        }
+    )
+
+    pageItem P31_APP_GROUP_NAME (
+        type: textField
+        label {
+            label: Group (category)
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            region: @app
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 100
+        }
+        source {
+            formRegion: @app
+            column: APP_GROUP_NAME
+            dataType: varchar2
+        }
+    )
+
+    pageItem P31_APEX_APP_ALIAS (
+        type: combobox
+        label {
+            label: APEX application
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select x.apex_app_alias as r
+                  from ptl_admin_apex_app_v x
+                 order by x.apex_app_alias
+                ```
+        }
+        layout {
+            sequence: 50
+            region: @app
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+            maxLength: 255
+        }
+        source {
+            formRegion: @app
+            column: APEX_APP_ALIAS
+            dataType: varchar2
+        }
+        help {
+            inlineHelpText: The alias of the APEX application. While the application is not built yet, its tile and menus open the Coming soon page.
+        }
+    )
+
+    pageItem P31_LINK_STATUS (
+        type: displayOnly
+        label {
+            label: APEX application state
+            alignment: left
+        }
+        layout {
+            sequence: 55
+            region: @app
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @app
+            column: LINK_STATUS
+            dataType: varchar2
+        }
+    )
+
+    pageItem P31_HOME_PAGE_ALIAS (
+        type: textField
+        label {
+            label: Home page alias
+            alignment: left
+        }
+        layout {
+            sequence: 60
+            region: @app
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @app
+            column: HOME_PAGE_ALIAS
+            dataType: varchar2
+        }
+    )
+
+    pageItem P31_ICON_CLASS (
+        type: textField
+        label {
+            label: Icon (Font APEX class)
+            alignment: left
+        }
+        layout {
+            sequence: 70
+            region: @app
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+            maxLength: 100
+        }
+        source {
+            formRegion: @app
+            column: ICON_CLASS
+            dataType: varchar2
+        }
+        help {
+            inlineHelpText: For example fa-folder or fa-truck.
+        }
+    )
+
+    pageItem P31_COLOR_HEX (
+        type: colorPicker
+        label {
+            label: Colour
+            alignment: left
+        }
+        settings {
+            useDefaults: false
+            displayAs: nativeColorPicker
+        }
+        layout {
+            sequence: 80
+            region: @app
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @app
+            column: COLOR_HEX
+            dataType: varchar2
+        }
+    )
+
+    pageItem P31_DISPLAY_SEQ (
+        type: numberField
+        label {
+            label: Order
+            alignment: left
+        }
+        layout {
+            sequence: 90
+            region: @app
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @app
+            column: DISPLAY_SEQ
+            dataType: number
+        }
+    )
+
+    pageItem P31_IS_ACTIVE (
+        type: switch
+        label {
+            label: Active
+            alignment: left
+        }
+        settings {
+            useDefaults: false
+            onValue: Y
+            onLabel: Yes
+            offValue: N
+            offLabel: No
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: :P31_STATUS_CODE in (ptl_registry_pkg.co_status_live, ptl_registry_pkg.co_status_disabled)
+        }
+        layout {
+            sequence: 100
+            region: @app
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @app
+            column: IS_ACTIVE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P31_ROW_VERSION (
+        type: hidden
+        layout {
+            sequence: 110
+            region: @app
+            slot: regionBody
+        }
+        source {
+            formRegion: @app
+            column: ROW_VERSION
+            dataType: number
+        }
+    )
+
+    pageItem P31_STATUS_CODE (
+        type: hidden
+        layout {
+            sequence: 120
+            region: @app
+            slot: regionBody
+        }
+        source {
+            formRegion: @app
+            column: STATUS_CODE
+            dataType: varchar2
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @app
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            action: redirectThisApp
+            target: {
+                page: 30
+                clearCache: 30
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Save
+        layout {
+            sequence: 20
+            region: @app
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            warnOnUnsavedChanges: doNotCheck
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P31_ROW_VERSION
+        }
+    )
+
+    region logo (
+        name: Logo
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+            cssClasses: ptl-card t-Form--stretchInputs
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: ptl_registry_pkg.app_exists(p_app_code => :P31_APP_CODE) = 'Y'
+        }
+    )
+
+    region logo-preview (
+        name: Logo preview
+        type: plSqlDynamicContent
+        layout {
+            sequence: 10
+            parentRegion: @logo
+            slot: subRegions
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_admin_pkg.render_app_logo_preview(p_app_code => :P31_APP_CODE);
+                end;
+                ```
+        }
+    )
+
+    pageItem P31_LOGO (
+        type: fileUpload
+        label {
+            label: Logo (light mode)
+            alignment: left
+        }
+        display {
+            displayAs: blockDropzone
+            dropzoneDesc: PNG, SVG, JPG or WebP up to 500 KB
+        }
+        storage {
+            type: appTempFiles
+            maxFileSize: 500
+        }
+        layout {
+            sequence: 20
+            region: @logo
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+        }
+        help {
+            inlineHelpText: Optional. PNG, SVG, JPG or WebP up to 500 KB, saved with Save. Shown on the portal tile, in the application header, on its home page, in the switcher and in search results; without a logo the icon is shown.
+        }
+    )
+
+    pageItem P31_LOGO_DARK (
+        type: fileUpload
+        label {
+            label: Logo for dark mode (optional)
+            alignment: left
+        }
+        display {
+            displayAs: blockDropzone
+            dropzoneDesc: PNG, SVG, JPG or WebP up to 500 KB
+        }
+        storage {
+            type: appTempFiles
+            maxFileSize: 500
+        }
+        layout {
+            sequence: 30
+            region: @logo
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+        }
+        help {
+            inlineHelpText: Needs a light logo. Without it, the light logo is shown on a white plate in dark mode.
+        }
+    )
+
+    button remove_logo (
+        buttonName: REMOVE_LOGO
+        label: Remove logo
+        layout {
+            sequence: 10
+            region: @logo
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--danger
+            ]
+        }
+        behavior {
+            type: standard
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: Remove the logo of this application (both modes)? The icon is shown instead.
+            style: danger
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: ptl_brand_pkg.get_app_logo_url(p_app_code => :P31_APP_CODE) is not null
+        }
+    )
+
+    button remove_dark_logo (
+        buttonName: REMOVE_DARK_LOGO
+        label: Remove dark mode logo
+        layout {
+            sequence: 20
+            region: @logo
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--danger
+            ]
+        }
+        behavior {
+            type: standard
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: Remove the dark mode logo of this application?
+            style: danger
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: ptl_brand_pkg.get_app_logo_url(p_app_code => :P31_APP_CODE, p_variant_code => ptl_brand_pkg.co_variant_dark) is not null
+        }
+    )
+
+    process initialize-form (
+        name: Initialize form
+        type: formInitialization
+        formRegion: @app
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+    )
+
+    process save-app (
+        name: Save application
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_admin_pkg.save_app(
+                      p_app_code        => :P31_APP_CODE,
+                      p_app_name        => :P31_APP_NAME,
+                      p_description     => :P31_DESCRIPTION,
+                      p_app_group_name  => :P31_APP_GROUP_NAME,
+                      p_apex_app_alias  => :P31_APEX_APP_ALIAS,
+                      p_home_page_alias => :P31_HOME_PAGE_ALIAS,
+                      p_icon_class      => :P31_ICON_CLASS,
+                      p_color_hex       => :P31_COLOR_HEX,
+                      p_display_seq     => :P31_DISPLAY_SEQ,
+                      p_is_active       => :P31_IS_ACTIVE,
+                      p_row_version     => :P31_ROW_VERSION
+                   );
+                end;
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        successMessage {
+            successMessage: Application saved.
+        }
+        serverSideCondition {
+            whenButtonPressed: @save
+        }
+    )
+
+    process save-app-logo (
+        name: Save application logo
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   if :P31_LOGO is not null then
+                      ptl_admin_pkg.save_app_logo_upload(
+                         p_app_code     => :P31_APP_CODE,
+                         p_variant_code => ptl_brand_pkg.co_variant_light,
+                         p_upload_name  => :P31_LOGO
+                      );
+                   end if;
+                   if :P31_LOGO_DARK is not null then
+                      ptl_admin_pkg.save_app_logo_upload(
+                         p_app_code     => :P31_APP_CODE,
+                         p_variant_code => ptl_brand_pkg.co_variant_dark,
+                         p_upload_name  => :P31_LOGO_DARK
+                      );
+                   end if;
+                end;
+                ```
+        }
+        execution {
+            sequence: 30
+        }
+        serverSideCondition {
+            whenButtonPressed: @save
+        }
+    )
+
+    process remove-app-logo (
+        name: Remove application logo
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_admin_pkg.remove_app_logo(
+                      p_app_code     => :P31_APP_CODE,
+                      p_variant_code => ptl_brand_pkg.co_variant_light
+                   );
+                end;
+                ```
+        }
+        execution {
+            sequence: 40
+        }
+        successMessage {
+            successMessage: Logo removed.
+        }
+        serverSideCondition {
+            whenButtonPressed: @remove_logo
+        }
+    )
+
+    process remove-app-dark-logo (
+        name: Remove application dark mode logo
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_admin_pkg.remove_app_logo(
+                      p_app_code     => :P31_APP_CODE,
+                      p_variant_code => ptl_brand_pkg.co_variant_dark
+                   );
+                end;
+                ```
+        }
+        execution {
+            sequence: 50
+        }
+        successMessage {
+            successMessage: Dark mode logo removed.
+        }
+        serverSideCondition {
+            whenButtonPressed: @remove_dark_logo
+        }
+    )
+
+    process status-go-live (
+        name: Status action Go live
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_registry_pkg.change_status(
+                      p_app_code => :P31_APP_CODE,
+                      p_action   => ptl_registry_pkg.co_action_go_live
+                   );
+                end;
+                ```
+        }
+        execution {
+            sequence: 60
+        }
+        successMessage {
+            successMessage: The application is live: every user with access sees it now.
+        }
+        serverSideCondition {
+            whenButtonPressed: @go_live
+        }
+    )
+
+    process status-enable (
+        name: Status action Enable
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_registry_pkg.change_status(
+                      p_app_code => :P31_APP_CODE,
+                      p_action   => ptl_registry_pkg.co_action_enable
+                   );
+                end;
+                ```
+        }
+        execution {
+            sequence: 70
+        }
+        successMessage {
+            successMessage: Application enabled.
+        }
+        serverSideCondition {
+            whenButtonPressed: @enable
+        }
+    )
+
+    process status-retry (
+        name: Status action Retry setup
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_registry_pkg.change_status(
+                      p_app_code => :P31_APP_CODE,
+                      p_action   => ptl_registry_pkg.co_action_retry
+                   );
+                end;
+                ```
+        }
+        execution {
+            sequence: 80
+        }
+        successMessage {
+            successMessage: Setup started in the background: this page shows each step.
+        }
+        serverSideCondition {
+            whenButtonPressed: @retry
+        }
+    )
+
+    process status-disable (
+        name: Status action Disable
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_registry_pkg.change_status(
+                      p_app_code => :P31_APP_CODE,
+                      p_action   => ptl_registry_pkg.co_action_disable
+                   );
+                end;
+                ```
+        }
+        execution {
+            sequence: 90
+        }
+        successMessage {
+            successMessage: Application disabled.
+        }
+        serverSideCondition {
+            whenButtonPressed: @disable
+        }
+    )
+
+    process status-archive (
+        name: Status action Archive
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   ptl_registry_pkg.change_status(
+                      p_app_code => :P31_APP_CODE,
+                      p_action   => ptl_registry_pkg.co_action_archive
+                   );
+                end;
+                ```
+        }
+        execution {
+            sequence: 100
+        }
+        successMessage {
+            successMessage: Application archived.
+        }
+        serverSideCondition {
+            whenButtonPressed: @archive
+        }
+    )
+
+    branch (
+        name: Back to the list after Save
+        execution {
+            sequence: 10
+        }
+        behavior {
+            target: {
+                page: APPLICATIONS
+            }
+        }
+        serverSideCondition {
+            whenButtonPressed: @save
+        }
+    )
+
+    branch (
+        name: Stay on the application
+        execution {
+            sequence: 20
+        }
+        behavior {
+            target: {
+                page: APPLICATION
+                clearCache: APPLICATION
+                items: {
+                    P31_APP_CODE: &P31_APP_CODE.
+                }
+            }
+        }
+    )
+
+)

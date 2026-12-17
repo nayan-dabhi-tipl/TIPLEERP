@@ -24,9 +24,13 @@ create or replace package ptl_portal_pkg is
    co_err_brand_asset_not_found constant pls_integer := -20206;
    co_err_role_not_found        constant pls_integer := -20207;
    co_err_user_name_required    constant pls_integer := -20208;
+   co_err_invalid_menu_pref     constant pls_integer := -20209;
 
    e_user_not_found exception;
    pragma exception_init(e_user_not_found, -20201);
+   -- Phase 04: a menu position or style code that is not in ptl_menu_position / ptl_menu_display
+   e_invalid_menu_pref exception;
+   pragma exception_init(e_invalid_menu_pref, -20209);
    e_app_not_found exception;
    pragma exception_init(e_app_not_found, -20202);
    e_no_app_access exception;
@@ -147,7 +151,11 @@ create or replace package ptl_portal_pkg is
    -- badge, then the company name. Every value is escaped here (D-027). p_logo_url is a plain url (not html
    -- escaped), for example apex_page.get_url(p_request => 'APPLICATION_PROCESS=PTL_BRAND_LOGO', p_plain_url => true).
    -- A p_logo_url with a scheme other than http or https is ignored and the badge is shown.
-   function get_header_html(p_logo_url in varchar2) return varchar2;
+   -- p_env_badge Y adds the environment badge (DEV, TEST; Phase 10A, D-182), N leaves it out (previews).
+   function get_header_html(
+      p_logo_url  in varchar2,
+      p_env_badge in varchar2 default 'Y'
+   ) return varchar2;
 
    -- Writes the file of a branding asset to the http response with its mime type. Only for an application
    -- process (Ajax callback). Raises e_brand_asset_not_found when the asset has no content.

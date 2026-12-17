@@ -1,0 +1,7 @@
+{
+  "id": 1121,
+  "alias": "DCM-DPID",
+  "code": "DCM_DPID",
+  "client": "dcm",
+  "starter_version": "1.0.0"
+}

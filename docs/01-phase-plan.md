@@ -17,6 +17,10 @@ flowchart LR
    P7 --> P8[08 UAT, hardening, deployment, handover]
 ```
 
+## Order of the remaining phases (D-127, 2026-12-05)
+**03c -> 04 -> 05 -> 06 -> 03d -> 03e -> 07 -> 08.** Phase 05 (Admin Console) also takes the feature switches, the hooks and check
+C-08 that were planned for 03c (tasks T15 to T20 of the 03c task list, marked MOVED). The map above shows the original numbering.
+
 ## Status board
 
 | Phase | Name | Requirements | Status | Closed on |
@@ -27,11 +31,12 @@ flowchart LR
 | 03 | Portal landing page | FR-05, FR-07 to FR-17 | Closed | 2026-12-03 |
 | 03b | Productization foundation (prefix `ptl`, core / client split, ownership and upgrade rules, versioning) | D-071 to D-092 | **CLOSED 2026-12-04, PASS WITH CONDITIONS** (T01 to T47 done; conditions C1 and C2 below) (task list `tasks.md`, T01 to T47, run by `/next-step`) | |
 | CR-01 | Landing page fits one 1366x768 laptop screen (change request, `docs/change-requests.md`) | CR-01, D-100 | **Closed 2026-12-04, review PASS** (`docs/phases/cr-01-one-screen-landing/`, T01 to T12 done, D-112) | |
-| 03c | Extensibility: starter application, hooks, feature switches | D-089 to D-091 | **Next** (starts after the CR-01 merge); also decides doubt D8 of 03b (authorization results cached per session, reset at sign-in, versus evaluated on every request); **carries condition C2 of 03b: fix or mitigate the session fixation risk (a new sign-in keeps the APEX session id, DEF-03b-01 / D9); evaluate APEX 26.1 options**; STOP-USER task T01 (free test identities, `docs/phases/phase-03c-extensibility/`) can be done any time | |
-| 04 | Application menu shell | FR-17 to FR-23 | **On hold** until 03b, CR-01 and 03c are done (draft plan exists) | |
-| 03d | Client configuration services: load, export/import, menu sync, change log | D-081, D-079 | Planned (after 04); **carries condition C1 of 03b: a guard in `core/tools/restore_client_data.py` (refuse when a client table holds a non-seed row) before it may run on TEST or PROD**; also hook allow-list check C-08 | |
-| 03e | Pluggable authentication (own table, LDAP, Entra, Google, OIDC, SAML, header, database accounts) | D-088 | Planned (after 03d) | |
-| 05 | Admin Console (replaces "Theme and branding administration", proposed) | FR-04, FR-06, FR-26 to FR-31 and the console modules | Not started, proposal not approved | |
+| 03c | Extensibility: starter application, hooks, feature switches | D-089 to D-091 | **In progress, T01 to T21 done 2026-12-05; review T22 and T23 next** (scope reduced by D-127: starter, `new_app.py`, `sync_apps.py`, demo copies; switches, hooks and C-08 moved to Phase 05); also decides doubt D8 of 03b (authorization results cached per session, reset at sign-in, versus evaluated on every request); **carries condition C2 of 03b: fix or mitigate the session fixation risk (a new sign-in keeps the APEX session id, DEF-03b-01 / D9); evaluate APEX 26.1 options**; STOP-USER task T01 (free test identities, `docs/phases/phase-03c-extensibility/`) can be done any time | |
+| 04 | Application menu shell | FR-17 to FR-23 | **On hold** until 03c is done (draft plan exists); next after 03c (D-127) | |
+| 03d | Client configuration services: load, export/import, menu sync, change log | D-081, D-079 | Planned (after 06, D-127); **carries condition C1 of 03b: a guard in `core/tools/restore_client_data.py` (refuse when a client table holds a non-seed row) before it may run on TEST or PROD** | |
+| 03e | Pluggable authentication (own table, LDAP, Entra, Google, OIDC, SAML, header, database accounts) | D-088 | Planned (after 03d, D-127) | |
+| 05 | Admin Console (replaces "Theme and branding administration", proposed) | FR-04, FR-06, FR-26 to FR-31 and the console modules | **Built ahead in module-v1 STEP 5 (2026-12-09, `docs/phases/module-v1/`, D-148 to D-152, all PROPOSED (autonomous))**: `PTL-ADMIN` with branding, themes and customizer, applications, menus and sync, categories, roles, users, parameters, feature switches, hooks and C-08, change log; open: hook points not yet called by the core flows, NOTIFICATIONS reserved | |
+| module-v1 | Capture DEV, repair themes, 13 DCM applications, 7 themes, Admin Console (project lead's brief) | D-144 to D-152 | **Done 2026-12-09, tag `module-v1-ready`**, branch `module-v1` waits for the project lead's browser check (`docs/phases/module-v1/final-browser-checklist.md`) and merge | |
 | 06 | Responsive layout and report cards | FR-32 to FR-36 | Not started | |
 | 07 | Roll-out of the 30 application shells | FR-24, all FR inside each app | Not started | |
 | 08 | UAT, hardening, deployment, handover | all | Not started | |
@@ -84,10 +89,11 @@ Update this table whenever a phase changes status.
 ### Phase 03c - Extensibility (draft)
 - **Goal:** the client can have its own rules and applications without editing core.
 - **Deliverables:** core **starter application** `PTL-STARTER` (id base + 3), `new_app.py` (copy with new id, alias, name; register) and `sync_apps.py` (keeps client applications in step with core upgrades, core-owned parts only); DEMO-FIN and DEMO-INV rebuilt as copies; **extension hooks** (`POST_AUTH`, `BEFORE_MENU_BUILD`, `AFTER_PAGE_VISIT`, `GREETING_DATA`; registry, allow-listed client prefixes, errors logged, never break the core flow); **feature switches** (Quick access, Recent pages, Most used, Global search, Notifications, Theme customizer, Menu customize dialog, hooks); authentication spikes AU-S1 to AU-S3 so the starter's authentication shape is fixed once.
-- **Exit criteria:** a business application created from the starter logs in, is kept in sync by `sync_apps.py` without a client page changing; hooks and switches tests pass.
+- **Exit criteria:** a business application created from the starter logs in, is kept in sync by `sync_apps.py` without a client page changing.
+- **Scope change (D-127, 2026-12-05):** the extension hooks, the feature switches and check C-08 (03c tasks T15 to T20) move to Phase 05, where the Admin Console switches them. 03c keeps the spikes, the session fixes, the starter, `new_app.py`, `sync_apps.py` and the demo copies.
 
 ### Phase 04 - Application menu shell
-- **On hold (2026-12-03):** starts after Phase 03b, CR-01 and Phase 03c; it then builds into the starter application and uses feature switches and the `BEFORE_MENU_BUILD` hook. This text and `docs/phases/phase-04-app-menu-shell/` (kept unchanged for now) are revised then (prefix `ptl`, core application layout).
+- **On hold (2026-12-03):** starts after Phase 03b, CR-01 and Phase 03c; it then builds into the starter application. Feature switches and the `BEFORE_MENU_BUILD` hook come later with Phase 05 (D-127); Phase 04 builds the shell so that they can be added there without a change of the shell's structure. This text and `docs/phases/phase-04-app-menu-shell/` (kept unchanged for now) are revised then (prefix `ptl`, core application layout).
 - **Goal:** inside any application the menu follows the user's choice.
 - **Deliverables:** customize dialog page in the master application; rendering of Top, Left, Right and Icon-only
   layouts on Universal Theme; app switcher; breadcrumb; All apps link; `menu-layout.css`, `menu-layout.js`.
@@ -96,8 +102,10 @@ Update this table whenever a phase changes status.
   the application's own menu, breadcrumb, global menu search (the shared process `PTL_MENU_SEARCH` of the master is
   ready for it) and the user menu (name, designation, unit, Reset menu preferences, Sign out). The header is the shared
   component of D-057.
+- **CR-02 (2026-12-04):** the user menu of the in-app header **reserves the entry "Theme and mode"** (hidden or disabled, no logic, no data); Phase 05 fills it.
+- **CR-03 (2026-12-04, D-118):** deep linking after sign-in, safely (a page of the same application only, only when the user is authorized for it; otherwise home). Phase 03c keeps landing on home.
 - **Exit criteria:** all 3 positions x 3 styles work in both test applications; first-visit dialog appears once; the
-  header items above work inside both test applications.
+  header items above work inside both test applications; the reserved "Theme and mode" entry is present and does nothing; a deep link opens the asked page only when it is allowed (CR-03).
 
 ### Phase 03d - Client configuration services (draft)
 - **Deliverables:** client data template (Excel saved as CSV, no passwords), staging tables and `ptl_load_pkg` (validate all-or-nothing, then apply by business key); `ptl_config_xfer_pkg` for **export and import of one client's configuration** (CONFIG transfer without secrets and hashes, BACKUP/RESTORE with hashes; dry run; merge, no delete) and wrappers `export_client.sh` / `import_client.sh`; **menu sync from the APEX dictionary** package (preview new / changed / removed, approve, never delete, manual edits locked); `ptl_change_log` (who, when, old and new value, source); `onboard_app.py` and the onboarding guide.
@@ -110,10 +118,13 @@ Update this table whenever a phase changes status.
 - **Exit criteria:** every method that can be tested by TIPL passes its tests; the methods that can only be proven at the client have a go-live checklist in the Install Guide. About 21 to 23 days.
 
 ### Phase 05 - Theme and branding administration
+- **Added by D-127 (2026-12-05):** the feature switches (`ptl_feature`, `ptl_feature_pkg`, defaults all on except `NOTIFICATIONS`, including `THEME_SWITCHER`, enforced in markup and on the server), the extension hooks (`ptl_hook_point`, `ptl_hook`, `ptl_hook_pkg`, the four hook points wired) and check C-08; the plan is the text of tasks T15 to T20 in `docs/phases/phase-03c-extensibility/tasks.md`; the Admin Console screens switch them.
 - **Goal:** the client changes colours and logo without a developer.
 - **Deliverables:** theme customizer drawer (portal) restricted to `ERP_ADMIN`; presets; contrast check;
   logo upload; company name settings; Copy CSS.
-- **Exit criteria:** a saved theme and logo appear for every user in every application after reload.
+- **CR-02 (2026-12-04):** also builds the ready-made themes with Light and Dark mode and the user switcher (see the Admin Console module 11 below, which replaces this text if approved).
+- **DCM demo revision (D-142):** for this client demo only, the picker keeps DCM and Original Wireframe and adds the 11 client-owned palettes supplied by the project lead (13 choices total); the generic core reference catalogue remains unchanged. This source expansion does not include the Phase 05 customizer or Admin Console.
+- **Exit criteria:** a saved theme and logo appear for every user in every application after reload; each of the 16 shipped variants passes the contrast check and axe, and a user's choice of theme and mode applies at once and after the next sign-in.
 
 > **DRAFT PROPOSAL - proposed, not approved (2026-12-03, revised the same day).** The project lead asked for configuration to be manageable from screens (D-071).
 > The proposal below would **replace** the Phase 05 text above; the theme customizer becomes one module of the Admin Console. Placement is decided: its own core
@@ -132,9 +143,9 @@ Update this table whenever a phase changes status.
 >   6. Users: create, profile, roles, activate, lock and unlock, reset password (forced change), CSV import, e-mail and external id, pending approvals. Passwords are never shown or exported.
 >   7. **Authentication settings per method** (own table, LDAP, Entra, Google, generic OpenID Connect, SAML, header, database accounts): enable, order and label; matching rule; **just-in-time user creation** (off, default role, pending approval); **group to role mapping**; **emergency administrator** accounts and the always-visible emergency link; connection settings and Web Credentials (screen if spike AU-S2 allows, else the setup checklist); the console and the sign-in page adapt to the active methods (password screens only when the own table is active).
 >   8. **Hooks registry:** register a client procedure for a hook point, validate name and signature, test call, enable, failure counter and auto-disable, change log.
->   9. **Feature switches:** Quick access, Recent pages, Most used, Global search, Notifications, Theme customizer, Menu customize dialog, hooks; description of what disappears.
+>   9. **Feature switches:** Quick access, Recent pages, Most used, Global search, Notifications, Theme customizer, Theme switcher (CR-02), Menu customize dialog, hooks; description of what disappears.
 >   10. Configuration parameters: grouped, typed validation, description, restore default.
->   11. Theme and brand: 26 tokens with picker, presets, contrast check (FR-26 to FR-31), logo upload, company and short name, Copy CSS, reset to default.
+>   11. Theme and brand: 26 tokens with picker, presets, contrast check (FR-26 to FR-31), logo upload, company and short name, Copy CSS, reset to default. **CR-02 (2026-12-04, D-113): ready-made themes with Light and Dark mode:** 8 shipped themes x 2 variants = 16 (DCM, Original wireframe, Slate, Ocean, Forest, Royal, Sunset, High contrast; core reference data), data model (theme, variant, 26 tokens), administrator settings (company default theme and mode, list of themes users may pick), user switcher in the header user menu of the portal and the in-app header (Light / Dark / System, saved in `ptl_user_pref`, applied without reload, no flash, CSP clean), a theme copied and edited by the client is client configuration and never overwritten by an upgrade, contrast check of all 16 variants (WCAG AA), automatic white logo plate in Dark mode, axe 0 and Lighthouse A11y 100 in every theme, feature switch `THEME_SWITCHER`. The "Original wireframe" theme is derived from the ten tokens given by the project lead (`docs/change-requests.md` CR-02); Forest is based on the Agri green preset.
 >   12. **Configuration export and import** (CONFIG transfer and BACKUP/RESTORE, dry run, merge, no delete) for DEV to TEST to PROD.
 >   13. **Change log and audit:** every change (who, when, table, key, column, old and new value, source), activity log and error log, read only, filters, export.
 > - **Exit criteria (proposed):** each module works from a screen for `ERP_ADMIN` and is refused for every other user; every change appears in the change log; a second client can be configured end to end (brand, authentication, applications, menus, roles, users, switches, hooks) with no SQL; Lighthouse Accessibility 100 and Best Practices 100 on the console pages; Admin Guide written.
@@ -160,11 +171,11 @@ Update this table whenever a phase changes status.
 - **Exit criteria:** client sign-off.
 - **Product delivery items (D-071, D-087 to D-091):** (a) **one-command post-install smoke test** (`core/tools/smoke_test.sh`: objects valid, version recorded, sign-in as the administrator, portal and admin console open, checks C-01 to C-09, theme css and logo reachable); (b) **optional PL/SQL wrapping** of the core packages before handing the core to a client (decision per client; source stays in git; wrapped packages must pass the same smoke test); (c) **Install Guide** (parameters, ADB prerequisites, network ACL and wallet requests, go-live test per authentication method), **Developer Guide** (install the core, set up a new client, onboard an application, menu sync, starter application and `sync_apps.py`, hooks with the fixed signature, feature switches, configuration export/import, upgrades and the checks, add a configuration parameter, and the rule **"never edit core per client"**), **Admin Guide** (every Admin Console module for `ERP_ADMIN`), **Troubleshooting** (login, subscriptions, sync drift, hooks auto-disabled, authentication per method). The Developer Guide skeleton starts in Phase 03b and grows with each phase; all guides are accepted in this phase.
 - **Security hardening checklist (carried from Phase 03):** (a) turn application debugging off (or restrict it to developers) for TEST and PROD in all
-  applications: today `debug=YES` in a URL switches on debug mode for any signed-in user (DEF-03-09, deferred to this phase); (b) check that
+  applications: today `debug=YES` in a URL switches on debug mode for any signed-in user (DEF-03-09, deferred to this phase; debugging switched off in every application by demo-ready T07, D-134 - Phase 08 re-checks it); (b) check that
   only `ERP_ADMIN` or developers can view debug output; (c) repeat the CSP / console check on the final build.
 - **Open items carried from earlier phases:** (1) the client grant `grant execute on sys.dbms_crypto to wksp_tiplerp;` was requested on
   2026-12-03 (D-045); when it is received, replace the SHA-512 chain hash (option A) by PBKDF2 (option B, D-030) and rehash users at their next
-  login. This must be done **before TEST and PROD**.
+  login. This must be done **before TEST and PROD**. **Done in DEV by Phase 10A (D-182);** TEST and PROD still need the grant.
 
 ## How every phase is documented
 

@@ -1,3 +1,7 @@
 # c04_allowlist.txt - parts of a client application that a core change may change (glob on <alias>/<path>, lower case).
-# Empty: a master re-import changes nothing in a client application. A core upgrade that also syncs the starter parts adds the
-# core-owned paths here (task T40 of phase 03c) with a reason per line.
+# Empty: a master re-import changes nothing in a client application, so the default C-04 of check_core.sh stays strict.
+# After a sync of the starter parts (core/tools/sync_apps.py --apply) the allowed paths are the core-owned paths of
+# core/apex/ptl-starter/starter-manifest.json; they are not copied here (one list only, D-129) but printed by
+#    python3 core/tools/sync_apps.py --c04-globs
+# and given to the compare:
+#    core/tools/check_c04_apps.sh compare <label> $(python3 core/tools/sync_apps.py --c04-globs | sed 's/^/--allow /')

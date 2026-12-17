@@ -1,0 +1,7 @@
+{
+  "id": 1117,
+  "alias": "DCM-TPMS",
+  "code": "DCM_TPMS",
+  "client": "dcm",
+  "starter_version": "1.0.0"
+}

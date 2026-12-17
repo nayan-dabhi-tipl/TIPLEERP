@@ -8,6 +8,15 @@ core/tools/core_clean_allowlist.txt	*	.*
 # The neutral default theme of the core is the one place with colour values (the generated css block is exempt in the code).
 core/database/data/ptl_theme_token_data.sql	hex	.*
 
+# Generic shipped-theme colours are product reference data; client-specific palettes remain under clients/<code>/.
+core/database/upgrade/0004_theme_catalogue.sql	hex	.*
+core/database/upgrade/0005_theme_api.sql	hex	#ffffff
+# The theme package emits a neutral white logo backing plate when a variant requests it.
+core/database/upgrade/0006_theme_response_headers.sql	hex	#ffffff
+core/database/upgrade/0007_theme_available_themes.sql	hex	#ffffff
+# The theme package picks black or white text for a colour (best_ink, module-v1 STEP 4): the two neutral inks only.
+core/database/packages/ptl_theme_pkg.pk[sb]	hex	#(ffffff|000000)
+
 # Licence texts of the self-hosted fonts name the font projects (the same files are copied into the portal application).
 core/assets/fonts/*-LICENSE.txt	host	.*
 core/apex/*/shared-components/static-files/*-LICENSE.txt	host	.*
@@ -18,6 +27,9 @@ core/tools/install_apex.sh	appid	.*
 core/docs/*.md	appid	.*
 # install_core.sql names the default of its app_id_base parameter (CLAUDE.md 5.1: the install parameter default).
 core/database/install/install_core.sql	appid	1100
+# Upgrade 0016 (applied, class once: never edited, upgrade README) inserts the APP_ID_RANGE default of the default base
+# 1100 only when missing. The range now comes from install_core.sql (app_id_base) and the client data (Phase 7 fix 2).
+core/database/upgrade/0016_app_registration_status.sql	appid	1110
 
 # The database tests run against the DEMO dataset (sample users RAHUL, PRIYA, AMIT) and use invented inputs. They are rewritten
 # on neutral fixtures when the core test suite is moved onto the upgrade runner (T41, T46); until then the names stay here.
@@ -25,3 +37,40 @@ core/database/tests/phase_0*.sql	name	.*
 # 'https://x.example/a.png' is a url-handling test input on the reserved example domain, '#000000' an invented colour that must be refused.
 core/database/tests/phase_02_db_tests.sql	host	https://x\.example/.*
 core/database/tests/phase_01_tests.sql	hex	#000000
+# module-v1 (D-147): seeds, derivation rules and the seed rows of the generic shipped themes
+core/tools/theme_seeds.json	hex	.*
+core/tools/theme_tokens.py	hex	.*
+core/database/upgrade/0008_module_v1_themes.sql	hex	.*
+# module-v1 STEP 5: test inputs of the Admin Console API: '#000000' a neutral test colour, the SVG namespace of a logo that must be refused.
+core/database/tests/module_v1_admin_tests.sql	hex	#000000
+core/database/tests/module_v1_admin_tests.sql	host	http://www\.w3\.org/2000/svg
+core/tools/premium_themes.json	hex	.*
+core/tools/premium_themes.py	hex	.*
+core/database/upgrade/0010_design_profiles.sql	hex	.*
+core/database/tests/module_v2_hook_tests.sql	hex	#000000
+# module-v2 PART B: the design profiles. The three window buttons of the WINDOW dialog style are the fixed generic
+# traffic-light colours of the profile spec (not a client colour, the same in every theme); the grain texture is an
+# inline SVG data URI whose namespace is the W3C SVG URI (no request is made). Minified copies carry the same text.
+core/assets/css/ptl-design.css	hex	^#(ff5f57|febc2e|28c840)$
+core/assets/css/ptl-design.css	host	^http://www\.w3\.org/2000/svg$
+core/assets/dist/ptl-design.*.min.css	hex	^#(ff5f57|febc2e|28c840)$
+core/assets/dist/ptl-design.*.min.css	host	^http://www\.w3\.org/2000/svg$
+core/apex/*/shared-components/static-files/ptl-design.*.min.css	hex	^#(ff5f57|febc2e|28c840)$
+core/apex/*/shared-components/static-files/ptl-design.*.min.css	host	^http://www\.w3\.org/2000/svg$
+# module-v2 PART B and D tests: neutral test colours and a URL that must be refused (DP tests), #000000 (MS tests).
+core/database/tests/module_v2_theme_tests.sql	hex	^#(ff453a|0a84ff)$
+core/database/tests/module_v2_theme_tests.sql	host	^https://x$
+core/database/tests/module_v2_menu_tests.sql	hex	#000000
+
+# module-v2b (D-160): the sign-in layouts HERO and SIDE_PANEL lay a neutral black scrim (0.72) over a background picture so
+# the white text keeps its contrast; the minifier writes it as #000000b8. Neutral black with alpha only, no client colour.
+# Phase A (D-164): the CENTERED_CARD page scrim (0.5 to 0.62) is written as #00000080 and #0000009e.
+core/assets/dist/ptl-login.*.min.css	hex	^#000000(b8|80|9e)$
+core/apex/*/shared-components/static-files/ptl-login.*.min.css	hex	^#000000(b8|80|9e)$
+# module-v2b (D-163): the upload tests feed SVG text to the checks; the SVG and XLink namespace URIs are part of the SVG
+# format, and example.org (reserved for documentation, RFC 2606) is the refused external reference. No client host.
+core/database/tests/module_v2b_brand_tests.sql	host	^https?://(www\.w3\.org/(2000/svg|1999/xlink)|example\.org/)
+
+# Phase 7 step 1 (D-173): the one-time ADMIN setup scripts name the portal schema as an installation value at the top of
+# each script (the DB administrator runs them once, outside the upgrade runner; no substitution variables there).
+core/database/admin_setup/*	wksp	^WKSP_$

@@ -1,0 +1,16 @@
+authorization ptl-has-app-access (
+    name: PTL Has Application Access
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody: return ptl_portal_pkg.has_app_access(p_user_name => ptl_session_pkg.get_user_name, p_app_code => apex_app_setting.get_value('APP_CODE')) = 'Y';
+    }
+    advanced {
+        evaluationType: perPageView
+    }
+    error {
+        errorMessage: You are not allowed to use this application.
+    }
+    subscription {
+        master: @/1100/ptl-has-app-access
+    }
+)
