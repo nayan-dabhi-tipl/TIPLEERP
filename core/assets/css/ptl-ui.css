@@ -233,6 +233,11 @@ html:not([data-ptl-surface="GLASS"]) #t_TreeNav .a-TreeView-node .a-TreeView-con
 #t_TreeNav .a-TreeView-row.is-focused { outline: 2px solid var(--ptl-acc); outline-offset: -2px; }
 #t_TreeNav:not(:has(:focus-visible)) .a-TreeView-row.is-focused { outline: 0; }
 .js-navCollapsed .t-TreeNav { padding-inline: .25rem; }
+/* fix round 1 (TP1-11): an expanded menu always has its full width. Universal Theme animates the width of the menu column
+   when the window changes size; in between, the labels of an expanded menu were cut ("Users & ac..."). Folded = icons only. */
+@media (min-width: 961px) {
+   body.js-navExpanded .t-Body-nav { width: var(--ut-nav-width, 16rem); min-width: var(--ut-nav-width, 16rem); }
+}
 
 /* the application menu (ptl-shell.css) */
 .ptl-amenu { font-size: var(--ptl-fs-md); }
@@ -422,11 +427,12 @@ html .ptl-kpis table.t-Report-report tbody td.t-Report-cell:last-child { font-fa
 
 /* cards of an application home page */
 .ptl-home { padding: 0 var(--ptl-sp-2); }
-.ptl-home-title { display: flex; align-items: center; gap: .875rem; margin: var(--ptl-sp-1) 0 var(--ptl-sp-5); font-size: var(--ptl-fs-xl); line-height: 1.75rem; font-weight: 700; letter-spacing: -.015em; }
-.ptl-home-title .ptl-home-ico, .ptl-page-ico { display: grid; place-items: center; flex: none; width: 2.5rem; height: 2.5rem; border-radius: var(--ptl-r-md); background: var(--ptl-accbg); color: var(--ptl-acc); font-size: 1.25rem; }
-.ptl-home-title img.ptl-home-logo { width: 2.5rem; height: 2.5rem; margin: 0; }
-.ptl-home-text { display: block; }
-.ptl-home-sub { display: block; font-family: var(--ptl-font); font-size: var(--ptl-fs-md); line-height: 1.25rem; font-weight: 400; letter-spacing: 0; color: var(--ptl-mute); }
+.ptl-home-head { display: flex; align-items: center; gap: .875rem; margin: var(--ptl-sp-1) 0 var(--ptl-sp-5); }
+.ptl-home-head .ptl-home-title { margin: 0; font-size: var(--ptl-fs-xl); line-height: 1.75rem; font-weight: 700; letter-spacing: -.015em; }
+.ptl-home-head .ptl-home-ico, .ptl-page-ico { display: grid; place-items: center; flex: none; width: 2.5rem; height: 2.5rem; border-radius: var(--ptl-r-md); background: var(--ptl-accbg); color: var(--ptl-acc); font-size: 1.25rem; }
+.ptl-home-head img.ptl-home-logo { width: 2.5rem; height: 2.5rem; margin: 0; }
+.ptl-home-text { display: block; min-width: 0; }
+.ptl-home-sub { display: block; margin: 0; font-family: var(--ptl-font); font-size: var(--ptl-fs-md); line-height: 1.25rem; font-weight: 400; letter-spacing: 0; color: var(--ptl-mute); }
 .ptl-home-cat-title { display: flex; align-items: center; gap: .5rem; margin: var(--ptl-sp-6) 0 var(--ptl-sp-3); font-size: var(--ptl-fs-md); line-height: 1.25rem; font-weight: 700; color: var(--ptl-ink); }
 .ptl-home-cat-title .fa { color: var(--ptl-mute); }
 html .ptl-home .ptl-home-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr)); gap: var(--ptl-sp-3); margin: 0; padding: 0; list-style: none; }
@@ -698,6 +704,9 @@ html .ui-dialog .ui-dialog-buttonpane { padding: var(--ptl-sp-3) var(--ptl-sp-5)
 /* messages */
 html .t-Alert { border-radius: var(--ptl-r-md); }
 html .t-Alert--page { max-width: min(30rem, calc(100vw - 2rem)); border-radius: var(--ptl-r-lg); box-shadow: var(--ptl-e3); }
+/* fix round 1 (TP1-18): a page message starts below the header (portal and applications), so it never covers the search,
+   the bell or the user menu */
+html .t-Body-alert .t-Alert--page { top: calc(4.5rem + var(--ptl-sp-2)); }
 html .t-Alert-title { font-size: var(--ptl-fs-md); line-height: 1.25rem; font-weight: 600; }
 html .t-Alert-body { font-size: var(--ptl-fs-md); line-height: 1.375rem; }
 html .t-Alert--wizard { box-shadow: var(--ptl-e1); }
@@ -743,7 +752,8 @@ html .apex-rds .apex-rds-item a { font-size: var(--ptl-fs-md); font-weight: 600;
    .t-Header-branding { padding-inline: var(--ptl-sp-2); gap: var(--ptl-sp-1); }
    .t-Header .t-Button--header { min-height: 2.75rem; min-width: 2.75rem; }
    .t-Header .ptl-app-name { margin-left: .625rem; padding-left: .625rem; }
-   .t-Header .ptl-env-badge { display: none; }
+   /* fix round 1 (TP1-12): the environment badge stays on a phone, compact; the application name gives way first */
+   .t-Header .ptl-env-badge { margin-left: .375rem; padding: 0 4px; font-size: 10px; letter-spacing: 0; }
    .t-NavigationBar-item .t-Button .icon-down-arrow { display: none; }
    .ptl-avatar { margin-right: 0; }
    .t-NavigationBar-item.ptl-has-avatar .t-Button { padding-inline: .375rem; }

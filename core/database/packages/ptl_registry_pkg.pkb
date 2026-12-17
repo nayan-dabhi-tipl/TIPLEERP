@@ -16,6 +16,11 @@ create or replace package body ptl_registry_pkg is
    co_msg_ready     constant varchar2(100 char) := 'Ready for set-up';
    co_message_max   constant pls_integer := 1000;   -- ptl_app.status_message
    co_column_step   constant varchar2(30 char) := 'provision_step';   -- change log column of a provisioning step
+   co_column_live_on constant varchar2(30 char) := 'live_on';          -- change log column of Go live (TP1-19)
+   co_log_time_format constant varchar2(30 char) := 'YYYY-MM-DD HH24:MI:SS TZR';
+   -- fix round 1 (TP1-16): the one date and time format of the Admin Console
+   co_time_format     constant varchar2(30 char) := 'YYYY-MM-DD HH24:MI';
+   co_date_format     constant varchar2(30 char) := 'YYYY-MM-DD';
    co_table_app     constant varchar2(30 char) := 'ptl_app';
    g_insert_allowed boolean := false;   -- true only while this package inserts a ptl_app row (D-177)
    co_no            constant varchar2(1 char) := 'N';
@@ -531,7 +536,7 @@ create or replace package body ptl_registry_pkg is
       return case
                 when p_source_code = co_source_portal then 'Portal-created (not in repo)'
                 when p_last_pulled_on is null then 'In repo'
-                else 'In repo - last pulled ' || to_char(p_last_pulled_on, 'DD Mon YYYY HH24:MI') || ' ('
+                else 'In repo - last pulled ' || to_char(p_last_pulled_on, co_time_format) || ' ('
                      || p_repo_path || ')'
              end;
    end source_text;
@@ -616,8 +621,8 @@ create or replace package body ptl_registry_pkg is
          fact('Schema', r.schema_name);
          fact('APEX application', r.link_status);
          fact('Source', r.source_text);
-         fact('Registered', to_char(r.registered_on, 'DD Mon YYYY') || ' - ' || r.registered_by);
-         fact('Live since', to_char(r.live_on, 'DD Mon YYYY'));
+         fact('Registered', to_char(r.registered_on, co_date_format) || ' - ' || r.registered_by);
+         fact('Live since', to_char(r.live_on, co_date_format));
          htp.p('</dl>');
       end loop;
    exception
@@ -1478,16 +1483,27 @@ create or replace package body ptl_registry_pkg is
          refuse('Unknown action ' || l_action || '.');
       end if;
 
+      -- fix round 1 (TP1-19): only Go live sets Live since; Enable after Disable keeps it as it was (also when empty,
+      -- for an application that was loaded as live)
       update ptl_app a
          set a.lifecycle_code = l_new,
              a.status_message = l_message,
-             a.live_by        = case when l_new = co_status_live and a.live_on is null
+             a.live_by        = case when l_action = co_action_go_live and a.live_on is null
                                      then ptl_session_pkg.get_user_name else a.live_by end,
-             a.live_on        = case when l_new = co_status_live and a.live_on is null
+             a.live_on        = case when l_action = co_action_go_live and a.live_on is null
                                      then systimestamp else a.live_on end
        where a.app_code = l_code;
       if l_old <> l_new then
          log_status(l_code, l_old, l_new);
+      end if;
+      if l_action = co_action_go_live and l_live_on is null then
+         ptl_change_pkg.log_change(
+            p_table_name   => co_table_app,
+            p_business_key => l_code,
+            p_action_code  => ptl_change_pkg.co_action_update,
+            p_column_name  => co_column_live_on,
+            p_new_value    => to_char(systimestamp, co_log_time_format)
+         );
       end if;
       if l_action = co_action_retry then
          -- provision_app commits this change first, then starts the background run from the start (D-175)

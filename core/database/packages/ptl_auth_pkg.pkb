@@ -47,6 +47,11 @@ create or replace package body ptl_auth_pkg is
    co_res_inactive     constant ptl_signin_log.result_code%type := 'INACTIVE';
    co_res_no_password  constant ptl_signin_log.result_code%type := 'NO_PASSWORD';
    co_res_rule         constant ptl_signin_log.result_code%type := 'RULE_DENIED';
+   -- fix round 1 (TP1-07): APEX's own login throttle refused the attempt before authenticate was called
+   co_res_throttled    constant ptl_signin_log.result_code%type := 'THROTTLED';
+
+   -- set by authenticate, read by login: did APEX call the authentication function in this request (TP1-07)
+   g_checked boolean := false;
 
    -- one row of ptl_user as far as the login needs it
    type r_login_type is record (
@@ -396,8 +401,30 @@ create or replace package body ptl_auth_pkg is
          return null; -- no web request (SQLcl, tests): there is no CGI environment
    end cgi;
 
-   -- One row of the sign-in log and a small purge of old rows (no scheduler job). Autonomous: the row of a refused
-   -- attempt must survive its rollback. A failure is logged in ptl_error_log and never decides a sign-in.
+   -- A small purge of old rows of the sign-in log (no scheduler job), in its own autonomous transaction after the row of
+   -- the attempt is committed (fix round 1, TP1-02). On the HIGH and MEDIUM services of an Autonomous Database the delete
+   -- may run in parallel, and a table changed in parallel can not be changed again in the same transaction (ORA-12839,
+   -- the family of fix 7B-2): the statement runs serially and alone. A failure is logged and never decides a sign-in.
+   procedure purge_signin_log is
+      pragma autonomous_transaction;
+      l_days pls_integer;
+      l_rows pls_integer;
+   begin
+      l_days := ptl_env_pkg.get_number(ptl_env_pkg.co_sec_signin_log_days);
+      l_rows := ptl_env_pkg.get_number(ptl_env_pkg.co_sec_signin_purge_rows);
+      delete /*+ disable_parallel_dml no_parallel(l) */ from ptl_signin_log l
+       where l.attempted_at < systimestamp - numtodsinterval(l_days, co_interval_day)
+         and rownum <= l_rows;
+      commit;
+   exception
+      when others then
+         rollback;
+         log_unexpected(p_routine => 'purge_signin_log');
+   end purge_signin_log;
+
+   -- One row of the sign-in log. Autonomous: the row of a refused attempt must survive its rollback. The row is committed
+   -- before the purge, so a failing purge never takes it away (TP1-02). A failure is logged in ptl_error_log and never
+   -- decides a sign-in.
    procedure log_signin(
       p_user_name_typed in varchar2,
       p_result_code     in ptl_signin_log.result_code%type
@@ -407,14 +434,12 @@ create or replace package body ptl_auth_pkg is
       l_client_ip varchar2(4000 char);
       l_agent     varchar2(4000 char);
       l_alias     varchar2(4000 char);
-      l_days      pls_integer;
-      l_rows      pls_integer;
    begin
       l_forwarded := coalesce(cgi('X-Forwarded-For'), cgi('HTTP_X_FORWARDED_FOR'));
       l_client_ip := coalesce(trim(regexp_substr(l_forwarded, '[^,]+')), cgi('REMOTE_ADDR'));
       l_agent     := cgi('HTTP_USER_AGENT');
       l_alias     := v(co_apex_app_alias);
-      insert into ptl_signin_log (
+      insert /*+ disable_parallel_dml no_parallel */ into ptl_signin_log (
          user_name_typed, result_code, client_ip, forwarded_for, user_agent, app_alias
       ) values (
          substr(p_user_name_typed, 1, 255),
@@ -424,12 +449,8 @@ create or replace package body ptl_auth_pkg is
          substr(l_agent, 1, 500),
          substr(l_alias, 1, 255)
       );
-      l_days := ptl_env_pkg.get_number(ptl_env_pkg.co_sec_signin_log_days);
-      l_rows := ptl_env_pkg.get_number(ptl_env_pkg.co_sec_signin_purge_rows);
-      delete from ptl_signin_log l
-       where l.attempted_at < systimestamp - numtodsinterval(l_days, co_interval_day)
-         and rownum <= l_rows;
       commit;
+      purge_signin_log;
    exception
       when others then
          rollback;
@@ -563,6 +584,7 @@ create or replace package body ptl_auth_pkg is
       l_result_code ptl_signin_log.result_code%type;
       l_signed_in   boolean;
    begin
+      g_checked := true;
       l_signed_in := check_login(
                         p_username    => p_username,
                         p_password    => p_password,
@@ -575,6 +597,32 @@ create or replace package body ptl_auth_pkg is
          log_unexpected(p_routine => 'authenticate', p_context => substr(p_username, 1, 255));
          raise;
    end authenticate;
+
+   procedure login(
+      p_username in varchar2,
+      p_password in varchar2
+   ) is
+      -- an attempt that APEX refused without calling authenticate (its login throttle) gets its own sign-in log row
+      procedure log_if_blocked is
+      begin
+         if not g_checked then
+            log_signin(p_user_name_typed => p_username, p_result_code => co_res_throttled);
+         end if;
+      end log_if_blocked;
+   begin
+      g_checked := false;
+      apex_authentication.login(p_username => p_username, p_password => p_password);
+      log_if_blocked;
+   exception
+      when apex_application.e_stop_apex_engine then
+         -- the redirect after a successful sign-in, or APEX stopped the request on purpose
+         log_if_blocked;
+         raise;
+      when others then
+         log_if_blocked;
+         log_unexpected(p_routine => 'login', p_context => substr(p_username, 1, 255));
+         raise;
+   end login;
 
    procedure set_password(
       p_username     in ptl_user.user_name%type,

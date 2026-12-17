@@ -473,6 +473,9 @@ page 71 (
             target: {
                 page: 72
                 clearCache: 72
+                items: {
+                    P72_USER_NAME: &P71_USER_NAME.
+                }
             }
             warnOnUnsavedChanges: doNotCheck
         }

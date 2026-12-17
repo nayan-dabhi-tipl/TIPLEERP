@@ -64,6 +64,8 @@ create or replace package ptl_env_pkg is
    co_sec_signin_log_days    constant varchar2(60 char) := 'SECURITY_SIGNIN_LOG_DAYS';
    co_sec_signin_purge_rows  constant varchar2(60 char) := 'SECURITY_SIGNIN_PURGE_ROWS';
    co_sec_demo_prefix        constant varchar2(60 char) := 'SECURITY_DEMO_USER_PREFIX';
+   -- fix round 1 (TP1-08): time zone in which every page shows times (region name, for example Asia/Kolkata)
+   co_display_time_zone      constant varchar2(60 char) := 'DISPLAY_TIME_ZONE';
    co_none                   constant varchar2(10 char) := 'NONE';   -- no class / no prefix
    co_env_prod               constant varchar2(10 char) := 'PROD';
    co_robot_owner         constant varchar2(60 char) := 'ROBOT_OWNER';
@@ -125,6 +127,12 @@ create or replace package ptl_env_pkg is
 
    -- the environment badge of the headers (escaped markup, route R3, D-063); null in PROD
    function get_env_badge_html return varchar2;
+
+   -- Fix round 1 (TP1-08): the APEX session shows times in DISPLAY_TIME_ZONE. Called by the application process
+   -- PTL_TIME_ZONE (Before Header, every page of every application); sets the session time zone only when it differs,
+   -- so every later request of the session (also Ajax) converts the columns of type timestamp with local time zone.
+   -- A missing key changes nothing; a stored value that is no time zone is logged and ignored.
+   procedure apply_session_time_zone;
 
    procedure detect;
 

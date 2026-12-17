@@ -1,0 +1,19 @@
+textMessage "APEX.AUTHENTICATION.LOGIN_THROTTLE.ERROR" (
+    message {
+        language: en
+        text: Invalid username or password.
+    }
+    comments {
+        comments: Fix round 1 (TP1-07, D-185): an attempt blocked by the APEX login throttle gets the same generic message as every other refused sign-in; ptl_auth_pkg.login logs it as THROTTLED.
+    }
+)
+
+textMessage "APEX.AUTHENTICATION.LOGIN_THROTTLE.COUNTER" (
+    message {
+        language: en
+        text: " "
+    }
+    comments {
+        comments: Fix round 1 (TP1-07, D-185): no wait counter after a refused sign-in, so every refused sign-in shows the same generic message.
+    }
+)

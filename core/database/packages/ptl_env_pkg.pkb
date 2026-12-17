@@ -8,6 +8,10 @@ create or replace package body ptl_env_pkg is
    co_module_name   constant varchar2(30 char) := 'ptl_env_pkg';
    co_yes           constant varchar2(1 char) := 'Y';
    co_no            constant varchar2(1 char) := 'N';
+   e_bad_zone_region exception;   -- ORA-01882: timezone region not found
+   e_bad_zone_offset exception;   -- ORA-01857: not a valid time zone
+   pragma exception_init(e_bad_zone_region, -1882);
+   pragma exception_init(e_bad_zone_offset, -1857);
    co_table_name    constant varchar2(30 char) := 'ptl_env_config';
    co_type_text     constant varchar2(10 char) := 'TEXT';
    co_type_number   constant varchar2(10 char) := 'NUMBER';
@@ -199,6 +203,39 @@ create or replace package body ptl_env_pkg is
       return '<span class="ptl-env-badge ptl-env-badge--' || apex_escape.html_attribute(l_type) || '" title="'
              || 'This is not the live system">' || apex_escape.html(l_type) || '</span>';
    end get_env_badge_html;
+
+   -- ---------------------------------------------------------------- time zone (fix round 1, TP1-08)
+   -- Y when p_zone is a time zone region or offset the database knows
+   function is_time_zone(p_zone in varchar2) return varchar2 is
+      l_probe timestamp with time zone;
+   begin
+      l_probe := from_tz(localtimestamp, p_zone);
+      return co_yes;
+   exception
+      when e_bad_zone_region or e_bad_zone_offset then
+         return co_no;
+   end is_time_zone;
+
+   procedure apply_session_time_zone is
+      l_zone ptl_env_config.config_value%type := get(co_display_time_zone, co_no);
+   begin
+      if l_zone is null or coalesce(apex_util.get_session_time_zone, co_none) = l_zone then
+         return;
+      end if;
+      if is_time_zone(l_zone) = co_no then
+         ptl_log_pkg.log_error(
+            p_module  => co_module_name || '.apply_session_time_zone',
+            p_message => 'DISPLAY_TIME_ZONE is not a time zone; the times stay in the database time zone.',
+            p_context => substr(l_zone, 1, 100)
+         );
+         return;
+      end if;
+      apex_util.set_session_time_zone(p_time_zone => l_zone);
+   exception
+      when others then
+         log_unexpected(p_routine => 'apply_session_time_zone', p_context => substr(l_zone, 1, 100));
+         raise;
+   end apply_session_time_zone;
 
    -- ---------------------------------------------------------------- detect
    procedure detect is
@@ -535,6 +572,10 @@ create or replace package body ptl_env_pkg is
          end if;
          if l_value = co_core_prefix then
             refuse('The prefix ' || co_core_prefix || ' belongs to the core applications.');
+         end if;
+      elsif p_key = co_display_time_zone then
+         if not regexp_like(l_value, '^[A-Za-z0-9_+:/-]{1,64}$') or is_time_zone(l_value) = co_no then
+            refuse('Enter a time zone region of the database, for example Europe/London, or an offset such as +05:30.');
          end if;
       elsif p_key = co_instance_url then
          if not regexp_like(l_value, co_url_pattern) then

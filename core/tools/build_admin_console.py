@@ -127,9 +127,12 @@ def lov_sql(sql, null_display=None):
     return block('lov', s)
 
 
-def lov_static(pairs, null_display=None):
+def lov_static(pairs, null_display=None, keep_order=False):
+    # fix round 1 (TP1-10): a label must not contain a comma (it separates the values); STATIC2 keeps the given order,
+    # STATIC sorts the labels alphabetically
+    assert not any(',' in d or ';' in d for d, _ in pairs), pairs
     vals = ','.join(f'{d};{r}' for d, r in pairs)
-    s = f'type: staticValues\nstaticValues: STATIC:{vals}'
+    s = f'type: staticValues\nstaticValues: {"STATIC2" if keep_order else "STATIC"}:{vals}'
     if null_display:
         s += f'\ndisplayNullValue: true\nnullDisplayValue: {null_display}'
     else:
@@ -138,14 +141,18 @@ def lov_static(pairs, null_display=None):
 
 
 def button(bid, label, reg, seq, slot='next', hot=False, action=None, cond=None, confirm=None, danger=False,
-           static_id=None, validate=True, target_page=None, opts=None):
+           static_id=None, validate=True, target_page=None, opts=None, target_items=None):
     # Phase 11 (D-183): in a card the buttons stand at the bottom, the primary one at the right
     if reg not in ('buttons', 'actions'):
         slot = {'next': 'create', 'previous': 'close'}.get(slot, slot)
     beh = ['type: standard']
     if action == 'redirect':
         beh.append('action: redirectThisApp')
-        beh.append(block('target: ', '').replace(' {\n\n}', '') if False else f'target: {{\n    page: {target_page}\n    clearCache: {target_page}\n}}')
+        # fix round 1 (TP1-01): values go in the checksummed URL; form region items are kept per request only, so the
+        # target page can not read them from session state
+        its = ''.join(f'\n        {k}: {v}' for k, v in (target_items or {}).items())
+        its = f'\n    items: {{{its}\n    }}' if its else ''
+        beh.append(f'target: {{\n    page: {target_page}\n    clearCache: {target_page}{its}\n}}')
     elif action == 'da':
         beh.append('action: definedByDynamicAction')
     if not validate and action != 'redirect':
@@ -370,6 +377,11 @@ def classic(rid, name, seq, sql, cols, slot='body', parent=None, cond=None, item
             c.insert(1, '        type: hidden')
         if kind.startswith('css:'):
             c.append(ind(block('columnFormatting', f'cssClasses: {kind[4:]}'), 8))
+        # fix round 1 (TP1-09): APEX sorts a classic report by its first column ascending unless a column says otherwise;
+        # sortN-desc = default sort sequence N, newest first
+        if kind.startswith('sort'):
+            seq_no = kind[4]
+            c.append(ind(block('sorting', f'defaultSequence: {seq_no}\ndirection: desc'), 8))
         c.append('    )')
         out.append('\n'.join(c))
     out.append(')')
@@ -573,7 +585,7 @@ CMT = 'module-v1 STEP 5 (D-148). Admin Console page; every change goes through p
 
 # 1 Dashboard
 MODULE_ADMIN_ONLY = block('security', 'authorizationScheme: @ptl-module-admin')
-pages['p00001-home.apx'] = page(1, 'Dashboard', 'HOME', 'Admin Console', [
+pages['p00001-home.apx'] = page(1, 'Dashboard', 'HOME', 'Dashboard', [
     # Phase 6 (D-177): the health tile, from the stored last run of the check (nothing is checked on a page view)
     plsql_region('health', 'Health', 3, "begin\n   ptl_health_pkg.render_overview_tile;\nend;",
                  template='@/blank-with-attributes', cond=MODULE_ADMIN_ONLY),
@@ -591,14 +603,14 @@ pages['p00001-home.apx'] = page(1, 'Dashboard', 'HOME', 'Admin Console', [
             'select to_char(c.changed_at, \'YYYY-MM-DD HH24:MI\') as changed_at, c.changed_by, c.table_name,\n'
             '       c.business_key, c.action_code, c.column_name\n  from ptl_admin_change_v c\n'
             ' order by c.change_id desc\n fetch first 10 rows only',
-            [('CHANGED_AT', 'When', 'text'), ('CHANGED_BY', 'Who', 'text'), ('TABLE_NAME', 'Table', 'text'),
+            [('CHANGED_AT', 'When', 'sort1-desc'), ('CHANGED_BY', 'Who', 'text'), ('TABLE_NAME', 'Table', 'text'),
              ('BUSINESS_KEY', 'Record', 'text'), ('ACTION_CODE', 'Action', 'text'), ('COLUMN_NAME', 'Column', 'text')],
             cond=MODULE_ADMIN_ONLY),
     classic('latest-errors', 'Latest errors', 30,
             'select to_char(e.logged_at, \'YYYY-MM-DD HH24:MI\') as logged_at, e.module_name,\n'
             '       substr(e.error_message, 1, 200) as error_message\n  from ptl_error_log e\n'
             ' order by e.id desc\n fetch first 10 rows only',
-            [('LOGGED_AT', 'When', 'text'), ('MODULE_NAME', 'Where', 'text'), ('ERROR_MESSAGE', 'Message', 'text')],
+            [('LOGGED_AT', 'When', 'sort1-desc'), ('MODULE_NAME', 'Where', 'text'), ('ERROR_MESSAGE', 'Message', 'text')],
             cond=MODULE_ADMIN_ONLY),
 ], comment=CMT)
 
@@ -1360,7 +1372,7 @@ pages['p00071-user.apx'] = page(71, 'User', 'USER', 'User', [
     button('unlock', 'Unlock', 'buttons', 13, slot='previous', validate=False,
            cond=block('serverSideCondition', f'type: item=value\nitem: {P}IS_LOCKED\nvalue: Y')),
     button('password', 'Reset password', 'buttons', 14, slot='previous', validate=False, action='redirect', target_page=72,
-           cond=cond_item_null(P + 'ROW_VERSION', null=False)),
+           target_items={'P72_USER_NAME': f'&{P}USER_NAME.'}, cond=cond_item_null(P + 'ROW_VERSION', null=False)),
     button('save', 'Save', 'buttons', 20, hot=True),
     form_init('user'),
     process('default-user', 'New user defaults', f"begin\n   if :{P}ROW_VERSION is null and :{P}IS_ACTIVE is null then\n      :{P}IS_ACTIVE := 'Y';\n   end if;\n   :{P}IS_DEMO := coalesce(:{P}IS_DEMO, 'N');\nend;",
@@ -1382,17 +1394,18 @@ P = 'P72_'
 pages['p00072-reset-password.apx'] = page(72, 'Reset password', 'RESET-PASSWORD', 'Reset password', [
     region('reset', 'Reset password', 'staticContent', 10, 'contentBody', '@/blank-with-attributes'),
     buttons_region(),
-    item(P + 'USER_NAME', 'displayOnly', 'User', 'reset', 10,
-         source=block('source', 'type: item\nitem: P71_USER_NAME')),
+    # fix round 1 (TP1-01): the user comes in the checksummed URL of the Reset password button of page 71
+    item(P + 'USER_NAME', 'displayOnly', 'User', 'reset', 10, block('settings', 'sendOnPageSubmit: false')),
     item(P + 'NEW_PASSWORD', 'password', 'New password', 'reset', 20, block('sessionState', 'storage: request'),
          required=True, maxlen=128, help_text='Typed by you; never shown, stored or logged. The user must change it at the next sign-in.'),
     item(P + 'CONFIRM', 'password', 'New password again', 'reset', 30, block('sessionState', 'storage: request'),
          required=True, maxlen=128),
     button('cancel', 'Cancel', 'buttons', 10, slot='close', action='da', validate=False),
-    password_rules(P, 'reset', 25, template='@/optional-above'),
+    # fix round 1 (TP1-21): the rules above both password fields, as on the Change password page
+    password_rules(P, 'reset', 15, template='@/optional-above'),
     button('save', 'Set password', 'buttons', 20, hot=True),
     process('reset-password', 'Reset password',
-            f"begin\n   ptl_admin_pkg.reset_password(\n      p_user_name    => :P71_USER_NAME,\n      p_new_password => :{P}NEW_PASSWORD,\n"
+            f"begin\n   ptl_admin_pkg.reset_password(\n      p_user_name    => :{P}USER_NAME,\n      p_new_password => :{P}NEW_PASSWORD,\n"
             f"      p_confirmation => :{P}CONFIRM\n   );\nend;", 10, when_button='save', success='Password set. The user must change it at the next sign-in.'),
     close_dialog(requests='SAVE'),
     cancel_da(),
@@ -1713,7 +1726,7 @@ pages['p00082-environment-settings.apx'] = page(82, 'Environment settings', 'ENV
     ir('env', 'Environment values', 20,
        'select e.category_seq, e.category_label, e.config_key, e.config_value, e.source_code, e.source_badge,\n'
        '       e.source_label, e.editable_label, e.description,\n'
-       '       to_char(e.detected_on, \'DD Mon YYYY HH24:MI\') as detected_text,\n'
+       '       to_char(e.detected_on, \'YYYY-MM-DD HH24:MI\') as detected_text,\n'
        '       case e.is_editable when \'Y\' then \'fa-edit\' else \'fa-eye\' end as link_icon,\n'
        '       case e.is_editable when \'Y\' then \'Edit \' else \'View \' end || e.config_key as link_label\n'
        '  from ptl_admin_env_v e\n order by e.category_seq, e.config_key',
@@ -1848,13 +1861,15 @@ pages['p00078-sign-in-log.apx'] = page(78, 'Sign-in log', 'SIGNIN-LOG', 'Sign-in
     card('filter', 'Filter', 10, css='ptl-filter ptl-notitle'),
     item(P + 'USER', 'textField', 'User name contains', 'filter', 10, template='@/optional-above', maxlen=255),
     item(P + 'RESULT', 'selectList', 'Result', 'filter', 20,
-         lov_static([('OK', 'OK'), ('OK, password expired', 'EXPIRED'), ('Wrong password', 'WRONG_PASSWORD'),
-                     ('Locked', 'LOCKED'), ('Unknown user', 'UNKNOWN_USER'), ('Blocked demo user', 'DEMO_BLOCKED'),
-                     ('Inactive user', 'INACTIVE'), ('No password set', 'NO_PASSWORD'),
-                     ('Refused by a company rule', 'RULE_DENIED')], 'All results'),
+         lov_static([('OK', 'OK'), ('Password expired', 'EXPIRED'), ('Wrong password', 'WRONG_PASSWORD'),
+                     ('Locked', 'LOCKED'), ('Too many attempts', 'THROTTLED'), ('Unknown user', 'UNKNOWN_USER'),
+                     ('Blocked demo user', 'DEMO_BLOCKED'), ('Inactive user', 'INACTIVE'),
+                     ('No password set', 'NO_PASSWORD'), ('Refused by a company rule', 'RULE_DENIED')], 'All results',
+                    keep_order=True),
          template='@/optional-above', start_new_row=False),
     item(P + 'DAYS', 'selectList', 'Period', 'filter', 30,
-         lov_static([('Last 24 hours', '1'), ('Last 7 days', '7'), ('Last 30 days', '30')], 'Everything kept'),
+         lov_static([('Last 24 hours', '1'), ('Last 7 days', '7'), ('Last 30 days', '30')], 'Everything kept',
+                    keep_order=True),
          template='@/optional-above', start_new_row=False),
     button('reset', 'Reset', 'filter', 10, slot='close', action='redirect', target_page=78),
     button('apply', 'Show', 'filter', 20, slot='create', hot=True),

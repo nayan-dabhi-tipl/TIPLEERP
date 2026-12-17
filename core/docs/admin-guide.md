@@ -226,6 +226,10 @@ log.
 
 - After `SECURITY_MAX_FAILED_LOGINS` wrong passwords in a row the user is locked for `SECURITY_LOCK_MINUTES`. The sign-in page
   always says "Invalid username or password.", also for a locked or an unknown user, so tell users to call you.
+- APEX itself also slows down many wrong sign-ins in a row (a wait of some seconds). An attempt it refuses gets the same
+  message and is in the sign-in log as "Too many attempts"; it does not count toward the lock.
+- **Users > (user) > Reset password** sets a new password for that user under the same rules; the user must change it at
+  the next sign-in.
 - **Users** shows the badge Locked and the failed sign-ins. Open the user and press **Unlock**: the count starts again at 0.
 - A wrong current password on the Change password page counts too.
 
@@ -239,6 +243,11 @@ begin
 end;
 /
 ```
+
+### Time zone
+
+- Every time on every page is shown in the time zone of the environment key `DISPLAY_TIME_ZONE` (a region name such as
+  `Asia/Kolkata`, the default, or an offset such as `+05:30`). A wrong value is ignored and written to the error log.
 
 ### Sign-in log
 

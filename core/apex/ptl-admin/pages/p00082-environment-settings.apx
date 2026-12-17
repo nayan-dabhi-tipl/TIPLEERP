@@ -133,7 +133,7 @@ page 82 (
                 ```sql
                 select e.category_seq, e.category_label, e.config_key, e.config_value, e.source_code, e.source_badge,
                        e.source_label, e.editable_label, e.description,
-                       to_char(e.detected_on, 'DD Mon YYYY HH24:MI') as detected_text,
+                       to_char(e.detected_on, 'YYYY-MM-DD HH24:MI') as detected_text,
                        case e.is_editable when 'Y' then 'fa-edit' else 'fa-eye' end as link_icon,
                        case e.is_editable when 'Y' then 'Edit ' else 'View ' end || e.config_key as link_label
                   from ptl_admin_env_v e

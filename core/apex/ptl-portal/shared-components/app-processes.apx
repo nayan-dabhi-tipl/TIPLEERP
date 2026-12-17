@@ -148,6 +148,27 @@ appProcess ptl-theme-custom (
     }
 )
 
+appProcess ptl-time-zone (
+    name: PTL_TIME_ZONE
+    type: executeCode
+    execution {
+        point: beforeHeader
+        sequence: 1
+    }
+    source {
+        plsqlCode:
+            ```plsql
+            begin
+               -- fix round 1 (TP1-08): every time on every page in the time zone DISPLAY_TIME_ZONE of ptl_env_config
+               ptl_env_pkg.apply_session_time_zone;
+            end;
+            ```
+    }
+    subscription {
+        master: @/1100/ptl-time-zone
+    }
+)
+
 appProcess ptl-theme-style (
     name: PTL_THEME_STYLE
     type: executeCode

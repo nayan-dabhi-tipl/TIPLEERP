@@ -19,6 +19,9 @@ create or replace package ptl_auth_pkg is
    -- each other and Oracle raises ORA-00060).
    -- =================================================================================================
 
+   -- the one message of every refused sign-in (D-033); also used for APEX's own login throttle (fix round 1, TP1-07)
+   co_msg_signin_failed constant varchar2(100 char) := 'Invalid username or password.';
+
    co_err_password_rule_violated constant pls_integer := -20301;
    co_err_user_not_found         constant pls_integer := -20302;
    co_err_wrong_old_password     constant pls_integer := -20303;
@@ -45,6 +48,15 @@ create or replace package ptl_auth_pkg is
 
    -- Administrator reset. Checks the password rules, makes a new salt and hash, sets must_change_password to Y,
    -- clears the failed count and the lock. Raises e_user_not_found and e_password_rule_violated.
+   -- The sign-in of the login pages (fix round 1, TP1-07): apex_authentication.login with the authentication scheme of the
+   -- application. When APEX refuses the attempt before the scheme calls authenticate (APEX's own login throttle after
+   -- failed attempts), the attempt is written to the sign-in log with result THROTTLED. The message the user sees is the
+   -- generic one (application text messages APEX.AUTHENTICATION.LOGIN_THROTTLE.*).
+   procedure login(
+      p_username in varchar2,
+      p_password in varchar2
+   );
+
    procedure set_password(
       p_username     in ptl_user.user_name%type,
       p_new_password in varchar2

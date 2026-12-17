@@ -181,7 +181,7 @@
           titled = true;
         }
       });
-      // the action names its row: "Open Rahul Mehta" instead of forty times "Open"
+      // the action names its row ("Open" and the text of the title cell) instead of forty times "Open"
       var action = row.querySelector('.ptl-cell-action a');
       var title = row.querySelector('.ptl-cell-title');
       if (action && title) {
@@ -237,6 +237,26 @@
     pressed = null;
   }
 
+  function errorShown() {
+    var box = document.getElementById('APEX_ERROR_MESSAGE');
+    return !!document.querySelector('.apex-page-item-error, .t-Alert--danger, .a-Notification--error')
+      || !!(box && box.offsetParent !== null && box.textContent.trim());
+  }
+
+  // looks every 200 ms for up to a minute, from 400 ms on (the errors of the previous submit are cleared by then)
+  function watchErrors(button, tries) {
+    window.setTimeout(function () {
+      if (!button || !button.classList.contains('ptl-busy')) {
+        return;
+      }
+      if (errorShown()) {
+        clearBusy();
+      } else if (tries < 300) {
+        watchErrors(button, tries + 1);
+      }
+    }, tries === 0 ? 400 : 200);
+  }
+
   function initBusy() {
     document.addEventListener('click', function (event) {
       var button = event.target.closest('button.t-Button');
@@ -248,12 +268,10 @@
           pressed.classList.add('ptl-busy');
           pressed.setAttribute('aria-busy', 'true');
         }
-        // a validation in the browser may have stopped the submit, then the page stays
-        window.setTimeout(function () {
-          if (document.querySelector('.apex-page-item-error, .t-Alert--danger')) {
-            clearBusy();
-          }
-        }, 400);
+        // fix round 1 (TP1-13): the submit may end with an error on the same page, either from a check in the browser
+        // or from the server without a reload (APEX shows the errors of an Ajax submit in place); the button comes
+        // back as soon as an error shows. A submit that leaves the page needs nothing.
+        watchErrors(pressed, 0);
       });
     }
     window.addEventListener('pageshow', clearBusy);
@@ -319,7 +337,38 @@
     nameButtons(from);
   }
 
+  // ---------------------------------------------------------------- 6. access denied (fix round 1, TP1-17)
+  // APEX's error page after a failed authorization has one button that goes back in the browser history, often to the
+  // sign-in page. It becomes the primary button back to the portal home, in the same session (sessions are shared).
+  var PORTAL_ALIAS = 'ptl-portal';   // alias of the core application PTL-PORTAL (product name, CLAUDE.md section 7)
+
+  function portalUrl() {
+    var match = window.location.pathname.match(/^(.*\/r\/[^/]+\/)[^/]+\//);
+    var session = new URLSearchParams(window.location.search).get('session');
+    if (!match) {
+      return null;
+    }
+    return match[1] + PORTAL_ALIAS + '/home' + (session ? '?session=' + encodeURIComponent(session) : '');
+  }
+
+  function initAccessDenied() {
+    var button = document.querySelector('.t-PageBody--login .t-Alert--wizard .a-Error-back');
+    var url = button && portalUrl();
+    if (!url) {
+      return;
+    }
+    button.textContent = 'Back to my applications';
+    button.classList.remove('w50p', 't-Button--large');
+    button.classList.add('ptl-denied-back');
+    button.addEventListener('click', function (event) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      window.location.href = url;
+    }, true);
+  }
+
   function init() {
+    initAccessDenied();
     initDrawer();
     initAvatar();
     initBusy();

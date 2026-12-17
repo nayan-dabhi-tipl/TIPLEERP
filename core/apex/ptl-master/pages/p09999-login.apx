@@ -200,48 +200,20 @@ page 9999 (
 
     process login (
         name: Login
-        type: invokeApi
-        invoke {
-            package: APEX_AUTHENTICATION
-            procedureOrFunction: LOGIN
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                   -- fix round 1 (TP1-07): apex_authentication.login through ptl_auth_pkg, which also logs an attempt that
+                   -- APEX's own login throttle refuses before the portal check
+                   ptl_auth_pkg.login(p_username => :P9999_USERNAME, p_password => :P9999_PASSWORD);
+                end;
+                ```
         }
         execution {
             sequence: 20
         }
-
-        parameter p_password (
-            value {
-                type: item
-                item: P9999_PASSWORD
-            }
-            advanced {
-                displaySequence: 2
-            }
-        )
-
-        parameter p_set_persistent_auth (
-            parameter {
-                dataType: boolean
-                hasDefault: true
-            }
-            value {
-                type: apiDefault
-            }
-            advanced {
-                displaySequence: 3
-            }
-        )
-
-        parameter p_username (
-            value {
-                type: item
-                item: P9999_USERNAME
-            }
-            advanced {
-                displaySequence: 1
-            }
-        )
-
     )
 
 )

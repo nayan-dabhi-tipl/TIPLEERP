@@ -4,6 +4,8 @@ create or replace package body ptl_health_pkg is
    -- =================================================================================================
 
    co_module_name     constant varchar2(30 char) := 'ptl_health_pkg';
+   -- fix round 1 (TP1-16): the one time format of the Admin Console
+   co_time_format constant varchar2(30 char) := 'YYYY-MM-DD HH24:MI';
    co_yes             constant varchar2(1 char) := 'Y';
    co_no              constant varchar2(1 char) := 'N';
    co_core_alias      constant varchar2(10 char) := 'PTL-';      -- aliases of the core applications
@@ -628,7 +630,7 @@ create or replace package body ptl_health_pkg is
       htp.p('<ul class="ptl-health-summary" aria-label="' || esc('Findings of the last run') || '">'
             || badge(co_sev_error, l_errors) || badge(co_sev_warning, l_warnings) || badge(co_sev_info, l_infos)
             || badge(co_sev_known, l_known) || '</ul>');
-      htp.p('<p class="ptl-health-when">' || esc('Last run ' || to_char(l_run_on, 'DD-MON-YYYY HH24:MI')
+      htp.p('<p class="ptl-health-when">' || esc('Last run ' || to_char(l_run_on, co_time_format)
             || ' by ' || l_run_by || '. The check changes nothing; Run check shows the current state.') || '</p>');
    exception
       when others then
@@ -711,7 +713,7 @@ create or replace package body ptl_health_pkg is
          htp.p('<p>' || esc(r.explanation) || '</p>');
          if r.reason is not null then
             htp.p('<p class="ptl-note">' || esc('Marked as known by ' || r.marked_by || ' on '
-                  || to_char(r.marked_on, 'DD-MON-YYYY HH24:MI') || ': ' || r.reason) || '</p>');
+                  || to_char(r.marked_on, co_time_format) || ': ' || r.reason) || '</p>');
          end if;
          return;
       end loop;

@@ -1,6 +1,6 @@
 {
   "manifest_version": 1,
-  "starter_version": "1.5.1",
+  "starter_version": "1.5.2",
   "comment": "What the core owns inside a business application made from PTL-STARTER (Phase 03c T10, D-128). core/tools/sync_apps.py rewrites only these parts with core/tools/starter_lib.py; everything else belongs to the client and is never touched. Paths are relative to the application folder.",
   "application": {
     "file": "application.apx",
@@ -79,6 +79,9 @@
       "file \"ptl-shell.*.min.js\"",
       "file \"ptl-ui.*.min.css\"",
       "file \"ptl-ui.*.min.js\""
+    ],
+    "shared-components/messages.apx": [
+      "textMessage \"APEX.AUTHENTICATION.LOGIN_THROTTLE.*\""
     ]
   },
   "core_static_files": [

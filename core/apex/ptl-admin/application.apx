@@ -43,20 +43,20 @@ app PTL-ADMIN (
     css {
         fileUrls: [
             f?p=&APP_ID.:&APP_PAGE_ID.:&APP_SESSION.:APPLICATION_PROCESS=PTL_THEME_CSS
-            #APP_FILES#ptl-ut.1.11.1.min.css
+            #APP_FILES#ptl-ut.1.11.2.min.css
             #APP_FILES#ptl-theme.css
-            #APP_FILES#ptl-theme-switcher.1.11.1.min.css
-            #APP_FILES#ptl-login.1.11.1.min.css
-            #APP_FILES#ptl-admin.1.17.1.min.css
-            #APP_FILES#ptl-ui.1.11.1.min.css
-            #APP_FILES#ptl-design.1.11.1.min.css
+            #APP_FILES#ptl-theme-switcher.1.11.2.min.css
+            #APP_FILES#ptl-login.1.11.2.min.css
+            #APP_FILES#ptl-admin.1.17.2.min.css
+            #APP_FILES#ptl-ui.1.11.2.min.css
+            #APP_FILES#ptl-design.1.11.2.min.css
         ]
     }
     javaScript {
         fileUrls: [
-            #APP_FILES#ptl-theme-switcher.1.11.1.min.js
-            #APP_FILES#ptl-admin.1.17.1.min.js
-            #APP_FILES#ptl-ui.1.11.1.min.js
+            #APP_FILES#ptl-theme-switcher.1.11.2.min.js
+            #APP_FILES#ptl-admin.1.17.2.min.js
+            #APP_FILES#ptl-ui.1.11.2.min.js
         ]
     }
     security {
@@ -69,7 +69,7 @@ app PTL-ADMIN (
             ```
     }
     sessionStateProtection {
-        checksumSalt: B92183E8569E9A4F35F84309930247F07D4C241F58342934A28B21CEED0FA139
+        checksumSalt: 958640E8B163B601C186099F640D89603F8C048B1E242E5CDA354BFEB466C8E5
     }
     runtime {
         allowFeedback: false
@@ -86,7 +86,7 @@ app PTL-ADMIN (
             ```
             <link rel="apple-touch-icon" href="#APP_FILES#icons/app-icon-192.png">
             <link rel="icon" href="#APP_FILES#icons/app-icon-32.png">
-            <script src="#APP_FILES#ptl-theme-boot.1.11.1.min.js"></script>
+            <script src="#APP_FILES#ptl-theme-boot.1.11.2.min.js"></script>
             ```
     }
 

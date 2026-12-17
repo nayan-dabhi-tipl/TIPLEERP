@@ -80,7 +80,7 @@ page 78 (
         }
         lov {
             type: staticValues
-            staticValues: STATIC:OK;OK,OK, password expired;EXPIRED,Wrong password;WRONG_PASSWORD,Locked;LOCKED,Unknown user;UNKNOWN_USER,Blocked demo user;DEMO_BLOCKED,Inactive user;INACTIVE,No password set;NO_PASSWORD,Refused by a company rule;RULE_DENIED
+            staticValues: STATIC2:OK;OK,Password expired;EXPIRED,Wrong password;WRONG_PASSWORD,Locked;LOCKED,Too many attempts;THROTTLED,Unknown user;UNKNOWN_USER,Blocked demo user;DEMO_BLOCKED,Inactive user;INACTIVE,No password set;NO_PASSWORD,Refused by a company rule;RULE_DENIED
             displayNullValue: true
             nullDisplayValue: All results
         }
@@ -104,7 +104,7 @@ page 78 (
         }
         lov {
             type: staticValues
-            staticValues: STATIC:Last 24 hours;1,Last 7 days;7,Last 30 days;30
+            staticValues: STATIC2:Last 24 hours;1,Last 7 days;7,Last 30 days;30
             displayNullValue: true
             nullDisplayValue: Everything kept
         }

@@ -20,8 +20,8 @@ page 77 (
     }
     javaScript {
         fileUrls: [
-            #APP_FILES#ptl-material-color.1.17.1.min.js
-            #APP_FILES#ptl-logo-theme.1.17.1.min.js
+            #APP_FILES#ptl-material-color.1.17.2.min.js
+            #APP_FILES#ptl-logo-theme.1.17.2.min.js
         ]
     }
 

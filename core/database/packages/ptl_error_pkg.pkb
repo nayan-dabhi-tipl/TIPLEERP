@@ -4,6 +4,10 @@ create or replace package body ptl_error_pkg is
    co_ref_length    constant pls_integer       := 8;
    co_app_error_min constant pls_integer       := -20999;
    co_app_error_max constant pls_integer       := -20000;
+   -- fix round 1 (TP1-17): the error codes of APEX for a failed authorization (application, page or component)
+   co_access_denied constant varchar2(40 char) := 'APEX.AUTHORIZATION.ACCESS_DENIED%';
+   -- fix round 1 (TP1-07): APEX's own login throttle after failed sign-ins
+   co_login_throttle constant varchar2(40 char) := 'APEX.AUTHENTICATION.LOGIN_THROTTLE%';
 
    -- logs the error with a new reference and turns the result into the friendly text with that reference
    procedure make_friendly(
@@ -29,9 +33,17 @@ create or replace package body ptl_error_pkg is
       l_result apex_error.t_error_result;
    begin
       l_result := apex_error.init_error_result(p_error => p_error);
-      if p_error.is_internal_error then
+      if p_error.apex_error_code like co_login_throttle then
+         -- the same generic message as every other refused sign-in; ptl_auth_pkg.login logs the attempt (THROTTLED)
+         l_result.message         := ptl_auth_pkg.co_msg_signin_failed;
+         l_result.additional_info := null;
+      elsif p_error.is_internal_error then
          if not p_error.is_common_runtime_error then
             make_friendly(p_error => p_error, p_result => l_result);
+         elsif p_error.apex_error_code like co_access_denied then
+            -- the friendly text of the authorization scheme only, without APEX's technical second line
+            -- ("Access denied by Application security check"); ptl-ui.js leads the button back to the portal
+            l_result.additional_info := null;
          end if;
       elsif p_error.ora_sqlcode between co_app_error_min and co_app_error_max then
          -- raised on purpose by a core package: the text is written for the user

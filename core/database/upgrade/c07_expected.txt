@@ -17,3 +17,9 @@ upgrade/0025_logo_theme_reuse_key.sql	PTL_ENV_CONFIG	removed	1	D-181 fix 5-2 key
 # 0026 (Phase 10A, D-182, project lead 2026-12-16): the sign-in parameters move to the Security keys of ptl_env_config; a value
 # an administrator changed is carried over first.
 upgrade/0026_security_hardening.sql	PTL_CONFIG_PARAM	removed	6	D-182 sign-in parameters replaced by SECURITY_ keys
+# 0027 (fix round 1, D-185, project lead 2026-12-17): "Live since" written by the Enable defect TP1-19 goes back to empty;
+# found by the change log alone (an Enable at the same moment, never a Go live). DEV: one application (1 row).
+upgrade/0027_fix_round_1.sql	PTL_APP	changed	50	D-185 TP1-19 live_on written by Enable after Disable
+# 0028 (fix round 1, D-185): 0027 changed no row (live_on is written microseconds before its change log row); the same repair
+# with 5 s on both sides. Its header lacks "-- adds-rows: ptl_change_log", so C-07 reported the one change log row it wrote.
+upgrade/0028_fix_round_1_live_on.sql	PTL_APP	changed	50	D-185 TP1-19 live_on written by Enable after Disable

@@ -1839,3 +1839,31 @@ One entry per working session. Newest at the bottom. Say what was done, by whom,
 - Imported 1100 to 1103 and 1110 to 1122 (each application named with `--app`); sample sources updated, not imported; 0 invalid objects.
 - No test was run. The new sync options were used only for installed applications; the NOT INSTALLED branch was not exercised.
   Pictures: `~/ptl-screenshots/phase-11/fix-11-1/`; temporary picture user created and removed again.
+
+## 2026-12-17 - Fix round 1 (v1.0.1): Test pass 1 product defects (D-185)
+
+- Safe point: tag `pre-fix-round-1`, backup `~/dcm-backups/20261217-141221`.
+- Database (core 1.16.1): upgrade `0027_fix_round_1.sql` (key `DISPLAY_TIME_ZONE` = Asia/Kolkata, sign-in result THROTTLED)
+  and `0028_fix_round_1_live_on.sql` (Live since written by the Enable defect set back to empty; 1 application on DEV, change
+  log row of source UPGRADE). The runner reported C-07 FAIL for 0028 only because its header does not declare
+  `-- adds-rows: ptl_change_log` for the one change log row it wrote; the script is applied and can not be edited.
+  Replaced packages: `ptl_auth_pkg` (serial sign-in log, autonomous purge, `login` that logs THROTTLED), `ptl_env_pkg`
+  (`apply_session_time_zone`), `ptl_registry_pkg` (only Go live sets Live since, date formats), `ptl_health_pkg`,
+  `ptl_shell_pkg` (one h1 on the application home), `ptl_error_pkg`; view `ptl_admin_signin_v`. 0 invalid objects.
+- Applications: change password page with Cancel (or only Sign out for a forced change), login process through
+  `ptl_auth_pkg.login`, application process `PTL_TIME_ZONE`, text messages for the APEX login throttle (new core component
+  `shared-components/messages.apx`); console: Reset password gets the user from the Users page and shows the rules above
+  both fields, Dashboard heading, newest first in Latest changes and Sign-in log, sign-in log filters. Assets 1.11.2, console
+  assets 1.17.2, starter 1.5.2. Imported 1100 to 1103; the 13 DCM applications with
+  `sync_apps.py --apply --import --app clients/dcm/apex/<folder>`; both sample sources synced (not installed).
+- CSS/JS: application home head, compact DEV badge on phones, page alert below the header, side menu width pinned when
+  expanded, busy button restored after an error, access-denied button "Back to my applications"; a personal name removed
+  from a comment of `ptl-ui.js`.
+- Data: saved APEX sort preferences (oldest first) of the two console reports removed for 7 users; client data script
+  `clients/dcm/migration/fix_round_1_test_users.sql` deactivated ZZTEST@, ZZDEMO@ and ZZPULL@GMAIL.COM (no roles or
+  application access to remove; 3 change log rows, source DATA_FIX).
+- Finding: the DCM_CMA change at "11:37" was on 2026-12-10 (not 12-17): `tools/test/fixture_window.sh` updated all 42
+  application rows by SQL (test tool, D-136); no product path skips the change log.
+- Only targeted checks of the fixed defects were run (brief); temporary ZZFR1_ users created and removed; pictures in
+  `~/ptl-screenshots/fix-round-1/`. Test report: column "Fixed in v1.0.1" added.
+- Docs: admin guide (throttle, reset password, time zone), decision D-185.

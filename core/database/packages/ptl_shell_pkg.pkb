@@ -393,14 +393,15 @@ create or replace package body ptl_shell_pkg is
         from ptl_app a
        where a.app_code = get_app_code;
       htp.p('<div class="ptl-home">');
-      htp.p('<h1 class="ptl-home-title">'
+      -- fix round 1 (TP1-06): the h1 holds the application name only; logo and the line below it stand outside
+      htp.p('<div class="ptl-home-head">'
             || coalesce(
                   ptl_brand_pkg.get_app_logo_html(p_app_code => get_app_code, p_alt => null, p_class => 'ptl-home-logo'),
                   '<span class="ptl-home-ico fa ' || apex_escape.html_attribute(coalesce(l_icon, 'fa-cube'))
                   || '" aria-hidden="true"></span>'
                )
-            || '<span class="ptl-home-text">' || apex_escape.html(get_app_name) || '<span class="ptl-home-sub">'
-            || apex_escape.html(coalesce(l_text, co_home_sub)) || '</span></span></h1>');
+            || '<div class="ptl-home-text"><h1 class="ptl-home-title">' || apex_escape.html(get_app_name) || '</h1>'
+            || '<p class="ptl-home-sub">' || apex_escape.html(coalesce(l_text, co_home_sub)) || '</p></div></div>');
       for r in (
          select um.category_name,
                 um.category_icon,

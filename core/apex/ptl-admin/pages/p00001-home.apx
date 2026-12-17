@@ -1,7 +1,7 @@
 page 1 (
     name: Dashboard
     alias: HOME
-    title: Admin Console
+    title: Dashboard
     appearance {
         pageTemplate: @/standard
         templateOptions: #DEFAULT#
@@ -18,7 +18,7 @@ page 1 (
     }
 
     region page-title (
-        name: Admin Console
+        name: Dashboard
         type: staticContent
         layout {
             sequence: 1
@@ -237,6 +237,10 @@ page 1 (
             layout {
                 sequence: 1
             }
+            sorting {
+                defaultSequence: 1
+                direction: desc
+            }
         )
 
         column CHANGED_BY (
@@ -340,6 +344,10 @@ page 1 (
             }
             layout {
                 sequence: 1
+            }
+            sorting {
+                defaultSequence: 1
+                direction: desc
             }
         )
 
